@@ -10,7 +10,7 @@ import { crawlableCatalog } from '@/lib/crawlable-catalog';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261117-checkout-summary";
+const ADDON_VERSION = "20261117-checkout-form";
 
 export async function servePage(pathname: string, search = new URLSearchParams()): Promise<Response> {
   const db = await loadCatalog();
@@ -45,9 +45,9 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace('</head>', `<script>window.CaptainMarineRecovery=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';window.CaptainMarineCatalog=${catalog};window.CaptainMarineCloud=${JSON.stringify({ url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] })};</script></head>`);
     html = html.replace('</head>', `<script type="module" src="/customer-oauth.js?v=${ADDON_VERSION}"></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-checkout.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineInvoiceScript='/invoice-download.js?v=${ADDON_VERSION}';</script></head>`);
-    if (clean === '/checkout') html = html.replace('</head>', `<script src="/storefront-incomplete.js?v=${ADDON_VERSION}" defer></script></head>`);
+    html = html.replace('</head>', `<script src="/storefront-incomplete.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-management.css?v=${ADDON_VERSION}"/><script src="/storefront-management.js?v=${ADDON_VERSION}"></script></head>`);
-    if (clean === '/checkout') html = html.replace('</head>', `<script src="/storefront-consent.js?v=${ADDON_VERSION}" defer></script></head>`);
+    html = html.replace('</head>', `<script src="/storefront-consent.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('<script type="module" async="" src="/assets/index-XCDTPWL2.js">', '<script>if(window.$_TSR?.router){for(const m of window.$_TSR.router.matches||[]){if(m.l?.categories)m.l.categories=window.CaptainMarineCatalog.categories;if(m.l?.settings)m.l.settings=window.CaptainMarineCatalog.settings;}}</script><script type="module" async="" src="/assets/index-XCDTPWL2.js">');
     const notice = setting<{ enabled?: boolean; text?: string }>(db, 'announcement');
     if (notice?.enabled && notice.text) html = html.replace(/<body([^>]*)>/, (m) => `${m}<div class="cm-announcement" style="background:#f97316;color:#fff;text-align:center;padding:8px 12px;font:600 14px/1.4 system-ui">${notice.text?.replace(/[<>&]/g, '')}</div>`);
@@ -58,7 +58,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
       .replace(/Discover Captain Marine UAE[^"]*/g, "Request service or submit a warranty claim for marine equipment from Captain Marine UAE.");
     if (isBrands) html = html.replace(/About Us \| Captain Marine UAE/g, "Our Brands | Captain Marine UAE")
       .replace(/Discover Captain Marine UAE[^"]*/g, "Browse every marine brand Captain Marine UAE supplies and shop products by brand.");
-    const extras = (isQuote ? '<link rel="stylesheet" href="/quote.css"/><script src="/quote.js" defer></script>' : '') + (isService ? '<link rel="stylesheet" href="/quote.css"/><link rel="stylesheet" href="/service.css"/><script src="/service.js" defer></script>' : '') + (clean === '/checkout' ? '<script src="/storefront-coupon.js" defer></script>' : '');
+    const extras = (isQuote ? '<link rel="stylesheet" href="/quote.css"/><script src="/quote.js" defer></script>' : '') + (isService ? '<link rel="stylesheet" href="/quote.css"/><link rel="stylesheet" href="/service.css"/><script src="/service.js" defer></script>' : '') + '<script src="/storefront-coupon.js" defer></script>';
     html = html.replace("</head>", ('<link rel="stylesheet" href="/storefront-brands.css"/><script src="/storefront-brands.js" defer></script><link rel="stylesheet" href="/storefront-language.css"/><link rel="stylesheet" href="/storefront-search.css"/><link rel="stylesheet" href="/storefront-layout.css"/><script src="/storefront-topbar.js" defer></script><script src="/storefront-language.js" defer></script><script src="/storefront-search.js" defer></script>'+extras+'</head>').replace(/\.(css|js)"/g, `.$1?v=${ADDON_VERSION}"`));
     html = html.replace(/<img\b[^>]*>/g, tag => {
       const source = tag.match(/\bsrc="([^"]+)"/)?.[1];

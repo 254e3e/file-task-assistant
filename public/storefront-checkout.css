@@ -248,3 +248,13 @@
   .checkout-order .commerce-totals > div { font-size: 15px; }
   .checkout-order .commerce-totals .grand-total { font-size: 20px; padding: 18px 16px; }
 }
+/* Checkout form polish + clear order button */
+.billing-layout form input:not([type=checkbox]):not([type=radio]),.billing-layout form select,.billing-layout form textarea{min-height:48px;border:1.5px solid var(--border)!important;border-radius:10px!important;background:var(--card)!important;padding:12px 14px!important;font-size:15px!important;transition:border-color .15s,box-shadow .15s}
+.billing-layout form textarea{min-height:110px}
+.billing-layout form input:not([type=checkbox]):not([type=radio]):focus,.billing-layout form select:focus,.billing-layout form textarea:focus{outline:none!important;border-color:var(--chart-1)!important;box-shadow:0 0 0 4px color-mix(in oklab,var(--chart-1) 18%,transparent)!important}
+.billing-layout form label{font-size:13.5px;font-weight:600;color:var(--foreground)}
+.billing-layout form > section,.billing-layout form > div:first-child{background:var(--card)}
+.checkout-order .commerce-checkout{height:56px!important;border-radius:10px!important;font-size:17px!important;font-weight:700!important;background:var(--chart-1)!important;color:var(--primary-foreground)!important;opacity:1!important;box-shadow:0 10px 24px -10px color-mix(in oklab,var(--chart-1) 70%,transparent);transition:transform .15s,filter .15s}
+.checkout-order .commerce-checkout:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}
+.checkout-order .commerce-checkout:disabled{filter:saturate(.75);cursor:not-allowed;box-shadow:none}
+.cm-privacy-accept{border-radius:10px!important;padding:14px 16px!important;font-size:15px!important}
