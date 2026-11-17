@@ -5,6 +5,6 @@
 - [ ] Finish imported hydration warning and remaining image/font checks.
 - [ ] Import sanitized catalog into Cloud and verify signed-in admin CRUD and mobile layouts.
 - [ ] Import existing customer/order/user records (waiting for exports).
-- [ ] Telegram send-only order alerts: bot linked and sending switched to connection; set recipient chat and verify delivery (waiting for user to message @captainmarineuaebot).
+- [ ] Telegram send-only order alerts: chat set, test order CM-77166146-518 placed with no send error; awaiting user confirmation it arrived in Telegram.
 - [ ] Wire owner new-order email to saved contact settings, customer pending email and customer accepted-order email; verify delivery (waiting for owned sender-domain setup and real test recipients).
 - [ ] Verify cPanel deployment compatibility (current target requires an application server; hosting capabilities not supplied).
