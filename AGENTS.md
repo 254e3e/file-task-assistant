@@ -30,5 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Preserve the imported storefront's saved HTML and browser bundles behind TanStack server routes; they retain the source design while admin uses native React routes.
+- Saved-document storefront routes need a client navigation fallback that reloads their server document; otherwise preview navigation renders a missing component instead of the imported design.
 - Keep uploaded media as project-scoped asset pointers and redirect original image paths to their hosted assets to preserve legacy references.
 - Use Lovable Cloud for all live commerce and identity data, with server-validated per-section staff access; missing historical exports remain tracked in the migration ledger.
