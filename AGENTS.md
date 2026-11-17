@@ -33,3 +33,7 @@ use the editor.
 - Saved-document storefront routes need a client navigation fallback that reloads their server document; otherwise preview navigation renders a missing component instead of the imported design.
 - Keep uploaded media as project-scoped asset pointers and redirect original image paths to their hosted assets to preserve legacy references.
 - Use Lovable Cloud for all live commerce and identity data, with server-validated per-section staff access; missing historical exports remain tracked in the migration ledger.
+
+## Self-hosted package
+- `selfhost/` builds a cPanel Node.js + MySQL package from a temporary copy of this project (`node selfhost/build.mjs`); never patch app source for self-hosting — add infra-only patches in `build.mjs` so the Lovable app keeps working unchanged.
+- `selfhost/backend/sb` emulates the backend API (data, sign-in, storage, functions, row rules) on MySQL; when tables, functions, triggers or access rules change in the app, mirror them in `schema.sql`, `rpc.js`, `hooks.js` and `policy.js`, or the self-hosted copy drifts.

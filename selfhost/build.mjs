@@ -59,7 +59,7 @@ walk(join(COPY, 'src')); walk(join(COPY, 'public'));
 console.log(`[build] ${assets.size} hosted images/fonts to download`);
 
 // 4) production build (Node.js target)
-const env = { ...process.env }; delete env.LOVABLE_SANDBOX; delete env.DEV_SERVER__PROJECT_PATH;
+const env = { ...process.env }; for (const k of ['LOVABLE_SANDBOX', 'DEV_SERVER__PROJECT_PATH', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_PROJECT_ID', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']) delete env[k];
 sh('npx vite build', { cwd: COPY, env });
 
 // 5) assemble the deployable app
@@ -69,7 +69,7 @@ cpSync(join(COPY, '.output/public'), join(APP, 'public'), { recursive: true });
 cpSync(join(PROJECT, 'selfhost/backend/sb'), join(APP, 'sb'), { recursive: true });
 cpSync(join(PROJECT, 'selfhost/backend/server.js'), join(APP, 'server.js'));
 cpSync(join(PROJECT, 'selfhost/backend/tools'), join(APP, 'tools'), { recursive: true });
-for (const f of ['package.json', 'app.cjs', '.env.example', '.htaccess.example']) cpSync(join(PROJECT, 'selfhost/backend', f), join(APP, f));
+for (const f of ['package.json', 'package-lock.json', 'app.cjs', '.env.example', '.htaccess.example']) cpSync(join(PROJECT, 'selfhost/backend', f), join(APP, f));
 mkdirSync(join(APP, 'uploads/catalog-images'), { recursive: true });
 mkdirSync(join(APP, 'database'), { recursive: true });
 cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(APP, 'database/schema.sql'));
@@ -94,3 +94,13 @@ for (const [path, url] of Object.entries(media)) {
   if (url.startsWith('/cdn/') && existsSync(source) && !existsSync(target)) { mkdirSync(dirname(target), { recursive: true }); cpSync(source, target); }
 }
 console.log('[build] app ready at', APP);
+
+// 6) package extras: database, docs, full source
+mkdirSync(join(OUT, 'database/migrations'), { recursive: true });
+cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(OUT, 'database/schema.sql'));
+cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(OUT, 'database/migrations/001_initial.sql'));
+if (process.env.DATA_SQL) cpSync(process.env.DATA_SQL, join(OUT, 'database/data.sql'));
+for (const f of readdirSync(join(PROJECT, 'selfhost/docs'))) cpSync(join(PROJECT, 'selfhost/docs', f), join(OUT, f));
+mkdirSync(join(OUT, 'source'), { recursive: true });
+sh(`tar --exclude=node_modules --exclude=.git --exclude=./.oj-cache --exclude=./.workspace --exclude='*.tsbuildinfo' --exclude=./dist --exclude=./.output --exclude=./.lovable --exclude=./.env --exclude='./selfhost/backend/.env' -cf - . | tar -xf - -C ${JSON.stringify(join(OUT, 'source'))}`, { cwd: PROJECT });
+console.log('[build] package ready at', OUT);
