@@ -6,3 +6,5 @@
 - [ ] Import sanitized catalog into Cloud and verify signed-in admin CRUD and mobile layouts.
 - [ ] Import existing customer/order/user records (waiting for exports).
 - [ ] Verify Telegram delivery (waiting for provider credentials).
+- [ ] Verify owner new-order email, customer pending email and customer accepted-order email (sending is not wired; waiting for sender-domain setup and real test recipients).
+- [ ] Verify cPanel deployment compatibility (current target requires an application server; hosting capabilities not supplied).
