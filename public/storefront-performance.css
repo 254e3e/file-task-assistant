@@ -1,0 +1,7 @@
+/* Keep the archived layout; only loading feedback and lightweight motion. */
+.cm-load-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 10000; pointer-events: none; opacity: 0; background: var(--primary); transform-origin: left; transition: opacity 160ms ease; }
+.cm-load-progress.is-loading { opacity: 1; animation: cm-progress 1.4s ease-in-out infinite; }
+img.cm-image-pending { background: var(--muted); }
+.product-card, .category-card, .cmb-tile { transition: transform 180ms ease, box-shadow 180ms ease; }
+@keyframes cm-progress { 0% { transform: scaleX(.08); } 60% { transform: scaleX(.72); } 100% { transform: scaleX(.95); } }
+@media (prefers-reduced-motion: reduce) { .cm-load-progress.is-loading { animation: none; } .product-card, .category-card, .cmb-tile { transition: none; } }

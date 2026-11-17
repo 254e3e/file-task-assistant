@@ -1,23 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { servePage } from "@/legacy/serve";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Captain Marine | Marine Equipment UAE" },
+      { name: "description", content: "Marine equipment, boat accessories and genuine spare parts." },
+      { property: "og:title", content: "Captain Marine | Marine Equipment UAE" },
+      { property: "og:description", content: "Your trusted source for marine equipment and genuine spare parts." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  server: {
+    handlers: {
+      GET: ({ request }) => { const url=new URL(request.url); return servePage(url.pathname,url.searchParams); },
+    },
+  },
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}

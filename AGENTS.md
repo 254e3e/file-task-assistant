@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Preserve the imported storefront's saved HTML and browser bundles behind TanStack server routes; they retain the source design while admin uses native React routes.
+- Keep uploaded media as project-scoped asset pointers and redirect original image paths to their hosted assets to preserve legacy references.
+- Use Lovable Cloud for all live commerce and identity data, with server-validated per-section staff access; missing historical exports remain tracked in the migration ledger.

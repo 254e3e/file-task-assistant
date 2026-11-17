@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { calculateOrder, checkoutSchema } from './checkout';
+const input = { submission_id: '00000000-0000-4000-8000-000000000001', billing: { first_name: 'Test', last_name: 'Customer', country: 'United Arab Emirates', address: 'Test street 123', city: 'Dubai', phone: '501234567', email: 'test@example.com' }, shipping_method: 'pickup', payment_method: 'cod', items: [{ id: 'p-anchor', qty: 1 }] };
+describe('checkout submission', () => {
+  it('accepts the actual catalog product identifiers', () => { expect(checkoutSchema.parse(input).items[0]?.id).toBe('p-anchor'); });
+  it('uses catalog prices instead of a supplied price', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, items: [{ id: 'p-anchor', qty: 2, price: 1 }] })).subtotal).toBe(600); });
+  it('preserves the different shipping address', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_address: { first_name: 'Delivery', last_name: 'Customer', country: 'Bangladesh', address: 'Other street 456', city: 'Dhaka' } })).shipping_address.city).toBe('Dhaka'); });
+  it('charges AED 35 for UAE orders below AED 1000', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'delivery' })).shipping_fee).toBe(35); });
+  it('makes UAE shipping free at exactly AED 1000', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'delivery', items: [{ id: 'p-anchor', qty: 1 }, { id: 'p-cleat', qty: 2 }, { id: 'p-lifejacket', qty: 5 }] })).shipping_fee).toBe(0); });
+  it('makes UAE shipping free above AED 1000', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'delivery', items: [{ id: 'p-anchor', qty: 4 }] })).shipping_fee).toBe(0); });
+  it('keeps store pickup free', () => { expect(calculateOrder(checkoutSchema.parse(input)).shipping_fee).toBe(0); });
+  it('requires an international delivery quotation', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'international' })).quote_required).toBe(true); });
+});import { couponDiscount } from './checkout';
+const coupon = { code: 'SAVE10', kind: 'percent', value: 10, min_order: 0, starts_at: null, expires_at: null, max_uses: null, used_count: 0, active: true };
+describe('coupons', () => {
+  it('takes 10% off with a percent coupon', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, coupon_code: 'save10' }), undefined, coupon).discount).toBe(30); });
+  it('rejects an expired coupon', () => { expect(couponDiscount({ ...coupon, expires_at: '2020-01-01' }, 300)).toHaveProperty('error'); });
+  it('rejects below the minimum order', () => { expect(couponDiscount({ ...coupon, min_order: 500 }, 300)).toHaveProperty('error'); });
+  it('never discounts more than the subtotal', () => { expect(couponDiscount({ ...coupon, kind: 'fixed', value: 999 }, 300)).toEqual({ discount: 300 }); });
+});

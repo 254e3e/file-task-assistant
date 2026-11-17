@@ -1,0 +1,6 @@
+- [x] Import Captain Marine website and original storefront layout; homepage and admin sign-in render.
+- [x] Restore protected admin routes and Cloud schema/functions.
+- [ ] Finish imported hydration warning and remaining image/font checks.
+- [ ] Import sanitized catalog into Cloud and verify signed-in admin CRUD and mobile layouts.
+- [ ] Import existing customer/order/user records (waiting for exports).
+- [ ] Verify Telegram delivery (waiting for provider credentials).

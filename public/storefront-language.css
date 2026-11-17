@@ -1,0 +1,15 @@
+.language { position: relative; }
+.language .language-select { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0 16px 0 0; min-width: 42px; border-radius: 0; }
+.language .language-select:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.language > svg { position: absolute; inset-inline-end: 0; pointer-events: none; }
+.language-select option { color: var(--foreground, CanvasText); background: var(--background, Canvas); }
+html[dir="rtl"] .language .language-select { padding: 0 0 0 16px; }
+html[dir="rtl"] .top-email, html[dir="rtl"] a[href^="mailto:"], html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="tel"], html[dir="rtl"] .price-row, html[dir="rtl"] .gq-cc-code { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] input:not([type="email"]):not([type="tel"]), html[dir="rtl"] textarea { text-align: start; }
+html[dir="rtl"] .product-card h4, html[dir="rtl"] .gq-field label { overflow-wrap: anywhere; }
+html[dir="rtl"] .navigation-inner, html[dir="rtl"] .header-actions { min-width: 0; }
+@media (max-width: 640px) {
+  html[dir="rtl"] .navigation-inner { align-items: stretch; }
+  html[dir="rtl"] .navigation-inner > * { height: auto; min-height: 64px; }
+  html[dir="rtl"] .navigation-inner > * span { font-size: 11px; line-height: 1.4; white-space: normal; }
+}

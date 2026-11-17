@@ -1,0 +1,36 @@
+import { useRef, useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { ImagePlus, Loader2, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { uploadCatalogImage } from '@/lib/admin/store-admin.functions';
+import { prepareImageUpload } from '@/lib/image-upload';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+
+export function ImageUpload({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+  const up = useServerFn(uploadCatalogImage);
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const pick = async (f?: File) => {
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { toast.error('Image must be under 5 MB.'); return; }
+    setBusy(true);
+    try { const r = await up({ data: await prepareImageUpload(f) }); onChange(r.url); toast.success('Image uploaded'); }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'Upload failed'); } finally { setBusy(false); if (ref.current) ref.current.value = ''; }
+  };
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-secondary">
+        {value ? <img src={value} alt="" className="h-full w-full object-contain" /> : <ImagePlus className="h-6 w-6 text-muted-foreground" />}
+      </div>
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => ref.current?.click()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}Upload</Button>
+          {value && <Button type="button" variant="ghost" size="sm" onClick={() => onChange('')}><X className="h-4 w-4" />Remove</Button>}
+        </div>
+        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="or paste image link" className="h-8 text-xs" />
+      </div>
+      <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={(e) => pick(e.target.files?.[0])} />
+    </div>
+  );
+}

@@ -1,0 +1,241 @@
+import { createServerFn } from '@tanstack/react-start';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { z } from 'zod';
+import { normalizeContact } from '@/lib/blocklist';
+import { loadCatalog } from '@/lib/catalog-store';
+import { authorize } from './access';
+
+export const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned', 'refunded'] as const;
+export const PAYMENT_STATUSES = ['unpaid', 'paid', 'refunded'] as const;
+
+type Ctx = { supabase: any; userId: string; claims: any };
+
+async function staff(context: Ctx, section: string) {
+  await authorize(context, section);
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  return { db: supabaseAdmin, email: String(context.claims?.email ?? '') };
+}
+
+async function log(db: any, ctx: Ctx, email: string, action: string, target: string, details: Record<string, unknown> = {}) {
+  await db.from('admin_activity').insert({ actor: ctx.userId, actor_email: email, action, target, details });
+}
+
+
+export const getAdminMe = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const result = await context.supabase.from('admin_access').select('role,active,permissions').eq('user_id',context.userId).maybeSingle();
+  const access=result.data;
+  return { email: String((context.claims as any)?.email ?? ''), roles: access ? [access.role] : [], isStaff: Boolean(!result.error && access?.active), access };
+
+});
+
+const rangeSchema = z.object({ from: z.string(), to: z.string() });
+
+export const getDashboard = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => rangeSchema.parse(i)).handler(async ({ data, context }) => {
+  const access=await authorize(context as Ctx,'dashboard');
+  if(access.role!=='super_admin'&&!['orders','customers','reports','products','activity'].every(s=>access.permissions.includes(s))) throw new Error('Dashboard financial overview requires orders, customers, reports, products and activity access.');
+  const { db } = await staff(context as Ctx, 'dashboard');
+  const catalog = await loadCatalog();
+  const [all, ranged, activity, profiles] = await Promise.all([
+    db.from('checkout_orders').select('id,status,total,created_at').order('created_at', { ascending: false }).limit(5000),
+    db.from('checkout_orders').select('id,order_number,customer_name,status,total,created_at,items').gte('created_at', data.from).lte('created_at', data.to).order('created_at', { ascending: false }).limit(5000),
+    db.from('admin_activity').select('*').order('created_at', { ascending: false }).limit(8),
+    db.from('profiles').select('id,full_name,phone,created_at').order('created_at', { ascending: false }).limit(5000),
+  ]);
+  const orders = all.data ?? [];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const live = (o: any) => !['cancelled', 'refunded', 'returned'].includes(o.status);
+  const sum = (xs: any[]) => xs.filter(live).reduce((a, o) => a + Number(o.total || 0), 0);
+  const count = (s: string) => orders.filter((o: any) => o.status === s).length;
+  const r = ranged.data ?? [];
+  const byDay = new Map<string, { date: string; sales: number; orders: number }>();
+  for (const o of r) { const k = o.created_at.slice(0, 10); const e = byDay.get(k) ?? { date: k, sales: 0, orders: 0 }; e.orders++; if (live(o)) e.sales += Number(o.total || 0); byDay.set(k, e); }
+  const statusMix = ORDER_STATUSES.map((s) => ({ status: s, count: r.filter((o: any) => o.status === s).length })).filter((s) => s.count);
+  const productSales = new Map<string, { name: string; qty: number; revenue: number; image: string }>();
+  const catById = new Map((catalog as any).categories.map((c: any) => [c.id, c]));
+  const prodById = new Map((catalog as any).products.map((p: any) => [p.id, p]));
+  const catSales = new Map<string, { name: string; revenue: number }>();
+  for (const o of r.filter(live)) for (const it of (o.items as any[]) ?? []) {
+    const e = productSales.get(it.id) ?? { name: it.name, qty: 0, revenue: 0, image: it.image ?? '' };
+    e.qty += Number(it.qty || 0); e.revenue += Number(it.price || 0) * Number(it.qty || 0); productSales.set(it.id, e);
+    const p: any = prodById.get(it.id); let c: any = p && catById.get(p.category_id);
+    while (c?.parent_id) c = catById.get(c.parent_id);
+    if (c) { const ce = catSales.get(c.id) ?? { name: c.name, revenue: 0 }; ce.revenue += Number(it.price || 0) * Number(it.qty || 0); catSales.set(c.id, ce); }
+  }
+  const prof = profiles.data ?? [];
+  const products = (catalog as any).products as any[];
+  return {
+    cards: {
+      totalOrders: orders.length,
+      todayOrders: orders.filter((o: any) => new Date(o.created_at) >= today).length,
+      pending: count('pending'), processing: count('processing') + count('confirmed') + count('shipped'),
+      completed: count('delivered'), cancelled: count('cancelled'),
+      totalSales: sum(orders), todaySales: sum(orders.filter((o: any) => new Date(o.created_at) >= today)),
+      monthRevenue: sum(orders.filter((o: any) => new Date(o.created_at) >= monthStart)),
+      rangeSales: sum(r), rangeOrders: r.length,
+      totalProducts: products.length,
+      lowStock: products.filter((p) => p.stock === 'low').length,
+      outOfStock: products.filter((p) => p.stock === 'out').length,
+      totalCustomers: prof.length,
+      newCustomers: prof.filter((p: any) => p.created_at >= data.from && p.created_at <= data.to).length,
+    },
+    series: [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date)),
+    statusMix,
+    recentOrders: r.slice(0, 6).map(({ items, ...o }: any) => o),
+    topProducts: [...productSales.values()].sort((a, b) => b.qty - a.qty).slice(0, 5),
+    topCategories: [...catSales.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 5),
+    stockAlerts: products.filter((p) => p.stock === 'low' || p.stock === 'out').slice(0, 6).map((p) => ({ id: p.id, name: p.name, stock: p.stock, image: p.image_url })),
+    recentCustomers: prof.slice(0, 5),
+    activity: activity.data ?? [],
+  };
+});
+
+const listSchema = z.object({ status: z.string().default('all'), q: z.string().max(100).default(''), from: z.string().optional(), to: z.string().optional(), page: z.number().int().min(1).default(1) });
+const PAGE = 20;
+
+export const listOrders = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => listSchema.parse(i)).handler(async ({ data, context }) => {
+  const { db } = await staff(context as Ctx, 'orders');
+  let q = db.from('checkout_orders').select('id,order_number,customer_name,billing,total,status,payment_status,payment_method,shipping_label,created_at', { count: 'exact' });
+  if (data.status === 'new') q = q.gte('created_at', new Date(Date.now() - 86400000).toISOString());
+  else if (data.status !== 'all') q = q.eq('status', data.status);
+  if (data.from) q = q.gte('created_at', data.from);
+  if (data.to) q = q.lte('created_at', data.to);
+  const term = data.q.replace(/[^\w@.+\- ]/g, '').trim();
+  if (term) q = q.or(`order_number.ilike.%${term}%,customer_name.ilike.%${term}%,billing->>email.ilike.%${term}%,billing->>phone.ilike.%${term}%`);
+  const res = await q.order('created_at', { ascending: false }).range((data.page - 1) * PAGE, data.page * PAGE - 1);
+  if (res.error) throw new Error(res.error.message);
+  const counts = await db.from('checkout_orders').select('status');
+  const byStatus: Record<string, number> = {};
+  for (const o of counts.data ?? []) byStatus[o.status] = (byStatus[o.status] ?? 0) + 1;
+  return { rows: res.data ?? [], total: res.count ?? 0, pageSize: PAGE, byStatus };
+});
+
+export const getOrder = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i)).handler(async ({ data, context }) => {
+  const { db } = await staff(context as Ctx, 'orders');
+  const o = await db.from('checkout_orders').select('*').eq('id', data.id).single();
+  if (o.error) throw new Error('Order not found');
+  const [hist, others] = await Promise.all([
+    db.from('order_status_history').select('*').eq('order_id', data.id).order('created_at'),
+    db.from('checkout_orders').select('id,order_number,total,status,created_at').eq('billing->>email', (o.data.billing as any)?.email ?? '').neq('id', data.id).order('created_at', { ascending: false }).limit(10),
+  ]);
+  return { order: o.data, history: hist.data ?? [], customerOrders: others.data ?? [] };
+});
+
+export const updateOrderStatus = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ ids: z.array(z.string().uuid()).min(1).max(200), status: z.enum(ORDER_STATUSES), note: z.string().max(500).default('') }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, 'orders');
+  const res = await db.from('checkout_orders').update({ status: data.status, updated_at: new Date().toISOString() }).in('id', data.ids).select('id,order_number');
+  if (res.error) throw new Error(res.error.message);
+  await db.from('order_status_history').insert(data.ids.map((id) => ({ order_id: id, status: data.status, note: data.note, changed_by: context.userId, changed_by_email: email })));
+  await log(db, context as Ctx, email, 'Order status changed', (res.data ?? []).map((o: any) => o.order_number).join(', '), { status: data.status });
+  return { updated: res.data?.length ?? 0 };
+});
+
+export const updateOrderDetails = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid(), payment_status: z.enum(PAYMENT_STATUSES), internal_notes: z.string().max(4000) }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, 'orders');
+  const res = await db.from('checkout_orders').update({ payment_status: data.payment_status, internal_notes: data.internal_notes, updated_at: new Date().toISOString() }).eq('id', data.id).select('order_number').single();
+  if (res.error) throw new Error(res.error.message);
+  await log(db, context as Ctx, email, 'Order updated', res.data.order_number, { payment_status: data.payment_status });
+  return { ok: true };
+});
+
+export const listCustomers = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ q: z.string().max(100).default('') }).parse(i)).handler(async ({ data, context }) => {
+  const { db } = await staff(context as Ctx, 'customers') as { db: any; email: string };
+  const [orders, profiles, users, blocks] = await Promise.all([
+    db.from('checkout_orders').select('billing,total,status,created_at,user_id').limit(10000) as any,
+    db.from('profiles').select('*'),
+    db.auth.admin.listUsers({ perPage: 1000 }),
+    db.from('blocked_contacts').select('kind,value,active,expires_at'),
+  ]);
+  const map = new Map<string, any>();
+  const emailById = new Map((users.data?.users ?? []).map((u: any) => [u.id, u]));
+  for (const u of users.data?.users ?? []) {
+    const p = (profiles.data ?? []).find((x: any) => x.id === u.id);
+    map.set(String(u.email).toLowerCase(), { key: String(u.email).toLowerCase(), id: u.id, email: u.email, name: p?.full_name || '', phone: p?.phone || '', registered: u.created_at, registeredAccount: true, orders: 0, spent: 0, lastOrder: null as string | null });
+  }
+  for (const o of orders.data ?? []) {
+    const em = String(o.billing?.email ?? (o.user_id && (emailById.get(o.user_id) as any)?.email) ?? '').toLowerCase();
+    if (!em) continue;
+    const c = map.get(em) ?? { key: em, id: null, email: em, name: `${o.billing?.first_name ?? ''} ${o.billing?.last_name ?? ''}`.trim(), phone: o.billing?.phone ?? '', registered: o.created_at, registeredAccount: false, orders: 0, spent: 0, lastOrder: null };
+    c.orders++; if (!['cancelled', 'refunded', 'returned'].includes(o.status)) c.spent += Number(o.total || 0);
+    if (!c.name) c.name = `${o.billing?.first_name ?? ''} ${o.billing?.last_name ?? ''}`.trim();
+    if (!c.phone) c.phone = o.billing?.phone ?? '';
+    if (!c.lastOrder || o.created_at > c.lastOrder) c.lastOrder = o.created_at;
+    if (o.created_at < c.registered) c.registered = o.created_at;
+    map.set(em, c);
+  }
+  const now = new Date();
+  const blocked = (blocks.data ?? []).filter((b: any) => b.active && (!b.expires_at || new Date(b.expires_at) > now));
+  const term = data.q.toLowerCase().trim();
+  const rows = [...map.values()].map((c) => ({ ...c, blocked: blocked.some((b: any) => (b.kind === 'email' && b.value === normalizeContact('email', c.email)) || (b.kind === 'phone' && c.phone && b.value === normalizeContact('phone', c.phone))) }))
+    .filter((c) => !term || [c.email, c.name, c.phone].some((v) => String(v).toLowerCase().includes(term)))
+    .sort((a, b) => String(b.registered).localeCompare(String(a.registered)));
+  return { rows };
+});
+
+export const updateCustomer = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid(), full_name: z.string().max(120), phone: z.string().max(30) }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, 'customers');
+  const res = await db.from('profiles').upsert({ id: data.id, full_name: data.full_name, phone: data.phone, updated_at: new Date().toISOString() });
+  if (res.error) throw new Error(res.error.message);
+  await log(db, context as Ctx, email, 'Customer updated', data.full_name);
+  return { ok: true };
+});
+
+const blockSchema = z.object({
+  id: z.string().uuid().optional(),
+  kind: z.enum(['phone', 'email', 'both']),
+  phone: z.string().max(40).default(''),
+  email: z.string().max(200).default(''),
+  public_reason: z.string().max(300).default(''),
+  internal_note: z.string().max(2000).default(''),
+  expires_at: z.string().nullable().default(null),
+});
+
+export const listBlocked = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ q: z.string().max(100).default('') }).parse(i)).handler(async ({ data, context }) => {
+  const { db } = await staff(context as Ctx, 'blocked');
+  let q = db.from('blocked_contacts').select('*').order('created_at', { ascending: false }).limit(1000);
+  const term = data.q.replace(/[^\w@.+\- ]/g, '').trim();
+  if (term) q = q.or(`value.ilike.%${term}%,display_value.ilike.%${term}%,public_reason.ilike.%${term}%`);
+  const res = await q;
+  if (res.error) throw new Error(res.error.message);
+  return { rows: res.data ?? [] };
+});
+
+export const saveBlocked = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => blockSchema.parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, 'blocked');
+  const common = { public_reason: data.public_reason, internal_note: data.internal_note, expires_at: data.expires_at || null, active: true, updated_at: new Date().toISOString() };
+  if (data.id) {
+    const res = await db.from('blocked_contacts').update(common).eq('id', data.id).select('display_value').single();
+    if (res.error) throw new Error(res.error.message);
+    await log(db, context as Ctx, email, 'Block updated', res.data.display_value);
+    return { saved: 1 };
+  }
+  const entries: any[] = [];
+  if (data.kind !== 'email') { const v = normalizeContact('phone', data.phone); if (v.length < 6) throw new Error('Please enter a valid phone number.'); entries.push({ kind: 'phone', value: v, display_value: data.phone.trim() }); }
+  if (data.kind !== 'phone') { const v = normalizeContact('email', data.email); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) throw new Error('Please enter a valid email address.'); entries.push({ kind: 'email', value: v, display_value: data.email.trim() }); }
+  const res = await db.from('blocked_contacts').upsert(entries.map((e) => ({ ...e, ...common, created_by: context.userId, created_by_email: email })), { onConflict: 'kind,value' }).select('id');
+  if (res.error) throw new Error(res.error.message);
+  await log(db, context as Ctx, email, 'Customer blocked', entries.map((e) => e.display_value).join(', '), { reason: data.public_reason });
+  return { saved: res.data?.length ?? 0 };
+});
+
+export const unblock = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, 'blocked');
+  const res = await db.from('blocked_contacts').delete().eq('id', data.id).select('display_value').single();
+  if (res.error) throw new Error(res.error.message);
+  await log(db, context as Ctx, email, 'Customer unblocked', res.data.display_value);
+  return { ok: true };
+});
+
+export const listActivity = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { db } = await staff(context as Ctx, 'activity');
+  const res = await db.from('admin_activity').select('*').order('created_at', { ascending: false }).limit(200);
+  return { rows: res.data ?? [] };
+});
+
+export type CatCategory = { id: string; name: string; slug: string; parent_id: string | null; image_url: string; sort_order: number; show_on_home?: boolean; description?: string; [k: string]: any };
+export type CatProduct = { id: string; name: string; sku: string; price: number; old_price: number | null; stock: string; featured: boolean; image_url: string; category_id: string; brand: string; slug: string; [k: string]: any };
+export const getCatalog = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }): Promise<{ categories: CatCategory[]; products: CatProduct[]; brands: any[]; settings: Record<string, any> }> => {
+  await authorize(context as Ctx, 'dashboard');
+  const c = await loadCatalog();
+  return { categories: c.categories as any, products: c.products as any, brands: c.brands, settings: Object.fromEntries(c.site_settings.map((r) => [r['key'], r['value']])) };
+});

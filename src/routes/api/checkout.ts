@@ -1,0 +1,70 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { calculateOrder, checkoutSchema, CouponError } from '@/lib/checkout';
+import { loadCatalog } from '@/lib/catalog-store';
+import { customerRequest } from '@/lib/customer-request.server';
+import { sendTelegramOrderNotification } from '@/lib/telegram-notify';
+import { normalizePhone, normalizeEmail, isBlockActive } from '@/lib/blocklist';
+import { checkoutConsentSchema } from '@/lib/checkout-consent';
+
+export const Route = createFileRoute('/api/checkout')({
+  server: { handlers: { POST: async ({ request }) => {
+    const origin = request.headers.get('origin');
+    if (!origin || origin !== new URL(request.url).origin || request.headers.get('sec-fetch-site') === 'cross-site') {
+      return Response.json({ message: 'Invalid checkout origin.' }, { status: 403 });
+    }
+    if (!request.headers.get('content-type')?.includes('application/json')) return new Response(null, { status: 415 });
+    try {
+      const reader = request.body?.getReader();
+      if (!reader) return new Response(null, { status: 400 });
+      let size = 0;
+      const chunks: Uint8Array[] = [];
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        size += chunk.value.byteLength;
+        if (size > 65536) { await reader.cancel(); return new Response(null, { status: 413 }); }
+        chunks.push(chunk.value);
+      }
+      const bytes = new Uint8Array(size); let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+      const input = JSON.parse(new TextDecoder().decode(bytes));
+      const consent = checkoutConsentSchema.safeParse(input);
+      if (!consent.success) return Response.json({ message: consent.error.issues[0]?.message }, { status: 400 });
+      const parsed = checkoutSchema.safeParse(input);
+      if (!parsed.success) return Response.json({ message: parsed.error.issues[0]?.message ?? 'Please check your details.' }, { status: 400 });
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      let coupon = null;
+      if (parsed.data.coupon_code) coupon = (await supabaseAdmin.from('coupons').select('*').ilike('code', parsed.data.coupon_code.replace(/[%_]/g, '')).maybeSingle()).data;
+      let order;
+      try { order = calculateOrder(parsed.data, await loadCatalog(), coupon as any); }
+      catch (e) { return Response.json({ message: e instanceof Error ? e.message : 'A selected product is unavailable.' }, { status: e instanceof CouponError ? 400 : 409 }); }
+      let account;
+      try { account = await customerRequest(request); }
+      catch { return Response.json({ message: 'Please sign in again before ordering.' }, { status: 401 }); }
+      const phones = [order.billing.phone, (order.shipping_address as any)?.phone].filter(Boolean).map((p) => normalizePhone(String(p))).filter((p) => p.length >= 6);
+      const emails = [order.billing.email, (order.shipping_address as any)?.email, account?.user.email].filter(Boolean).map((e) => normalizeEmail(String(e)));
+      const blocks = await supabaseAdmin.from('blocked_contacts').select('kind,value,public_reason,active,expires_at').eq('active', true).or(`and(kind.eq.phone,value.in.(${phones.map((p) => `"${p}"`).join(',') || '""'})),and(kind.eq.email,value.in.(${emails.map((e) => `"${e.replace(/"/g, '')}"`).join(',') || '""'}))`);
+      if (blocks.error) throw blocks.error;
+      const hit = (blocks.data ?? []).find((b) => isBlockActive(b));
+      // Generic reply: never reveal block status or reasons to unauthenticated callers.
+      if (hit) return Response.json({ message: 'We could not place this order online. Please contact us to complete your purchase.' }, { status: 422 });
+      const existing = await supabaseAdmin.from('checkout_orders').select('id').eq('submission_id', parsed.data.submission_id).maybeSingle();
+      if (existing.error) throw existing.error;
+      if (existing.data) return Response.json({ message: 'This order has already been received. Please do not submit it again.' }, { status: 409 });
+      const result = await supabaseAdmin.from('checkout_orders').insert({ ...order, user_id: account?.user.id ?? null, order_number: `CM-${crypto.randomUUID().slice(0, 12).toUpperCase()}` }).select().single();
+      if (result.error) throw result.error;
+      if (coupon && order.discount) await supabaseAdmin.from('coupons').update({ used_count: (coupon as any).used_count + 1 }).eq('id', (coupon as any).id);
+      await supabaseAdmin.from('order_status_history').insert({ order_id: result.data.id, status: result.data.status, note: 'Order placed by customer' });
+      await sendTelegramOrderNotification({ ...order, order_number: result.data.order_number, created_at: result.data.created_at, status: result.data.status });
+      if (account) {
+        const address = order.billing;
+        const saved = await account.client.from('customer_addresses').select('id').eq('user_id', account.user.id).eq('street', address.address).eq('city', address.city).limit(1);
+        if (!saved.error && !saved.data?.length) await account.client.from('customer_addresses').insert({ user_id: account.user.id, full_name: `${address.first_name} ${address.last_name}`, phone: address.phone, country: address.country, city: address.city, state: address.state, street: address.address, apartment: address.apartment, company: address.company });
+      }
+      return Response.json({ ...result.data, address: order.shipping_address.address, city: order.shipping_address.city }, { headers: { 'Cache-Control': 'no-store' } });
+    } catch (error) {
+      console.error('Checkout submission failed', error);
+      return Response.json({ message: 'Unable to place your order. Please try again.' }, { status: 500 });
+    }
+  } } },
+});

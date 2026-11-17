@@ -1,0 +1,7 @@
+CAPTAIN MARINE — ADMIN-ONLY DEPLOYMENT
+The preview is isolated and edits stay in memory. It does not write to the live website.
+The PHP package adds /admin/ only and reuses the existing config.php.
+Import only the additive migration.sql; never re-import the old destructive database.sql.
+Orders are recorded manually. Automatic checkout capture needs a separately approved integration.
+Existing catalog/settings writes bind to MySQL. Hardcoded pages and button text remain draft-only.
+New product/category slugs may need saved-page routing work on the original PHP deployment; no public renderer is changed by this package.

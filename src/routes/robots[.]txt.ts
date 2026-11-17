@@ -1,0 +1,4 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {loadCatalog,setting} from '@/lib/catalog-store';
+import {seoBase} from '@/lib/seo';
+export const Route=createFileRoute('/robots.txt')({server:{handlers:{GET:async()=>{const c=await loadCatalog();const seo=setting<any>(c,'seo');const base=seoBase(seo,setting(c,'contact'));const restrictions='Allow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /cart\nDisallow: /checkout\nDisallow: /my-account\nDisallow: /auth\nDisallow: /wishlist\nDisallow: /compare';const defaults=['Googlebot','Bingbot','Twitterbot','facebookexternalhit','*'].map(agent=>'User-agent: '+agent+'\n'+restrictions).join('\n\n');const rules=seo?.robots??defaults;return new Response(rules+(!/Disallow:\s*\/\s*(\n|$)/.test(rules)&&base?'\nSitemap: '+base+'/sitemap.xml':''),{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-cache'}});}}}});

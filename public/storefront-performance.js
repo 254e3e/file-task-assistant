@@ -1,0 +1,121 @@
+(function () {
+  'use strict';
+  var images = window.CaptainMarineImages || {};
+  var bar, count = 0, delay, reset;
+  var navigation = false, historyNavigation = false, initialProduct = window.CaptainMarineProductSeo;
+  var cache = new Map();
+  function syncProductSeo() {
+    if (!initialProduct || location.pathname !== '/product/' + initialProduct.slug) return;
+    var title = initialProduct.seo_title || initialProduct.name + ' | Captain Marine UAE';
+    if (document.title !== title) document.title = title;
+    var description = initialProduct.meta_description || initialProduct.short_description || '';
+    ['description', 'og:description', 'twitter:description'].forEach(function (name) {
+      var attribute = name.indexOf('og:') === 0 ? 'property' : 'name';
+      var element = document.head.querySelector('meta[' + attribute + '="' + name + '"]');
+      if (element && description && element.content !== description) element.content = description;
+    });
+    var og = document.head.querySelector('meta[property="og:title"]'); if (og && og.content !== title) og.content = title;
+    if (initialProduct.seo_description) {
+      var intro = document.querySelector('.detail-intro');
+      if (intro && intro.textContent !== initialProduct.seo_description) intro.textContent = initialProduct.seo_description;
+    }
+  }
+  function pending() {
+    count++;
+    if (count !== 1) return;
+    delay = setTimeout(function () {
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'cm-load-progress';
+        bar.setAttribute('role', 'status');
+        bar.setAttribute('aria-label', document.documentElement.lang === 'ar-AE' ? 'جار التحميل' : 'Loading');
+        document.body.appendChild(bar);
+      }
+      bar.classList.add('is-loading');
+      if (navigation && document.querySelector('main h1') && !document.querySelector('.detail-loading, .product-skeleton')) {
+        navigation = false; count = 0; settled();
+      }
+    }, 180);
+    clearTimeout(reset); reset = setTimeout(function () { count = 1; navigation = false; settled(); }, 12000);
+  }
+  function settled() {
+    count = Math.max(0, count - 1);
+    if (count) return;
+    clearTimeout(delay);
+    clearTimeout(reset);
+    if (bar && !navigation) bar.classList.remove('is-loading');
+  }
+  var original = window.fetch;
+  window.fetch = function (input, init) {
+    var url;
+    try { url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, location.href); } catch (_) { return original.apply(this, arguments); }
+    if (url.origin !== location.origin || !/^\/(local-sb\/rest|api\/)/.test(url.pathname)) return original.apply(this, arguments);
+    var read = !init || !init.method || init.method === 'GET';
+    var key = url.href + '|' + ((init && init.headers && JSON.stringify(init.headers)) || '');
+    if (read && /^\/local-sb\/rest/.test(url.pathname)) {
+      var cached = cache.get(key);
+      if (cached && Date.now() - cached.at < 3000) return cached.promise.then(function (r) { return r.clone(); });
+      pending();
+      var promise = original.apply(this, arguments).finally(settled);
+      cache.set(key, { at: Date.now(), promise: promise });
+      return promise.then(function (r) { return r.clone(); });
+    }
+    pending(); return original.apply(this, arguments).finally(settled);
+  };
+  function enhance(image) {
+    var path = image.getAttribute('src') || '', entry = images[path];
+    if (entry && image.dataset.cmSource !== path) {
+      image.dataset.cmSource = path;
+      image.srcset = (entry.thumb ? entry.thumb.url + ' ' + entry.thumb.width + 'w, ' : '') + entry.display.url + ' ' + entry.display.width + 'w';
+      image.sizes = image.closest('.brand, .footer-brand') ? '180px' : image.closest('.gallery-thumbnails') ? '80px' : image.closest('.gallery-main') ? '(max-width: 768px) 100vw, 50vw' : image.closest('.home-cat') ? '160px' : image.closest('.product-card, .category-card, .category-directory-item, .cmb-tile, .top-cat-card') ? '(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 300px' : '100vw';
+      if (!image.hasAttribute('width') && entry.display) { image.width = entry.display.width; image.height = entry.display.height; }
+    }
+    image.decoding = 'async';
+    if (image.closest('.gallery-main, .hero, .shop-banner') || image.getAttribute('fetchpriority') === 'high') { image.loading = 'eager'; }
+    else if (!image.hasAttribute('loading') && !image.closest('header, .ref-header')) image.loading = 'lazy';
+    if (initialProduct && location.pathname === '/product/' + initialProduct.slug && image.closest('.gallery-main') && initialProduct.image_alt) image.alt = initialProduct.image_alt;
+    if (image.dataset.cmWatched) return;
+    image.dataset.cmWatched = 'true';
+    function done() { image.classList.remove('cm-image-pending'); }
+    if (!image.complete) image.classList.add('cm-image-pending');
+    image.addEventListener('load', done);
+    image.addEventListener('error', done);
+  }
+  function scan(root) {
+    if (root.nodeType !== 1) return;
+    if (root.tagName === 'IMG') enhance(root);
+    root.querySelectorAll('img').forEach(enhance);
+  }
+  function start() {
+    scan(document.body);
+    syncProductSeo();
+    new MutationObserver(syncProductSeo).observe(document.head, { childList: true, subtree: true });
+    function contentReady() {
+      if (!navigation) return;
+      var loading = location.pathname.indexOf('/product/') === 0 ? document.querySelector('.detail-loading') : document.querySelector('.product-skeleton, .cm-page-loading');
+      if (loading) return;
+      navigation = false;
+      if (!historyNavigation && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
+      historyNavigation = false;
+      count = 0; settled();
+    }
+    new MutationObserver(function (mutations) {
+      mutations.forEach(function (m) { if (m.type === 'attributes') enhance(m.target); else m.addedNodes.forEach(scan); });
+      contentReady();
+      syncProductSeo();
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+  }
+  document.addEventListener('click', function (event) {
+    var a = event.target.closest && event.target.closest('a[href]');
+    if (!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0 || a.target === '_blank' || a.hasAttribute('download')) return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
+    navigation = true; historyNavigation = false; pending();
+  }, true);
+  var push = history.pushState;
+  history.pushState = function () { var result = push.apply(this, arguments); if (!historyNavigation && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' }); settled(); setTimeout(function () { if (document.querySelector('main h1') && !document.querySelector('.detail-loading, .product-skeleton')) { navigation = false; count = 0; settled(); } }, 250); return result; };
+  window.addEventListener('popstate', function () { historyNavigation = true; navigation = true; pending(); setTimeout(function () { settled(); }, 500); });
+  window.addEventListener('pagehide', function () { count = 1; settled(); });
+  window.addEventListener('pageshow', function () { count = 1; settled(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

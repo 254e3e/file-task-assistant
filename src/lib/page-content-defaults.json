@@ -1,0 +1,1350 @@
+{
+  "contact": {
+    "path": "/contact",
+    "title": "Contact",
+    "root": "main",
+    "fields": [
+      {
+        "id": "f0",
+        "selector": "section:nth-of-type(1) > img:nth-of-type(1)",
+        "attribute": "src",
+        "type": "image",
+        "label": "Yachts in Dubai marina — src",
+        "value": "/assets/contact-marina-kp4L3qxe.jpg"
+      },
+      {
+        "id": "f1",
+        "selector": "section:nth-of-type(1) > img:nth-of-type(1)",
+        "attribute": "alt",
+        "type": "text",
+        "label": "Yachts in Dubai marina — alt",
+        "value": "Yachts in Dubai marina"
+      },
+      {
+        "id": "f2",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "CONTACT",
+        "value": "CONTACT "
+      },
+      {
+        "id": "f3",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1) > em:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "US",
+        "value": "US"
+      },
+      {
+        "id": "f4",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "We’re here to support your marine journey.",
+        "value": "We’re here to support your marine journey."
+      },
+      {
+        "id": "f5",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Have a product enquiry or need a quotation? Our sales team is ready to assist you.",
+        "value": "Have a product enquiry or need a quotation? Our sales team is ready to assist you."
+      },
+      {
+        "id": "f6",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1) > strong:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Expert Support",
+        "value": "Expert Support"
+      },
+      {
+        "id": "f7",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1) > small:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "From real people",
+        "value": "From real people"
+      },
+      {
+        "id": "f8",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1) > strong:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Quality Products",
+        "value": "Quality Products"
+      },
+      {
+        "id": "f9",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1) > small:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Trusted brands",
+        "value": "Trusted brands"
+      },
+      {
+        "id": "f10",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > span:nth-of-type(1) > strong:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Quick Response",
+        "value": "Quick Response"
+      },
+      {
+        "id": "f11",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > span:nth-of-type(1) > small:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Sales assistance",
+        "value": "Sales assistance"
+      },
+      {
+        "id": "f12",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > span:nth-of-type(1) > strong:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Dedicated Sales Team",
+        "value": "Dedicated Sales Team"
+      },
+      {
+        "id": "f13",
+        "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > span:nth-of-type(1) > small:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Here for you",
+        "value": "Here for you"
+      },
+      {
+        "id": "f14",
+        "selector": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "OUR LOCATION",
+        "value": "OUR LOCATION"
+      },
+      {
+        "id": "f15",
+        "selector": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Dubai, United Arab Emirates",
+        "value": "Dubai, United Arab Emirates"
+      },
+      {
+        "id": "f16",
+        "selector": "div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "CALL US",
+        "value": "CALL US"
+      },
+      {
+        "id": "f17",
+        "selector": "div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "EMAIL US",
+        "value": "EMAIL US"
+      },
+      {
+        "id": "f18",
+        "selector": "div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "VISIT US",
+        "value": "VISIT US"
+      },
+      {
+        "id": "f19",
+        "selector": "div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Dubai, United Arab Emirates",
+        "value": "Dubai, United Arab Emirates"
+      },
+      {
+        "id": "f20",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "OUR SALES TEAM",
+        "value": "OUR SALES TEAM"
+      },
+      {
+        "id": "f21",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "MEET OUR",
+        "value": "MEET OUR "
+      },
+      {
+        "id": "f22",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(1) > h2:nth-of-type(1) > em:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "MARINE EXPERTS",
+        "value": "MARINE EXPERTS"
+      },
+      {
+        "id": "f23",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Our sales team is ready to assist with your marine equipment enquiries.",
+        "value": "Our sales team is ready to assist with your marine equipment enquiries."
+      },
+      {
+        "id": "f24",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "SEND US A MESSAGE",
+        "value": "SEND US A MESSAGE"
+      },
+      {
+        "id": "f25",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "GET IN",
+        "value": "GET IN "
+      },
+      {
+        "id": "f26",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > h2:nth-of-type(1) > em:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "TOUCH",
+        "value": "TOUCH"
+      },
+      {
+        "id": "f27",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > input:nth-of-type(1)",
+        "attribute": "placeholder",
+        "type": "text",
+        "label": "Your Name* — placeholder",
+        "value": "Your Name*"
+      },
+      {
+        "id": "f28",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > input:nth-of-type(1)",
+        "attribute": "aria-label",
+        "type": "text",
+        "label": "Your Name* — aria-label",
+        "value": "Your name"
+      },
+      {
+        "id": "f29",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > input:nth-of-type(2)",
+        "attribute": "placeholder",
+        "type": "text",
+        "label": "Your Email* — placeholder",
+        "value": "Your Email*"
+      },
+      {
+        "id": "f30",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > input:nth-of-type(2)",
+        "attribute": "aria-label",
+        "type": "text",
+        "label": "Your Email* — aria-label",
+        "value": "Your email"
+      },
+      {
+        "id": "f31",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > input:nth-of-type(3)",
+        "attribute": "placeholder",
+        "type": "text",
+        "label": "Phone Number* — placeholder",
+        "value": "Phone Number*"
+      },
+      {
+        "id": "f32",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > input:nth-of-type(3)",
+        "attribute": "aria-label",
+        "type": "text",
+        "label": "Phone Number* — aria-label",
+        "value": "Phone number"
+      },
+      {
+        "id": "f33",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > select:nth-of-type(1)",
+        "attribute": "aria-label",
+        "type": "text",
+        "label": "Select Subject* Product enquiry Request a quote Technical su — aria-label",
+        "value": "Subject"
+      },
+      {
+        "id": "f34",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > select:nth-of-type(1) > option:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Select Subject*",
+        "value": "Select Subject*"
+      },
+      {
+        "id": "f35",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > select:nth-of-type(1) > option:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Product enquiry",
+        "value": "Product enquiry"
+      },
+      {
+        "id": "f36",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > select:nth-of-type(1) > option:nth-of-type(3)",
+        "node": 0,
+        "type": "text",
+        "label": "Request a quote",
+        "value": "Request a quote"
+      },
+      {
+        "id": "f37",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > select:nth-of-type(1) > option:nth-of-type(4)",
+        "node": 0,
+        "type": "text",
+        "label": "Technical support",
+        "value": "Technical support"
+      },
+      {
+        "id": "f38",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > select:nth-of-type(1) > option:nth-of-type(5)",
+        "node": 0,
+        "type": "text",
+        "label": "Other",
+        "value": "Other"
+      },
+      {
+        "id": "f39",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > textarea:nth-of-type(1)",
+        "attribute": "placeholder",
+        "type": "text",
+        "label": "Your Message* — placeholder",
+        "value": "Your Message*"
+      },
+      {
+        "id": "f40",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > textarea:nth-of-type(1)",
+        "attribute": "aria-label",
+        "type": "text",
+        "label": "Your Message* — aria-label",
+        "value": "Your message"
+      },
+      {
+        "id": "f41",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > form:nth-of-type(1) > button:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Send Message",
+        "value": "Send Message"
+      },
+      {
+        "id": "f42",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(2) > img:nth-of-type(1)",
+        "attribute": "src",
+        "type": "image",
+        "label": "Marina office location — src",
+        "value": "/assets/contact-marina-kp4L3qxe.jpg"
+      },
+      {
+        "id": "f43",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(2) > img:nth-of-type(1)",
+        "attribute": "alt",
+        "type": "text",
+        "label": "Marina office location — alt",
+        "value": "Marina office location"
+      },
+      {
+        "id": "f44",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "OUR OFFICE LOCATION",
+        "value": "OUR OFFICE LOCATION"
+      },
+      {
+        "id": "f45",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Dubai, United Arab Emirates",
+        "value": "Dubai, United Arab Emirates"
+      }
+    ]
+  },
+  "about": {
+    "path": "/about-us",
+    "title": "About Us",
+    "root": "main",
+    "fields": [
+      {
+        "id": "f0",
+        "selector": "section:nth-of-type(1) > img:nth-of-type(1)",
+        "attribute": "src",
+        "type": "image",
+        "label": "Captain Marine Hardware Trading FZE — your complete marine equipment and spare parts partner — src",
+        "value": "/media/captain-marine-about-hero.webp"
+      },
+      {
+        "id": "f1",
+        "selector": "section:nth-of-type(1) > img:nth-of-type(1)",
+        "attribute": "alt",
+        "type": "text",
+        "label": "Captain Marine Hardware Trading FZE — your complete marine equipment and spare parts partner — alt",
+        "value": "Captain Marine Hardware Trading FZE — your complete marine equipment and spare parts partner"
+      },
+      {
+        "id": "f2",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "ABOUT US",
+        "value": "ABOUT US"
+      },
+      {
+        "id": "f3",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(1) > h1:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "About Captain Marine UAE",
+        "value": "About Captain Marine UAE"
+      },
+      {
+        "id": "f4",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Your Complete Marine Equipment & Spare Parts Partner",
+        "value": "Your Complete Marine Equipment & Spare Parts Partner"
+      },
+      {
+        "id": "f5",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(1) > p:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Captain Marine Hardware Trading FZE is dedicated to serving the marine industry with a com",
+        "value": "Captain Marine Hardware Trading FZE is dedicated to serving the marine industry with a comprehensive range of marine equipment, boat accessories, marine engines, spare parts, safety products, and essential vessel supplies. Based in the United Arab Emirates, we aim to make marine product sourcing simpler and more convenient for boat owners, marine businesses, workshops, commercial operators, and industry professionals."
+      },
+      {
+        "id": "f6",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(1) > p:nth-of-type(3)",
+        "node": 0,
+        "type": "text",
+        "label": "We understand that quality, reliability, and performance are essential in the marine envir",
+        "value": "We understand that quality, reliability, and performance are essential in the marine environment. Our focus is on helping customers find suitable products for their vessels, maintenance operations, repairs, upgrades, and day-to-day marine requirements."
+      },
+      {
+        "id": "f7",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(2) > strong:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Captain Marine",
+        "value": "Captain Marine"
+      },
+      {
+        "id": "f8",
+        "selector": "section:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Hardware Trading FZE · UAE",
+        "value": "Hardware Trading FZE · UAE"
+      },
+      {
+        "id": "f9",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Complete Marine Products Under One Roof",
+        "value": "Complete Marine Products Under One Roof"
+      },
+      {
+        "id": "f10",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "At Captain Marine UAE, our product range covers a wide variety of marine applications. Fro",
+        "value": "At Captain Marine UAE, our product range covers a wide variety of marine applications. From essential boating accessories to specialized engine components, we aim to provide practical sourcing solutions for recreational, commercial, and professional marine use."
+      },
+      {
+        "id": "f11",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > p:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Our product categories include outboard and inboard engines, marine engine parts, boat and",
+        "value": "Our product categories include outboard and inboard engines, marine engine parts, boat and yacht accessories, electrical systems, navigation electronics, marine lighting, pumps, plumbing components, steering and control systems, anchoring and mooring equipment, marine hardware, safety equipment, fishing accessories, and boat maintenance products."
+      },
+      {
+        "id": "f12",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > p:nth-of-type(3)",
+        "node": 0,
+        "type": "text",
+        "label": "Whether you are looking for replacement components, vessel equipment, routine maintenance ",
+        "value": "Whether you are looking for replacement components, vessel equipment, routine maintenance supplies, or products for a new marine project, our goal is to help you source the right equipment for your requirements."
+      },
+      {
+        "id": "f13",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(1)",
+        "attribute": "href",
+        "type": "link",
+        "label": "Marine Engines Browse — href",
+        "value": "/categories"
+      },
+      {
+        "id": "f14",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Marine Engines",
+        "value": "Marine Engines"
+      },
+      {
+        "id": "f15",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(1) > span:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Browse",
+        "value": "Browse "
+      },
+      {
+        "id": "f16",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(2)",
+        "attribute": "href",
+        "type": "link",
+        "label": "Marine Spare Parts Browse — href",
+        "value": "/categories"
+      },
+      {
+        "id": "f17",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(2) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Marine Spare Parts",
+        "value": "Marine Spare Parts"
+      },
+      {
+        "id": "f18",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(2) > span:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Browse",
+        "value": "Browse "
+      },
+      {
+        "id": "f19",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(3)",
+        "attribute": "href",
+        "type": "link",
+        "label": "Safety Equipment Browse — href",
+        "value": "/categories"
+      },
+      {
+        "id": "f20",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(3) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Safety Equipment",
+        "value": "Safety Equipment"
+      },
+      {
+        "id": "f21",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(3) > span:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Browse",
+        "value": "Browse "
+      },
+      {
+        "id": "f22",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(4)",
+        "attribute": "href",
+        "type": "link",
+        "label": "Navigation & Electronics Browse — href",
+        "value": "/category/electronics-navigation"
+      },
+      {
+        "id": "f23",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(4) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Navigation & Electronics",
+        "value": "Navigation & Electronics"
+      },
+      {
+        "id": "f24",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(4) > span:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Browse",
+        "value": "Browse "
+      },
+      {
+        "id": "f25",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(5)",
+        "attribute": "href",
+        "type": "link",
+        "label": "Boat & Yacht Accessories Browse — href",
+        "value": "/categories"
+      },
+      {
+        "id": "f26",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(5) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Boat & Yacht Accessories",
+        "value": "Boat & Yacht Accessories"
+      },
+      {
+        "id": "f27",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(5) > span:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Browse",
+        "value": "Browse "
+      },
+      {
+        "id": "f28",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(6)",
+        "attribute": "href",
+        "type": "link",
+        "label": "Marine Tools & Hardware Browse — href",
+        "value": "/categories"
+      },
+      {
+        "id": "f29",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(6) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Marine Tools & Hardware",
+        "value": "Marine Tools & Hardware"
+      },
+      {
+        "id": "f30",
+        "selector": "section:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > a:nth-of-type(6) > span:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Browse",
+        "value": "Browse "
+      },
+      {
+        "id": "f31",
+        "selector": "section:nth-of-type(4) > div:nth-of-type(1) > img:nth-of-type(1)",
+        "attribute": "src",
+        "type": "image",
+        "label": "Marine equipment including engines, electronics and safety gear on a jetty — src",
+        "value": "/media/captain-marine-vessels.webp"
+      },
+      {
+        "id": "f32",
+        "selector": "section:nth-of-type(4) > div:nth-of-type(1) > img:nth-of-type(1)",
+        "attribute": "alt",
+        "type": "text",
+        "label": "Marine equipment including engines, electronics and safety gear on a jetty — alt",
+        "value": "Marine equipment including engines, electronics and safety gear on a jetty"
+      },
+      {
+        "id": "f33",
+        "selector": "section:nth-of-type(4) > div:nth-of-type(2) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Solutions for Every Type of Vessel",
+        "value": "Solutions for Every Type of Vessel"
+      },
+      {
+        "id": "f34",
+        "selector": "section:nth-of-type(4) > div:nth-of-type(2) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Different vessels demand different equipment, components, and levels of performance. Capta",
+        "value": "Different vessels demand different equipment, components, and levels of performance. Captain Marine UAE aims to support a diverse range of marine applications, including fishing boats, recreational vessels, speedboats, luxury yachts, inflatable boats, jet skis, and commercial marine operations."
+      },
+      {
+        "id": "f35",
+        "selector": "section:nth-of-type(4) > div:nth-of-type(2) > p:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Our product sourcing approach covers everyday boating essentials as well as specialized re",
+        "value": "Our product sourcing approach covers everyday boating essentials as well as specialized requirements such as marine engine components, inboard engine parts, yacht accessories, vessel maintenance equipment, and other essential spare parts."
+      },
+      {
+        "id": "f36",
+        "selector": "section:nth-of-type(4) > div:nth-of-type(2) > p:nth-of-type(3)",
+        "node": 0,
+        "type": "text",
+        "label": "We strive to help customers identify suitable products for maintenance, repair, replacemen",
+        "value": "We strive to help customers identify suitable products for maintenance, repair, replacement, refurbishment, and performance upgrades."
+      },
+      {
+        "id": "f37",
+        "selector": "section:nth-of-type(5) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Supporting Marine Businesses and Wholesale Buyers",
+        "value": "Supporting Marine Businesses and Wholesale Buyers"
+      },
+      {
+        "id": "f38",
+        "selector": "section:nth-of-type(5) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Captain Marine UAE serves a broad customer base across the marine supply chain, including ",
+        "value": "Captain Marine UAE serves a broad customer base across the marine supply chain, including marine retailers, boat accessory shops, repair workshops, boat builders, fleet operators, service professionals, and wholesale buyers."
+      },
+      {
+        "id": "f39",
+        "selector": "section:nth-of-type(5) > div:nth-of-type(1) > p:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "We recognize that business customers need dependable sourcing, competitive value, responsi",
+        "value": "We recognize that business customers need dependable sourcing, competitive value, responsive communication, and efficient order handling. Our approach is focused on building long-term business relationships by understanding customer requirements and helping them access appropriate marine products and supplies."
+      },
+      {
+        "id": "f40",
+        "selector": "section:nth-of-type(5) > div:nth-of-type(1) > p:nth-of-type(3)",
+        "node": 0,
+        "type": "text",
+        "label": "From individual component requirements to larger commercial orders, we aim to provide a pr",
+        "value": "From individual component requirements to larger commercial orders, we aim to provide a professional and customer-focused purchasing experience tailored to different business needs."
+      },
+      {
+        "id": "f41",
+        "selector": "section:nth-of-type(6) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Quality, Reliability, and Performance",
+        "value": "Quality, Reliability, and Performance"
+      },
+      {
+        "id": "f42",
+        "selector": "section:nth-of-type(6) > div:nth-of-type(2) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Marine equipment must perform reliably in challenging operating conditions. Product qualit",
+        "value": "Marine equipment must perform reliably in challenging operating conditions. Product quality and suitability are therefore important considerations when sourcing engines, spare parts, safety equipment, and vessel accessories."
+      },
+      {
+        "id": "f43",
+        "selector": "section:nth-of-type(6) > div:nth-of-type(2) > p:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "At Captain Marine UAE, we place importance on offering suitable products from reputable ma",
+        "value": "At Captain Marine UAE, we place importance on offering suitable products from reputable manufacturers and suppliers, helping customers make informed purchasing decisions for their marine applications."
+      },
+      {
+        "id": "f44",
+        "selector": "section:nth-of-type(6) > div:nth-of-type(2) > p:nth-of-type(3)",
+        "node": 0,
+        "type": "text",
+        "label": "Our commitment is to provide a dependable service experience built around product informat",
+        "value": "Our commitment is to provide a dependable service experience built around product information, customer support, practical solutions, and value."
+      },
+      {
+        "id": "f45",
+        "selector": "section:nth-of-type(7) > div:nth-of-type(2) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Marine Supply, Built Around Your Needs",
+        "value": "Marine Supply, Built Around Your Needs"
+      },
+      {
+        "id": "f46",
+        "selector": "section:nth-of-type(7) > div:nth-of-type(2) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Located in the UAE, Captain Marine UAE is positioned to serve customers seeking marine pro",
+        "value": "Located in the UAE, Captain Marine UAE is positioned to serve customers seeking marine products for local and international requirements. Depending on product availability, destination, and order specifications, we aim to facilitate marine supply and delivery solutions for customers across the UAE, the GCC region, and other international markets."
+      },
+      {
+        "id": "f47",
+        "selector": "section:nth-of-type(7) > div:nth-of-type(2) > p:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "For local purchases, commercial requirements, and international orders, our objective is t",
+        "value": "For local purchases, commercial requirements, and international orders, our objective is to make product sourcing and order coordination as straightforward as possible."
+      },
+      {
+        "id": "f48",
+        "selector": "section:nth-of-type(7) > div:nth-of-type(2) > p:nth-of-type(3)",
+        "node": 0,
+        "type": "text",
+        "label": "We understand the importance of clear communication, practical logistics planning, and rel",
+        "value": "We understand the importance of clear communication, practical logistics planning, and reliable order processing when supplying marine equipment and spare parts to customers in different locations."
+      },
+      {
+        "id": "f49",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Why Choose Captain Marine UAE?",
+        "value": "Why Choose Captain Marine UAE?"
+      },
+      {
+        "id": "f50",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "We believe a strong marine supply partner should offer more than a product catalogue. Cust",
+        "value": "We believe a strong marine supply partner should offer more than a product catalogue. Customers need a responsive team, relevant product options, transparent communication, and solutions that match their operational requirements."
+      },
+      {
+        "id": "f51",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(2) > article:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Comprehensive Product Selection",
+        "value": "Comprehensive Product Selection"
+      },
+      {
+        "id": "f52",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(2) > article:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Marine equipment, engines, spare parts, safety products, and boating accessories for varie",
+        "value": "Marine equipment, engines, spare parts, safety products, and boating accessories for varied applications."
+      },
+      {
+        "id": "f53",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(2) > article:nth-of-type(2) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Customer-Focused Support",
+        "value": "Customer-Focused Support"
+      },
+      {
+        "id": "f54",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(2) > article:nth-of-type(2) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Assistance in identifying products suited to specific vessel and business requirements.",
+        "value": "Assistance in identifying products suited to specific vessel and business requirements."
+      },
+      {
+        "id": "f55",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(2) > article:nth-of-type(3) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Competitive Value",
+        "value": "Competitive Value"
+      },
+      {
+        "id": "f56",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(2) > article:nth-of-type(3) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Practical purchasing solutions for individual customers, marine businesses, and wholesale ",
+        "value": "Practical purchasing solutions for individual customers, marine businesses, and wholesale buyers."
+      },
+      {
+        "id": "f57",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(2) > article:nth-of-type(4) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Business Supply Capabilities",
+        "value": "Business Supply Capabilities"
+      },
+      {
+        "id": "f58",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(2) > article:nth-of-type(4) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Support for retailers, workshops, service providers, and commercial marine operators.",
+        "value": "Support for retailers, workshops, service providers, and commercial marine operators."
+      },
+      {
+        "id": "f59",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(2) > article:nth-of-type(5) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Flexible Product Sourcing",
+        "value": "Flexible Product Sourcing"
+      },
+      {
+        "id": "f60",
+        "selector": "section:nth-of-type(8) > div:nth-of-type(1) > div:nth-of-type(2) > article:nth-of-type(5) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Assistance with marine product requirements across different categories.",
+        "value": "Assistance with marine product requirements across different categories."
+      },
+      {
+        "id": "f61",
+        "selector": "section:nth-of-type(9) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Your Marine Needs, Our Commitment.",
+        "value": "Your Marine Needs, Our Commitment."
+      },
+      {
+        "id": "f62",
+        "selector": "section:nth-of-type(9) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Whether you are maintaining a personal boat, managing a commercial vessel, operating a mar",
+        "value": "Whether you are maintaining a personal boat, managing a commercial vessel, operating a marine workshop, or purchasing for your business, Captain Marine UAE aims to make finding the right marine products easier."
+      },
+      {
+        "id": "f63",
+        "selector": "section:nth-of-type(9) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Explore Our Products",
+        "value": "Explore Our Products "
+      },
+      {
+        "id": "f64",
+        "selector": "section:nth-of-type(9) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+        "attribute": "href",
+        "type": "link",
+        "label": "Explore Our Products — href",
+        "value": "/shop"
+      },
+      {
+        "id": "f65",
+        "selector": "section:nth-of-type(9) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Contact Our Team",
+        "value": "Contact Our Team "
+      },
+      {
+        "id": "f66",
+        "selector": "section:nth-of-type(9) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(2)",
+        "attribute": "href",
+        "type": "link",
+        "label": "Contact Our Team — href",
+        "value": "/contact"
+      },
+      {
+        "id": "f67",
+        "selector": "section:nth-of-type(9) > div:nth-of-type(1) > strong:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Captain Marine UAE — Your Complete Marine Solution.",
+        "value": "Captain Marine UAE — Your Complete Marine Solution."
+      }
+    ]
+  },
+  "privacy": {
+    "path": "/privacy-policy",
+    "title": "Privacy Policy",
+    "root": "main",
+    "fields": [
+      {
+        "id": "f0",
+        "selector": "header:nth-of-type(1) > span:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "CUSTOMER POLICIES",
+        "value": "CUSTOMER POLICIES"
+      },
+      {
+        "id": "f1",
+        "selector": "header:nth-of-type(1) > h1:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Privacy Policy &",
+        "value": "Privacy Policy & "
+      },
+      {
+        "id": "f2",
+        "selector": "header:nth-of-type(1) > h1:nth-of-type(1) > em:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Customer Policies",
+        "value": "Customer Policies"
+      },
+      {
+        "id": "f3",
+        "selector": "header:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Captain Marine Hardware Trading FZE — website reference for our customer policies.",
+        "value": "Captain Marine Hardware Trading FZE — website reference for our customer policies."
+      },
+      {
+        "id": "f4",
+        "selector": "div:nth-of-type(1) > article:nth-of-type(1) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "1. Privacy Policy",
+        "value": "1. Privacy Policy"
+      },
+      {
+        "id": "f5",
+        "selector": "div:nth-of-type(1) > article:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "We respect your privacy. Customer information is collected and used for order processing, ",
+        "value": "We respect your privacy. Customer information is collected and used for order processing, payment, delivery, customer support, and related business purposes. We do not sell personal information and share it only when needed to provide services or meet legal obligations. We take reasonable steps to protect personal data."
+      },
+      {
+        "id": "f6",
+        "selector": "div:nth-of-type(1) > article:nth-of-type(2) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "2. Return & Exchange Policy",
+        "value": "2. Return & Exchange Policy"
+      },
+      {
+        "id": "f7",
+        "selector": "div:nth-of-type(1) > article:nth-of-type(2) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Standard returns are accepted within 7 days of delivery. Products must be unused, undamage",
+        "value": "Standard returns are accepted within 7 days of delivery. Products must be unused, undamaged, and in the same condition as delivered, with original packaging, accessories, and invoice. Installed, modified, or misused products are not eligible for standard returns. Returns are subject to inspection. Statutory rights for defective or incorrectly supplied goods remain unaffected."
+      },
+      {
+        "id": "f8",
+        "selector": "div:nth-of-type(1) > article:nth-of-type(3) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "3. Shipping & Delivery Policy",
+        "value": "3. Shipping & Delivery Policy"
+      },
+      {
+        "id": "f9",
+        "selector": "div:nth-of-type(1) > article:nth-of-type(3) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "We arrange UAE and international deliveries subject to product availability and destinatio",
+        "value": "We arrange UAE and international deliveries subject to product availability and destination. Shipping fees and estimated delivery times depend on the order and shipping method. International orders may incur customs duties, taxes, or import charges. Any significant delays will be communicated where reasonably possible."
+      },
+      {
+        "id": "f10",
+        "selector": "div:nth-of-type(1) > article:nth-of-type(4) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "4. Payment & Refund Policy",
+        "value": "4. Payment & Refund Policy"
+      },
+      {
+        "id": "f11",
+        "selector": "div:nth-of-type(1) > article:nth-of-type(4) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Orders are processed following payment confirmation. For online payments, approved refunds",
+        "value": "Orders are processed following payment confirmation. For online payments, approved refunds will be initiated to the original payment method within 15 working days of refund approval. Refund eligibility is subject to the return conditions, product inspection where applicable, and UAE consumer protection laws. The time for funds to appear may depend on the bank or payment provider."
+      },
+      {
+        "id": "f12",
+        "selector": "div:nth-of-type(1) > article:nth-of-type(5) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "5. Terms & Conditions",
+        "value": "5. Terms & Conditions"
+      },
+      {
+        "id": "f13",
+        "selector": "div:nth-of-type(1) > article:nth-of-type(5) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Prices, availability, and specifications are subject to confirmation. Customers should che",
+        "value": "Prices, availability, and specifications are subject to confirmation. Customers should check product suitability and compatibility before ordering. Manufacturer warranties apply where relevant, without limiting statutory rights. By using our website or placing an order, customers agree to the applicable website policies, subject to UAE law."
+      },
+      {
+        "id": "f14",
+        "selector": "p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "For questions about an order, return, or refund, please contact Captain Marine Hardware th",
+        "value": "For questions about an order, return, or refund, please contact Captain Marine Hardware through our official website contact details."
+      },
+      {
+        "id": "f15",
+        "selector": "p:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "© 2026 Captain Marine Hardware. All Rights Reserved.",
+        "value": "© 2026 Captain Marine Hardware. All Rights Reserved."
+      }
+    ]
+  },
+  "quote": {
+    "path": "/get-a-quote",
+    "title": "Quotation",
+    "root": "#gq-root",
+    "fields": [
+      {
+        "id": "f0",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Request a Quote",
+        "value": "Request a Quote"
+      },
+      {
+        "id": "f1",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Fill out the form below and our team will get back to you with the best solution for your ",
+        "value": "Fill out the form below and our team will get back to you with the best solution for your marine needs."
+      },
+      {
+        "id": "f2",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > label:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Name / Company Name",
+        "value": "Name / Company Name "
+      },
+      {
+        "id": "f3",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > input:nth-of-type(1)",
+        "attribute": "placeholder",
+        "type": "text",
+        "label": "Enter your full name or company name — placeholder",
+        "value": "Enter your full name or company name"
+      },
+      {
+        "id": "f4",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > label:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "WhatsApp / Mobile",
+        "value": "WhatsApp / Mobile "
+      },
+      {
+        "id": "f5",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1)",
+        "attribute": "aria-label",
+        "type": "text",
+        "label": "+971 — aria-label",
+        "value": "Country code"
+      },
+      {
+        "id": "f6",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1) > img:nth-of-type(1)",
+        "attribute": "src",
+        "type": "image",
+        "label": "img — src",
+        "value": "https://flagcdn.com/w40/ae.png"
+      },
+      {
+        "id": "f7",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1) > img:nth-of-type(1)",
+        "attribute": "alt",
+        "type": "text",
+        "label": "img — alt",
+        "value": ""
+      },
+      {
+        "id": "f8",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "+971",
+        "value": "+971"
+      },
+      {
+        "id": "f9",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > input:nth-of-type(3)",
+        "attribute": "placeholder",
+        "type": "text",
+        "label": "WhatsApp or mobile number — placeholder",
+        "value": "WhatsApp or mobile number"
+      },
+      {
+        "id": "f10",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > label:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Email",
+        "value": "Email "
+      },
+      {
+        "id": "f11",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > input:nth-of-type(1)",
+        "attribute": "placeholder",
+        "type": "text",
+        "label": "Enter your email address — placeholder",
+        "value": "Enter your email address"
+      },
+      {
+        "id": "f12",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > label:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Address",
+        "value": "Address "
+      },
+      {
+        "id": "f13",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > input:nth-of-type(1)",
+        "attribute": "placeholder",
+        "type": "text",
+        "label": "Enter your complete address — placeholder",
+        "value": "Enter your complete address"
+      },
+      {
+        "id": "f14",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(5) > label:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "How can we help you?",
+        "value": "How can we help you?"
+      },
+      {
+        "id": "f15",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(5) > textarea:nth-of-type(1)",
+        "attribute": "placeholder",
+        "type": "text",
+        "label": "Please describe your requirements or the problem you are facing in detail... — placeholder",
+        "value": "Please describe your requirements or the problem you are facing in detail..."
+      },
+      {
+        "id": "f16",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(6) > label:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Attachments (Optional)",
+        "value": "Attachments (Optional)"
+      },
+      {
+        "id": "f17",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > div:nth-of-type(3)",
+        "node": 0,
+        "type": "text",
+        "label": "ℹ️ Our team will review your inquiry and get back to you as soon as possible.",
+        "value": "ℹ️ Our team will review your inquiry and get back to you as soon as possible."
+      },
+      {
+        "id": "f18",
+        "selector": "div:nth-of-type(1) > form:nth-of-type(1) > button:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Submit Request",
+        "value": "Submit Request"
+      },
+      {
+        "id": "f19",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Why Choose Captain Marine?",
+        "value": "Why Choose Captain Marine?"
+      },
+      {
+        "id": "f20",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Genuine Marine Products",
+        "value": "Genuine Marine Products"
+      },
+      {
+        "id": "f21",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "100% authentic & high-quality products.",
+        "value": "100% authentic & high-quality products."
+      },
+      {
+        "id": "f22",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Expert Solutions",
+        "value": "Expert Solutions"
+      },
+      {
+        "id": "f23",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Professional support for your marine needs.",
+        "value": "Professional support for your marine needs."
+      },
+      {
+        "id": "f24",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Fast Response",
+        "value": "Fast Response"
+      },
+      {
+        "id": "f25",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "We respond to all inquiries within 24 hours.",
+        "value": "We respond to all inquiries within 24 hours."
+      },
+      {
+        "id": "f26",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > h3:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Global Shipping",
+        "value": "Global Shipping"
+      },
+      {
+        "id": "f27",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Reliable worldwide delivery service.",
+        "value": "Reliable worldwide delivery service."
+      },
+      {
+        "id": "f28",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(5) > h2:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Need Immediate Assistance?",
+        "value": "Need Immediate Assistance?"
+      },
+      {
+        "id": "f29",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(5) > p:nth-of-type(1)",
+        "node": 0,
+        "type": "text",
+        "label": "Chat with us directly on WhatsApp",
+        "value": "Chat with us directly on WhatsApp"
+      },
+      {
+        "id": "f30",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(5) > a:nth-of-type(1)",
+        "node": 1,
+        "type": "text",
+        "label": "Chat on WhatsApp",
+        "value": " Chat on WhatsApp"
+      },
+      {
+        "id": "f31",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(5) > a:nth-of-type(1)",
+        "attribute": "href",
+        "type": "link",
+        "label": "Chat on WhatsApp — href",
+        "value": "https://wa.me/8801828525386?text=Hello%20Captain%20Marine%2C%20I%20would%20like%20a%20quote."
+      },
+      {
+        "id": "f32",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(5) > p:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "Or email us at",
+        "value": "Or email us at"
+      },
+      {
+        "id": "f33",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(5) > a:nth-of-type(2)",
+        "node": 0,
+        "type": "text",
+        "label": "arafathossaindihan@gmail.com",
+        "value": "arafathossaindihan@gmail.com"
+      },
+      {
+        "id": "f34",
+        "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(5) > a:nth-of-type(2)",
+        "attribute": "href",
+        "type": "link",
+        "label": "arafathossaindihan@gmail.com — href",
+        "value": "mailto:arafathossaindihan@gmail.com"
+      }
+    ]
+  }
+}

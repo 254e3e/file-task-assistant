@@ -1,0 +1,179 @@
+// Serves the original Captain Marine site exactly as built (saved page HTML + catalog data).
+import pages from "./pages.json";
+import { websitePages, privacyDisclosure, type PageKey } from "@/lib/page-content";
+import { loadCatalog, setting } from "@/lib/catalog-store";
+import { imageAssets, imageSourceSet, escapeHtml, storefrontSecurityHeaders } from '@/lib/storefront-performance';
+import { applySeo } from '@/lib/seo';
+import { catalogWildcardMatch } from '@/lib/catalog-filter';
+import { resolveBusinessContact } from '@/lib/business-contact';
+import { crawlableCatalog } from '@/lib/crawlable-catalog';
+
+const PAGES = pages as Record<string, string>;
+// Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
+const ADDON_VERSION = "20261117-import";
+
+export async function servePage(pathname: string, search = new URLSearchParams()): Promise<Response> {
+  const db = await loadCatalog();
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+  const isQuote = clean === "/get-a-quote";
+  const isService = clean === "/service-warranty";
+  const isBrands = clean === "/brands";
+  const catSlug = clean.startsWith("/category/") ? clean.slice(10) : "";
+  const isExtraCategory = !!catSlug && !PAGES[clean] && db.categories.some((c: any) => c.slug === catSlug);
+  const prodSlug = clean.startsWith("/product/") ? clean.slice(9) : "";
+  if (prodSlug && !db.products.some(p=>p['slug']===prodSlug)) {
+    const renamed=db.products.find(p=>(p['previous_slugs']??[]).includes(prodSlug));
+    if(renamed) return new Response(null,{status:301,headers:{Location:`/product/${renamed['slug']}`}});
+  }
+  const isExtraProduct = !!prodSlug && !PAGES[clean] && db.products.some((p: any) => p.slug === prodSlug);
+  let html = isExtraProduct ? PAGES["/product/anchor"] : isQuote || isService || isBrands ? PAGES["/about-us"] : isExtraCategory ? PAGES["/category/lighting"] : PAGES[clean];
+  if (html) {
+    const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
+    html = html.replace('</head>', `<script>window.CaptainMarineBusinessContact=${JSON.stringify(resolveBusinessContact(settings['contact'])).replace(/</g, '\\u003c')};</script><script src="/storefront-contact.js?v=${ADDON_VERSION}" defer></script></head>`);
+    if (clean === '/privacy-policy' && !settings['page_privacy']) settings['page_privacy'] = { values: {}, sections: [privacyDisclosure] };
+    const catalog = JSON.stringify({ categories: [...db.categories].sort((a: any, b: any) => a.sort_order - b.sort_order), settings }).replace(/</g, '\\u003c');
+    const pageKey = (Object.keys(websitePages) as PageKey[]).find(k => websitePages[k].path === clean);
+    if (pageKey) {
+      const config = JSON.stringify({ key: pageKey, ...websitePages[pageKey] }).replace(/</g, '\\u003c');
+      html = html.replace('</head>', `<script>window.CaptainMarinePage=${config};</script><script src="/storefront-pages.js?v=${ADDON_VERSION}" defer></script></head>`);
+    }
+    const contact = (settings['contact'] ?? {}) as { address?: string; whatsapp?: string; hours?: string };
+    html = html.replace(/(<p class="fc-row"><span><svg[^]*?<\/svg><\/span>)Dubai, United Arab Emirates/g, (_, prefix) => prefix + escapeHtml(contact.address ?? 'Dubai, United Arab Emirates'))
+      .replace(/(<p class="fc-row"><span>⏱<\/span>)Contact us for visiting hours/g, (_, prefix) => prefix + escapeHtml(contact.hours ?? 'Contact us for visiting hours'))
+      .replace(/(<a class="fc-row" href=")https:\/\/wa.me\/8801828525386("[^>]*><span>☎<\/span>)\+880 1828 525386/g, (_, prefix, suffix) => prefix + `https://wa.me/${(contact.whatsapp ?? '').replace(/\D/g, '')}` + suffix + escapeHtml(contact.whatsapp));
+    if (clean === '/shop') html = html.replace('<section class="shop-banner">', '<section class="shop-banner"><img src="/images/marine-yacht.webp" alt="" width="1920" height="800"/>');
+    html = html.replace('</head>', `<script>window.CaptainMarineRecovery=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';window.CaptainMarineCatalog=${catalog};window.CaptainMarineCloud=${JSON.stringify({ url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] })};</script></head>`);
+    html = html.replace('</head>', `<script type="module" src="/customer-oauth.js?v=${ADDON_VERSION}"></script></head>`);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-checkout.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineInvoiceScript='/invoice-download.js?v=${ADDON_VERSION}';</script></head>`);
+    if (clean === '/checkout') html = html.replace('</head>', `<script src="/storefront-incomplete.js?v=${ADDON_VERSION}" defer></script></head>`);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-management.css?v=${ADDON_VERSION}"/><script src="/storefront-management.js?v=${ADDON_VERSION}"></script></head>`);
+    if (clean === '/checkout') html = html.replace('</head>', `<script src="/storefront-consent.js?v=${ADDON_VERSION}" defer></script></head>`);
+    html = html.replace('<script type="module" async="" src="/assets/index-XCDTPWL2.js">', '<script>if(window.$_TSR?.router){for(const m of window.$_TSR.router.matches||[]){if(m.l?.categories)m.l.categories=window.CaptainMarineCatalog.categories;if(m.l?.settings)m.l.settings=window.CaptainMarineCatalog.settings;}}</script><script type="module" async="" src="/assets/index-XCDTPWL2.js">');
+    const notice = setting<{ enabled?: boolean; text?: string }>(db, 'announcement');
+    if (notice?.enabled && notice.text) html = html.replace(/<body([^>]*)>/, (m) => `${m}<div class="cm-announcement" style="background:#f97316;color:#fff;text-align:center;padding:8px 12px;font:600 14px/1.4 system-ui">${notice.text?.replace(/[<>&]/g, '')}</div>`);
+    html = html.replace(/(<span class="language">)EN /g, '$1<select class="language-select" aria-label="Language"><option value="en" selected="">English</option><option value="ar-AE">العربية (UAE)</option></select>');
+    if (isQuote) html = html.replace(/About Us \| Captain Marine UAE/g, "Get A Quote | Captain Marine UAE")
+      .replace(/Discover Captain Marine UAE[^"]*/g, "Request a quote for genuine marine equipment and spare parts from Captain Marine UAE.");
+    if (isService) html = html.replace(/About Us \| Captain Marine UAE/g, "Service / Warranty Request | Captain Marine UAE")
+      .replace(/Discover Captain Marine UAE[^"]*/g, "Request service or submit a warranty claim for marine equipment from Captain Marine UAE.");
+    if (isBrands) html = html.replace(/About Us \| Captain Marine UAE/g, "Our Brands | Captain Marine UAE")
+      .replace(/Discover Captain Marine UAE[^"]*/g, "Browse every marine brand Captain Marine UAE supplies and shop products by brand.");
+    const extras = (isQuote ? '<link rel="stylesheet" href="/quote.css"/><script src="/quote.js" defer></script>' : '') + (isService ? '<link rel="stylesheet" href="/service.css"/><script src="/service.js" defer></script>' : '') + (clean === '/checkout' ? '<script src="/storefront-coupon.js" defer></script>' : '');
+    html = html.replace("</head>", ('<link rel="stylesheet" href="/storefront-brands.css"/><script src="/storefront-brands.js" defer></script><link rel="stylesheet" href="/storefront-language.css"/><link rel="stylesheet" href="/storefront-search.css"/><link rel="stylesheet" href="/storefront-layout.css"/><script src="/storefront-topbar.js" defer></script><script src="/storefront-language.js" defer></script><script src="/storefront-search.js" defer></script>'+extras+'</head>').replace(/\.(css|js)"/g, `.$1?v=${ADDON_VERSION}"`));
+    html = html.replace(/<img\b[^>]*>/g, tag => {
+      const source = tag.match(/\bsrc="([^"]+)"/)?.[1];
+      const srcset = source && imageSourceSet(source);
+      if (!srcset || tag.includes('srcset=')) return tag;
+      const size = source.includes('logo') ? '180px' : source.startsWith('/media/') && !source.includes('captain-marine') ? '(max-width: 640px) 48vw, 300px' : '100vw';
+      return tag.replace(/\/?\>$/, ` srcset="${srcset}" sizes="${size}" decoding="async"/>`).replace(/ decoding="async"(.*) decoding="async"/, ' decoding="async"$1');
+    });
+    const uploaded = settings['image_variants'] || {};
+    const dynamicImages = Object.fromEntries(Object.entries(uploaded).map(([url,variants])=>{const list=(variants as any[]).sort((a,b)=>a.width-b.width);return [url,{display:list.at(-1),thumb:list[0]}];}));
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-performance.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineImages=${JSON.stringify({...imageAssets,...dynamicImages}).replace(/</g, '\\u003c')};window.CaptainMarineProductSeo=${JSON.stringify(db.products.find(p=>p['slug']===prodSlug)??null).replace(/</g,'\\u003c')};</script><script src="/storefront-performance.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-invoice-loader.js?v=${ADDON_VERSION}" defer></script></head>`);
+    // Do not preload below-fold product tiles or the small header logo ahead of the main image.
+    html = html.replace(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g,'');
+    const primary = prodSlug ? db.products.find(p=>p['slug']===prodSlug)?.['image_url'] : clean==='/'||clean==='/shop'?'/images/marine-yacht.webp':undefined;
+    if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}" fetchpriority="high"/></head>`);
+    html = html.replace('</body>',crawlableCatalog(db,clean,search)+'</body>');
+  }
+  if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-D13HCeFi.js', `/assets/product._slug-D13HCeFi.js?v=${ADDON_VERSION}`);
+  if (html) html=applySeo(html,clean,setting(db,'seo'),db.products.find(p=>`/product/${p['slug']}`===clean),db,search);
+  return new Response(html ?? PAGES["/"], {
+    status: html ? 200 : 404,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...storefrontSecurityHeaders },
+  });
+}
+
+const json = (status: number, body: unknown) =>
+  new Response(body == null ? "" : JSON.stringify(body), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "access-control-allow-origin": "*",
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET,POST,PATCH,PUT,DELETE,OPTIONS,HEAD",
+    },
+  });
+
+function matchFilter(row: Record<string, unknown>, key: string, expr: string): boolean {
+  const i = expr.indexOf(".");
+  const op = expr.slice(0, i);
+  const val = expr.slice(i + 1);
+  const cell = row[key];
+  const s = cell == null ? "null" : String(cell);
+  switch (op) {
+    case "eq": return s === val;
+    case "neq": return s !== val;
+    case "is": return val === "null" ? cell == null : s === val;
+    case "in": return val.replace(/^\(|\)$/g, "").split(",").map((v) => v.replace(/^"|"$/g, "")).includes(s);
+    case "ilike": {
+      if (key === 'name' && Array.isArray(row['search_keywords']) && row['search_keywords'].some(keyword=>catalogWildcardMatch(String(keyword), val))) return true;
+      return catalogWildcardMatch(s, val);
+    }
+    case "gt": return Number(cell) > Number(val);
+    case "gte": return Number(cell) >= Number(val);
+    case "lt": return Number(cell) < Number(val);
+    case "lte": return Number(cell) <= Number(val);
+    default: return true;
+  }
+}
+
+export function queryRows(rows: Record<string, unknown>[], search: URLSearchParams) {
+  let out = rows.filter((row) => {
+    for (const [k, v] of search.entries()) {
+      if (["select", "order", "limit", "offset", "on_conflict"].includes(k)) continue;
+      if (!matchFilter(row, k, v)) return false;
+    }
+    return true;
+  });
+  const order = search.get("order");
+  if (order) {
+    const [col = "", dir = ""] = (order.split(",")[0] ?? "").split(".");
+    out = [...out].sort((a, b) => {
+      const av = a[col] as never, bv = b[col] as never;
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1;
+      if (bv == null) return -1;
+      if (av < bv) return dir === "desc" ? 1 : -1;
+      if (av > bv) return dir === "desc" ? -1 : 1;
+      return 0;
+    });
+  }
+  const offset = Number(search.get("offset") || 0);
+  const limit = search.get("limit");
+  if (offset) out = out.slice(offset);
+  if (limit) out = out.slice(0, Number(limit));
+  return out;
+}
+
+export async function serveData(request: Request): Promise<Response> {
+  if (request.method === "OPTIONS") return json(204, null);
+  const url = new URL(request.url);
+  if (url.search.length > 4096 || [...url.searchParams].length > 20 || [...url.searchParams.values()].some(value => value.length > 512)) return json(400, { message: 'Catalog filter is too long.' });
+  const pathname = url.pathname.replace(/^\/local-sb/, "") || "/";
+  if (pathname.startsWith("/auth/v1/")) {
+    if (pathname === "/auth/v1/user") return json(401, { message: "not authenticated" });
+    return json(400, { message: "Sign-in is not available in this preview" });
+  }
+  if (pathname.startsWith("/rest/v1/rpc/")) return json(200, false);
+  const m = pathname.match(/^\/rest\/v1\/([a-z_]+)$/);
+  if (!m) return json(404, { message: "not found" });
+  if (!['products', 'categories', 'brands', 'site_settings', 'product_reviews'].includes(m[1] ?? '')) return json(404, { message: 'not found' });
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return json(403, { message: "Read-only preview" });
+  }
+  const DB = (await loadCatalog()) as unknown as Record<string, Record<string, unknown>[]>;
+  const rows = DB[m[1] ?? ""] ?? [];
+  let result = queryRows(rows, url.searchParams);
+  const selection = url.searchParams.get('select');
+  if (selection && selection !== '*' && /^[a-z_,]+$/.test(selection)) {
+    const fields = selection.split(',');
+    result = result.map(row => Object.fromEntries(fields.filter(field => Object.prototype.hasOwnProperty.call(row, field)).map(field => [field, row[field]])));
+  }
+  const accept = request.headers.get("accept") || "";
+  if (accept.includes("vnd.pgrst.object")) {
+    return result[0] ? json(200, result[0]) : json(406, { message: "no rows" });
+  }
+  return json(200, request.method === "HEAD" ? null : result);
+}

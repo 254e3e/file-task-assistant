@@ -1,0 +1,96 @@
+{
+  "source": "code-archive",
+  "capabilities": [
+    {
+      "capability": "code and routes",
+      "source": "uploaded TanStack archive and saved storefront",
+      "outcome": "migrate preserving original layout",
+      "status": "preview_ready",
+      "next_action": "Homepage and admin sign-in render; verify remaining routes and resolve imported hydration warning"
+    },
+    {
+      "capability": "schema",
+      "source": "10 SQL migrations, 22 application tables",
+      "outcome": "migrate",
+      "status": "applied",
+      "next_action": "Schema and transactional functions restored; verify end-to-end writes"
+    },
+    {
+      "capability": "records",
+      "source": "bundled public catalog; no order/customer export",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Bundled catalog renders; Cloud catalog import and historical orders/customer export remain pending"
+    },
+    {
+      "capability": "auth identities",
+      "source": "no auth identity export",
+      "outcome": "migrate with verified-email first login and password setup",
+      "status": "pending",
+      "next_action": "Request user export with original IDs and email addresses"
+    },
+    {
+      "capability": "authorization",
+      "source": "protected staff roles and per-section access",
+      "outcome": "preserve",
+      "status": "in_progress",
+      "next_action": "Verify staff permissions and private-record isolation"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "public images and optimized asset pointers",
+      "outcome": "preserve",
+      "status": "preview_ready",
+      "next_action": "210 assets registered, homepage and admin images verified; verify all below-fold images and font alias"
+    },
+    {
+      "capability": "external providers",
+      "source": "Telegram order notifications; sample email preview only",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Telegram credentials required for live delivery; no live email sending detected in source checkout"
+    },
+    {
+      "capability": "public endpoints",
+      "source": "checkout/customer management/incomplete checkout and read-only catalog",
+      "outcome": "preserve",
+      "status": "in_progress",
+      "next_action": "Verify callers and end-to-end submissions"
+    },
+    {
+      "capability": "callbacks and webhooks",
+      "source": "source OAuth helper and email library; inspection ongoing",
+      "outcome": "preserve compatible callbacks",
+      "status": "pending",
+      "next_action": "Inspect call sites"
+    },
+    {
+      "capability": "schedules",
+      "source": "no schedule declaration detected",
+      "outcome": "inspect",
+      "status": "not_detected",
+      "next_action": "No active scheduled call site detected"
+    },
+    {
+      "capability": "secrets",
+      "source": "source environment excluded",
+      "outcome": "secure configuration only",
+      "status": "pending",
+      "next_action": "Determine required user-owned provider keys"
+    },
+    {
+      "capability": "cutover",
+      "source": "unpublished target",
+      "outcome": "pending publish",
+      "status": "pending",
+      "next_action": "Verify preview before publish and provider URL changes"
+    },
+    {
+      "capability": "verification",
+      "source": "public storefront and protected admin",
+      "outcome": "end-to-end checks",
+      "status": "pending",
+      "next_action": "19 checkout/access/routing tests passed; signed-in admin, CRUD and mobile checks remain pending"
+    }
+  ]
+}

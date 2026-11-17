@@ -1,0 +1,9 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { toast } from 'sonner';
+import { getMyAdminLogin, saveMyAdminLogin } from '@/lib/admin/login.functions';
+import { Field, Panel } from './kit';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+export function LoginSettings(){const get=useServerFn(getMyAdminLogin),save=useServerFn(saveMyAdminLogin);const q=useQuery({queryKey:['admin','own-login'],queryFn:()=>get()});const [username,setUsername]=useState<string|null>(null),[current,setCurrent]=useState(''),[next,setNext]=useState(''),[busy,setBusy]=useState(false);return <Panel title="My administrator login"><form className="grid gap-4 sm:grid-cols-2" onSubmit={async e=>{e.preventDefault();setBusy(true);try{await save({data:{username:username??q.data?.username??'',current_password:current,new_password:next}});setCurrent('');setNext('');await q.refetch();toast.success('Login updated');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}}><Field label="Username"><Input aria-label="Admin username" required value={username??q.data?.username??''} placeholder="Dihan" onChange={e=>setUsername(e.target.value)} /></Field><Field label="Current password"><Input aria-label="Current admin password" required type="password" autoComplete="current-password" value={current} onChange={e=>setCurrent(e.target.value)}/></Field><Field label="New password (optional)"><Input aria-label="New admin password" type="password" autoComplete="new-password" minLength={8} value={next} onChange={e=>setNext(e.target.value)}/></Field><div className="self-end"><Button disabled={busy||q.isLoading}>Save login</Button></div>{q.error&&<p role="alert" className="text-sm text-destructive">Unable to load login settings.</p>}</form></Panel>;}

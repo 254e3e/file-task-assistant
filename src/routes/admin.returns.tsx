@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {ManagementList} from '@/components/admin/management-list';
+export const Route=createFileRoute('/admin/returns')({head:()=>({meta:[{title:'Returns & Refunds | Captain Marine Admin'},{name:'description',content:'Manage Captain Marine returns & refunds.'},{property:'og:title',content:'Returns & Refunds | Captain Marine Admin'},{property:'og:description',content:'Captain Marine returns & refunds management.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:()=> <ManagementList section="returns"/>});

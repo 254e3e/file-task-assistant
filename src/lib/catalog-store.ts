@@ -1,0 +1,68 @@
+// Live catalog = bundled db.json overlaid with admin edits stored in catalog_items.
+// A DB row with the same id replaces the bundled row; data._deleted hides it.
+import bundled from '@/legacy/db.json';
+import { reviewTotals } from './product-options';
+
+export type Row = Record<string, any>;
+export type Catalog = { products: Row[]; categories: Row[]; brands: Row[]; site_settings: Row[]; product_reviews: Row[] };
+export const CATALOG_KINDS = ['products', 'categories', 'brands', 'site_settings'] as const;
+export type CatalogKind = (typeof CATALOG_KINDS)[number];
+
+const keyOf = (kind: string, row: Row) => String(kind === 'site_settings' ? row['key'] : row['id']);
+
+export function mergeCatalog(overrides: { kind: string; id: string; data: Row }[]): Catalog {
+  const base = bundled as unknown as Catalog;
+  const out: Catalog = { ...base, products: [], categories: [], brands: [], site_settings: [] };
+  for (const kind of CATALOG_KINDS) {
+    const map = new Map<string, Row>(base[kind].map((r) => [keyOf(kind, r), r]));
+    for (const o of overrides) if (o.kind === kind) map.set(o.id, o.data);
+    out[kind] = [...map.values()].filter((r) => !r['_deleted']);
+  }
+  return out;
+}
+
+let cache: { at: number; value: Catalog } | null = null;
+let pending: Promise<Catalog> | null = null;
+let generation = 0;
+export function invalidateCatalog() { cache = null; pending = null; generation++; }
+
+export async function loadCatalog(): Promise<Catalog> {
+  if (cache && Date.now() - cache.at < 3000) return cache.value;
+  if (pending) return pending;
+  const current = generation;
+  const operation = readCatalog(current);
+  pending = operation;
+  try { return await operation; }
+  finally { if (pending === operation) pending = null; }
+}
+
+async function readCatalog(current: number): Promise<Catalog> {
+  try {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const rows: { kind: string; id: string; data: Row }[] = [];
+    // Explicit ranges avoid the API's default row cap as the catalog grows.
+    for (let offset = 0; ; offset += 1000) {
+      const res = await supabaseAdmin.from('catalog_items').select('kind,id,data').order('kind').order('id').range(offset, offset + 999);
+      if (res.error) throw res.error;
+      rows.push(...(res.data ?? []) as typeof rows);
+      if ((res.data?.length ?? 0) < 1000) break;
+    }
+    const value = mergeCatalog(rows);
+    const [levels,reviews]=await Promise.all([supabaseAdmin.from('inventory_levels').select('product_id,quantity,low_threshold'),supabaseAdmin.from('product_reviews').select('id,product_id,customer_name,rating,review_text,created_at').eq('status','approved')]);
+    if(levels.error||reviews.error) throw new Error('Catalog management records unavailable');
+    const stock=new Map((levels.data??[]).map(r=>[r.product_id,r]));
+    value.product_reviews=(reviews.data??[]).map(r=>({...r,approved:true,status:'approved',content:r.review_text,comment:r.review_text,user_name:r.customer_name}));
+    const reviewsByProduct = new Map<string, Row[]>();
+    for (const review of value.product_reviews) { const id = String(review['product_id']); const list = reviewsByProduct.get(id) ?? []; list.push(review); reviewsByProduct.set(id, list); }
+    value.products=value.products.map(p=>{const level=stock.get(p['id']);const rs=reviewsByProduct.get(String(p['id'])) ?? [];const count=Number(p['manual_review_count']??p['reviews']??0),rating=Number(p['manual_rating']??p['rating']??0);return {...p,manual_review_count:count,manual_rating:rating,...(level?{stock:level.quantity===0?'out':level.quantity<=level.low_threshold?'low':'in',stock_quantity:level.quantity}:{}),...reviewTotals(count,rating,rs.map(r=>({rating:Number(r['rating'])})))};});
+    if (generation === current) cache = { at: Date.now(), value };
+    return value;
+  } catch (e) {
+    console.error('Catalog overrides unavailable, using bundled catalog', e);
+    return bundled as unknown as Catalog;
+  }
+}
+
+export function setting<T = Row>(c: Catalog, key: string): T | undefined {
+  return c.site_settings.find((s) => s['key'] === key)?.['value'] as T | undefined;
+}

@@ -1,0 +1,210 @@
+import { createServerFn } from '@tanstack/react-start';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { z } from 'zod';
+import { validatePageEdits, safePageUrl, websitePages, type PageKey } from '@/lib/page-content';
+import { invalidateCatalog, loadCatalog } from '@/lib/catalog-store';
+import { isImageContent } from '@/lib/image-validation';
+import { authorize } from './access';
+import { contactSettingsSchema } from '@/lib/business-contact';
+import { validateProductOptions, productCategories } from '@/lib/product-options';
+import { validateProductSeo } from '@/lib/product-seo';
+
+type Ctx = { supabase: any; userId: string; claims: any };
+async function staff(context: Ctx, section: string) {
+  await authorize(context, section);
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  return { db: supabaseAdmin as any, email: String(context.claims?.email ?? '') };
+}
+async function ownerAdmin(context: Ctx) { return staff(context,'accounts'); }
+async function log(db: any, ctx: Ctx, email: string, action: string, target: string, details: Record<string, unknown> = {}) {
+  await db.from('admin_activity').insert({ actor: ctx.userId, actor_email: email, action, target, details });
+}
+
+const kind = z.enum(['products', 'categories', 'brands', 'site_settings']);
+const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function normalise(k: string, raw: Record<string, any>) {
+  const d = { ...raw };
+  if (k === 'site_settings') { if (!d['key']) throw new Error('Setting key missing.'); if (String(d['key']).startsWith('page_')) { const page = String(d['key']).slice(5) as PageKey; if (!websitePages[page]) throw new Error('Unknown page.'); const edits = validatePageEdits(d['value']); for (const f of websitePages[page].fields) { const value = edits.values[f.id]; if (value !== undefined && (f.type === 'image' || f.type === 'link') && !safePageUrl(value, f.type === 'image')) throw new Error('Use a secure website link.'); } } return { id: String(d['key']), data: { key: d['key'], value: d['value'], updated_at: new Date().toISOString() } }; }
+  if (!String(d['name'] ?? '').trim()) throw new Error('Name is required.');
+  d['name'] = String(d['name']).trim().slice(0, 200);
+  if (k !== 'brands') d['slug'] = slugify(String(d['slug'] || d['name']));
+  if (!d['id']) d['id'] = `${k === 'products' ? 'p' : k === 'categories' ? 'cat' : 'brand'}-${slugify(d['name']).slice(0, 40)}-${crypto.randomUUID().slice(0, 6)}`;
+  if (k === 'products') {
+    Object.assign(d, validateProductSeo(d));
+    d['price'] = Number(d['price']); if (!(d['price'] >= 0)) throw new Error('Price must be a number.');
+    d['old_price'] = d['old_price'] === '' || d['old_price'] == null ? null : Number(d['old_price']);
+    if (!['in', 'low', 'out'].includes(d['stock'])) d['stock'] = 'in';
+    if (!d['category_id']) throw new Error('Choose a category.');
+    for (const f of ['gallery_urls', 'video_urls', 'setup_category_ids', 'setup_product_ids']) if (!Array.isArray(d[f])) d[f] = [];
+    d['created_at'] ??= new Date().toISOString();
+    d['rating'] ??= 0; d['reviews'] ??= 0;
+  }
+  if (k === 'categories') { d['parent_id'] ||= null; d['sort_order'] = Number(d['sort_order'] ?? 0); d['show_on_home'] = !!d['show_on_home']; if (d['top_enabled'] !== undefined) d['top_enabled'] = z.boolean().parse(d['top_enabled']); if (d['top_order'] !== undefined) d['top_order'] = z.coerce.number().int().min(-1000000).max(1000000).parse(d['top_order']); }
+  if (k === 'brands') { d['sort_order'] = Number(d['sort_order'] ?? 0); d['created_at'] ??= new Date().toISOString(); }
+  return { id: String(d['id']), data: d };
+}
+
+export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ kind, data: z.record(z.string(), z.any()) }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? (String(data.data['key']).startsWith('page_') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : 'settings') : data.kind);
+  const cat = await loadCatalog();
+  if(data.kind==='site_settings' && data.data['key']==='contact') data.data['value']=contactSettingsSchema.parse(data.data['value']);
+  if(data.kind==='site_settings' && data.data['key']==='shipping') { const existing=cat.site_settings.find(r=>r['key']==='shipping')?.['value']??{};data.data['value']={...data.data['value'],vat_rate:existing.vat_rate??5,tax_enabled:existing.tax_enabled!==false,tax_inclusive:existing.tax_inclusive===true}; }
+  if(data.kind==='site_settings' && data.data['key']==='seo') throw new Error('Use SEO Management to validate SEO settings.');
+  const row = normalise(data.kind, data.data);
+  if(data.kind==='products') Object.assign(row.data,validateProductOptions(row.data,cat.categories as {id:string}[],cat.products as {id:string}[]));
+  if (data.kind === 'products') {
+    const previous = cat.products.find(p => p['id'] === row.id);
+    const aliases = [...new Set([...(previous?.['previous_slugs'] ?? []), ...(previous?.['slug'] && previous['slug'] !== row.data['slug'] ? [previous['slug']] : [])])].filter(s => s !== row.data['slug']);
+    row.data['previous_slugs'] = aliases;
+  }
+  if (data.kind === 'products' || data.kind === 'categories') {
+    const clash = (cat[data.kind] as any[]).find((r) => r.slug === row.data['slug'] && r.id !== row.id);
+    if (clash) throw new Error(`Another item already uses the link name "${row.data['slug']}".`);
+  }
+  if (data.kind === 'categories' && row.data['parent_id'] === row.id) throw new Error('A category cannot be its own parent.');
+  if (data.kind === 'categories' && row.data['parent_id'] && !cat.categories.some(c => c['id'] === row.data['parent_id'])) throw new Error('Choose an existing parent category.');
+  const res = await db.from('catalog_items').upsert({ kind: data.kind, id: row.id, data: row.data, updated_at: new Date().toISOString() });
+  if (res.error) throw new Error(res.error.message);
+  invalidateCatalog();
+  await log(db, context as Ctx, email, `catalog.${data.kind}.save`, String(row.data['name'] ?? row.id));
+  return { id: row.id };
+});
+
+export const deleteCatalogItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ kind: kind.exclude(['site_settings']), id: z.string().min(1).max(200) }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, data.kind);
+  const cat = await loadCatalog();
+  if (data.kind === 'categories') {
+    if (cat.categories.some((c) => c['parent_id'] === data.id)) throw new Error('Move or delete its subcategories first.');
+    if (cat.products.some((p) => productCategories(p).includes(data.id))) throw new Error('Move or delete the products in this category first.');
+  }
+  const row = (cat[data.kind] as any[]).find((r) => r.id === data.id);
+  if (!row) throw new Error('Not found.');
+  const res = await db.from('catalog_items').upsert({ kind: data.kind, id: data.id, data: { ...row, _deleted: true }, updated_at: new Date().toISOString() });
+  if (res.error) throw new Error(res.error.message);
+  invalidateCatalog();
+  await log(db, context as Ctx, email, `catalog.${data.kind}.delete`, String(row.name ?? data.id));
+  return { ok: true };
+});
+
+export const importProducts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ rows: z.array(z.record(z.string(), z.any())).min(1).max(2000) }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, 'products');
+  const cat = await loadCatalog();
+  const bySku = new Map(cat.products.filter((p) => p['sku']).map((p) => [String(p['sku']), p]));
+  const rows = data.rows.map((r) => { const ex = r['sku'] ? bySku.get(String(r['sku'])) : undefined; const row=normalise('products', { ...(ex ?? {}), ...r, id: ex?.['id'] ?? r['id'] }); Object.assign(row.data,validateProductOptions(row.data,cat.categories as {id:string}[],cat.products as {id:string}[]));return row; });
+  const res = await db.from('catalog_items').upsert(rows.map((r) => ({ kind: 'products', id: r.id, data: r.data, updated_at: new Date().toISOString() })));
+  if (res.error) throw new Error(res.error.message);
+  invalidateCatalog();
+  await log(db, context as Ctx, email, 'catalog.products.import', `${rows.length} products`);
+  return { count: rows.length };
+});
+
+export const uploadCatalogImage = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ name: z.string().max(200), type: z.enum(['image/jpeg', 'image/png', 'image/webp', 'image/gif']), base64: z.string().max(7_000_000), variants: z.array(z.object({name:z.string().max(200),type:z.literal('image/webp'),base64:z.string().max(7_000_000),width:z.number().int().min(1).max(1600),height:z.number().int().min(1).max(1600)})).max(3).optional() }).parse(i)).handler(async ({ data, context }) => {
+  const { db } = await staff(context as Ctx, 'media');
+  const ext = data.type.split('/')[1];
+  const prefix = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}`;
+  const path = `${prefix}.${ext}`;
+  const bytes = Uint8Array.from(atob(data.base64), (c) => c.charCodeAt(0));
+  if (!isImageContent(bytes, data.type)) throw new Error('The file is not a valid image in the selected format.');
+  const res = await db.storage.from('catalog-images').upload(path, bytes, { contentType: data.type });
+  if (res.error) throw new Error(res.error.message);
+  const variants: {url:string;width:number;height:number}[] = [];
+  for (const v of data.variants ?? []) {
+    const content = Uint8Array.from(atob(v.base64), c => c.charCodeAt(0));
+    if (!isImageContent(content,'image/webp')) throw new Error('Invalid optimized image.');
+    const variantPath = `${prefix}-${v.width}w.webp`;
+    const result = await db.storage.from('catalog-images').upload(variantPath,content,{contentType:'image/webp'});
+    if(result.error) throw new Error('Could not save optimized image.');
+    variants.push({url:`/uploads/${variantPath}`,width:v.width,height:v.height});
+  }
+  if (variants.length) {
+    const catalog = await loadCatalog();
+    const previous = catalog.site_settings.find(s=>s['key']==='image_variants')?.['value'] ?? {};
+    const value = {...previous,[`/uploads/${path}`]:variants};
+    const stored = await db.from('catalog_items').upsert({kind:'site_settings',id:'image_variants',data:{key:'image_variants',value},updated_at:new Date().toISOString()});
+    if(stored.error) throw new Error('Could not save image sizes.');
+    invalidateCatalog();
+  }
+  return { url: `/uploads/${path}` };
+});
+
+// ---------- Coupons ----------
+const couponSchema = z.object({ id: z.string().uuid().optional(), code: z.string().trim().min(2).max(40).regex(/^[A-Za-z0-9_-]+$/), kind: z.enum(['percent', 'fixed']), value: z.number().positive(), min_order: z.number().min(0).default(0), starts_at: z.string().nullable().default(null), expires_at: z.string().nullable().default(null), max_uses: z.number().int().positive().nullable().default(null), active: z.boolean().default(true) }).refine((c) => c.kind !== 'percent' || c.value <= 100, 'Percent discount cannot be more than 100.');
+export const listCoupons = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { db } = await staff(context as Ctx, 'coupons');
+  const res = await db.from('coupons').select('*').order('created_at', { ascending: false });
+  return { rows: res.data ?? [] };
+});
+export const saveCoupon = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => couponSchema.parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, 'coupons');
+  const row = { ...data, code: data.code.toUpperCase() };
+  const res = data.id ? await db.from('coupons').update(row).eq('id', data.id) : await db.from('coupons').insert(row);
+  if (res.error) throw new Error(res.error.code === '23505' ? 'This coupon code already exists.' : res.error.message);
+  await log(db, context as Ctx, email, 'coupon.save', row.code);
+  return { ok: true };
+});
+export const deleteCoupon = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, 'coupons');
+  await db.from('coupons').delete().eq('id', data.id);
+  await log(db, context as Ctx, email, 'coupon.delete', data.id);
+  return { ok: true };
+});
+
+// ---------- Reports ----------
+export const getReport = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ from: z.string(), to: z.string(), group: z.enum(['day', 'month']) }).parse(i)).handler(async ({ data, context }) => {
+  const { db } = await staff(context as Ctx, 'reports');
+  const cat = await loadCatalog();
+  const res = await db.from('checkout_orders').select('order_number,status,total,discount,shipping_fee,vat_amount,created_at,items,coupon_code').gte('created_at', data.from).lte('created_at', data.to).order('created_at').limit(20000);
+  const orders = (res.data ?? []).filter((o: any) => !['cancelled', 'refunded', 'returned'].includes(o.status));
+  const periods = new Map<string, any>(); const prods = new Map<string, any>(); const cats = new Map<string, any>(); const coupons = new Map<string, any>();
+  const catById = new Map(cat.categories.map((c) => [c['id'], c])); const prodById = new Map(cat.products.map((p) => [p['id'], p]));
+  for (const o of orders) {
+    const k = data.group === 'day' ? o.created_at.slice(0, 10) : o.created_at.slice(0, 7);
+    const e = periods.get(k) ?? { period: k, orders: 0, sales: 0, discount: 0, shipping: 0, vat: 0 };
+    e.orders++; e.sales += Number(o.total); e.discount += Number(o.discount || 0); e.shipping += Number(o.shipping_fee || 0); e.vat += Number(o.vat_amount || 0); periods.set(k, e);
+    if (o.coupon_code) { const c = coupons.get(o.coupon_code) ?? { code: o.coupon_code, uses: 0, discount: 0 }; c.uses++; c.discount += Number(o.discount || 0); coupons.set(o.coupon_code, c); }
+    for (const it of (o.items ?? []) as any[]) {
+      const rev = Number(it.price) * Number(it.qty);
+      const p = prods.get(it.id) ?? { name: it.name, qty: 0, revenue: 0 }; p.qty += Number(it.qty); p.revenue += rev; prods.set(it.id, p);
+      let c: any = catById.get(prodById.get(it.id)?.['category_id']); while (c?.parent_id) c = catById.get(c.parent_id);
+      const key = c?.name ?? 'Other'; const ce = cats.get(key) ?? { name: key, qty: 0, revenue: 0 }; ce.qty += Number(it.qty); ce.revenue += rev; cats.set(key, ce);
+    }
+  }
+  const desc = (m: Map<string, any>) => [...m.values()].sort((a, b) => b.revenue - a.revenue);
+  return {
+    totals: { orders: orders.length, sales: orders.reduce((a: number, o: any) => a + Number(o.total), 0), discount: orders.reduce((a: number, o: any) => a + Number(o.discount || 0), 0) },
+    periods: [...periods.values()], products: desc(prods).slice(0, 50), categories: desc(cats), coupons: [...coupons.values()],
+    lowStock: cat.products.filter((p) => p['stock'] !== 'in').map((p) => ({ name: p['name'], sku: p['sku'], stock: p['stock'] })),
+  };
+});
+
+// ---------- Admin accounts ----------
+const ROLES = ['admin', 'store_manager', 'order_manager', 'product_manager', 'content_manager'] as const;
+export const listAdmins = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { db } = await ownerAdmin(context as Ctx);
+  const roles = await db.from('user_roles').select('user_id,role,created_at');
+  const users = await db.auth.admin.listUsers({ perPage: 1000 });
+  const emails = new Map((users.data?.users ?? []).map((u: any) => [u.id, u.email]));
+  return { me: context.userId, rows: (roles.data ?? []).map((r: any) => ({ ...r, email: emails.get(r.user_id) ?? '(unknown)' })) };
+});
+export const addAdmin = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ email: z.string().trim().email(), role: z.enum(ROLES) }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await ownerAdmin(context as Ctx);
+  const users = await db.auth.admin.listUsers({ perPage: 1000 });
+  const user = (users.data?.users ?? []).find((u: any) => u.email?.toLowerCase() === data.email.toLowerCase());
+  if (!user) throw new Error('No account uses this email yet. Ask them to register on the website first, then add them here.');
+  const res = await db.from('user_roles').upsert({ user_id: user.id, role: data.role }, { onConflict: 'user_id,role' });
+  if (res.error) throw new Error(res.error.message);
+  const access = await db.from('admin_access').upsert({ user_id:user.id, role:data.role === 'admin' ? 'admin' : 'manager', active:true, permissions:data.role === 'order_manager' ? ['dashboard','orders','incomplete'] : data.role === 'product_manager' ? ['dashboard','products','categories','brands','inventory','media'] : data.role === 'content_manager' ? ['dashboard','pages','media','seo'] : ['dashboard','orders','incomplete','products','categories','brands','customers','blocked','coupons','shipping','settings','pages','reports','inventory','reviews','returns','messages','newsletter','media','tax','seo','notifications'] });
+  if(access.error) throw new Error(access.error.message);
+  await log(db, context as Ctx, email, 'admin.add', data.email, { role: data.role });
+  return { ok: true };
+});
+export const removeAdmin = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ user_id: z.string().uuid(), role: z.enum(ROLES) }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await ownerAdmin(context as Ctx);
+  if (data.user_id === context.userId && data.role === 'admin') throw new Error('You cannot remove your own administrator access.');
+  const disabled=await db.from('admin_access').update({active:false}).eq('user_id',data.user_id);
+  if(disabled.error) throw new Error(disabled.error.message);
+  await db.from('user_roles').delete().eq('user_id', data.user_id).eq('role', data.role);
+  await log(db, context as Ctx, email, 'admin.remove', data.user_id, { role: data.role });
+  return { ok: true };
+});

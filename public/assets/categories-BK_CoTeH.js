@@ -1,0 +1,1 @@
+import{n as e}from"./ShoppingPages-m0tIcGCv.js";var t=e;export{t as component};

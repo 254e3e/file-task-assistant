@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {ManagementList} from '@/components/admin/management-list';
+export const Route=createFileRoute('/admin/newsletter')({head:()=>({meta:[{title:'Newsletter Subscribers | Captain Marine Admin'},{name:'description',content:'Manage Captain Marine newsletter subscribers.'},{property:'og:title',content:'Newsletter Subscribers | Captain Marine Admin'},{property:'og:description',content:'Captain Marine newsletter subscribers management.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:()=> <ManagementList section="newsletter"/>});
