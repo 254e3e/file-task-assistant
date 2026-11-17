@@ -1,6 +1,6 @@
 - [x] Import Captain Marine website and original storefront layout; homepage and admin sign-in render.
 - [x] Restore protected admin routes and Cloud schema/functions.
-- [ ] Provision requested Dihan administrator login and verify sign-in (waiting for account email or explicit username-only confirmation).
+- [x] Provision requested Dihan username-only administrator login and verify sign-in and persistent dashboard access.
 - [ ] Finish imported hydration warning and remaining image/font checks.
 - [ ] Import sanitized catalog into Cloud and verify signed-in admin CRUD and mobile layouts.
 - [ ] Import existing customer/order/user records (waiting for exports).
