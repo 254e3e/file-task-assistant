@@ -1,0 +1,262 @@
+[
+  {
+    "conname": "admin_access_pkey",
+    "d": "PRIMARY KEY (user_id)",
+    "t": "admin_access"
+  },
+  {
+    "conname": "admin_access_role_check",
+    "d": "CHECK ((role = ANY (ARRAY['super_admin'::text, 'admin'::text, 'manager'::text, 'staff'::text])))",
+    "t": "admin_access"
+  },
+  {
+    "conname": "admin_activity_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "admin_activity"
+  },
+  {
+    "conname": "admin_login_names_username_key",
+    "d": "UNIQUE (username)",
+    "t": "admin_login_names"
+  },
+  {
+    "conname": "admin_login_names_pkey",
+    "d": "PRIMARY KEY (user_id)",
+    "t": "admin_login_names"
+  },
+  {
+    "conname": "admin_notifications_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "admin_notifications"
+  },
+  {
+    "conname": "blocked_contacts_kind_check",
+    "d": "CHECK ((kind = ANY (ARRAY['phone'::text, 'email'::text])))",
+    "t": "blocked_contacts"
+  },
+  {
+    "conname": "blocked_contacts_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "blocked_contacts"
+  },
+  {
+    "conname": "blocked_contacts_kind_value_key",
+    "d": "UNIQUE (kind, value)",
+    "t": "blocked_contacts"
+  },
+  {
+    "conname": "catalog_items_pkey",
+    "d": "PRIMARY KEY (kind, id)",
+    "t": "catalog_items"
+  },
+  {
+    "conname": "catalog_items_kind_check",
+    "d": "CHECK ((kind = ANY (ARRAY['products'::text, 'categories'::text, 'brands'::text, 'site_settings'::text])))",
+    "t": "catalog_items"
+  },
+  {
+    "conname": "checkout_orders_order_number_key",
+    "d": "UNIQUE (order_number)",
+    "t": "checkout_orders"
+  },
+  {
+    "conname": "checkout_orders_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "checkout_orders"
+  },
+  {
+    "conname": "checkout_orders_submission_id_key",
+    "d": "UNIQUE (submission_id)",
+    "t": "checkout_orders"
+  },
+  {
+    "conname": "contact_messages_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "contact_messages"
+  },
+  {
+    "conname": "coupons_kind_check",
+    "d": "CHECK ((kind = ANY (ARRAY['percent'::text, 'fixed'::text])))",
+    "t": "coupons"
+  },
+  {
+    "conname": "coupons_code_key",
+    "d": "UNIQUE (code)",
+    "t": "coupons"
+  },
+  {
+    "conname": "coupons_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "coupons"
+  },
+  {
+    "conname": "coupons_value_check",
+    "d": "CHECK ((value \u003e (0)::numeric))",
+    "t": "coupons"
+  },
+  {
+    "conname": "customer_addresses_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "customer_addresses"
+  },
+  {
+    "conname": "incomplete_orders_converted_order_id_key",
+    "d": "UNIQUE (converted_order_id)",
+    "t": "incomplete_orders"
+  },
+  {
+    "conname": "incomplete_orders_status_check",
+    "d": "CHECK ((status = ANY (ARRAY['incomplete'::text, 'recovered'::text, 'converted'::text])))",
+    "t": "incomplete_orders"
+  },
+  {
+    "conname": "incomplete_orders_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "incomplete_orders"
+  },
+  {
+    "conname": "incomplete_orders_session_id_key",
+    "d": "UNIQUE (session_id)",
+    "t": "incomplete_orders"
+  },
+  {
+    "conname": "incomplete_orders_converted_order_id_fkey",
+    "d": "FOREIGN KEY (converted_order_id) REFERENCES checkout_orders(id)",
+    "t": "incomplete_orders"
+  },
+  {
+    "conname": "inventory_levels_quantity_check",
+    "d": "CHECK ((quantity \u003e= 0))",
+    "t": "inventory_levels"
+  },
+  {
+    "conname": "inventory_levels_low_threshold_check",
+    "d": "CHECK ((low_threshold \u003e= 0))",
+    "t": "inventory_levels"
+  },
+  {
+    "conname": "inventory_levels_pkey",
+    "d": "PRIMARY KEY (product_id)",
+    "t": "inventory_levels"
+  },
+  {
+    "conname": "newsletter_subscribers_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "newsletter_subscribers"
+  },
+  {
+    "conname": "newsletter_subscribers_status_check",
+    "d": "CHECK ((status = ANY (ARRAY['active'::text, 'unsubscribed'::text])))",
+    "t": "newsletter_subscribers"
+  },
+  {
+    "conname": "newsletter_subscribers_email_key",
+    "d": "UNIQUE (email)",
+    "t": "newsletter_subscribers"
+  },
+  {
+    "conname": "notification_receipts_pkey",
+    "d": "PRIMARY KEY (notification_id, user_id)",
+    "t": "notification_receipts"
+  },
+  {
+    "conname": "notification_receipts_notification_id_fkey",
+    "d": "FOREIGN KEY (notification_id) REFERENCES admin_notifications(id) ON DELETE CASCADE",
+    "t": "notification_receipts"
+  },
+  {
+    "conname": "order_status_history_order_id_fkey",
+    "d": "FOREIGN KEY (order_id) REFERENCES checkout_orders(id) ON DELETE CASCADE",
+    "t": "order_status_history"
+  },
+  {
+    "conname": "order_status_history_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "order_status_history"
+  },
+  {
+    "conname": "product_reviews_rating_check",
+    "d": "CHECK (((rating \u003e= 1) AND (rating \u003c= 5)))",
+    "t": "product_reviews"
+  },
+  {
+    "conname": "product_reviews_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "product_reviews"
+  },
+  {
+    "conname": "product_reviews_status_check",
+    "d": "CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])))",
+    "t": "product_reviews"
+  },
+  {
+    "conname": "product_reviews_product_id_user_id_key",
+    "d": "UNIQUE (product_id, user_id)",
+    "t": "product_reviews"
+  },
+  {
+    "conname": "profiles_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "profiles"
+  },
+  {
+    "conname": "profiles_id_fkey",
+    "d": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "t": "profiles"
+  },
+  {
+    "conname": "return_history_return_id_fkey",
+    "d": "FOREIGN KEY (return_id) REFERENCES return_requests(id)",
+    "t": "return_history"
+  },
+  {
+    "conname": "return_history_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "return_history"
+  },
+  {
+    "conname": "return_requests_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "return_requests"
+  },
+  {
+    "conname": "return_requests_status_check",
+    "d": "CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'received'::text, 'completed'::text])))",
+    "t": "return_requests"
+  },
+  {
+    "conname": "return_requests_refund_status_check",
+    "d": "CHECK ((refund_status = ANY (ARRAY['not_requested'::text, 'pending'::text, 'refunded'::text, 'declined'::text])))",
+    "t": "return_requests"
+  },
+  {
+    "conname": "return_requests_order_id_fkey",
+    "d": "FOREIGN KEY (order_id) REFERENCES checkout_orders(id)",
+    "t": "return_requests"
+  },
+  {
+    "conname": "stock_movements_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "stock_movements"
+  },
+  {
+    "conname": "submission_limits_pkey",
+    "d": "PRIMARY KEY (key)",
+    "t": "submission_limits"
+  },
+  {
+    "conname": "user_roles_pkey",
+    "d": "PRIMARY KEY (id)",
+    "t": "user_roles"
+  },
+  {
+    "conname": "user_roles_user_id_role_key",
+    "d": "UNIQUE (user_id, role)",
+    "t": "user_roles"
+  },
+  {
+    "conname": "user_roles_user_id_fkey",
+    "d": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "t": "user_roles"
+  }
+]

@@ -1,0 +1,1482 @@
+[
+  {
+    "column_default": null,
+    "column_name": "user_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "admin_access",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "'staff'::text",
+    "column_name": "role",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "admin_access",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "true",
+    "column_name": "active",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "table_name": "admin_access",
+    "udt_name": "bool"
+  },
+  {
+    "column_default": "'{}'::text[]",
+    "column_name": "permissions",
+    "data_type": "ARRAY",
+    "is_nullable": "NO",
+    "table_name": "admin_access",
+    "udt_name": "_text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "updated_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "admin_access",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "admin_activity",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "actor",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "table_name": "admin_activity",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "actor_email",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "admin_activity",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "action",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "admin_activity",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "target",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "admin_activity",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "'{}'::jsonb",
+    "column_name": "details",
+    "data_type": "jsonb",
+    "is_nullable": "NO",
+    "table_name": "admin_activity",
+    "udt_name": "jsonb"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "admin_activity",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": null,
+    "column_name": "user_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "admin_login_names",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "username",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "admin_login_names",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "admin_notifications",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "section",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "admin_notifications",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "title",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "admin_notifications",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "target",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "admin_notifications",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "admin_notifications",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "blocked_contacts",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "kind",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "blocked_contacts",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "value",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "blocked_contacts",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "display_value",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "blocked_contacts",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "public_reason",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "blocked_contacts",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "internal_note",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "blocked_contacts",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "expires_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "YES",
+    "table_name": "blocked_contacts",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "true",
+    "column_name": "active",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "table_name": "blocked_contacts",
+    "udt_name": "bool"
+  },
+  {
+    "column_default": null,
+    "column_name": "created_by",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "table_name": "blocked_contacts",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "created_by_email",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "blocked_contacts",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "blocked_contacts",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "updated_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "blocked_contacts",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": null,
+    "column_name": "kind",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "catalog_items",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "id",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "catalog_items",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "data",
+    "data_type": "jsonb",
+    "is_nullable": "NO",
+    "table_name": "catalog_items",
+    "udt_name": "jsonb"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "updated_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "catalog_items",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "submission_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "order_number",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "customer_name",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "billing",
+    "data_type": "jsonb",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "jsonb"
+  },
+  {
+    "column_default": null,
+    "column_name": "shipping_address",
+    "data_type": "jsonb",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "jsonb"
+  },
+  {
+    "column_default": null,
+    "column_name": "items",
+    "data_type": "jsonb",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "jsonb"
+  },
+  {
+    "column_default": null,
+    "column_name": "shipping_method",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "shipping_label",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "'cod'::text",
+    "column_name": "payment_method",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "notes",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "subtotal",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": null,
+    "column_name": "shipping_fee",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": null,
+    "column_name": "vat_rate",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": null,
+    "column_name": "vat_amount",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": null,
+    "column_name": "total",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": null,
+    "column_name": "quote_required",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "bool"
+  },
+  {
+    "column_default": "'pending'::text",
+    "column_name": "status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "'not_configured'::text",
+    "column_name": "notification_status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": null,
+    "column_name": "user_id",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "table_name": "checkout_orders",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "'unpaid'::text",
+    "column_name": "payment_status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "internal_notes",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "updated_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "coupon_code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "0",
+    "column_name": "discount",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "checkout_orders",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "contact_messages",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "name",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "contact_messages",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "email",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "contact_messages",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "phone",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "contact_messages",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "subject",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "contact_messages",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "message",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "contact_messages",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "false",
+    "column_name": "is_read",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "table_name": "contact_messages",
+    "udt_name": "bool"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "contact_messages",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "coupons",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "coupons",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "'percent'::text",
+    "column_name": "kind",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "coupons",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "value",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "coupons",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": "0",
+    "column_name": "min_order",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "coupons",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": null,
+    "column_name": "starts_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "YES",
+    "table_name": "coupons",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": null,
+    "column_name": "expires_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "YES",
+    "table_name": "coupons",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": null,
+    "column_name": "max_uses",
+    "data_type": "integer",
+    "is_nullable": "YES",
+    "table_name": "coupons",
+    "udt_name": "int4"
+  },
+  {
+    "column_default": "0",
+    "column_name": "used_count",
+    "data_type": "integer",
+    "is_nullable": "NO",
+    "table_name": "coupons",
+    "udt_name": "int4"
+  },
+  {
+    "column_default": "true",
+    "column_name": "active",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "table_name": "coupons",
+    "udt_name": "bool"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "coupons",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "user_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "'Home'::text",
+    "column_name": "label",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "full_name",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "company",
+    "data_type": "text",
+    "is_nullable": "YES",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "phone",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "'United Arab Emirates'::text",
+    "column_name": "country",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "state",
+    "data_type": "text",
+    "is_nullable": "YES",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "city",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "area",
+    "data_type": "text",
+    "is_nullable": "YES",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "street",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "apartment",
+    "data_type": "text",
+    "is_nullable": "YES",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "postal_code",
+    "data_type": "text",
+    "is_nullable": "YES",
+    "table_name": "customer_addresses",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "false",
+    "column_name": "is_default_shipping",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "bool"
+  },
+  {
+    "column_default": "false",
+    "column_name": "is_default_billing",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "bool"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "updated_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "customer_addresses",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "session_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "token_hash",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "customer_name",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "phone",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "email",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "'{}'::jsonb",
+    "column_name": "billing",
+    "data_type": "jsonb",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "jsonb"
+  },
+  {
+    "column_default": "'{}'::jsonb",
+    "column_name": "shipping_address",
+    "data_type": "jsonb",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "jsonb"
+  },
+  {
+    "column_default": "'[]'::jsonb",
+    "column_name": "items",
+    "data_type": "jsonb",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "jsonb"
+  },
+  {
+    "column_default": "'pickup'::text",
+    "column_name": "shipping_method",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "coupon_code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "notes",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "0",
+    "column_name": "subtotal",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": "0",
+    "column_name": "shipping_fee",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": "0",
+    "column_name": "vat_amount",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": "0",
+    "column_name": "total",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "numeric"
+  },
+  {
+    "column_default": "false",
+    "column_name": "quote_required",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "bool"
+  },
+  {
+    "column_default": "'incomplete'::text",
+    "column_name": "status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "converted_order_id",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "table_name": "incomplete_orders",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "0",
+    "column_name": "revision",
+    "data_type": "bigint",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "int8"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "last_activity_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "incomplete_orders",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": null,
+    "column_name": "product_id",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "inventory_levels",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "0",
+    "column_name": "quantity",
+    "data_type": "integer",
+    "is_nullable": "NO",
+    "table_name": "inventory_levels",
+    "udt_name": "int4"
+  },
+  {
+    "column_default": "5",
+    "column_name": "low_threshold",
+    "data_type": "integer",
+    "is_nullable": "NO",
+    "table_name": "inventory_levels",
+    "udt_name": "int4"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "updated_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "inventory_levels",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "newsletter_subscribers",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "email",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "newsletter_subscribers",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "'active'::text",
+    "column_name": "status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "newsletter_subscribers",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "consent_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "newsletter_subscribers",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "newsletter_subscribers",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": null,
+    "column_name": "notification_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "notification_receipts",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "user_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "notification_receipts",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "true",
+    "column_name": "is_read",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "table_name": "notification_receipts",
+    "udt_name": "bool"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "order_status_history",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "order_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "order_status_history",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "order_status_history",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "note",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "order_status_history",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "changed_by",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "table_name": "order_status_history",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "changed_by_email",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "order_status_history",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "order_status_history",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "product_reviews",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "product_id",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "product_reviews",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "user_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "product_reviews",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "customer_name",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "product_reviews",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "rating",
+    "data_type": "integer",
+    "is_nullable": "NO",
+    "table_name": "product_reviews",
+    "udt_name": "int4"
+  },
+  {
+    "column_default": null,
+    "column_name": "review_text",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "product_reviews",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "'pending'::text",
+    "column_name": "status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "product_reviews",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "product_reviews",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": null,
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "profiles",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "full_name",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "profiles",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "phone",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "profiles",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "updated_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "profiles",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "profiles",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "false",
+    "column_name": "is_blocked",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "table_name": "profiles",
+    "udt_name": "bool"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "return_history",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "return_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "return_history",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "return_history",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "refund_status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "return_history",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "note",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "return_history",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "actor",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "table_name": "return_history",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "return_history",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "order_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "user_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "customer_name",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "items",
+    "data_type": "jsonb",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "jsonb"
+  },
+  {
+    "column_default": null,
+    "column_name": "reason",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "'pending'::text",
+    "column_name": "status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "'not_requested'::text",
+    "column_name": "refund_status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "''::text",
+    "column_name": "internal_notes",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "updated_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "return_requests",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "stock_movements",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "product_id",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "stock_movements",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "before_quantity",
+    "data_type": "integer",
+    "is_nullable": "YES",
+    "table_name": "stock_movements",
+    "udt_name": "int4"
+  },
+  {
+    "column_default": null,
+    "column_name": "after_quantity",
+    "data_type": "integer",
+    "is_nullable": "NO",
+    "table_name": "stock_movements",
+    "udt_name": "int4"
+  },
+  {
+    "column_default": null,
+    "column_name": "reason",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "stock_movements",
+    "udt_name": "text"
+  },
+  {
+    "column_default": null,
+    "column_name": "order_id",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "table_name": "stock_movements",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "actor",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "table_name": "stock_movements",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "stock_movements",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": null,
+    "column_name": "key",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "table_name": "submission_limits",
+    "udt_name": "text"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "window_start",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "submission_limits",
+    "udt_name": "timestamptz"
+  },
+  {
+    "column_default": "0",
+    "column_name": "attempts",
+    "data_type": "integer",
+    "is_nullable": "NO",
+    "table_name": "submission_limits",
+    "udt_name": "int4"
+  },
+  {
+    "column_default": "gen_random_uuid()",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "user_roles",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "user_id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "table_name": "user_roles",
+    "udt_name": "uuid"
+  },
+  {
+    "column_default": null,
+    "column_name": "role",
+    "data_type": "USER-DEFINED",
+    "is_nullable": "NO",
+    "table_name": "user_roles",
+    "udt_name": "app_role"
+  },
+  {
+    "column_default": "now()",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "table_name": "user_roles",
+    "udt_name": "timestamptz"
+  }
+]

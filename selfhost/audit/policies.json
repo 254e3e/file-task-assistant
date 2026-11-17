@@ -1,0 +1,79 @@
+[
+  {
+    "cmd": "UPDATE",
+    "policyname": "profiles_update_own",
+    "qual": "(id = auth.uid())",
+    "tablename": "profiles",
+    "with_check": "(id = auth.uid())"
+  },
+  {
+    "cmd": "INSERT",
+    "policyname": "profiles_insert_own",
+    "qual": null,
+    "tablename": "profiles",
+    "with_check": "(id = auth.uid())"
+  },
+  {
+    "cmd": "SELECT",
+    "policyname": "profiles_read_own",
+    "qual": "(id = auth.uid())",
+    "tablename": "profiles",
+    "with_check": null
+  },
+  {
+    "cmd": "ALL",
+    "policyname": "addresses_own",
+    "qual": "(user_id = auth.uid())",
+    "tablename": "customer_addresses",
+    "with_check": "(user_id = auth.uid())"
+  },
+  {
+    "cmd": "SELECT",
+    "policyname": "roles_own",
+    "qual": "(user_id = auth.uid())",
+    "tablename": "user_roles",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "policyname": "admin_access_read_own",
+    "qual": "(user_id = auth.uid())",
+    "tablename": "admin_access",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "policyname": "checkout_orders_read_own",
+    "qual": "(user_id = auth.uid())",
+    "tablename": "checkout_orders",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "policyname": "reviews_own_read",
+    "qual": "(user_id = auth.uid())",
+    "tablename": "product_reviews",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "policyname": "returns_own_read",
+    "qual": "(user_id = auth.uid())",
+    "tablename": "return_requests",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "policyname": "notifications_permitted",
+    "qual": "admin_permission(section)",
+    "tablename": "admin_notifications",
+    "with_check": null
+  },
+  {
+    "cmd": "ALL",
+    "policyname": "receipt_own",
+    "qual": "(user_id = auth.uid())",
+    "tablename": "notification_receipts",
+    "with_check": "(user_id = auth.uid())"
+  }
+]

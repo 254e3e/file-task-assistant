@@ -8,3 +8,11 @@
 - [x] Telegram send-only order alerts working (user confirmed test order arrived).
 - [ ] Wire owner new-order email to saved contact settings, customer pending email and customer accepted-order email; verify delivery (waiting for owned sender-domain setup and real test recipients).
 - [ ] Verify cPanel deployment compatibility (current target requires an application server; hosting capabilities not supplied).
+
+## Self-hosted cPanel package (Node.js + MySQL, identical design)
+- [x] Audit backend usage (tables, rules, functions, sign-in, uploads, images, Telegram).
+- [ ] MySQL schema + data export from current backend.
+- [ ] Self-hosted backend layer (data API, sign-in, uploads, functions) in `selfhost/backend`.
+- [ ] Build script: Node.js build, local images, direct Telegram, no Google button.
+- [ ] Local end-to-end test on MySQL (shop, checkout, account, admin, uploads).
+- [ ] Docs (cPanel guide, API, security, migration report) + ZIP in Files.

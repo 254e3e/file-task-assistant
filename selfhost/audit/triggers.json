@@ -1,0 +1,52 @@
+[
+  {
+    "d": "CREATE TRIGGER customer_profile_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION create_customer_profile()",
+    "t": "auth.users",
+    "tgname": "customer_profile_created"
+  },
+  {
+    "d": "CREATE TRIGGER customer_orders_confirmed AFTER INSERT OR UPDATE OF email_confirmed_at ON auth.users FOR EACH ROW EXECUTE FUNCTION claim_customer_orders()",
+    "t": "auth.users",
+    "tgname": "customer_orders_confirmed"
+  },
+  {
+    "d": "CREATE TRIGGER keep_super_admin BEFORE DELETE OR UPDATE ON public.admin_access FOR EACH ROW EXECUTE FUNCTION protect_super_admin()",
+    "t": "admin_access",
+    "tgname": "keep_super_admin"
+  },
+  {
+    "d": "CREATE TRIGGER checkout_completion_tracking AFTER INSERT ON public.checkout_orders FOR EACH ROW EXECUTE FUNCTION link_completed_checkout()",
+    "t": "checkout_orders",
+    "tgname": "checkout_completion_tracking"
+  },
+  {
+    "d": "CREATE TRIGGER order_notification AFTER INSERT ON public.checkout_orders FOR EACH ROW EXECUTE FUNCTION management_event()",
+    "t": "checkout_orders",
+    "tgname": "order_notification"
+  },
+  {
+    "d": "CREATE TRIGGER customer_notification AFTER INSERT ON public.profiles FOR EACH ROW EXECUTE FUNCTION management_event()",
+    "t": "profiles",
+    "tgname": "customer_notification"
+  },
+  {
+    "d": "CREATE TRIGGER message_notification AFTER INSERT ON public.contact_messages FOR EACH ROW EXECUTE FUNCTION management_event()",
+    "t": "contact_messages",
+    "tgname": "message_notification"
+  },
+  {
+    "d": "CREATE TRIGGER return_notification AFTER INSERT ON public.return_requests FOR EACH ROW EXECUTE FUNCTION management_event()",
+    "t": "return_requests",
+    "tgname": "return_notification"
+  },
+  {
+    "d": "CREATE TRIGGER stock_notification AFTER INSERT OR UPDATE ON public.inventory_levels FOR EACH ROW EXECUTE FUNCTION management_event()",
+    "t": "inventory_levels",
+    "tgname": "stock_notification"
+  },
+  {
+    "d": "CREATE TRIGGER allocate_order_stock AFTER INSERT ON public.checkout_orders FOR EACH ROW EXECUTE FUNCTION deduct_order_stock()",
+    "t": "checkout_orders",
+    "tgname": "allocate_order_stock"
+  }
+]

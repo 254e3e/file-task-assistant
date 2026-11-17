@@ -1,0 +1,142 @@
+[
+  {
+    "indexdef": "CREATE UNIQUE INDEX admin_access_pkey ON public.admin_access USING btree (user_id)",
+    "tablename": "admin_access"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX admin_activity_pkey ON public.admin_activity USING btree (id)",
+    "tablename": "admin_activity"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX admin_login_names_username_key ON public.admin_login_names USING btree (username)",
+    "tablename": "admin_login_names"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX admin_login_names_pkey ON public.admin_login_names USING btree (user_id)",
+    "tablename": "admin_login_names"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX admin_notifications_pkey ON public.admin_notifications USING btree (id)",
+    "tablename": "admin_notifications"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX blocked_contacts_kind_value_key ON public.blocked_contacts USING btree (kind, value)",
+    "tablename": "blocked_contacts"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX blocked_contacts_pkey ON public.blocked_contacts USING btree (id)",
+    "tablename": "blocked_contacts"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX catalog_items_pkey ON public.catalog_items USING btree (kind, id)",
+    "tablename": "catalog_items"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX checkout_orders_order_number_key ON public.checkout_orders USING btree (order_number)",
+    "tablename": "checkout_orders"
+  },
+  {
+    "indexdef": "CREATE INDEX checkout_orders_owner_created ON public.checkout_orders USING btree (user_id, created_at DESC)",
+    "tablename": "checkout_orders"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX checkout_orders_pkey ON public.checkout_orders USING btree (id)",
+    "tablename": "checkout_orders"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX checkout_orders_submission_id_key ON public.checkout_orders USING btree (submission_id)",
+    "tablename": "checkout_orders"
+  },
+  {
+    "indexdef": "CREATE INDEX checkout_orders_status_idx ON public.checkout_orders USING btree (status)",
+    "tablename": "checkout_orders"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX contact_messages_pkey ON public.contact_messages USING btree (id)",
+    "tablename": "contact_messages"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX coupons_pkey ON public.coupons USING btree (id)",
+    "tablename": "coupons"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX coupons_code_key ON public.coupons USING btree (code)",
+    "tablename": "coupons"
+  },
+  {
+    "indexdef": "CREATE INDEX customer_addresses_owner ON public.customer_addresses USING btree (user_id)",
+    "tablename": "customer_addresses"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX customer_addresses_pkey ON public.customer_addresses USING btree (id)",
+    "tablename": "customer_addresses"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX incomplete_orders_pkey ON public.incomplete_orders USING btree (id)",
+    "tablename": "incomplete_orders"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX incomplete_orders_session_id_key ON public.incomplete_orders USING btree (session_id)",
+    "tablename": "incomplete_orders"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX incomplete_orders_converted_order_id_key ON public.incomplete_orders USING btree (converted_order_id)",
+    "tablename": "incomplete_orders"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX inventory_levels_pkey ON public.inventory_levels USING btree (product_id)",
+    "tablename": "inventory_levels"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX newsletter_subscribers_email_key ON public.newsletter_subscribers USING btree (email)",
+    "tablename": "newsletter_subscribers"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX newsletter_subscribers_pkey ON public.newsletter_subscribers USING btree (id)",
+    "tablename": "newsletter_subscribers"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX notification_receipts_pkey ON public.notification_receipts USING btree (notification_id, user_id)",
+    "tablename": "notification_receipts"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX order_status_history_pkey ON public.order_status_history USING btree (id)",
+    "tablename": "order_status_history"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX product_reviews_product_id_user_id_key ON public.product_reviews USING btree (product_id, user_id)",
+    "tablename": "product_reviews"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX product_reviews_pkey ON public.product_reviews USING btree (id)",
+    "tablename": "product_reviews"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)",
+    "tablename": "profiles"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX return_history_pkey ON public.return_history USING btree (id)",
+    "tablename": "return_history"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX return_requests_pkey ON public.return_requests USING btree (id)",
+    "tablename": "return_requests"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX stock_movements_pkey ON public.stock_movements USING btree (id)",
+    "tablename": "stock_movements"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX submission_limits_pkey ON public.submission_limits USING btree (key)",
+    "tablename": "submission_limits"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX user_roles_pkey ON public.user_roles USING btree (id)",
+    "tablename": "user_roles"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX user_roles_user_id_role_key ON public.user_roles USING btree (user_id, role)",
+    "tablename": "user_roles"
+  }
+]

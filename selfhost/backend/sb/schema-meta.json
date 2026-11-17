@@ -1,0 +1,1282 @@
+{
+ "admin_access": {
+  "columns": {
+   "user_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "role": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "staff"
+    }
+   },
+   "active": {
+    "type": "bool",
+    "nullable": false,
+    "default": {
+     "value": true
+    }
+   },
+   "permissions": {
+    "type": "array",
+    "nullable": false,
+    "default": {
+     "value": []
+    }
+   },
+   "updated_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "user_id"
+  ],
+  "unique": []
+ },
+ "admin_activity": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "actor": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "actor_email": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "action": {
+    "type": "text",
+    "nullable": false
+   },
+   "target": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "details": {
+    "type": "json",
+    "nullable": false,
+    "default": {
+     "value": {}
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": []
+ },
+ "admin_login_names": {
+  "columns": {
+   "user_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "username": {
+    "type": "text",
+    "nullable": false
+   }
+  },
+  "pk": [
+   "user_id"
+  ],
+  "unique": [
+   [
+    "username"
+   ]
+  ]
+ },
+ "admin_notifications": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "section": {
+    "type": "text",
+    "nullable": false
+   },
+   "title": {
+    "type": "text",
+    "nullable": false
+   },
+   "target": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": []
+ },
+ "blocked_contacts": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "kind": {
+    "type": "text",
+    "nullable": false
+   },
+   "value": {
+    "type": "text",
+    "nullable": false
+   },
+   "display_value": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "public_reason": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "internal_note": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "expires_at": {
+    "type": "timestamp",
+    "nullable": true
+   },
+   "active": {
+    "type": "bool",
+    "nullable": false,
+    "default": {
+     "value": true
+    }
+   },
+   "created_by": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "created_by_email": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   },
+   "updated_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": [
+   [
+    "kind",
+    "value"
+   ]
+  ]
+ },
+ "catalog_items": {
+  "columns": {
+   "kind": {
+    "type": "text",
+    "nullable": false
+   },
+   "id": {
+    "type": "text",
+    "nullable": false
+   },
+   "data": {
+    "type": "json",
+    "nullable": false
+   },
+   "updated_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "kind",
+   "id"
+  ],
+  "unique": []
+ },
+ "checkout_orders": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "submission_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "order_number": {
+    "type": "text",
+    "nullable": false
+   },
+   "customer_name": {
+    "type": "text",
+    "nullable": false
+   },
+   "billing": {
+    "type": "json",
+    "nullable": false
+   },
+   "shipping_address": {
+    "type": "json",
+    "nullable": false
+   },
+   "items": {
+    "type": "json",
+    "nullable": false
+   },
+   "shipping_method": {
+    "type": "text",
+    "nullable": false
+   },
+   "shipping_label": {
+    "type": "text",
+    "nullable": false
+   },
+   "payment_method": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "cod"
+    }
+   },
+   "notes": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "subtotal": {
+    "type": "numeric",
+    "nullable": false
+   },
+   "shipping_fee": {
+    "type": "numeric",
+    "nullable": false
+   },
+   "vat_rate": {
+    "type": "numeric",
+    "nullable": false
+   },
+   "vat_amount": {
+    "type": "numeric",
+    "nullable": false
+   },
+   "total": {
+    "type": "numeric",
+    "nullable": false
+   },
+   "quote_required": {
+    "type": "bool",
+    "nullable": false
+   },
+   "status": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "pending"
+    }
+   },
+   "notification_status": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "not_configured"
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   },
+   "user_id": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "payment_status": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "unpaid"
+    }
+   },
+   "internal_notes": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "updated_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   },
+   "coupon_code": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "discount": {
+    "type": "numeric",
+    "nullable": false,
+    "default": {
+     "value": 0
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": [
+   [
+    "order_number"
+   ],
+   [
+    "submission_id"
+   ]
+  ]
+ },
+ "contact_messages": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "name": {
+    "type": "text",
+    "nullable": false
+   },
+   "email": {
+    "type": "text",
+    "nullable": false
+   },
+   "phone": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "subject": {
+    "type": "text",
+    "nullable": false
+   },
+   "message": {
+    "type": "text",
+    "nullable": false
+   },
+   "is_read": {
+    "type": "bool",
+    "nullable": false,
+    "default": {
+     "value": false
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": []
+ },
+ "coupons": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "code": {
+    "type": "text",
+    "nullable": false
+   },
+   "kind": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "percent"
+    }
+   },
+   "value": {
+    "type": "numeric",
+    "nullable": false
+   },
+   "min_order": {
+    "type": "numeric",
+    "nullable": false,
+    "default": {
+     "value": 0
+    }
+   },
+   "starts_at": {
+    "type": "timestamp",
+    "nullable": true
+   },
+   "expires_at": {
+    "type": "timestamp",
+    "nullable": true
+   },
+   "max_uses": {
+    "type": "int",
+    "nullable": true
+   },
+   "used_count": {
+    "type": "int",
+    "nullable": false,
+    "default": {
+     "value": 0
+    }
+   },
+   "active": {
+    "type": "bool",
+    "nullable": false,
+    "default": {
+     "value": true
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": [
+   [
+    "code"
+   ]
+  ]
+ },
+ "customer_addresses": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "user_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "label": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "Home"
+    }
+   },
+   "full_name": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "company": {
+    "type": "text",
+    "nullable": true
+   },
+   "phone": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "country": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "United Arab Emirates"
+    }
+   },
+   "state": {
+    "type": "text",
+    "nullable": true
+   },
+   "city": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "area": {
+    "type": "text",
+    "nullable": true
+   },
+   "street": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "apartment": {
+    "type": "text",
+    "nullable": true
+   },
+   "postal_code": {
+    "type": "text",
+    "nullable": true
+   },
+   "is_default_shipping": {
+    "type": "bool",
+    "nullable": false,
+    "default": {
+     "value": false
+    }
+   },
+   "is_default_billing": {
+    "type": "bool",
+    "nullable": false,
+    "default": {
+     "value": false
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   },
+   "updated_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": []
+ },
+ "incomplete_orders": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "session_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "token_hash": {
+    "type": "text",
+    "nullable": false
+   },
+   "customer_name": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "phone": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "email": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "billing": {
+    "type": "json",
+    "nullable": false,
+    "default": {
+     "value": {}
+    }
+   },
+   "shipping_address": {
+    "type": "json",
+    "nullable": false,
+    "default": {
+     "value": {}
+    }
+   },
+   "items": {
+    "type": "json",
+    "nullable": false,
+    "default": {
+     "value": []
+    }
+   },
+   "shipping_method": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "pickup"
+    }
+   },
+   "coupon_code": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "notes": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "subtotal": {
+    "type": "numeric",
+    "nullable": false,
+    "default": {
+     "value": 0
+    }
+   },
+   "shipping_fee": {
+    "type": "numeric",
+    "nullable": false,
+    "default": {
+     "value": 0
+    }
+   },
+   "vat_amount": {
+    "type": "numeric",
+    "nullable": false,
+    "default": {
+     "value": 0
+    }
+   },
+   "total": {
+    "type": "numeric",
+    "nullable": false,
+    "default": {
+     "value": 0
+    }
+   },
+   "quote_required": {
+    "type": "bool",
+    "nullable": false,
+    "default": {
+     "value": false
+    }
+   },
+   "status": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "incomplete"
+    }
+   },
+   "converted_order_id": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "revision": {
+    "type": "int",
+    "nullable": false,
+    "default": {
+     "value": 0
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   },
+   "last_activity_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": [
+   [
+    "converted_order_id"
+   ],
+   [
+    "session_id"
+   ]
+  ]
+ },
+ "inventory_levels": {
+  "columns": {
+   "product_id": {
+    "type": "text",
+    "nullable": false
+   },
+   "quantity": {
+    "type": "int",
+    "nullable": false,
+    "default": {
+     "value": 0
+    }
+   },
+   "low_threshold": {
+    "type": "int",
+    "nullable": false,
+    "default": {
+     "value": 5
+    }
+   },
+   "updated_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "product_id"
+  ],
+  "unique": []
+ },
+ "newsletter_subscribers": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "email": {
+    "type": "text",
+    "nullable": false
+   },
+   "status": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "active"
+    }
+   },
+   "consent_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": [
+   [
+    "email"
+   ]
+  ]
+ },
+ "notification_receipts": {
+  "columns": {
+   "notification_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "user_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "is_read": {
+    "type": "bool",
+    "nullable": false,
+    "default": {
+     "value": true
+    }
+   }
+  },
+  "pk": [
+   "notification_id",
+   "user_id"
+  ],
+  "unique": []
+ },
+ "order_status_history": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "order_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "status": {
+    "type": "text",
+    "nullable": false
+   },
+   "note": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "changed_by": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "changed_by_email": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": []
+ },
+ "product_reviews": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "product_id": {
+    "type": "text",
+    "nullable": false
+   },
+   "user_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "customer_name": {
+    "type": "text",
+    "nullable": false
+   },
+   "rating": {
+    "type": "int",
+    "nullable": false
+   },
+   "review_text": {
+    "type": "text",
+    "nullable": false
+   },
+   "status": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "pending"
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": [
+   [
+    "product_id",
+    "user_id"
+   ]
+  ]
+ },
+ "profiles": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "full_name": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "phone": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "updated_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   },
+   "is_blocked": {
+    "type": "bool",
+    "nullable": false,
+    "default": {
+     "value": false
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": []
+ },
+ "return_history": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "return_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "status": {
+    "type": "text",
+    "nullable": false
+   },
+   "refund_status": {
+    "type": "text",
+    "nullable": false
+   },
+   "note": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "actor": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": []
+ },
+ "return_requests": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "order_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "user_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "customer_name": {
+    "type": "text",
+    "nullable": false
+   },
+   "items": {
+    "type": "json",
+    "nullable": false
+   },
+   "reason": {
+    "type": "text",
+    "nullable": false
+   },
+   "status": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "pending"
+    }
+   },
+   "refund_status": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": "not_requested"
+    }
+   },
+   "internal_notes": {
+    "type": "text",
+    "nullable": false,
+    "default": {
+     "value": ""
+    }
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   },
+   "updated_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": []
+ },
+ "stock_movements": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "product_id": {
+    "type": "text",
+    "nullable": false
+   },
+   "before_quantity": {
+    "type": "int",
+    "nullable": true
+   },
+   "after_quantity": {
+    "type": "int",
+    "nullable": false
+   },
+   "reason": {
+    "type": "text",
+    "nullable": false
+   },
+   "order_id": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "actor": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": []
+ },
+ "submission_limits": {
+  "columns": {
+   "key": {
+    "type": "text",
+    "nullable": false
+   },
+   "window_start": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   },
+   "attempts": {
+    "type": "int",
+    "nullable": false,
+    "default": {
+     "value": 0
+    }
+   }
+  },
+  "pk": [
+   "key"
+  ],
+  "unique": []
+ },
+ "user_roles": {
+  "columns": {
+   "id": {
+    "type": "uuid",
+    "nullable": false,
+    "default": {
+     "fn": "uuid"
+    }
+   },
+   "user_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "role": {
+    "type": "text",
+    "nullable": false
+   },
+   "created_at": {
+    "type": "timestamp",
+    "nullable": false,
+    "default": {
+     "fn": "now"
+    }
+   }
+  },
+  "pk": [
+   "id"
+  ],
+  "unique": [
+   [
+    "user_id",
+    "role"
+   ]
+  ]
+ }
+}
