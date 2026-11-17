@@ -1,0 +1,20 @@
+{
+  "name": "captain-marine-uae",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Captain Marine UAE store — self-hosted (Node.js + MySQL)",
+  "main": "app.cjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "install-database": "node tools/install-db.mjs",
+    "create-admin": "node tools/create-admin.mjs",
+    "check": "node tools/check.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "mysql2": "3.24.6",
+    "nodemailer": "10.6.0"
+  }
+}

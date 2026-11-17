@@ -79,6 +79,11 @@ const clientIp = (req) => String(req.headers['x-forwarded-for'] || '').split(','
 const server = createServer(async (req, res) => {
   try {
     const pathname = (req.url || '/').split('?')[0];
+    // Catalog reads keep using the website's built-in catalog service (same as before the move).
+    if (/^\/sb\/rest\/v1\/(products|categories|brands|site_settings)$/.test(pathname)) {
+      req.url = '/local-sb' + req.url.slice(3);
+      return await middleware(req, res);
+    }
     if (pathname === '/sb' || pathname.startsWith('/sb/')) {
       const response = await handleSb(await toWebRequest(req), { internal: false, ip: clientIp(req) });
       const headers = {}; response.headers.forEach((v, k) => { headers[k] = v; });

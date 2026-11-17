@@ -1,0 +1,96 @@
+// Builds the self-hosted cPanel package from the current project WITHOUT changing the project itself.
+// Usage: node selfhost/build.mjs   -> /tmp/cm-selfhost/captain-marine-cpanel/
+import { execSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync, statSync, symlinkSync } from 'node:fs';
+import { join, dirname, extname } from 'node:path';
+
+const PROJECT = process.cwd();
+const WORK = '/tmp/cm-selfhost';
+const COPY = join(WORK, 'build');
+const OUT = join(WORK, 'captain-marine-cpanel');
+const APP = join(OUT, 'app');
+const sh = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', ...opts });
+
+function patch(file, from, to, { all = false } = {}) {
+  const p = join(COPY, file); const s = readFileSync(p, 'utf8');
+  if (!s.includes(from)) throw new Error(`patch target not found in ${file}: ${from.slice(0, 80)}`);
+  writeFileSync(p, all ? s.split(from).join(to) : s.replace(from, to));
+}
+
+// 1) clean copy of the project
+rmSync(WORK, { recursive: true, force: true });
+mkdirSync(COPY, { recursive: true });
+sh(`tar --exclude=./node_modules --exclude=./.git --exclude=./selfhost --exclude=./dist --exclude=./.output --exclude=./.lovable -cf - . | tar -xf - -C ${COPY}`, { cwd: PROJECT });
+symlinkSync(join(PROJECT, 'node_modules'), join(COPY, 'node_modules'));
+
+// 2) infrastructure-only patches (design and features untouched)
+writeFileSync(join(COPY, 'vite.config.ts'), `import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+export default defineConfig({ tanstackStart: { server: { entry: "server" } }, nitro: { preset: "node-middleware" } });
+`);
+writeFileSync(join(COPY, '.env'), 'VITE_SUPABASE_URL=http://selfhost.internal/sb\nVITE_SUPABASE_PUBLISHABLE_KEY=selfhost-public-key\nVITE_SUPABASE_PROJECT_ID=selfhost\n');
+// browser talks to /sb on the same domain; server code uses the internal address
+patch('src/integrations/supabase/client.ts', "import.meta.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL']", "(typeof window !== 'undefined' ? window.location.origin + '/sb' : process.env['SUPABASE_URL'])");
+patch('src/legacy/serve.ts', "window.CaptainMarineCloud=${JSON.stringify({ url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] })};", "window.CaptainMarineCloud={url:location.origin+'/sb',key:'selfhost-public-key'};");
+// Telegram: direct Bot API with your own bot token
+patch('src/lib/telegram-notify.ts', "const TELEGRAM_GATEWAY_URL = 'https://connector-gateway.lovable.dev/telegram';", "const TELEGRAM_GATEWAY_URL = 'https://api.telegram.org/bot';");
+patch('src/lib/telegram-notify.ts', "const lovableKey = process.env['LOVABLE_API_KEY'];\n    const connectionKey = process.env['TELEGRAM_API_KEY'];", "const botToken = process.env['TELEGRAM_BOT_TOKEN'];");
+patch('src/lib/telegram-notify.ts', "if (!lovableKey || !connectionKey || !chatId) return { ok: false, reason: 'Telegram connection or TELEGRAM_CHAT_ID is not configured' };", "if (!botToken || !chatId) return { ok: false, reason: 'TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not configured' };");
+patch('src/lib/telegram-notify.ts', "fetch(`${TELEGRAM_GATEWAY_URL}/sendMessage`", "fetch(`${TELEGRAM_GATEWAY_URL}${botToken}/sendMessage`");
+patch('src/lib/telegram-notify.ts', "headers: { Authorization: `Bearer ${lovableKey}`, 'X-Connection-Api-Key': connectionKey, 'Content-Type': 'application/json' },", "headers: { 'Content-Type': 'application/json' },");
+// Google sign-in needs the old platform's sign-in broker: hide the button (email + password stays)
+writeFileSync(join(COPY, 'public/storefront-checkout.css'), readFileSync(join(COPY, 'public/storefront-checkout.css'), 'utf8') + '\n/* self-hosted: email + password sign-in only */\n.cm-social-login{display:none!important}\n');
+
+// 3) images hosted on the old platform -> local /cdn/ files
+const HOST_RE = /(?:https:\/\/[a-z0-9-]+\.lovable\.app)?\/__l5e\/assets-v1\/([0-9a-f-]{36})\/([A-Za-z0-9._%-]+)/g;
+const assets = new Map();
+const textExt = new Set(['.ts', '.tsx', '.js', '.mjs', '.json', '.css', '.html']);
+function walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) { if (name !== 'node_modules') walk(p); continue; }
+    if (!textExt.has(extname(name)) || name.endsWith('.asset.json')) continue; // unused upload pointers
+    const s = readFileSync(p, 'utf8');
+    if (!s.includes('/__l5e/assets-v1/')) continue;
+    writeFileSync(p, s.replace(HOST_RE, (m, id, file) => { assets.set(`${id}/${file}`, m.startsWith('http') ? m : 'https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app' + m); return `/cdn/${id}/${file}`; }));
+  }
+}
+walk(join(COPY, 'src')); walk(join(COPY, 'public'));
+console.log(`[build] ${assets.size} hosted images/fonts to download`);
+
+// 4) production build (Node.js target)
+const env = { ...process.env }; delete env.LOVABLE_SANDBOX; delete env.DEV_SERVER__PROJECT_PATH;
+sh('npx vite build', { cwd: COPY, env });
+
+// 5) assemble the deployable app
+mkdirSync(APP, { recursive: true });
+cpSync(join(COPY, '.output/server'), join(APP, 'server'), { recursive: true });
+cpSync(join(COPY, '.output/public'), join(APP, 'public'), { recursive: true });
+cpSync(join(PROJECT, 'selfhost/backend/sb'), join(APP, 'sb'), { recursive: true });
+cpSync(join(PROJECT, 'selfhost/backend/server.js'), join(APP, 'server.js'));
+cpSync(join(PROJECT, 'selfhost/backend/tools'), join(APP, 'tools'), { recursive: true });
+for (const f of ['package.json', 'app.cjs', '.env.example', '.htaccess.example']) cpSync(join(PROJECT, 'selfhost/backend', f), join(APP, f));
+mkdirSync(join(APP, 'uploads/catalog-images'), { recursive: true });
+mkdirSync(join(APP, 'database'), { recursive: true });
+cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(APP, 'database/schema.sql'));
+if (process.env.DATA_SQL) cpSync(process.env.DATA_SQL, join(APP, 'database/data.sql'));
+writeFileSync(join(APP, 'uploads/README.txt'), 'Admin-uploaded product images are saved here. Keep this folder when updating the site.\n');
+
+// download hosted media
+let n = 0; const failed = [];
+for (const [key, url] of assets) {
+  const dest = join(APP, 'public/cdn', key);
+  mkdirSync(dirname(dest), { recursive: true });
+  try { sh(`curl -sSfL --retry 3 -o ${JSON.stringify(dest)} ${JSON.stringify(url)}`, { stdio: 'pipe' }); }
+  catch { failed.push(url); }
+  if (++n % 100 === 0) console.log(`[build] downloaded ${n}/${assets.size}`);
+}
+console.log(`[build] downloaded ${n - failed.length} files`);
+if (failed.length) { console.error('[build] FAILED downloads:\n' + failed.join('\n')); process.exitCode = 1; }
+// original file paths (e.g. /assets/dirham.woff) are also served directly from the local copy
+const media = JSON.parse(readFileSync(join(COPY, 'src/lib/imported-media.json'), 'utf8'));
+for (const [path, url] of Object.entries(media)) {
+  const target = join(APP, 'public', path); const source = join(APP, 'public', url);
+  if (url.startsWith('/cdn/') && existsSync(source) && !existsSync(target)) { mkdirSync(dirname(target), { recursive: true }); cpSync(source, target); }
+}
+console.log('[build] app ready at', APP);

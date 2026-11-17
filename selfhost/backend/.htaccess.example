@@ -1,0 +1,3 @@
+# Only needed if your host does NOT set this automatically when you create the Node.js app.
+# cPanel normally writes the correct Passenger lines into public_html/.htaccess for you.
+# Make sure the app folder (with .env) is OUTSIDE public_html.
