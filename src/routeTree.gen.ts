@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as GetAQuoteRouteImport } from './routes/get-a-quote'
 import { Route as OrderEmailPreviewRouteImport } from './routes/order-email-preview'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as ServiceWarrantyRouteImport } from './routes/service-warranty'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAccountsRouteImport } from './routes/admin.accounts'
@@ -65,6 +67,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GetAQuoteRoute = GetAQuoteRouteImport.update({
+  id: '/get-a-quote',
+  path: '/get-a-quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrderEmailPreviewRoute = OrderEmailPreviewRouteImport.update({
   id: '/order-email-preview',
   path: '/order-email-preview',
@@ -73,6 +80,11 @@ const OrderEmailPreviewRoute = OrderEmailPreviewRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiceWarrantyRoute = ServiceWarrantyRouteImport.update({
+  id: '/service-warranty',
+  path: '/service-warranty',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -257,8 +269,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/admin': typeof AdminRouteWithChildren
+  '/get-a-quote': typeof GetAQuoteRoute
   '/order-email-preview': typeof OrderEmailPreviewRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/service-warranty': typeof ServiceWarrantyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
@@ -298,8 +312,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/get-a-quote': typeof GetAQuoteRoute
   '/order-email-preview': typeof OrderEmailPreviewRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/service-warranty': typeof ServiceWarrantyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
@@ -341,8 +357,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/admin': typeof AdminRouteWithChildren
+  '/get-a-quote': typeof GetAQuoteRoute
   '/order-email-preview': typeof OrderEmailPreviewRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/service-warranty': typeof ServiceWarrantyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
@@ -385,8 +403,10 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/admin'
+    | '/get-a-quote'
     | '/order-email-preview'
     | '/robots.txt'
+    | '/service-warranty'
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
@@ -426,8 +446,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$'
+    | '/get-a-quote'
     | '/order-email-preview'
     | '/robots.txt'
+    | '/service-warranty'
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
@@ -468,8 +490,10 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/admin'
+    | '/get-a-quote'
     | '/order-email-preview'
     | '/robots.txt'
+    | '/service-warranty'
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
@@ -511,8 +535,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
   AdminRoute: typeof AdminRouteWithChildren
+  GetAQuoteRoute: typeof GetAQuoteRoute
   OrderEmailPreviewRoute: typeof OrderEmailPreviewRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  ServiceWarrantyRoute: typeof ServiceWarrantyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiCheckoutRoute: typeof ApiCheckoutRoute
   ApiCouponRoute: typeof ApiCouponRoute
@@ -548,6 +574,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/get-a-quote': {
+      id: '/get-a-quote'
+      path: '/get-a-quote'
+      fullPath: '/get-a-quote'
+      preLoaderRoute: typeof GetAQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/order-email-preview': {
       id: '/order-email-preview'
       path: '/order-email-preview'
@@ -560,6 +593,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/service-warranty': {
+      id: '/service-warranty'
+      path: '/service-warranty'
+      fullPath: '/service-warranty'
+      preLoaderRoute: typeof ServiceWarrantyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -872,8 +912,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
   AdminRoute: AdminRouteWithChildren,
+  GetAQuoteRoute: GetAQuoteRoute,
   OrderEmailPreviewRoute: OrderEmailPreviewRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  ServiceWarrantyRoute: ServiceWarrantyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiCheckoutRoute: ApiCheckoutRoute,
   ApiCouponRoute: ApiCouponRoute,
