@@ -5,6 +5,6 @@
 - [ ] Finish imported hydration warning and remaining image/font checks.
 - [ ] Import sanitized catalog into Cloud and verify signed-in admin CRUD and mobile layouts.
 - [ ] Import existing customer/order/user records (waiting for exports).
-- [ ] Verify Telegram delivery (waiting for provider credentials).
-- [ ] Verify owner new-order email, customer pending email and customer accepted-order email (sending is not wired; waiting for sender-domain setup and real test recipients).
+- [ ] Connect Telegram bot and enable saved-order notifications; verify delivery (waiting for bot connection and recipient Chat ID).
+- [ ] Wire owner new-order email to saved contact settings, customer pending email and customer accepted-order email; verify delivery (waiting for owned sender-domain setup and real test recipients).
 - [ ] Verify cPanel deployment compatibility (current target requires an application server; hosting capabilities not supplied).
