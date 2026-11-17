@@ -1,5 +1,5 @@
 // Telegram Bot order notification — isolated add-on.
-// Reads TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID from server-side secrets.
+// Sends through the linked Telegram connection; TELEGRAM_CHAT_ID selects the recipient chat.
 // Never throws: a Telegram failure must never interrupt a successful order.
 // PHP migration: call https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage
 // with JSON { chat_id: TELEGRAM_CHAT_ID, text, parse_mode: 'HTML' } after the order is saved.
@@ -92,26 +92,30 @@ export function splitTelegramMessage(message: string): string[] {
   return parts;
 }
 
+const TELEGRAM_GATEWAY_URL = 'https://connector-gateway.lovable.dev/telegram';
+
 export async function sendTelegramOrderNotification(order: TelegramOrder): Promise<{ ok: boolean; reason?: string }> {
   try {
-    const token = process.env['TELEGRAM_BOT_TOKEN'];
+    const lovableKey = process.env['LOVABLE_API_KEY'];
+    const connectionKey = process.env['TELEGRAM_API_KEY'];
     const chatId = process.env['TELEGRAM_CHAT_ID'];
-    if (!token || !chatId) return { ok: false, reason: 'TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not configured' };
+    if (!lovableKey || !connectionKey || !chatId) return { ok: false, reason: 'Telegram connection or TELEGRAM_CHAT_ID is not configured' };
     for (const text of splitTelegramMessage(formatTelegramOrderMessage(order))) {
-      const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-    });
-    const body = await response.json() as { ok?: boolean };
-    if (!response.ok || body.ok !== true) {
-      console.error(`Telegram notification failed [${response.status}]`);
-      return { ok: false, reason: `Telegram API ${response.status}` };
-    }
+      const response = await fetch(`${TELEGRAM_GATEWAY_URL}/sendMessage`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${lovableKey}`, 'X-Connection-Api-Key': connectionKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+      });
+      const raw = await response.text();
+      let body: { ok?: boolean } = {};
+      try { body = JSON.parse(raw); } catch { /* non-JSON error body */ }
+      if (!response.ok || body.ok !== true) {
+        console.error(`Telegram notification failed [${response.status}]: ${raw.slice(0, 500)}`);
+        return { ok: false, reason: `Telegram API ${response.status}` };
+      }
     }
     return { ok: true };
   } catch {
-    // Fetch errors may contain the credential-bearing URL: never log the error object.
     console.error('Telegram notification request failed');
     return { ok: false, reason: 'network error' };
   }

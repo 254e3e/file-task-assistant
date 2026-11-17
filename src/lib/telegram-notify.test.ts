@@ -43,13 +43,13 @@ describe('Telegram saved order data', () => {
     expect(text).toContain('Product 99');
   });
   it('checks Telegram ok even when HTTP status is successful', async () => {
-    vi.stubEnv('TELEGRAM_BOT_TOKEN', 'test-only'); vi.stubEnv('TELEGRAM_CHAT_ID', 'test-only');
+    vi.stubEnv('LOVABLE_API_KEY', 'test-only'); vi.stubEnv('TELEGRAM_API_KEY', 'test-only'); vi.stubEnv('TELEGRAM_CHAT_ID', 'test-only');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: false })));
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect((await sendTelegramOrderNotification(order)).ok).toBe(false);
   });
   it('contains network failures without exposing secrets or interrupting orders', async () => {
-    vi.stubEnv('TELEGRAM_BOT_TOKEN', 'test-only'); vi.stubEnv('TELEGRAM_CHAT_ID', 'test-only');
+    vi.stubEnv('LOVABLE_API_KEY', 'test-only'); vi.stubEnv('TELEGRAM_API_KEY', 'test-only'); vi.stubEnv('TELEGRAM_CHAT_ID', 'test-only');
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('sensitive URL')));
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect((await sendTelegramOrderNotification(order)).ok).toBe(false);
