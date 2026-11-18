@@ -35,10 +35,11 @@ const missingT = expected.filter((t) => !have.has(t));
 missingT.length ? bad(`Missing tables: ${missingT.join(', ')} (run "install-database"; it never deletes data)`) : ok(`All ${expected.length} tables present`);
 const count = async (sql) => { try { const [[r]] = await c.query(sql); return Number(r.n); } catch { return '?'; } };
 info(`Accounts: ${await count('SELECT COUNT(*) n FROM auth_users')} | Customers: ${await count('SELECT COUNT(*) n FROM auth_users u WHERE NOT EXISTS (SELECT 1 FROM admin_access a WHERE a.user_id=u.id)')} | Orders: ${await count('SELECT COUNT(*) n FROM checkout_orders')} | Admin product edits: ${await count('SELECT COUNT(*) n FROM catalog_items')}`);
-const [[ix]] = await c.query("SELECT COUNT(*) n FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='checkout_orders' AND column_name='submission_id'");
+const [[ix]] = missingT.includes('checkout_orders') ? [[{ n: 0 }]] : await c.query("SELECT COUNT(*) n FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='checkout_orders' AND column_name='submission_id'");
 Number(ix.n) ? ok('Duplicate-order protection index present') : bad('checkout_orders.submission_id index missing (run "install-database")');
 
 console.log('\n3) Admin sign-in');
+if (missingT.length) { bad('Skipped: tables are missing. Run "install-database" first, then "create-admin", then "check" again.'); await c.end(); console.log(`\nResult: ${problems} problem(s) — see FIX lines above.`); process.exit(1); }
 const [admins] = await c.query(`SELECT n.username, n.user_id, u.email, u.encrypted_password h, u.email_confirmed_at conf, u.banned_until ban, a.active, a.role
   FROM admin_login_names n LEFT JOIN auth_users u ON u.id=n.user_id LEFT JOIN admin_access a ON a.user_id=n.user_id ORDER BY n.username`);
 if (!admins.length) bad('No admin username exists. Run "create-admin".');
