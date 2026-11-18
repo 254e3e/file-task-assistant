@@ -35,10 +35,11 @@ File Manager → `captainmarine-app` খুলুন (ডান উপরে **S
 **এগুলো সিলেক্ট করে Delete করুন:** `server/`, `public/`, `sb/`, `tools/`, `database/`, `server.js`, `app.cjs`, `package.json`, `package-lock.json`, `.env.example`
 
 ## ধাপ ৪ — নতুন ফাইল বসানো
-1. কম্পিউটারে `captain-marine-cpanel-v3.zip` খুলুন → ভেতরে `captain-marine-cpanel/app/` ফোল্ডার।
+1. কম্পিউটারে `captain-marine-cpanel-v4.zip` খুলুন → ভেতরে `captain-marine-cpanel/app/` ফোল্ডার।
 2. `app` ফোল্ডারের **ভেতরের সব কিছু** সিলেক্ট করে একটা ZIP বানান (নাম যেমন `app-files.zip`)।
 3. File Manager → `captainmarine-app` → **Upload** → `app-files.zip` → আপলোড শেষে ফাইলটায় রাইট-ক্লিক → **Extract** → ফোল্ডার `/home/আপনার-cpanel-user/captainmarine-app` → **Extract File(s)**। তারপর `app-files.zip` মুছে দিন।
 4. শেষে `captainmarine-app`-এ থাকবে: `app.cjs server.js package.json package-lock.json .env.example .env server/ public/ sb/ tools/ database/ uploads/`
+   - `server/` ফোল্ডারের ভেতরে নিজস্ব একটা `node_modules/` ফোল্ডার আছে (ভেতরে `tslib`)। এটা অবশ্যই থাকতে হবে, না হলে ওয়েবসাইট HTTP 500 দেখাবে।
    - যদি ভুল করে `captainmarine-app/app/...` এভাবে আরেকটা ফোল্ডারের ভেতরে চলে যায়, তাহলে `app`-এর ভেতরের সব কিছু এক ধাপ উপরে **Move** করুন।
 
 ## ধাপ ৫ — `.env` ঠিক করা

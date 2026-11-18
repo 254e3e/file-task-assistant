@@ -104,3 +104,12 @@ for (const f of readdirSync(join(PROJECT, 'selfhost/docs'))) cpSync(join(PROJECT
 mkdirSync(join(OUT, 'source'), { recursive: true });
 sh(`tar --exclude=node_modules --exclude=.git --exclude=./.oj-cache --exclude=./.workspace --exclude='*.tsbuildinfo' --exclude=./dist --exclude=./.output --exclude=./.lovable --exclude=./.env --exclude='./selfhost/backend/.env' -cf - . | tar -xf - -C ${JSON.stringify(join(OUT, 'source'))}`, { cwd: PROJECT });
 console.log('[build] package ready at', OUT);
+
+// 7) ZIP: keep app/server/node_modules (the website's bundled add-ons, e.g. tslib) — only the
+// top-level app/node_modules is left out, because cPanel's "Run NPM Install" creates it.
+const ZIP = join(WORK, 'captain-marine-cpanel.zip');
+rmSync(ZIP, { force: true });
+sh(`zip -qr ${JSON.stringify(ZIP)} captain-marine-cpanel -x 'captain-marine-cpanel/app/node_modules/*' 'captain-marine-cpanel/app/.env' 'captain-marine-cpanel/app/.runtime-secrets'`, { cwd: WORK });
+const entries = execSync(`unzip -Z1 ${JSON.stringify(ZIP)}`, { encoding: 'utf8' });
+if (!entries.includes('captain-marine-cpanel/app/server/node_modules/')) throw new Error('ZIP is missing app/server/node_modules');
+console.log('[build] zip ready at', ZIP);
