@@ -10,6 +10,8 @@
 - [ ] Verify cPanel deployment compatibility (current target requires an application server; hosting capabilities not supplied).
 
 ## Self-hosted cPanel package (Node.js + MySQL, identical design)
+- [x] Fix post-save customer order SMTP confirmation, independent notifications and persistent duplicate protection; local checkout/SMTP and rollback tests passed, v5 ZIP and quick update prepared.
+- [ ] Confirm customer confirmation reaches real Gmail inboxes on cPanel (requires the owner's deployment and mailbox).
 - [x] Audit backend usage (tables, rules, functions, sign-in, uploads, images, Telegram).
 - [x] MySQL schema + data export from current backend.
 - [x] Self-hosted backend layer (data API, sign-in, uploads, functions) in `selfhost/backend`.

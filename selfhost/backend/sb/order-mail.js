@@ -1,0 +1,60 @@
+// cPanel-only SMTP order notifications. Receipt files are private, persistent and claimed atomically.
+import { mkdir, open, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sendMail } from './mail.js';
+
+const appRoot = fileURLToPath(new URL('../', import.meta.url));
+const escape = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const money = (v) => `AED ${Number(v || 0).toFixed(2)}`;
+const address = (v) => {
+  const s = String(v || '').trim();
+  if (!/^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(s)) throw new Error('Invalid notification recipient');
+  return s;
+};
+
+export function orderMessage(order, kind, env = process.env) {
+  const billing = order.billing || {};
+  const name = [billing.first_name, billing.last_name].filter(Boolean).join(' ') || order.customer_name || 'Customer';
+  const to = address(kind === 'customer' ? billing.email : env.ORDER_ADMIN_EMAIL || env.SMTP_USER);
+  const contact = env.ORDER_CONTACT_EMAIL || env.SMTP_USER || '';
+  const lines = (Array.isArray(order.items) ? order.items : []).map((item) => `${item.name} | Quantity: ${item.qty} | ${money(item.price)} | ${money(Number(item.price) * Number(item.qty))}`);
+  const heading = kind === 'customer' ? 'Your order has been received' : 'New customer order';
+  const text = [heading, `Order: ${order.order_number}`, `Customer: ${name}`, `Status: ${order.status || 'pending'}`, ...lines,
+    `Subtotal: ${money(order.subtotal)}`, `Discount: ${money(order.discount)}`, `Shipping: ${money(order.shipping_fee)}`, `VAT: ${money(order.vat_amount)}`, `Total: ${money(order.total)}`,
+    order.quote_required ? 'International shipping charges will be confirmed separately.' : '',
+    `Contact: ${contact}`, env.ORDER_CONTACT_PHONE || '', env.SITE_URL || ''].filter(Boolean).join('\n');
+  return { to, subject: `Captain Marine UAE — ${kind === 'customer' ? 'Order received' : 'New order'} ${order.order_number}`, text,
+    html: `<h1>${escape(heading)}</h1><pre style="white-space:pre-wrap;font-family:Arial,sans-serif;line-height:1.6">${escape(text)}</pre>` };
+}
+
+export async function sendOrderEmails(order, { send = sendMail, env = process.env, receiptDir, logger = console } = {}) {
+  if (!/^[a-zA-Z0-9-]{1,100}$/.test(String(order.id || ''))) throw new Error('Invalid order receipt ID');
+  const root = receiptDir || join(resolve(env.UPLOADS_DIR || join(appRoot, 'uploads')), '.order-mail');
+  return Promise.all(['admin', 'customer'].map(async (kind) => {
+    const file = join(root, `${order.id}-${kind}.json`);
+    let claimed = false;
+    try {
+      const message = orderMessage(order, kind, env);
+      await mkdir(root, { recursive: true, mode: 0o700 });
+      let handle;
+      try { handle = await open(file, 'wx', 0o600); }
+      catch (e) { if (e.code === 'EEXIST') return { kind, status: 'duplicate_skipped' }; throw e; }
+      claimed = true;
+      try { await handle.writeFile(JSON.stringify({ status: 'sending', order: order.order_number, at: new Date().toISOString() })); }
+      finally { await handle.close(); }
+      const accepted = await send(message);
+      if (!accepted) throw new Error('SMTP is not configured or recipient was not accepted');
+      await writeFile(file, JSON.stringify({ status: 'accepted', order: order.order_number, at: new Date().toISOString() }), { mode: 0o600 });
+      logger.info(`[order-mail] ${kind} SMTP accepted order=${order.order_number}`);
+      return { kind, status: 'accepted' };
+    } catch (e) {
+      // No automatic resend: a disconnect after SMTP DATA may mean delivery already happened.
+      const code = String(e.code || 'MAIL_FAILED').replace(/[^A-Z0-9_]/gi, '').slice(0, 60);
+      const responseCode = Number(e.responseCode) || null;
+      if (claimed) await writeFile(file, JSON.stringify({ status: 'failed_or_uncertain', code, responseCode, order: order.order_number, at: new Date().toISOString() }), { mode: 0o600 }).catch(() => {});
+      logger.error(`[order-mail] ${kind} failed order=${order.order_number} code=${code} smtp=${responseCode || 'unknown'}; check SMTP settings and Track Delivery`);
+      return { kind, status: 'failed_or_uncertain' };
+    }
+  }));
+}

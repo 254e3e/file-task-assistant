@@ -2,6 +2,7 @@
 import mysql from 'mysql2/promise';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import { takeCommitEffects } from './transaction-effects.js';
 
 export const META = JSON.parse(readFileSync(new URL('./schema-meta.json', import.meta.url), 'utf8'));
 
@@ -33,15 +34,23 @@ export async function query(conn, sql, params = []) {
 
 export async function tx(fn) {
   const conn = await getPool().getConnection();
+  let out;
+  let effects = [];
   try {
     await conn.beginTransaction();
-    const out = await fn(conn);
+    out = await fn(conn);
     await conn.commit();
-    return out;
+    effects = takeCommitEffects(conn);
   } catch (e) {
+    takeCommitEffects(conn);
     try { await conn.rollback(); } catch { /* ignore */ }
     throw e;
   } finally { conn.release(); }
+  // Failures must not turn a successfully saved order into a checkout error.
+  await Promise.all(effects.map(async (task) => {
+    try { await task(); } catch (e) { console.error('[post-commit] notification failed', e.code || 'NOTIFICATION_FAILED'); }
+  }));
+  return out;
 }
 
 export const q = (name) => '`' + String(name).replace(/`/g, '') + '`';

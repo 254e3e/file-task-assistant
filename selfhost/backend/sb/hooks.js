@@ -1,5 +1,6 @@
 // Re-implementation of the original database triggers. Every function runs inside the caller's transaction.
 import { ApiError, insertRow, query, selectOne, updateRows, nowDb, fromDb, q } from './db.js';
+import { afterCommit } from './transaction-effects.js';
 
 async function notify(conn, section, title, target) {
   await insertRow(conn, 'admin_notifications', { section, title, target: String(target) });
@@ -7,6 +8,10 @@ async function notify(conn, section, title, target) {
 
 export async function afterInsert(conn, table, row) {
   if (table === 'checkout_orders') {
+    afterCommit(conn, async () => {
+      const { sendOrderEmails } = await import('./order-mail.js');
+      await sendOrderEmails(row);
+    });
     // link_completed_checkout
     await query(conn, "UPDATE incomplete_orders SET status='converted', converted_order_id=?, last_activity_at=? WHERE session_id=? AND converted_order_id IS NULL", [row.id, nowDb(), row.submission_id]);
     // management_event
