@@ -8,22 +8,40 @@ import { Readable } from 'node:stream';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
-// 1) Load .env (values already set in the cPanel environment win).
-const envFile = join(ROOT, '.env');
-if (existsSync(envFile)) {
-  for (const line of readFileSync(envFile, 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (!m || line.trim().startsWith('#')) continue;
-    let v = m[2];
-    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
-    if (process.env[m[1]] === undefined) process.env[m[1]] = v;
-  }
-}
-const required = ['DB_NAME', 'DB_USER', 'DB_PASSWORD', 'JWT_SECRET', 'SERVICE_ROLE_KEY', 'SITE_URL'];
+// 1) Load .env from this folder (shared loader; also used by the tools).
+const { ensureSecrets, envFileFound, ENV_FILE } = await import('./tools/env.mjs');
+if (!envFileFound) console.error(`[startup] No .env file found at ${ENV_FILE}. Copy .env.example to .env and fill it in.`);
+ensureSecrets();
+const required = ['DB_NAME', 'DB_USER', 'DB_PASSWORD', 'SITE_URL'];
 const missing = required.filter((k) => !process.env[k]);
 if (missing.length) { console.error(`[startup] Missing settings in .env: ${missing.join(', ')}`); }
 if (!process.env.UPLOADS_DIR) process.env.UPLOADS_DIR = join(ROOT, 'uploads');
 process.env.NODE_ENV = 'production';
+
+// Public website address. cPanel (Passenger/Apache) ends HTTPS before Node.js, so Node only sees plain http.
+// The real scheme comes from SITE_URL (your own setting), never from visitor-supplied headers.
+const SITE = (() => { try { return new URL(String(process.env.SITE_URL || '').trim()); } catch { return null; } })();
+const bareHost = (h) => String(h || '').toLowerCase().replace(/^www\./, '');
+const isLocalHost = (h) => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h);
+function publicOrigin(req) {
+  const host = String(req.headers.host || '').toLowerCase();
+  const hostname = host.replace(/:\d+$/, '');
+  if (SITE && bareHost(hostname) === bareHost(SITE.hostname)) {
+    // Same-host browser request: its Origin tells us whether the visitor is on https (covers SITE_URL typed with http).
+    let scheme = SITE.protocol;
+    try { const o = new URL(String(req.headers.origin || '')); if (o.host === host && (o.protocol === 'https:' || o.protocol === 'http:')) scheme = o.protocol; } catch { /* no Origin header */ }
+    return `${scheme}//${host}`;
+  }
+  if (isLocalHost(hostname) || !SITE) return `${req.socket.encrypted ? 'https' : 'http'}://${host || 'localhost'}`;
+  return null; // unknown domain: leave the request as-is (same-origin checks will reject it)
+}
+// www and non-www: send page visits to the exact address in SITE_URL so sign-in and cart stay on one address.
+function canonicalRedirect(req) {
+  if (!SITE || (req.method !== 'GET' && req.method !== 'HEAD')) return null;
+  const hostname = String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+  if (hostname === SITE.hostname || bareHost(hostname) !== bareHost(SITE.hostname)) return null;
+  return SITE.origin + (req.url || '/');
+}
 
 // 2) The website's server code talks to the backend through this internal address (never leaves the process).
 const INTERNAL = 'http://selfhost.internal';
@@ -33,12 +51,15 @@ process.env.SUPABASE_ANON_KEY = 'selfhost-public-key';
 process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.SERVICE_ROLE_KEY || '';
 
 const { handleSb } = await import('./sb/index.js');
+// Remembers which visitor triggered the website's own backend calls (for per-visitor sign-in rate limits).
+const { AsyncLocalStorage } = await import('node:async_hooks');
+const visitor = new AsyncLocalStorage();
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   if (url.startsWith(INTERNAL + '/')) {
     const req = new Request(input instanceof Request ? input : url, init);
-    return handleSb(req, { internal: true, ip: 'internal' });
+    return handleSb(req, { internal: true, ip: visitor.getStore() || 'internal' });
   }
   return realFetch(input, init);
 };
@@ -65,8 +86,7 @@ function serveStatic(req, res, pathname) {
 }
 
 async function toWebRequest(req) {
-  const proto = req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http');
-  const url = `${proto}://${req.headers.host || 'localhost'}${req.url}`;
+  const url = `${publicOrigin(req) || 'http://' + (req.headers.host || 'localhost')}${req.url}`;
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) if (v !== undefined) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
   const hasBody = !['GET', 'HEAD'].includes(req.method);
@@ -76,8 +96,11 @@ async function toWebRequest(req) {
 // Rightmost X-Forwarded-For entry is added by the hosting proxy (earlier entries can be forged by the visitor).
 const clientIp = (req) => String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean).pop() || req.socket.remoteAddress || 'unknown';
 
-const server = createServer(async (req, res) => {
+const server = createServer((req, res) => visitor.run(clientIp(req), () => handle(req, res)));
+async function handle(req, res) {
   try {
+    const redirect = canonicalRedirect(req);
+    if (redirect) { res.writeHead(301, { location: redirect }); return res.end(); }
     const pathname = (req.url || '/').split('?')[0];
     // Catalog reads keep using the website's built-in catalog service (same as before the move).
     if (/^\/sb\/rest\/v1\/(products|categories|brands|site_settings)$/.test(pathname)) {
@@ -94,13 +117,17 @@ const server = createServer(async (req, res) => {
     if (serveStatic(req, res, pathname)) return;
     // Let the website see the visitor IP the same way it did behind the previous host.
     req.headers['cf-connecting-ip'] = clientIp(req);
+    // Give the website its real public address (https://your-domain/...), so its same-site safety checks
+    // (checkout, coupons, account) compare the browser's Origin with the correct https address.
+    const origin = publicOrigin(req);
+    if (origin) req.url = origin + (req.url || '/');
     await middleware(req, res);
   } catch (e) {
     console.error('[server]', e);
     if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain' });
     res.end('Server error');
   }
-});
+}
 
 const port = process.env.PORT || 3000;
 server.listen(port, () => console.log(`[startup] Captain Marine UAE running on port ${port}`));

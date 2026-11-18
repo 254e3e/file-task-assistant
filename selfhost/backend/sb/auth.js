@@ -37,7 +37,7 @@ function limit(ctx, action, max, windowMs) {
   const key = `${action}:${ctx.ip}`; const now = Date.now();
   const h = hits.get(key);
   if (!h || h.reset < now) { hits.set(key, { n: 1, reset: now + windowMs }); return; }
-  if (++h.n > max) throw new ApiError(429, 'over_request_rate_limit', 'Too many requests. Please try again later.');
+  if (++h.n > max) { console.warn(`[auth] too many ${action} attempts from ${ctx.ip}; blocked for a few minutes`); throw new ApiError(429, 'over_request_rate_limit', 'Too many requests. Please try again later.'); }
 }
 setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (v.reset < now) hits.delete(k); }, 60e3).unref();
 
@@ -139,11 +139,16 @@ export async function handleAuth(req, path, ctx) {
     if (grant === 'password') {
       limit(ctx, 'login', 20, 15 * 60e3);
       return tx(async (conn) => {
-        const u = await findUser(conn, 'email', normEmail(body.email));
-        const ok = u && u.encrypted_password && await bcrypt.compare(String(body.password || ''), u.encrypted_password);
-        if (!ok) return json(400, { code: 'invalid_credentials', error: 'invalid_grant', error_description: 'Invalid login credentials', msg: 'Invalid login credentials' });
-        if (!u.email_confirmed_at) return json(400, { code: 'email_not_confirmed', error: 'invalid_grant', error_description: 'Email not confirmed', msg: 'Email not confirmed' });
-        if (u.banned_until && new Date(String(u.banned_until).replace(' ', 'T') + 'Z') > new Date()) return json(400, { code: 'user_banned', msg: 'User is banned' });
+        const email = normEmail(body.email);
+        const u = await findUser(conn, 'email', email);
+        // The reason is written to the server log (cPanel > Setup Node.js App > log / stderr.log), never to the visitor.
+        const why = (reason) => console.warn(`[auth] sign-in refused for ${email}: ${reason}`);
+        if (!u) { why('no account with this email'); return json(400, { code: 'invalid_credentials', error: 'invalid_grant', error_description: 'Invalid login credentials', msg: 'Invalid login credentials' }); }
+        const hash = String(u.encrypted_password || '').trim();
+        const ok = /^\$2[abxy]\$\d\d\$/.test(hash) && await bcrypt.compare(String(body.password || ''), hash);
+        if (!ok) { why(hash ? 'wrong password' : 'account has no password (run create-admin)'); return json(400, { code: 'invalid_credentials', error: 'invalid_grant', error_description: 'Invalid login credentials', msg: 'Invalid login credentials' }); }
+        if (!u.email_confirmed_at) { why('email not confirmed'); return json(400, { code: 'email_not_confirmed', error: 'invalid_grant', error_description: 'Email not confirmed', msg: 'Email not confirmed' }); }
+        if (u.banned_until && new Date(String(u.banned_until).replace(' ', 'T') + 'Z') > new Date()) { why('account is blocked'); return json(400, { code: 'user_banned', msg: 'User is banned' }); }
         await query(conn, 'UPDATE auth_users SET last_sign_in_at=? WHERE id=?', [nowDb(), u.id]);
         return json(200, await issueSession(conn, await findUser(conn, 'id', u.id)));
       });

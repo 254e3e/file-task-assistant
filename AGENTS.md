@@ -37,3 +37,4 @@ use the editor.
 ## Self-hosted package
 - `selfhost/` builds a cPanel Node.js + MySQL package from a temporary copy of this project (`node selfhost/build.mjs`); never patch app source for self-hosting — add infra-only patches in `build.mjs` so the Lovable app keeps working unchanged.
 - `selfhost/backend/sb` emulates the backend API (data, sign-in, storage, functions, row rules) on MySQL; when tables, functions, triggers or access rules change in the app, mirror them in `schema.sql`, `rpc.js`, `hooks.js` and `policy.js`, or the self-hosted copy drifts.
+- `selfhost/backend/server.js` derives the public https origin from `SITE_URL` (never from forwarded headers) and hands the website absolute URLs, because cPanel/Passenger terminates TLS and the app's same-origin checks would otherwise reject real visitors.

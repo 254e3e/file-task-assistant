@@ -1,10 +1,10 @@
-// Creates all tables and imports your existing data (alternative to phpMyAdmin import). Safe to run twice.
-import './env.mjs';
-import { ROOT } from './env.mjs';
+// Creates any missing tables and, only on an EMPTY database, imports the bundled store data.
+// Safe to run on a live database: it never deletes or overwrites existing rows.
+import { ROOT, dbConfig } from './env.mjs';
 import mysql from 'mysql2/promise';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-const conn = await mysql.createConnection({ host: process.env.DB_HOST || 'localhost', port: Number(process.env.DB_PORT || 3306), user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME, multipleStatements: true, charset: 'utf8mb4' });
+const conn = await mysql.createConnection({ ...dbConfig(), multipleStatements: true, charset: 'utf8mb4' });
 await conn.query(readFileSync(join(ROOT, 'database/schema.sql'), 'utf8'));
 console.log('Tables ready.');
 const [[{ n }]] = await conn.query('SELECT COUNT(*) n FROM auth_users');

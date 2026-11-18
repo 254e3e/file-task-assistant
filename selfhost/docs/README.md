@@ -7,6 +7,12 @@ This is the existing Captain Marine UAE store, unchanged in design and features,
 - **Uploads** are saved on your hosting in `app/uploads/`.
 - After deployment nothing depends on Lovable or Supabase. You can delete those projects without affecting the live site.
 
+## Already running on cPanel? (v2 update)
+
+Read `UPDATE_GUIDE_BN.md` (Bengali, step by step). v2 fixes "Invalid checkout origin" behind the cPanel HTTPS proxy and
+admin sign-in failures; no database changes, keep `.env`, `.runtime-secrets` and `uploads/`. Test results: `TEST_REPORT.md`.
+Tools (cPanel > Setup Node.js App > Run JS script): `check`, `create-admin`, `install-database`, `test-email`, `test-telegram`.
+
 ## Folder layout
 
 ```text

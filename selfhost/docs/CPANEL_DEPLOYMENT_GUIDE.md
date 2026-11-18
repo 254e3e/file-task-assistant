@@ -62,12 +62,12 @@
    | `DB_NAME` | PHASE A-র পুরো ডাটাবেস নাম |
    | `DB_USER` | PHASE A-র পুরো ইউজারনেম |
    | `DB_PASSWORD` | PHASE A-র পাসওয়ার্ড |
-   | `JWT_SECRET` | ৩২+ অক্ষরের র‍্যান্ডম লেখা (নিচে দেখুন) |
-   | `SERVICE_ROLE_KEY` | আরেকটা আলাদা ৩২+ অক্ষরের র‍্যান্ডম লেখা |
+   | `JWT_SECRET` | ফাঁকা রাখলেও চলবে — অ্যাপ নিজেই তৈরি করে `.runtime-secrets` ফাইলে রাখে |
+   | `SERVICE_ROLE_KEY` | ফাঁকা রাখলেও চলবে (একইভাবে নিজে তৈরি হয়) |
    | `SMTP_*` | ইমেইল সেটিংস (ঐচ্ছিক — নিচে PHASE D দেখুন) |
    | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | টেলিগ্রাম অর্ডার অ্যালার্ট (ঐচ্ছিক) |
 
-   র‍্যান্ডম লেখা পেতে: PHASE C-র পর **Run JS script → check** চাপুন, এটা দুটো নতুন লেখা দেখাবে — কপি করে বসান, তারপর অ্যাপ **Restart** করুন।
+   নিজে বসাতে চাইলে: **Run JS script → check** শেষে দুটো নতুন লেখা দেখায় — কপি করে বসিয়ে **Restart**।
 
 ---
 
@@ -84,7 +84,7 @@
 4. **Create** চাপুন।
 5. অ্যাপের পাতায় **Run NPM Install** চাপুন। শেষ হলে "completed" দেখাবে।
 6. **Run JS script** → `check` বাছাই → **Run**। দেখবেন:
-   `Database: connected (25 tables)` — মানে ডাটাবেস ঠিক আছে।
+   `Connected to ...`, `All 25 tables present` আর শেষে `everything looks good` — মানে সব ঠিক। `FIX` লেখা লাইন থাকলে সেটাই সমস্যা।
    (ডাটাবেস খালি থাকলে `install-database` চালান।)
 7. উপরে **Restart** চাপুন।
 
@@ -132,14 +132,15 @@
 | `Missing settings in .env` লগে | `.env`-এ ঘরটা ফাঁকা। পূরণ করে Restart। |
 | `Database: NOT connected` | `DB_NAME`/`DB_USER`-এ cPanel ইউজারনেমসহ পুরো নাম দিন; ইউজারকে ডাটাবেসে **ALL PRIVILEGES** দিন। |
 | সাইটে পুরোনো পেজ দেখায় | `public_html`-এ পুরোনো `index.html`/`index.php` সরান। |
-| অ্যাডমিন লগইন হয় না | `create-admin` দিয়ে নতুন পাসওয়ার্ড দিন। |
+| অ্যাডমিন লগইন হয় না | `create-admin` দিয়ে নতুন পাসওয়ার্ড দিন → `check` চালান → **Restart**। লগে `[auth] sign-in refused ...` লাইনে কারণ লেখা থাকে। |
+| "Invalid checkout origin" | নতুন প্যাকেজের `server.js` বসান, `SITE_URL`-এ `https://` সহ ঠিক ডোমেইন দিন → **Restart**। |
 | Forgot password কাজ করে না | `SMTP_*` সেটিংস দিন। |
 | টেলিগ্রাম আসে না | `TELEGRAM_BOT_TOKEN` ও `TELEGRAM_CHAT_ID` ঠিক কিনা, বটকে চ্যাটে একবার মেসেজ দিয়েছেন কিনা দেখুন। |
 | আপলোড করা ছবি দেখায় না | `uploads` ফোল্ডারের পারমিশন 755 রাখুন। |
 
 ## সাইট আপডেট করলে
 
-নতুন প্যাকেজের `app/` ফাইলগুলো বসান, কিন্তু **`.env` আর `uploads/` রেখে দিন**। তারপর **Run NPM Install → Restart**।
+বিস্তারিত ধাপ: `UPDATE_GUIDE_BN.md`। সংক্ষেপে: নতুন প্যাকেজের `app/` ফাইলগুলো বসান, কিন্তু **`.env`, `.runtime-secrets` আর `uploads/` রেখে দিন**। তারপর **Run NPM Install → Restart**।
 
 ## ব্যাকআপ
 
