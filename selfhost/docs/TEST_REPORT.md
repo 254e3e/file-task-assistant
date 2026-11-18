@@ -30,3 +30,13 @@ Environment: local MariaDB 11.4, Node.js 22, the package's own `server.js`, requ
 - Real cPanel server, real Passenger proxy, real SSL certificate.
 - Real SMTP mailbox (`test-email`) and real Telegram bot (`test-telegram`) — tools are included; run them after filling `.env`.
 - Your production database contents (run `check` on the server).
+
+
+## 1.2.0 — memory-capped hosting (CloudLinux LVE, 4 GB address space)
+Reproduced locally with `ulimit -v 4194304` (same limit as the host's log): Node's built-in fetch and even `new Headers()` crashed the process with "Cannot allocate Wasm memory".
+After the fix, under the same limit:
+- `test-telegram` reached api.telegram.org and printed the clear "token is wrong" message (fake token) instead of crashing.
+- `test-email` ran and printed a clear connection message instead of crashing.
+- `check` ran normally.
+- Full website: product -> cart -> checkout -> Place Order -> order number shown; the Telegram alert was sent (Telegram answered "Unauthorized" for the fake token) and the server kept running; admin sign-in and the order in Admin > Orders worked.
+Not tested: the real host, real SMTP mailbox, real Telegram bot.

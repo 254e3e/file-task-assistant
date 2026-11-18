@@ -5,7 +5,12 @@
 
 নিচে `captainmarine-app` মানে cPanel-এ আপনার অ্যাপের ফোল্ডার (Setup Node.js App-এ **Application root**-এ যে নাম আছে)। অন্য নাম দিলে সেটাই ধরবেন।
 
-## কী ঠিক হলো
+## সংস্করণ ১.২.০ — "Out of memory: Cannot allocate Wasm memory" সমাধান
+আপনার হোস্টিং প্রতিটি প্রোগ্রামকে ৪ GB মেমরি-সীমার মধ্যে রাখে। Node.js-এর নিজস্ব ইন্টারনেট-টুল চালু হওয়ার সময় এর চেয়ে বেশি জায়গা চায়, তাই `test-email`/`test-telegram` বন্ধ হয়ে যেত — আর অর্ডারের টেলিগ্রাম অ্যালার্ট পাঠাতে গেলে পুরো সাইটও বন্ধ হয়ে যেতে পারত। এখন অ্যাপ এই সীমা নিজেই চিনে নেয় আর কম-মেমরির পথে পাঠায়। ডিজাইন, ডাটাবেস, `.env` কিছুই বদলায়নি।
+
+**শুধু এই আপডেট বসাতে (আগে থেকে ১.১.০ চালু থাকলে):** File Manager → `captainmarine-app/tools/` → নতুন `env.mjs` আর `safe-fetch.mjs` আপলোড করুন (পুরোনো `env.mjs` রিপ্লেস) → Setup Node.js App → **Restart** → তারপর Run JS script → `test-telegram` ও `test-email`।
+
+## ১.১.০-তে কী ঠিক হলো
 1. **Invalid checkout origin:** cPanel-এ https সংযোগটা Apache-তেই শেষ হয়, তাই Node.js অ্যাপ নিজেকে `http://` ভাবত। ব্রাউজার বলত `https://` — না মেলায় অর্ডার আটকে যেত। এখন অ্যাপ `.env`-এর `SITE_URL` থেকে আসল `https` ঠিকানা জানে। অন্য সাইট থেকে পাঠানো অর্ডার আগের মতোই আটকায়। `www.` দিয়ে কেউ এলে মূল ঠিকানায় পাঠিয়ে দেয়।
 2. **অ্যাডমিন লগইন:** (ক) `.env`-এ `JWT_SECRET`/`SERVICE_ROLE_KEY` ফাঁকা বা ছোট থাকলে লগইন সবসময় ব্যর্থ হতো — এখন অ্যাপ নিজেই নিরাপদ চাবি বানিয়ে নেয়। (খ) সার্ভারের ভেতরের সব লগইন একই "ভিজিটর" হিসেবে গোনা হতো, ১৫ মিনিটে ২০ বার ভুল হলে সবার লগইন বন্ধ হয়ে যেত — এখন প্রতিটি ভিজিটর আলাদা গোনা হয়। (গ) `create-admin` এখন কনফার্মেশন, ব্লক, অ্যাক্সেস, রোল সব ঠিক করে আর শেষে নিজেই পরীক্ষা করে দেখায়। (ঘ) Windows Notepad-এ সেভ করা `.env` (BOM/লাইন-এন্ডিং) এখন ঠিকমতো পড়া হয়, cPanel-এ ফাঁকা Environment variable থাকলেও `.env`-এর মান কাজ করে। (ঙ) লগইন ব্যর্থ হলে আসল কারণ লগে লেখা থাকে।
 
@@ -30,7 +35,7 @@ File Manager → `captainmarine-app` খুলুন (ডান উপরে **S
 **এগুলো সিলেক্ট করে Delete করুন:** `server/`, `public/`, `sb/`, `tools/`, `database/`, `server.js`, `app.cjs`, `package.json`, `package-lock.json`, `.env.example`
 
 ## ধাপ ৪ — নতুন ফাইল বসানো
-1. কম্পিউটারে `captain-marine-cpanel-v2.zip` খুলুন → ভেতরে `captain-marine-cpanel/app/` ফোল্ডার।
+1. কম্পিউটারে `captain-marine-cpanel-v3.zip` খুলুন → ভেতরে `captain-marine-cpanel/app/` ফোল্ডার।
 2. `app` ফোল্ডারের **ভেতরের সব কিছু** সিলেক্ট করে একটা ZIP বানান (নাম যেমন `app-files.zip`)।
 3. File Manager → `captainmarine-app` → **Upload** → `app-files.zip` → আপলোড শেষে ফাইলটায় রাইট-ক্লিক → **Extract** → ফোল্ডার `/home/আপনার-cpanel-user/captainmarine-app` → **Extract File(s)**। তারপর `app-files.zip` মুছে দিন।
 4. শেষে `captainmarine-app`-এ থাকবে: `app.cjs server.js package.json package-lock.json .env.example .env server/ public/ sb/ tools/ database/ uploads/`

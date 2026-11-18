@@ -1,6 +1,7 @@
 // Shared settings loader for server.js and every tool: reads ".env" from the app folder (next to server.js).
 // A value from .env is used when the same setting is missing or empty in the cPanel environment variables.
 // Handles Windows line endings, a Notepad BOM, quotes, and "VALUE   # comment" endings.
+import './safe-fetch.mjs'; // must run first: keeps fetch() working on hosts with a memory cap
 import { readFileSync, existsSync, writeFileSync, chmodSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
