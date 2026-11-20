@@ -24,3 +24,6 @@
 ## Homepage controls
 - [x] Add Home Page Products admin controls for product sections, brands and collection slides.
 - [x] Connect saved configuration to the imported homepage and test selections and signed-in saving.
+
+## Website Pages editor
+- [x] Organize page content into named sections with separate image/text views and contact/team tabs; signed-in saving and read-back verified on desktop/mobile.

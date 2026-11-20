@@ -42,3 +42,5 @@ use the editor.
 - Self-hosted ZIPs must keep `app/server/node_modules` (the server bundle's traced add-ons such as tslib) and leave out only `app/node_modules`; `build.mjs` builds and checks the ZIP because this sandbox's global node_modules hides the gap in local tests.
 - Self-hosted order SMTP notifications register in insert hooks and run only after commit; independent customer/admin atomic receipts under private `uploads/.order-mail` prevent resends across retries and restarts without a schema migration.
 - Homepage product sections use `home_products`, brand selections use `home_brands`, and collection slides retain `home_collections` in existing catalog settings; reuse the settings permission and shared storefront selector so Cloud and self-hosted copies read the same configuration without schema changes.
+
+- Website page editor grouping is presentation-only and preserves legacy field IDs and setting keys so saved storefront edits remain compatible.
