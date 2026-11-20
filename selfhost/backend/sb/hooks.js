@@ -33,7 +33,13 @@ export async function afterInsert(conn, table, row) {
       await insertRow(conn, 'stock_movements', { product_id: id, before_quantity: level.quantity, after_quantity: level.quantity - qty, reason: 'Order placed', order_id: row.id });
     }
   } else if (table === 'profiles') await notify(conn, 'customers', 'New customer', row.id);
-  else if (table === 'contact_messages') await notify(conn, 'messages', 'New contact message', row.id);
+  else if (table === 'contact_messages') {
+    await notify(conn, 'messages', 'New contact message', row.id);
+    afterCommit(conn, async () => {
+      const { sendInquiryEmail } = await import('./inquiry-mail.js');
+      await sendInquiryEmail(row);
+    });
+  }
   else if (table === 'return_requests') await notify(conn, 'returns', 'New return request', row.id);
   else if (table === 'inventory_levels') await afterInventoryChange(conn, row);
 }

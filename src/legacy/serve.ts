@@ -10,7 +10,7 @@ import { crawlableCatalog } from '@/lib/crawlable-catalog';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261120-header-footer";
+const ADDON_VERSION = "20261120-inquiries";
 
 export async function servePage(pathname: string, search = new URLSearchParams()): Promise<Response> {
   const db = await loadCatalog();
@@ -28,6 +28,8 @@ export async function servePage(pathname: string, search = new URLSearchParams()
   const isExtraProduct = !!prodSlug && !PAGES[clean] && db.products.some((p: any) => p.slug === prodSlug);
   let html = isExtraProduct ? PAGES["/product/anchor"] : isQuote || isService || isBrands ? PAGES["/about-us"] : isExtraCategory ? PAGES["/category/lighting"] : PAGES[clean];
   if (html) {
+    // Install before imported router scripts: these two documents use add-on forms.
+    html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script></head>');
     const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
     html = html.replace('</head>', `<script>window.CaptainMarineBusinessContact=${JSON.stringify(resolveBusinessContact(settings['contact'])).replace(/</g, '\\u003c')};</script><script src="/storefront-contact.js?v=${ADDON_VERSION}" defer></script></head>`);
     if (clean === '/privacy-policy' && !settings['page_privacy']) settings['page_privacy'] = { values: {}, sections: [privacyDisclosure] };

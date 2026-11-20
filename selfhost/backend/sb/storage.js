@@ -3,7 +3,7 @@ import { mkdir, writeFile, readFile, unlink, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { query, nowDb, fromDbTime, ApiError } from './db.js';
 
-const BUCKETS = new Set(['catalog-images']);
+const BUCKETS = new Set(['catalog-images', 'form-attachments']);
 const MAX_BYTES = Number(process.env.UPLOAD_MAX_BYTES || 10 * 1024 * 1024);
 const ALLOWED = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 const root = () => resolve(process.env.UPLOADS_DIR || join(process.cwd(), 'uploads'));
@@ -55,7 +55,8 @@ export async function handleStorage(req, path, ctx) {
         bytes = Buffer.from(await f.arrayBuffer()); mime = f.type || 'application/octet-stream';
       } else bytes = Buffer.from(await req.arrayBuffer());
       if (bytes.length > MAX_BYTES) return fail(413, 'Payload too large');
-      if (!ALLOWED.has(mime)) return fail(415, 'Unsupported file type');
+      const inquiryTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+      if (!ALLOWED.has(mime) && !(bucket === 'form-attachments' && inquiryTypes.includes(mime))) return fail(415, 'Unsupported file type');
       const key = decodeURIComponent(name);
       const exists = (await query(null, 'SELECT 1 FROM storage_objects WHERE bucket=? AND name=?', [bucket, key])).length > 0;
       if (exists && req.method === 'POST' && req.headers.get('x-upsert') !== 'true') return fail(409, 'The resource already exists');

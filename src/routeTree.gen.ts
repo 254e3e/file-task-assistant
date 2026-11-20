@@ -53,6 +53,7 @@ import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as UploadsSplatRouteImport } from './routes/uploads.$'
 import { Route as ApiPublicCustomerManagementRouteImport } from './routes/api.public.customer-management'
 import { Route as ApiPublicIncompleteCheckoutRouteImport } from './routes/api.public.incomplete-checkout'
+import { Route as ApiPublicServiceInquiryRouteImport } from './routes/api.public.service-inquiry'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -276,6 +277,11 @@ const ApiPublicIncompleteCheckoutRoute =
     path: '/api/public/incomplete-checkout',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicServiceInquiryRoute = ApiPublicServiceInquiryRouteImport.update({
+  id: '/api/public/service-inquiry',
+  path: '/api/public/service-inquiry',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -322,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/api/public/customer-management': typeof ApiPublicCustomerManagementRoute
   '/api/public/incomplete-checkout': typeof ApiPublicIncompleteCheckoutRoute
+  '/api/public/service-inquiry': typeof ApiPublicServiceInquiryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -367,6 +374,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/api/public/customer-management': typeof ApiPublicCustomerManagementRoute
   '/api/public/incomplete-checkout': typeof ApiPublicIncompleteCheckoutRoute
+  '/api/public/service-inquiry': typeof ApiPublicServiceInquiryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -414,6 +422,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/api/public/customer-management': typeof ApiPublicCustomerManagementRoute
   '/api/public/incomplete-checkout': typeof ApiPublicIncompleteCheckoutRoute
+  '/api/public/service-inquiry': typeof ApiPublicServiceInquiryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -462,6 +471,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/public/customer-management'
     | '/api/public/incomplete-checkout'
+    | '/api/public/service-inquiry'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -507,6 +517,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/api/public/customer-management'
     | '/api/public/incomplete-checkout'
+    | '/api/public/service-inquiry'
   id:
     | '__root__'
     | '/'
@@ -553,6 +564,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/public/customer-management'
     | '/api/public/incomplete-checkout'
+    | '/api/public/service-inquiry'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -573,6 +585,7 @@ export interface RootRouteChildren {
   UploadsSplatRoute: typeof UploadsSplatRoute
   ApiPublicCustomerManagementRoute: typeof ApiPublicCustomerManagementRoute
   ApiPublicIncompleteCheckoutRoute: typeof ApiPublicIncompleteCheckoutRoute
+  ApiPublicServiceInquiryRoute: typeof ApiPublicServiceInquiryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -885,6 +898,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIncompleteCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/service-inquiry': {
+      id: '/api/public/service-inquiry'
+      path: '/api/public/service-inquiry'
+      fullPath: '/api/public/service-inquiry'
+      preLoaderRoute: typeof ApiPublicServiceInquiryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -968,6 +988,7 @@ const rootRouteChildren: RootRouteChildren = {
   UploadsSplatRoute: UploadsSplatRoute,
   ApiPublicCustomerManagementRoute: ApiPublicCustomerManagementRoute,
   ApiPublicIncompleteCheckoutRoute: ApiPublicIncompleteCheckoutRoute,
+  ApiPublicServiceInquiryRoute: ApiPublicServiceInquiryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

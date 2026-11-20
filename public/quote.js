@@ -95,21 +95,12 @@
     if (!/^[0-9 ()-]{6,20}$/.test(v("phone"))) { out.className = "gq-msg err"; out.textContent = "Please enter a valid phone number."; return; }
     var file = f.elements.attachment.files[0];
     if (file && file.size > 5 * 1024 * 1024) { out.className = "gq-msg err"; out.textContent = "Attachment must be under 5 MB."; return; }
-    var fd = new FormData();
-    fd.append("_subject", "New Quote Request — " + v("name"));
-    fd.append("_template", "table");
-    fd.append("_captcha", "false");
-    fd.append("_replyto", v("email"));
-    fd.append("Name / Company", v("name"));
-    fd.append("WhatsApp / Mobile", v("code") + " " + v("phone") + " (" + (DN ? DN.of(v("country")) : v("country")) + ")");
-    fd.append("Email", v("email"));
-    fd.append("Address", v("address"));
-    fd.append("Requirements", v("message") || "-");
-    if (file) fd.append("attachment", file);
+    var fd = new FormData(f);
+    fd.set("kind", "quote");
     btn.disabled = true; btn.textContent = "Sending...";
-    fetch("https://formsubmit.co/ajax/" + EMAIL, { method: "POST", headers: { Accept: "application/json" }, body: fd })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) === "false") throw new Error(j.message || "failed"); }); })
-      .then(function () { f.reset(); out.className = "gq-msg ok"; out.textContent = "Thank you! Your quote request has been sent. We will contact you soon."; })
+    fetch("/api/public/service-inquiry", { method: "POST", headers: { Accept: "application/json" }, body: fd })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.saved) throw new Error(j.message || "failed"); }); })
+      .then(function () { f.reset(); out.className = "gq-msg ok"; out.textContent = "Thank you! Your quote request has been received. We will contact you soon."; })
       .catch(function () { out.className = "gq-msg err"; out.textContent = "Sorry, something went wrong. Please try again or contact us on WhatsApp."; })
       .finally(function () { btn.disabled = false; btn.textContent = "Submit Request"; });
   }

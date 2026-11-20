@@ -104,16 +104,12 @@
     var file = f.elements.attachment.files[0];
     if (file && file.size > 5 * 1024 * 1024) { out.className = "gq-msg err"; out.textContent = "Image must be under 5 MB."; return; }
     var v = function (n) { var el = f.elements[n]; if (!el) return ""; if (el.length && el[0] && el[0].type === "radio") { var c = f.querySelector('input[name="' + n + '"]:checked'); return c ? c.value : ""; } return el.type === "checkbox" ? (el.checked ? "Yes" : "No") : (el.value || "").trim(); };
-    var fd = new FormData();
-    fd.append("_subject", "New " + v("type") + " — " + v("name"));
-    fd.append("_template", "table"); fd.append("_captcha", "false"); fd.append("_replyto", v("email"));
-    [["Request Type","type"],["Part Number","part"],["Invoice Number","invoice"],["Product Name","product"],["Point of Contact","contact_pt"],["Date of Purchase","date"],["Request Details","details"],["Contact Name","name"],["Company","company"],["Email","email"],["Address","address"],["Country","country"],["Installed per manual","q1"],["Operated per manual","q2"],["Troubleshooting attempted","q3"],["Equipment opened","q4"],["Purchase type","q5"],["Accepted terms","accept"],["Boat Name","boat"],["Not Applicable","na"],["Contact Person","person"],["Berth Number","berth"],["Boat Location","location"]].forEach(function (p) { fd.append(p[0], v(p[1]) || "-"); });
-    fd.append("Phone", v("code") + " " + v("phone"));
-    if (file) fd.append("attachment", file);
+    var fd = new FormData(f);
+    fd.set("kind", "service");
     b.disabled = true; b.textContent = "Sending...";
-    fetch("https://formsubmit.co/ajax/" + EMAIL, { method: "POST", headers: { Accept: "application/json" }, body: fd })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) === "false") throw 0; }); })
-      .then(function () { f.reset(); out.className = "gq-msg ok"; out.textContent = "Thank you! Your request has been sent. Our service department will contact you soon."; })
+    fetch("/api/public/service-inquiry", { method: "POST", headers: { Accept: "application/json" }, body: fd })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.saved) throw 0; }); })
+      .then(function () { f.reset(); out.className = "gq-msg ok"; out.textContent = "Thank you! Your request has been received. Our service department will contact you soon."; })
       .catch(function () { out.className = "gq-msg err"; out.textContent = "Sorry, something went wrong. Please try again or contact us on WhatsApp."; })
       .finally(function () { b.disabled = false; b.textContent = "Submit Request"; });
   }

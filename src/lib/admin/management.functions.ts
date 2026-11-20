@@ -5,6 +5,18 @@ import { authorize, ADMIN_SECTIONS } from './access';
 import { loadCatalog, invalidateCatalog } from '@/lib/catalog-store';
 const tables = { reviews:'product_reviews', returns:'return_requests', messages:'contact_messages', newsletter:'newsletter_subscribers', activity:'admin_activity' } as const;
 const sectionSchema=z.enum(['reviews','returns','messages','newsletter','activity']);
+export const downloadInquiryAttachment = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => z.object({ id: z.string().uuid() }).parse(v)).handler(async ({ data, context }) => {
+ await authorize(context, 'messages');
+ const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+ const row = await db.from('contact_messages').select('message').eq('id', data.id).single();
+ const path = row.data?.message.match(/\nAttachment: form-attachments\/([a-f0-9-]+\.[a-z]+)$/)?.[1];
+ if (!path) throw new Error('Attachment not found');
+ const file = await db.storage.from('form-attachments').download(path);
+ if (file.error || !file.data) throw new Error('Attachment unavailable');
+ const bytes = new Uint8Array(await file.data.arrayBuffer());
+ let encoded = ''; for (let i = 0; i < bytes.length; i += 8192) encoded += String.fromCharCode(...bytes.subarray(i, i + 8192));
+ return { name: path, type: file.data.type, base64: btoa(encoded) };
+});
 export const listManagement=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>z.object({section:sectionSchema,q:z.string().max(100).default(''),status:z.string().max(30).default('all'),rating:z.number().int().min(0).max(5).default(0),page:z.number().int().positive().default(1)}).parse(v)).handler(async({data,context})=>{
  await authorize(context,data.section); const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
  let query=(db as any).from(tables[data.section]).select('*',{count:'exact'});
