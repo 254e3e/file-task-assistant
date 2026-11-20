@@ -1,0 +1,15 @@
+import { z } from 'zod';
+const link = z.string().max(1000).refine(v => !v || (v.startsWith('/') && !v.startsWith('//')) || /^https:\/\//.test(v), 'Use a local path or HTTPS link');
+export const homeProductsSchema = z.object({
+  sections: z.array(z.object({
+    id: z.string().min(1).max(100), title: z.string().min(1).max(120), subtitle: z.string().max(300),
+    enabled: z.boolean(), layout: z.enum(['slider','grid']), position: z.enum(['top','lower']),
+    count: z.number().int().min(1).max(100), category_ids: z.array(z.string()).max(100),
+    source: z.enum(['all','featured','new','best','offers']), tabs: z.boolean(), link,
+  })).max(20),
+});
+export type HomeProducts = z.infer<typeof homeProductsSchema>;
+export const defaultHomeProducts: HomeProducts = { sections: [
+  {id:'featured',title:'Featured Products',subtitle:'Popular products trusted by boat owners.',enabled:true,layout:'slider',position:'top',count:10,category_ids:[],source:'featured',tabs:false,link:'/shop'},
+  {id:'latest',title:'Latest Marine Products',subtitle:'New Arrivals',enabled:true,layout:'grid',position:'lower',count:10,category_ids:[],source:'new',tabs:true,link:'/shop'},
+] };

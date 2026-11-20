@@ -54,6 +54,7 @@ const groups = [
     { title: 'Coupons', to: '/admin/coupons', icon: TicketPercent, tone: 'orange' },
     { title: 'Shipping', to: '/admin/shipping', icon: Truck, tone: 'blue' },
     { title: 'Website Pages', to: '/admin/pages', icon: Settings, tone: 'green' },
+    { title: 'Home Page Products', to: '/admin/home-products', icon: Package, tone: 'orange' },
     { title: 'Store Settings', to: '/admin/settings', icon: Settings, tone: 'slate' },
     { title: 'Reports', to: '/admin/reports', icon: BarChart3, tone: 'green' },
   ] },
@@ -144,7 +145,7 @@ function Nav({access}:{access:Access|null}) {
           <SidebarGroup key={g.label}>
             <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider">{g.label}</SidebarGroupLabel>
             <SidebarGroupContent><SidebarMenu>
-              {g.items.filter(it=>permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',subcategories:'categories'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''))).map((it) => {
+              {g.items.filter(it=>permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',subcategories:'categories','home-products':'settings'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''))).map((it) => {
                 const active = 'exact' in it ? path === it.to || path === it.to + '/' : path.startsWith(it.to);
                 return (
                   <SidebarMenuItem key={it.to}>

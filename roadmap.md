@@ -20,3 +20,7 @@
 - [x] Docs (cPanel guide, API, security, migration report) + ZIP in Files.
 - [x] v2 fix: admin sign-in repair tool + checkout origin behind cPanel HTTPS proxy; new ZIP + Bengali update guide.
 - [ ] Confirm v2 on the real cPanel server, real SMTP email and real Telegram token (waiting for the user to install it with their credentials).
+
+## Homepage controls
+- [ ] Add Home Page Products admin controls for product sections, brands and collection slides.
+- [ ] Connect saved configuration to the imported homepage and test selections and signed-in saving.

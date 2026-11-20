@@ -25,6 +25,7 @@ import { Route as AdminBrandsRouteImport } from './routes/admin.brands'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminCouponsRouteImport } from './routes/admin.coupons'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
+import { Route as AdminHomeProductsRouteImport } from './routes/admin.home-products'
 import { Route as AdminIncompleteOrdersRouteImport } from './routes/admin.incomplete-orders'
 import { Route as AdminInventoryRouteImport } from './routes/admin.inventory'
 import { Route as AdminMediaRouteImport } from './routes/admin.media'
@@ -130,6 +131,11 @@ const AdminCouponsRoute = AdminCouponsRouteImport.update({
 const AdminCustomersRoute = AdminCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHomeProductsRoute = AdminHomeProductsRouteImport.update({
+  id: '/home-products',
+  path: '/home-products',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminIncompleteOrdersRoute = AdminIncompleteOrdersRouteImport.update({
@@ -281,6 +287,7 @@ export interface FileRoutesByFullPath {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
   '/admin/inventory': typeof AdminInventoryRoute
   '/admin/media': typeof AdminMediaRoute
@@ -324,6 +331,7 @@ export interface FileRoutesByTo {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
   '/admin/inventory': typeof AdminInventoryRoute
   '/admin/media': typeof AdminMediaRoute
@@ -369,6 +377,7 @@ export interface FileRoutesById {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
   '/admin/inventory': typeof AdminInventoryRoute
   '/admin/media': typeof AdminMediaRoute
@@ -415,6 +424,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/customers'
+    | '/admin/home-products'
     | '/admin/incomplete-orders'
     | '/admin/inventory'
     | '/admin/media'
@@ -458,6 +468,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/customers'
+    | '/admin/home-products'
     | '/admin/incomplete-orders'
     | '/admin/inventory'
     | '/admin/media'
@@ -502,6 +513,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/customers'
+    | '/admin/home-products'
     | '/admin/incomplete-orders'
     | '/admin/inventory'
     | '/admin/media'
@@ -663,6 +675,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/admin/customers'
       preLoaderRoute: typeof AdminCustomersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/home-products': {
+      id: '/admin/home-products'
+      path: '/home-products'
+      fullPath: '/admin/home-products'
+      preLoaderRoute: typeof AdminHomeProductsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/incomplete-orders': {
@@ -858,6 +877,7 @@ interface AdminRouteChildren {
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminCouponsRoute: typeof AdminCouponsRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
+  AdminHomeProductsRoute: typeof AdminHomeProductsRoute
   AdminIncompleteOrdersRoute: typeof AdminIncompleteOrdersRoute
   AdminInventoryRoute: typeof AdminInventoryRoute
   AdminMediaRoute: typeof AdminMediaRoute
@@ -886,6 +906,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminCouponsRoute: AdminCouponsRoute,
   AdminCustomersRoute: AdminCustomersRoute,
+  AdminHomeProductsRoute: AdminHomeProductsRoute,
   AdminIncompleteOrdersRoute: AdminIncompleteOrdersRoute,
   AdminInventoryRoute: AdminInventoryRoute,
   AdminMediaRoute: AdminMediaRoute,

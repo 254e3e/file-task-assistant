@@ -8,6 +8,7 @@ import { authorize } from './access';
 import { contactSettingsSchema } from '@/lib/business-contact';
 import { validateProductOptions, productCategories } from '@/lib/product-options';
 import { validateProductSeo } from '@/lib/product-seo';
+import { homeProductsSchema } from '@/lib/home-products';
 
 type Ctx = { supabase: any; userId: string; claims: any };
 async function staff(context: Ctx, section: string) {
@@ -48,6 +49,7 @@ function normalise(k: string, raw: Record<string, any>) {
 export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ kind, data: z.record(z.string(), z.any()) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? (String(data.data['key']).startsWith('page_') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : 'settings') : data.kind);
   const cat = await loadCatalog();
+  if(data.kind==='site_settings' && data.data['key']==='home_products') data.data['value']=homeProductsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='contact') data.data['value']=contactSettingsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='shipping') { const existing=cat.site_settings.find(r=>r['key']==='shipping')?.['value']??{};data.data['value']={...data.data['value'],vat_rate:existing.vat_rate??5,tax_enabled:existing.tax_enabled!==false,tax_inclusive:existing.tax_inclusive===true}; }
   if(data.kind==='site_settings' && data.data['key']==='seo') throw new Error('Use SEO Management to validate SEO settings.');

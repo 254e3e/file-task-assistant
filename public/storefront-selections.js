@@ -33,3 +33,23 @@ export {
   anchorProducts,
   topCategories
 };
+
+export function homeProducts(products, categories, section, tab) {
+  const selected = new Set(section.category_ids || []);
+  const byId = new Map(categories.map(c => [c.id, c]));
+  const matches = id => {
+    const visited = new Set();
+    while (id && !visited.has(id)) {
+      if (selected.has(id)) return true;
+      visited.add(id); id = byId.get(id)?.parent_id;
+    }
+    return false;
+  };
+  let list = products.filter(p => !selected.size || [p.category_id, ...(p.category_ids || [])].some(matches));
+  const source = section.tabs ? tab : section.source;
+  if (source === 'featured') list = list.filter(p => p.featured);
+  if (source === 'offers') list = list.filter(p => p.old_price);
+  if (source === 'best') list = [...list].sort((a,b) => (b.reviews || 0) - (a.reviews || 0));
+  if (source === 'new') list = [...list].sort((a,b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  return list.slice(0, section.count);
+}

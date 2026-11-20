@@ -34,7 +34,7 @@
       var counts = {};
       (res[1] || []).forEach(function (p) { if (p.brand) counts[p.brand] = (counts[p.brand] || 0) + 1; });
       return (res[0] || []).slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
-        .map(function (b) { return { name: b.name, logo: b.logo_url, count: counts[b.name] || 0 }; });
+        .map(function (b) { return { id:b.id, name: b.name, logo: b.logo_url, count: counts[b.name] || 0 }; });
     }).catch(function () { return []; });
     return brandsP;
   }
@@ -50,12 +50,15 @@
   function mountHome() {
     var sec = document.querySelector("section.brand-heading");
     if (!sec || sec.querySelector(".cmb-root")) return;
-    load().then(function (list) {
+    Promise.all([load(),fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_brands").then(r=>r.json()).catch(()=>[])]).then(function (res) {
+      var cfg=res[1]?.[0]?.value||{},list=res[0];
+      if(cfg.brand_ids?.length) list=list.filter(b=>cfg.brand_ids.includes(b.id));
+      var limit=Math.max(1,Math.min(100,Number(cfg.count)||HOME_LIMIT));
       if (!list.length || !sec.isConnected || sec.querySelector(".cmb-root")) return;
       sec.classList.add("cmb-ready");
       sec.insertAdjacentHTML("beforeend",
         '<div class="cmb-root cmb-home"><div class="cmb-head"><h2>Shop By Brand</h2><i aria-hidden="true"></i><p>Top marine brands we supply worldwide.</p></div>' +
-        '<div class="cmb-grid">' + list.slice(0, HOME_LIMIT).map(tile).join("") + '</div>' +
+        '<div class="cmb-grid">' + list.slice(0, limit).map(tile).join("") + '</div>' +
         '<div class="cmb-more"><a class="cmb-btn" href="' + P + '">View All Brands ' + arrow + '</a></div></div>');
       mountCollections();
     });
@@ -73,6 +76,7 @@
     });
   }
 
+  function safeLink(v) { return typeof v === "string" && ((v.startsWith("/") && !v.startsWith("//")) || /^https:\/\//.test(v)) ? v : ""; }
   var collectionsP = null, collectionsPending = false;
   function mountCollections() {
     var sec = document.querySelector("section.brand-heading");
@@ -87,7 +91,7 @@
       var slides = list.map(function (c, i) {
         return '<div class="cmc-slide' + (i ? "" : " is-on") + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + list.length + '">' +
           '<div class="cmc-text"><span class="cmc-kicker">Featured Collection</span><h2>' + esc(c.title) + '</h2><p>' + esc(c.text || "") + '</p>' +
-          '<a class="cmc-btn" href="/category/' + encodeURIComponent(c.category) + '">' + esc(c.button || "View The Collection") + ' ' + arrow + '</a></div>' +
+          '<a class="cmc-btn" href="' + esc(safeLink(c.link) || (c.product ? '/product/' + encodeURIComponent(c.product) : '/category/' + encodeURIComponent(c.category))) + '">' + esc(c.button || "View The Collection") + ' ' + arrow + '</a></div>' +
           '<div class="cmc-media"><img class="cmc-blur" src="' + esc(c.image) + '" alt="" aria-hidden="true" loading="' + (i ? 'lazy' : 'eager') + '" decoding="async"/><img src="' + esc(c.image) + '" alt="' + esc(c.title) + '" loading="' + (i ? 'lazy' : 'eager') + '" decoding="async"/></div></div>';
       }).join("");
       var dots = list.map(function (_, i) { return '<button type="button" class="cmc-dot' + (i ? "" : " is-on") + '" aria-label="Go to slide ' + (i + 1) + '"></button>'; }).join("");
