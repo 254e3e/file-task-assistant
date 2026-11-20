@@ -35,5 +35,5 @@
 - [x] Group product form fields with section navigation and persistent save controls; both category selectors preserved, desktop/mobile navigation and signed-in save/read-back verified, test product removed.
 
 ## Quote and service forms
-- [ ] Repair storefront link navigation and verify both forms save into admin messages with private attachments.
+- [x] Repair storefront link navigation; both forms saved and read back in signed-in admin messages, private attachment download verified, desktop/mobile layouts and 12 focused tests passed.
 - [ ] Verify owner email delivery (Cloud sender domain not configured; live cPanel access unavailable).
