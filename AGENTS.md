@@ -45,3 +45,4 @@ use the editor.
 
 - Website page editor grouping is presentation-only and preserves legacy field IDs and setting keys so saved storefront edits remain compatible.
 - Header/footer presentation uses the shared `header_footer` catalog setting and a storefront add-on; contact and social edits reuse `contact` under existing settings access so both hosting versions stay compatible without schema changes.
+- The product dialog keeps all fields mounted in named sections with in-dialog navigation and a fixed save footer; this preserves form validation and selections while reducing long-form navigation.

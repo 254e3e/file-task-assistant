@@ -30,3 +30,6 @@
 
 ## Header & Footer controls
 - [x] Add dedicated admin controls connected to the existing storefront; signed-in saving, contact read-back, footer link navigation and desktop/mobile display verified; test edits restored.
+
+## Product editor design
+- [x] Group product form fields with section navigation and persistent save controls; both category selectors preserved, desktop/mobile navigation and signed-in save/read-back verified, test product removed.
