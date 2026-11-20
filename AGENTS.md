@@ -44,3 +44,4 @@ use the editor.
 - Homepage product sections use `home_products`, brand selections use `home_brands`, and collection slides retain `home_collections` in existing catalog settings; reuse the settings permission and shared storefront selector so Cloud and self-hosted copies read the same configuration without schema changes.
 
 - Website page editor grouping is presentation-only and preserves legacy field IDs and setting keys so saved storefront edits remain compatible.
+- Header/footer presentation uses the shared `header_footer` catalog setting and a storefront add-on; contact and social edits reuse `contact` under existing settings access so both hosting versions stay compatible without schema changes.

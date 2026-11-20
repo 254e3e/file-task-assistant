@@ -27,3 +27,6 @@
 
 ## Website Pages editor
 - [x] Organize page content into named sections with separate image/text views and contact/team tabs; signed-in saving and read-back verified on desktop/mobile.
+
+## Header & Footer controls
+- [ ] Add dedicated admin controls connected to the existing storefront; verify signed-in saving and desktop/mobile display.
