@@ -159,12 +159,13 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
 
 /* Featured products: horizontal carousel above Top Categories. */
 .featured-slider-section { margin-block: 36px; }
-.featured-slider { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 12px; }
-.featured-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 48px) / 5); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-block: 6px 14px; scrollbar-width: thin; }
+.featured-slider { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 14px; }
+.featured-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 48px) / 5); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-block: 6px 14px; scrollbar-width: none; }
 .featured-track > * { min-width: 0; scroll-snap-align: start; height: auto; }
-.featured-arrow { width: 40px; height: 40px; border-radius: 6px; flex-shrink: 0; }
-.featured-arrow:disabled { opacity: .35; }
+.featured-track::-webkit-scrollbar { display: none; }
+.featured-dots { flex-wrap: wrap; }
+.featured-dots button:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 .featured-track:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 @media (max-width: 1100px) { .featured-track { grid-auto-columns: calc((100% - 24px) / 3); } }
-@media (max-width: 700px) { .featured-slider { grid-template-columns: 32px minmax(0, 1fr) 32px; gap: 6px; } .featured-arrow { width: 32px; height: 36px; } .featured-track { grid-auto-columns: calc((100% - 12px) / 2); } }
+@media (max-width: 700px) { .featured-slider { grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 8px; } .featured-track { grid-auto-columns: calc((100% - 12px) / 2); } }
 @media (max-width: 480px) { .featured-track { grid-auto-columns: 100%; } .featured-slider-section .section-heading { align-items: flex-start; gap: 12px; } .featured-slider-section .view-all { white-space: nowrap; } }
