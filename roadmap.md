@@ -22,5 +22,5 @@
 - [ ] Confirm v2 on the real cPanel server, real SMTP email and real Telegram token (waiting for the user to install it with their credentials).
 
 ## Homepage controls
-- [ ] Add Home Page Products admin controls for product sections, brands and collection slides.
-- [ ] Connect saved configuration to the imported homepage and test selections and signed-in saving.
+- [x] Add Home Page Products admin controls for product sections, brands and collection slides.
+- [x] Connect saved configuration to the imported homepage and test selections and signed-in saving.

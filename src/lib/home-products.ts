@@ -9,6 +9,8 @@ export const homeProductsSchema = z.object({
   })).max(20),
 });
 export type HomeProducts = z.infer<typeof homeProductsSchema>;
+export const homeBrandsSchema = z.object({count:z.number().int().min(1).max(100),brand_ids:z.array(z.string()).max(100)});
+export const homeCollectionsSchema = z.array(z.object({title:z.string().min(1).max(200),text:z.string().max(1000),image:link,category:z.string().max(200),button:z.string().max(100),link:link.optional(),product:z.string().max(200).optional()}).passthrough()).max(50);
 export const defaultHomeProducts: HomeProducts = { sections: [
   {id:'featured',title:'Featured Products',subtitle:'Popular products trusted by boat owners.',enabled:true,layout:'slider',position:'top',count:10,category_ids:[],source:'featured',tabs:false,link:'/shop'},
   {id:'latest',title:'Latest Marine Products',subtitle:'New Arrivals',enabled:true,layout:'grid',position:'lower',count:10,category_ids:[],source:'new',tabs:true,link:'/shop'},
