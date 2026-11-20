@@ -15,7 +15,7 @@ if(saved){
  }
  function apply(){
   const root=document.querySelector('header');
-  if(root){const strip=root.querySelector('.top-strip');if(strip)strip.hidden=!h.show_topbar;
+  if(root){const strip=root.querySelector('.top-strip');if(strip){strip.hidden=!h.show_topbar;strip.style.display=h.show_topbar?'':'none';}
    image(root.querySelector('.brand img'),h.logo,h.logo_alt);
    const search=root.querySelector('.search-form input');if(search&&search.placeholder!==h.search)search.placeholder=h.search;
    text(root.querySelector('.cm-tb-ship span'),h.shipping);text(root.querySelector('.cm-tb-wa span'),h.whatsapp_label);text(root.querySelector('.cm-tb-quote span'),h.quote_label);
