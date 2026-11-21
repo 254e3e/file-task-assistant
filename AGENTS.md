@@ -52,4 +52,4 @@ use the editor.
 - The saved `/shop` document is pre-filled server-side with live category/brand filters and an inline guard hides the client's brief empty-filter frame; this removes the large mobile layout shift without editing the archived bundle.
 - Server and route error pages silently reload up to twice within 30s before showing the error; brief preview wake-up/compile glitches heal while persistent failures still surface. The failed server-entry import is never cached.
 - Admin section links preload route code on intent and share short-lived Query caches; keep mutation invalidation and server authorization intact to avoid redundant navigation reads without weakening access.
-- Admin login ambience uses hosted, muted loop video with a poster and pauses for reduced motion or hidden tabs; keep its presentation independent from the existing username authentication.
+- Admin login uses independently animated hosted ship/ocean image layers and scoped CSS, paused for reduced motion or hidden tabs; keep the scene and optional remembered username independent from authentication and dashboard styling.

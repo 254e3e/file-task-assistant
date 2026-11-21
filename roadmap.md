@@ -44,6 +44,7 @@
 - [ ] Replace mode verified only by rule tests (not run against the live catalog); cPanel run unverified (needs the owner's server).
 
 ## Admin experience
+- [x] Recreate reference admin login with independently animated container ship, sunset ocean layers and orange dark form; desktop/mobile, remembered username, invalid login and reduced-motion verified; authentication and dashboard preserved.
 - [x] Continuous lightweight ship video, accessible login controls and responsive layout without changing authentication.
 - [x] Improve section navigation: intent code preloading, shared short-lived query reuse, client-side header/page links, real skeletons and reduced-motion-aware transitions.
 - [x] Verify all 28 authenticated menus, refresh, incorrect login, video loop, mobile navigation, product/order dialogs, backup screen and delayed responses; 20 regression tests passed.
