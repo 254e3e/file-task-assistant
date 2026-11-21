@@ -40,6 +40,7 @@ function ExportTab() {
   const history = useHistory();
   const last = history.data?.find(h => h.action === 'backup.export');
   const [busy, setBusy] = useState(false), [prog, setProg] = useState({ done: 0, total: 0, label: '' });
+  const [scope, setScope] = useState<'products' | 'full'>('products');
   const [result, setResult] = useState<null | { filename: string; size: number; images: number; products: number; missing: { url: string; reason: string }[] }>(null);
   const d = q.data, main = d?.categories.filter(c => !c['parent_id']).length ?? 0;
   const run = async () => {
@@ -47,10 +48,10 @@ function ExportTab() {
     try {
       const fresh = await src();
       const { exportBackup } = await import('@/lib/catalog-backup-zip');
-      const r = await exportBackup(fresh, (done, total, label) => setProg({ done, total, label }));
+      const r = await exportBackup(fresh, (done, total, label) => setProg({ done, total, label }), scope);
       if (!r) return;
       setResult(r);
-      await log({ data: { action: 'backup.export', target: r.filename, details: { status: r.missing.length ? 'completed with warnings' : 'completed', size: r.size, products: r.products, images: r.images, missing_images: r.missing.length, backup_id: r.backupId } } });
+      await log({ data: { action: 'backup.export', target: r.filename, details: { status: r.missing.length ? 'completed with warnings' : 'completed', size: r.size, products: r.products, images: r.images, missing_images: r.missing.length, backup_id: r.backupId, scope } } });
       qc.invalidateQueries({ queryKey: ['admin', 'backup-history'] });
       toast.success('Backup downloaded');
     } catch (e) {
@@ -70,8 +71,11 @@ function ExportTab() {
       <StatCard label="Last backup" value={last ? fmtDate(last.created_at) : 'Never'} icon={<RotateCcw className="h-5 w-5" />} tone="slate" />
     </div>
     <Panel title="Download all products" icon={<Download className="h-4 w-4 text-primary" />}>
-      <p className="mb-4 max-w-3xl text-sm text-muted-foreground">Creates one ZIP with all categories, subcategories, brands, products (prices, SKU, descriptions, specifications, SEO, Anchor Setup links), stock levels and the actual image files. Customer, order and admin data are never included.</p>
-      <Button size="lg" onClick={run} disabled={busy || q.isLoading}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}DOWNLOAD ALL PRODUCTS</Button>
+      <RadioGroup value={scope} onValueChange={v => setScope(v as 'products' | 'full')} className="mb-4 grid max-w-3xl gap-2 sm:grid-cols-2">
+        <label className="flex cursor-pointer gap-3 rounded-xl border p-3"><RadioGroupItem value="products" className="mt-1" /><span><span className="font-semibold">Products only (recommended)</span><span className="block text-xs text-muted-foreground">Products, prices, SKU, descriptions, specifications, stock, brands and product images. Category and subcategory images are not included — only their names, so products return to the same categories.</span></span></label>
+        <label className="flex cursor-pointer gap-3 rounded-xl border p-3"><RadioGroupItem value="full" className="mt-1" /><span><span className="font-semibold">Products + category images</span><span className="block text-xs text-muted-foreground">Same as above plus category and subcategory images, for keeping a copy only. Restore never changes categories.</span></span></label>
+      </RadioGroup>
+      <Button size="lg" onClick={run} disabled={busy || q.isLoading}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}{scope === 'products' ? 'DOWNLOAD PRODUCTS ONLY' : 'DOWNLOAD ALL PRODUCTS'}</Button>
       {busy && <div className="mt-4 space-y-2"><Progress value={prog.total ? (prog.done / prog.total) * 100 : 5} /><p className="text-sm text-muted-foreground">{prog.label || 'Preparing…'} — keep this page open.</p></div>}
       {result && <div className="mt-4 rounded-xl border bg-secondary/50 p-4 text-sm">
         <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="h-4 w-4 text-success" />{result.filename} · {formatBytes(result.size)}</p>
@@ -126,7 +130,7 @@ function ImportTab() {
       const swap = (u: string) => u.startsWith(ZIP_REF) ? state.images[u.slice(ZIP_REF.length)] ?? '' : u;
       const { rewriteImages } = await import('@/lib/catalog-backup');
       const rows = rewriteImages({ ...mapped, inventory: [] }, swap);
-      const batches = (['categories', 'brands', 'products'] as const).flatMap(kind => { const list = rows[kind], out: { kind: typeof kind; rows: Record<string, any>[] }[] = []; for (let i = 0; i < list.length; i += 200) out.push({ kind, rows: list.slice(i, i + 200) }); return out; });
+      const batches = (['brands', 'products'] as const).flatMap(kind => { const list = rows[kind], out: { kind: typeof kind; rows: Record<string, any>[] }[] = []; for (let i = 0; i < list.length; i += 200) out.push({ kind, rows: list.slice(i, i + 200) }); return out; });
       for (let i = state.batches; i < batches.length; i++) {
         setProg({ done: i, total: batches.length, label: `Saving ${batches[i]!.kind} (batch ${i + 1} of ${batches.length})` });
         await upRows({ data: batches[i] as any }); state.batches = i + 1; save();
@@ -160,6 +164,7 @@ function ImportTab() {
       <div className="grid gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
         {[['Main categories', b.data.categories.filter(c => !c['parent_id']).length], ['Subcategories', b.data.categories.filter(c => c['parent_id']).length], ['Products', b.data.products.length], ['Variations', 0], ['Images', b.images.length], ['Backup size', formatBytes(b.size)]].map(([l, v]) => <div key={l} className="rounded-xl border bg-secondary/40 p-3"><p className="text-xs text-muted-foreground">{l}</p><p className="text-lg font-bold">{v}</p></div>)}
       </div>
+      <p className="mt-3 rounded-xl border bg-secondary/40 p-3 text-sm">Existing categories and subcategories stay untouched. {plan.noCategory.length ? <span className="font-semibold text-destructive">{plan.noCategory.length} product(s) will be skipped because their category no longer exists on the website: {plan.noCategory.slice(0, 5).join(', ')}{plan.noCategory.length > 5 ? '…' : ''}</span> : 'Every product matched its existing category and subcategory.'}</p>
       <p className="mt-2 text-xs text-muted-foreground">Created {fmtDate(b.manifest.created_at)} · format version {b.manifest.version}</p>
       {bad && <div className="mt-4 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm"><p className="flex items-center gap-2 font-semibold text-destructive"><XCircle className="h-4 w-4" />This backup cannot be restored</p><ul className="mt-2 list-disc pl-5">{b.errors.map(e => <li key={e}>{e}</li>)}</ul></div>}
       {b.warnings.length > 0 && <ul className="mt-4 list-disc rounded-xl border bg-warning/10 p-4 pl-8 text-sm">{b.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
@@ -177,8 +182,8 @@ function ImportTab() {
             <label className="flex items-center gap-2"><RadioGroupItem value="copy" />Import as new copies</label>
           </RadioGroup>
           {plan.conflicts.length > 0 && <div className="max-h-48 overflow-auto rounded-xl border text-xs"><table className="w-full"><tbody>{plan.conflicts.slice(0, 300).map(c => <tr key={c.id} className="border-b"><td className="p-2 font-medium">{c.name}</td><td className="p-2 text-muted-foreground">{c.reason} as “{c.existing}”</td></tr>)}</tbody></table></div>}
-          <p className="mt-2 text-xs text-muted-foreground">Will add {plan.categories.length} categories, {plan.brands.length} brands and write {plan.products.length} products.</p>
-        </> : <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm"><p className="flex items-center gap-2 font-semibold text-destructive"><ShieldAlert className="h-4 w-4" />Replace removes {plan.hide.products.length} products, {plan.hide.categories.length} categories and {plan.hide.brands.length} brands that are not in this backup.</p></div>}</div>
+          <p className="mt-2 text-xs text-muted-foreground">Will add {plan.brands.length} brands and write {plan.products.length} products.</p>
+        </> : <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm"><p className="flex items-center gap-2 font-semibold text-destructive"><ShieldAlert className="h-4 w-4" />Replace removes {plan.hide.products.length} products and {plan.hide.brands.length} brands that are not in this backup.</p></div>}</div>
       </div>}
       {!bad && <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button size="lg" disabled={busy} onClick={() => mode === 'replace' ? setConfirm(true) : start()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}{ck ? 'Continue restore' : 'Start restore'}</Button>
@@ -187,14 +192,14 @@ function ImportTab() {
       {busy && <div className="mt-4 space-y-2"><Progress value={prog.total ? (prog.done / prog.total) * 100 : 5} /><p className="text-sm text-muted-foreground">{prog.label || 'Starting…'} — keep this page open.</p></div>}
       {report && <div className="mt-5 rounded-xl border bg-secondary/50 p-4 text-sm">
         <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="h-4 w-4 text-success" />Restore finished</p>
-        <p className="mt-1">Written: {report.written['categories']} categories, {report.written['brands']} brands, {report.written['products']} products{report.hidden ? ` · removed ${report.hidden} old records` : ''}.</p>
+        <p className="mt-1">Written: {report.written['brands']} brands, {report.written['products']} products{report.hidden ? ` · removed ${report.hidden} old records` : ''}.</p>
         <p className="text-muted-foreground">Catalog now holds {report.verified['categories']} categories, {report.verified['brands']} brands and {report.verified['products']} products.</p>
         {report.skipped.length > 0 && <p className="mt-2">Skipped (already existed): {report.skipped.slice(0, 20).join(', ')}{report.skipped.length > 20 ? ` and ${report.skipped.length - 20} more` : ''}</p>}
         {Object.keys(report.failed).length > 0 && <div className="mt-2"><p className="font-semibold text-destructive">{Object.keys(report.failed).length} image(s) could not be restored and were left empty:</p><ul className="max-h-40 list-disc overflow-auto pl-5 text-xs">{Object.entries(report.failed).map(([p, r]) => <li key={p} className="break-all">{p} — {r}</li>)}</ul></div>}
       </div>}
     </Panel>}
     <Dialog open={confirm} onOpenChange={setConfirm}><DialogContent>
-      <DialogHeader><DialogTitle>Replace the whole product catalog?</DialogTitle><DialogDescription>Products, categories and brands that are not in this backup will be removed from the store. Orders, customers, admin accounts and settings stay as they are. Type REPLACE to continue.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Replace the whole product catalog?</DialogTitle><DialogDescription>Products and brands that are not in this backup will be removed from the store. Categories and subcategories are never changed. Orders, customers, admin accounts and settings stay as they are. Type REPLACE to continue.</DialogDescription></DialogHeader>
       <Input value={typed} onChange={e => setTyped(e.target.value)} placeholder="REPLACE" aria-label="Type REPLACE to confirm" />
       <DialogFooter><Button variant="outline" onClick={() => setConfirm(false)}>Cancel</Button><Button variant="destructive" disabled={typed !== 'REPLACE'} onClick={start}>Replace catalog</Button></DialogFooter>
     </DialogContent></Dialog>

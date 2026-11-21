@@ -104,35 +104,56 @@ export function stableSuffix(seed: string, id: string) { let h = 2166136261; for
  * Replace: backup IDs are kept and everything else in the catalog is hidden at the end.
  * Add: categories are matched by web address, nothing existing is touched unless the admin chose "update".
  */
+/** Category fields kept in a products-only backup: enough to find the same category again, never its images. */
+export const categoryReference = (c: Row): Row => ({ id: c['id'], name: c['name'], slug: c['slug'] ?? null, parent_id: c['parent_id'] ?? null });
+
+/** Maps each backup category to an existing website category: same ID first, then the same web-address path, then the same name path. */
+export function matchCategories(backup: Row[], current: Row[]) {
+  const path = (c: Row, all: Row[], key: 'slug' | 'name') => { const parts: string[] = []; let x: Row | undefined = c, d = 0; while (x && d++ < 20) { parts.unshift(String(x[key] ?? '').trim().toLowerCase()); x = x['parent_id'] ? all.find(y => y['id'] === x!['parent_id']) : undefined; } return parts.join('/'); };
+  const ids = new Set(current.map(c => c['id']));
+  const bySlug = new Map(current.filter(c => c['slug']).map(c => [path(c, current, 'slug'), c['id']]));
+  const byName = new Map(current.map(c => [path(c, current, 'name'), c['id']]));
+  const out = new Map<string, string>();
+  for (const c of backup) {
+    const hit = ids.has(c['id']) ? c['id'] : (c['slug'] && bySlug.get(path(c, backup, 'slug'))) || byName.get(path(c, backup, 'name'));
+    if (hit) out.set(c['id'], hit);
+  }
+  return out;
+}
+
+/**
+ * Turns a backup into the exact rows to write. Categories are never written, changed or hidden:
+ * products are attached to the matching existing categories, and products whose category no longer exists are skipped.
+ * Replace: backup product IDs are kept and other products are hidden at the end.
+ * Add: nothing existing is touched unless the admin chose "update".
+ */
 export function planRestore(backup: BackupCatalog, current: { categories: Row[]; products: Row[]; brands: Row[] }, mode: Mode, choice: ConflictChoice = 'skip', seed = 'restore') {
   const shortId = (id: string) => stableSuffix(seed, id);
+  const catMap = matchCategories(backup.categories, current.categories);
+  const skipped: string[] = [], noCategory: string[] = [];
+  const usable = backup.products.filter(p => { if (catMap.has(p['category_id'])) return true; noCategory.push(String(p['name'])); return false; });
+  const mapCat = (id: string) => catMap.get(id);
+  const attach = (p: Row, prodMap?: Map<string, string>) => {
+    p['category_id'] = mapCat(p['category_id']);
+    if (Array.isArray(p['category_ids'])) p['category_ids'] = [...new Set(p['category_ids'].map(mapCat).filter(Boolean))];
+    if (Array.isArray(p['setup_category_ids'])) p['setup_category_ids'] = p['setup_category_ids'].map(mapCat).filter(Boolean);
+    if (prodMap && Array.isArray(p['setup_product_ids'])) p['setup_product_ids'] = p['setup_product_ids'].map((id: string) => prodMap.get(id) ?? id);
+  };
   if (mode === 'replace') {
-    const keep = { categories: backup.categories.map(c => c['id']), products: backup.products.map(p => p['id']), brands: backup.brands.map(b => b['id']) };
-    const hide = { categories: current.categories.filter(c => !keep.categories.includes(c['id'])).map(c => c['id']), products: current.products.filter(p => !keep.products.includes(p['id'])).map(p => p['id']), brands: current.brands.filter(b => !keep.brands.includes(b['id'])).map(b => b['id']) };
-    return { categories: backup.categories, products: backup.products, brands: backup.brands, inventory: backup.inventory, hide, skipped: [] as string[], conflicts: [] as Conflict[] };
-  }
-  const catMap = new Map<string, string>();
-  const curCatId = new Set(current.categories.map(c => c['id']));
-  const curCatBySlug = new Map(current.categories.map(c => [`${c['parent_id'] ?? ''}|${c['slug']}`, c['id']]));
-  const categories: Row[] = [];
-  // Parents first so a child can find its matched parent.
-  const ordered = [...backup.categories].sort((a, b) => depth(a, backup.categories) - depth(b, backup.categories));
-  for (const c of ordered) {
-    const parent = c['parent_id'] ? catMap.get(c['parent_id']) ?? null : null;
-    const match = curCatBySlug.get(`${parent ?? ''}|${c['slug']}`);
-    if (match) { catMap.set(c['id'], match); continue; }
-    const id = curCatId.has(c['id']) ? `${c['id']}-${shortId(c['id'])}` : c['id'];
-    catMap.set(c['id'], id); categories.push({ ...c, id, parent_id: parent });
+    const products = usable.map(p => ({ ...p })); products.forEach(p => attach(p));
+    const keepP = new Set(products.map(p => p['id'])), keepB = new Set(backup.brands.map(b => b['id']));
+    const hide = { categories: [] as string[], products: current.products.filter(p => !keepP.has(p['id'])).map(p => p['id']), brands: current.brands.filter(b => !keepB.has(b['id'])).map(b => b['id']) };
+    return { categories: [] as Row[], products, brands: backup.brands, inventory: backup.inventory.filter(i => keepP.has(i.product_id)), hide, skipped: noCategory, noCategory, conflicts: [] as Conflict[] };
   }
   const curBrand = new Map(current.brands.map(b => [String(b['name']).toLowerCase(), b]));
   const brands = backup.brands.filter(b => !curBrand.has(String(b['name']).toLowerCase())).map(b => current.brands.some(x => x['id'] === b['id']) ? { ...b, id: `${b['id']}-${shortId(b['id'])}` } : b);
-  const conflicts = findConflicts(backup.products, current.products);
+  const conflicts = findConflicts(usable, current.products);
   const clash = new Map(conflicts.map(c => [c.id, c]));
-  const prodMap = new Map<string, string>(), skipped: string[] = [];
+  const prodMap = new Map<string, string>();
   const curById = new Map(current.products.map(p => [p['id'], p])), curBySku = new Map(current.products.filter(p => p['sku']).map(p => [String(p['sku']).toLowerCase(), p])), curBySlug = new Map(current.products.map(p => [p['slug'], p]));
   const slugs = new Set(current.products.map(p => p['slug']));
   const products: Row[] = [];
-  for (const p of backup.products) {
+  for (const p of usable) {
     const c = clash.get(p['id']);
     if (c && choice === 'skip') { skipped.push(String(p['name'])); continue; }
     let row = { ...p };
@@ -140,15 +161,9 @@ export function planRestore(backup: BackupCatalog, current: { categories: Row[];
     else if (c || curById.has(p['id'])) { row['id'] = `${p['id']}-${shortId(p['id'])}`; let s = `${p['slug']}-copy`, n = 2; while (slugs.has(s)) s = `${p['slug']}-copy-${n++}`; row['slug'] = s; if (p['sku']) row['sku'] = `${p['sku']}-COPY`; }
     slugs.add(row['slug']); prodMap.set(p['id'], row['id']); products.push(row);
   }
-  const mapCat = (id: string) => catMap.get(id) ?? id;
-  for (const p of products) {
-    p['category_id'] = mapCat(p['category_id']);
-    if (Array.isArray(p['category_ids'])) p['category_ids'] = [...new Set(p['category_ids'].map(mapCat))];
-    if (Array.isArray(p['setup_category_ids'])) p['setup_category_ids'] = p['setup_category_ids'].map(mapCat);
-    if (Array.isArray(p['setup_product_ids'])) p['setup_product_ids'] = p['setup_product_ids'].map((id: string) => prodMap.get(id) ?? id);
-  }
+  for (const p of products) attach(p, prodMap);
   const inventory = backup.inventory.filter(i => prodMap.has(i['product_id'])).map(i => ({ ...i, product_id: prodMap.get(i['product_id'])! }));
-  return { categories, products, brands, inventory, hide: { categories: [], products: [], brands: [] }, skipped, conflicts };
+  return { categories: [] as Row[], products, brands, inventory, hide: { categories: [] as string[], products: [] as string[], brands: [] as string[] }, skipped: [...noCategory, ...skipped], noCategory, conflicts };
 }
 function depth(c: Row, all: Row[]) { let d = 0, p = c['parent_id']; while (p && d < 20) { d++; p = all.find(x => x['id'] === p)?.['parent_id']; } return d; }
 

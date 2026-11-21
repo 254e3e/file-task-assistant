@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectImages, planRestore, rewriteImages, validateBackup, ZIP_REF, type BackupCatalog } from './catalog-backup';
+import { categoryReference, collectImages, planRestore, rewriteImages, validateBackup, ZIP_REF, type BackupCatalog } from './catalog-backup';
 
 const backup: BackupCatalog = {
   categories: [{ id: 'cat-a', name: 'Anchors', slug: 'anchors', parent_id: null }, { id: 'sub-a', name: 'Chains', slug: 'chains', parent_id: 'cat-a' }],
@@ -8,7 +8,7 @@ const backup: BackupCatalog = {
   inventory: [{ product_id: 'p-1', quantity: 5, low_threshold: 1 }],
 };
 const current = {
-  categories: [{ id: 'cat-x', name: 'Anchors', slug: 'anchors', parent_id: null }, { id: 'cat-old', name: 'Old', slug: 'old', parent_id: null }],
+  categories: [{ id: 'cat-x', name: 'Anchors', slug: 'anchors', parent_id: null }, { id: 'sub-x', name: 'Chains', slug: 'chains', parent_id: 'cat-x' }, { id: 'cat-old', name: 'Old', slug: 'old', parent_id: null }],
   products: [{ id: 'p-9', name: 'Old anchor', slug: 'old-anchor', sku: 'a1', category_id: 'cat-x' }, { id: 'p-old', name: 'Old item', slug: 'old-item', sku: 'Z', category_id: 'cat-old' }],
   brands: [{ id: 'b-9', name: 'oceanpro' }],
 };
@@ -17,7 +17,9 @@ describe('product backup restore', () => {
   it('replace keeps backup IDs and removes only catalog records missing from the backup', () => {
     const plan = planRestore(backup, current, 'replace');
     expect(plan.products.map(p => p['id'])).toEqual(['p-1', 'p-2']);
-    expect(plan.hide).toEqual({ categories: ['cat-x', 'cat-old'], products: ['p-9', 'p-old'], brands: ['b-9'] });
+    expect(plan.hide).toEqual({ categories: [], products: ['p-9', 'p-old'], brands: ['b-9'] });
+    expect(plan.categories).toEqual([]);
+    expect(plan.products.map(p => p['category_id'])).toEqual(['sub-x', 'cat-x']);
   });
   it('add mode skips products whose SKU already exists and never hides anything', () => {
     const plan = planRestore(backup, current, 'add', 'skip');
@@ -25,11 +27,22 @@ describe('product backup restore', () => {
     expect(plan.products.map(p => p['id'])).toEqual(['p-2']);
     expect(plan.hide.products).toEqual([]);
   });
-  it('add mode reuses a matching category instead of duplicating it and remaps products to it', () => {
-    const plan = planRestore(backup, current, 'add', 'skip');
-    expect(plan.categories.map(c => c['id'])).toEqual(['sub-a']);
-    expect(plan.categories[0]?.['parent_id']).toBe('cat-x');
-    expect(plan.products[0]?.['category_id']).toBe('cat-x');
+  it('never creates categories and attaches products to the existing category and subcategory', () => {
+    const plan = planRestore(backup, current, 'add', 'copy');
+    expect(plan.categories).toEqual([]);
+    expect(plan.products.map(p => p['category_id'])).toEqual(['sub-x', 'cat-x']);
+  });
+  it('restores deleted products with their original IDs into existing categories', () => {
+    const plan = planRestore(backup, { ...current, products: [] }, 'add');
+    expect(plan.products.map(p => [p['id'], p['category_id']])).toEqual([['p-1', 'sub-x'], ['p-2', 'cat-x']]);
+  });
+  it('skips a product whose category no longer exists instead of creating it', () => {
+    const plan = planRestore(backup, { ...current, categories: [current.categories[0]!], products: [] }, 'add');
+    expect(plan.noCategory).toEqual(['Anchor']);
+    expect(plan.products.map(p => p['id'])).toEqual(['p-2']);
+  });
+  it('products-only export keeps category names but no category images', () => {
+    expect(categoryReference({ id: 'c', name: 'A', slug: 'a', parent_id: null, image_url: '/x.jpg', icon_url: '/y.png' })).toEqual({ id: 'c', name: 'A', slug: 'a', parent_id: null });
   });
   it('update overwrites the existing product with the same SKU, keeping its ID', () => {
     const plan = planRestore(backup, current, 'add', 'update');

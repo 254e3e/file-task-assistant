@@ -1,16 +1,19 @@
 // Browser-only ZIP work. Imported dynamically from the admin page so the server bundle never loads it.
 // Images stream through one at a time and the ZIP is read by its index, so thousands of images never sit in memory together.
 import { BlobReader, BlobWriter, TextReader, TextWriter, Uint8ArrayReader, Uint8ArrayWriter, ZipReader, ZipWriter, configure, type Entry } from '@zip.js/zip.js';
-import { BACKUP_FORMAT, BACKUP_VERSION, ZIP_REF, backupFilesSchema, collectImages, manifestSchema, rewriteImages, sha256, validateBackup, zipImagePath, type BackupCatalog, type ImageEntry, type Manifest } from './catalog-backup';
+import { BACKUP_FORMAT, BACKUP_VERSION, ZIP_REF, backupFilesSchema, categoryReference, collectImages, manifestSchema, rewriteImages, sha256, validateBackup, zipImagePath, type BackupCatalog, type ImageEntry, type Manifest } from './catalog-backup';
 
 configure({ useWebWorkers: false });
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const enc = new TextEncoder();
 type Progress = (done: number, total: number, label: string) => void;
 
-export async function exportBackup(source: BackupCatalog, onProgress: Progress) {
+export type ExportScope = 'products' | 'full';
+export async function exportBackup(full: BackupCatalog, onProgress: Progress, scope: ExportScope = 'products') {
+  // Products only: categories are kept as name/web-address references (no images) so restore can find them again.
+  const source: BackupCatalog = scope === 'products' ? { ...full, categories: full.categories.map(categoryReference) } : full;
   const backupId = `${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}-${crypto.randomUUID().slice(0, 8)}`;
-  const filename = `product-backup-${new Date().toISOString().slice(0, 10)}.zip`;
+  const filename = `${scope === 'products' ? 'products-only' : 'product'}-backup-${new Date().toISOString().slice(0, 10)}.zip`;
   // Stream straight to disk where the browser allows it; otherwise build the file in memory.
   let fileHandle: any = null;
   const picker = (window as any).showSaveFilePicker;
@@ -51,7 +54,7 @@ export async function exportBackup(source: BackupCatalog, onProgress: Progress) 
     const byUrl = new Map(images.map(i => [i.original, i.path]));
     const data = rewriteImages(source, u => byUrl.has(u) ? ZIP_REF + byUrl.get(u) : u);
     const main = data.categories.filter(c => !c['parent_id']).length;
-    const summary = { backup_id: backupId, created_at: new Date().toISOString(), main_categories: main, subcategories: data.categories.length - main, products: data.products.length, brands: data.brands.length, variations: 0, images: images.length, image_bytes: total, missing_images: missing };
+    const summary = { scope, backup_id: backupId, created_at: new Date().toISOString(), main_categories: main, subcategories: data.categories.length - main, products: data.products.length, brands: data.brands.length, variations: 0, images: images.length, image_bytes: total, missing_images: missing };
     await json('categories/categories.json', data.categories);
     await json('products/products.json', data.products);
     await json('products/brands.json', data.brands);
@@ -64,7 +67,7 @@ export async function exportBackup(source: BackupCatalog, onProgress: Progress) 
     await json('metadata/image-mapping.json', images);
     await json('metadata/schema-version.json', { format: BACKUP_FORMAT, version: BACKUP_VERSION });
     await json('metadata/export-summary.json', summary);
-    await json('backup-info.json', { format: BACKUP_FORMAT, version: BACKUP_VERSION, backup_id: backupId, created_at: summary.created_at, source: 'Captain Marine admin', counts: { main_categories: main, subcategories: summary.subcategories, products: summary.products, brands: summary.brands, images: images.length } });
+    await json('backup-info.json', { format: BACKUP_FORMAT, version: BACKUP_VERSION, backup_id: backupId, created_at: summary.created_at, scope, source: 'Captain Marine admin', counts: { main_categories: main, subcategories: summary.subcategories, products: summary.products, brands: summary.brands, images: images.length } });
     const manifest: Manifest = { format: BACKUP_FORMAT, version: BACKUP_VERSION, backup_id: backupId, created_at: summary.created_at, files };
     await zip.add('manifest.json', new TextReader(JSON.stringify(manifest, null, 2)));
     await zip.close();
