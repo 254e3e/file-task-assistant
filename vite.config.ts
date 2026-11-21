@@ -15,4 +15,13 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    // Compile the storefront's server path at start-up so the first visit after the
+    // preview wakes does not wait on (and time out during) on-demand compilation.
+    server: {
+      warmup: {
+        ssrFiles: ["./src/server.ts", "./src/routes/index.tsx", "./src/routes/$.tsx", "./src/legacy/serve.ts"],
+      },
+    },
+  },
 });

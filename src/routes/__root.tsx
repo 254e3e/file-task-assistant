@@ -8,10 +8,11 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { scheduleAutoRetry } from "../lib/error-page";
 
 function NotFoundComponent() {
   return (
@@ -38,9 +39,21 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const [retrying, setRetrying] = useState(true);
   useEffect(() => {
+    // Brief start-up glitches heal on reload; only show the error once retries are spent.
+    if (scheduleAutoRetry()) return;
+    setRetrying(false);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
+
+  if (retrying) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">

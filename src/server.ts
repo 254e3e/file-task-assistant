@@ -13,6 +13,11 @@ async function getServerEntry(): Promise<ServerEntry> {
   if (!serverEntryPromise) {
     serverEntryPromise = import("@tanstack/react-start/server-entry").then(
       (m) => (m.default ?? m) as ServerEntry,
+      (error: unknown) => {
+        // Never cache a failed start-up load; the next request must try again.
+        serverEntryPromise = undefined;
+        throw error;
+      },
     );
   }
   return serverEntryPromise;
