@@ -319,3 +319,51 @@
   overflow: clip;
   max-width: min(1152px, calc(100vw - 24px));
 }
+
+/* One restrained motion vocabulary, scoped to administration only. */
+.admin-theme {
+  --admin-motion-duration: 180ms;
+  --admin-motion-ease: cubic-bezier(.2, .7, .2, 1);
+  --admin-login-scrim: oklch(.2 .035 240 / .22);
+  --admin-login-glass: oklch(1 0 0 / .94);
+  --admin-login-shadow: 0 24px 70px oklch(.2 .035 240 / .22);
+}
+.admin-login { background: var(--secondary); }
+.admin-login-shade { background: var(--admin-login-scrim); }
+.admin-login-form {
+  background: var(--admin-login-glass);
+  box-shadow: var(--admin-login-shadow);
+  backdrop-filter: blur(12px);
+  animation: admin-enter 360ms var(--admin-motion-ease) both;
+}
+.admin-section { min-width: 0; animation: admin-section-enter var(--admin-motion-duration) var(--admin-motion-ease); }
+/* Do not transform the section: fixed sheets must stay anchored to the viewport. */
+@keyframes admin-section-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes admin-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.admin-theme :where(button, input, textarea, [role="combobox"], [data-sidebar="menu-button"], tbody tr) {
+  transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+  transition-duration: var(--admin-motion-duration);
+  transition-timing-function: var(--admin-motion-ease);
+}
+.admin-theme button:active:not(:disabled) { transform: translateY(1px); }
+.admin-login-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--admin-shadow); }
+.admin-theme :where([role="dialog"], [role="alertdialog"], [role="menu"], [data-radix-popper-content-wrapper]) { --tw-duration: var(--admin-motion-duration); animation-duration: var(--admin-motion-duration); }
+.admin-theme [data-sidebar="menu-button"] { border-radius: 6px; }
+.admin-theme [data-sidebar="group-label"] { letter-spacing: 0; }
+.admin-nav-group-content { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--admin-motion-duration) var(--admin-motion-ease); }
+.admin-nav-group-content[data-open="false"] { grid-template-rows: 0fr; }
+.admin-theme [role="tabpanel"][data-state="active"] { animation: admin-enter var(--admin-motion-duration) var(--admin-motion-ease) both; }
+@media (max-width: 639px) {
+  .admin-login { padding-block: 24px; }
+  .admin-login-form { backdrop-filter: none; }
+  .admin-login input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-theme *, .admin-theme *::before, .admin-theme *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .admin-theme button:active, .admin-login-submit:hover:not(:disabled) { transform: none; }
+}

@@ -1,9 +1,9 @@
-import { createFileRoute, Link, Outlet, useRouterState } from '@tanstack/react-router';
-import { useEffect, useState, type FormEvent } from 'react';
+import { createFileRoute, Link, Outlet, useRouterState, useNavigate } from '@tanstack/react-router';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import type { Session } from '@supabase/supabase-js';
-import { LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog, Eye, EyeOff, ArrowRight, LockKeyhole, ChevronDown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getAdminMe, listOrders } from '@/lib/admin/admin.functions';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuBadge, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
@@ -94,25 +94,47 @@ function Login() {
   const [username, setUsername] = useState(''); const [password, setPassword] = useState('');
   const login=useServerFn(adminLogin);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const submitting = useRef(false);
   async function submit(e: FormEvent) {
-    e.preventDefault(); setBusy(true); setErr('');
-    try{const tokens=await login({data:{username,password}});const result=await supabase.auth.setSession(tokens);if(result.error)throw result.error;}catch{setErr('Username or password is incorrect.');}finally{setBusy(false);}
+    e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true; setBusy(true); setErr('');
+    try{const tokens=await login({data:{username,password}});const result=await supabase.auth.setSession(tokens);if(result.error)throw result.error;}catch{setErr('Unable to sign in. Check your username and password, then try again.');}finally{submitting.current = false;setBusy(false);}
   }
   return (
-    <div className="relative flex min-h-screen items-center justify-center p-5">
-      <img src="/images/marine-yacht.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-background/80" />
-      <form onSubmit={submit} className="relative w-full max-w-md space-y-6 rounded-lg border border-primary/20 bg-card p-8 shadow-admin sm:p-10">
+    <div className="admin-login relative isolate flex min-h-svh items-center justify-center p-5 sm:justify-end sm:p-10 lg:p-20">
+      <LoginAmbience />
+      <form onSubmit={submit} aria-busy={busy} className="admin-login-form relative w-full max-w-md space-y-6 rounded-lg border p-7 sm:p-10">
         <Brand />
-        <div className="border-l-4 border-primary pl-4"><h1 className="text-2xl font-bold">Administrator sign in</h1></div>
-        <div className="space-y-2"><Label htmlFor="em">Username</Label><Input id="em" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} /></div>
-        <div className="space-y-2"><Label htmlFor="pw">Password</Label><Input id="pw" autoComplete="current-password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
-        {err && <p className="text-sm text-destructive" role="alert">{err}</p>}
-        <Button type="submit" className="w-full" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Sign in</Button>
+        <div className="border-l-4 border-primary pl-4"><h1 className="text-2xl font-bold">Admin Login</h1><p className="mt-1 text-sm text-muted-foreground">Welcome back to Captain Marine</p></div>
+        <div className="space-y-2"><Label htmlFor="em">Username</Label><Input id="em" autoComplete="username" required disabled={busy} aria-describedby={err ? 'login-error' : undefined} value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 bg-card/80" /></div>
+        <div className="space-y-2"><Label htmlFor="pw">Password</Label><div className="relative"><Input id="pw" autoComplete="current-password" type={showPassword ? 'text' : 'password'} required disabled={busy} aria-describedby={err ? 'login-error' : undefined} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 bg-card/80 pr-12" /><Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1 h-10 w-10" disabled={busy} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} title={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></div></div>
+        {err && <p id="login-error" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive" role="alert">{err}</p>}
+        <Button type="submit" className="admin-login-submit h-12 w-full" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}{busy ? 'Signing in…' : 'Sign in'}{!busy && <ArrowRight className="ml-auto h-4 w-4" />}</Button>
         <a href="/my-account" className="block text-center text-xs text-muted-foreground hover:text-primary">Forgot password? Reset it from My Account</a>
       </form>
     </div>
   );
+}
+
+function LoginAmbience() {
+  const video = useRef<HTMLVideoElement>(null);
+  const [motion, setMotion] = useState(false);
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      const play = !preference.matches && !document.hidden;
+      setMotion(!preference.matches);
+      if (play) video.current?.play().catch(() => undefined);
+      else video.current?.pause();
+    };
+    update();
+    preference.addEventListener('change', update);
+    document.addEventListener('visibilitychange', update);
+    return () => { preference.removeEventListener('change', update); document.removeEventListener('visibilitychange', update); };
+  }, []);
+  return <div className="admin-login-ambience absolute inset-0 -z-10 overflow-hidden" aria-hidden="true"><video ref={video} className="h-full w-full object-cover" autoPlay={motion} muted loop playsInline preload={motion ? 'auto' : 'none'} poster="/media/admin-yacht-poster.webp">{motion && <><source src="/media/admin-yacht-mobile.mp4" media="(max-width: 767px)" type="video/mp4" /><source src="/media/admin-yacht-loop.mp4" type="video/mp4" /></>}</video><div className="admin-login-shade absolute inset-0" /></div>;
 }
 
 function Gate() {
@@ -134,7 +156,8 @@ function Gate() {
 
 function Nav({access}:{access:Access|null}) {
   const path = useRouterState({ select: (r) => r.location.pathname });
-  const { setOpenMobile } = useSidebar();
+  const { setOpenMobile, state } = useSidebar();
+  const [collapsedGroups, setCollapsedGroups] = useState<string[]>([]);
   const lo = useServerFn(listOrders);
   const pending = useQuery({ queryKey: ['admin', 'orders', 'badge'], queryFn: () => lo({ data: { status: 'pending', q: '', page: 1 } }), refetchInterval: 60000, enabled:permits(access,'orders') });
   const count = pending.data?.byStatus?.['pending'] ?? 0;
@@ -144,14 +167,14 @@ function Nav({access}:{access:Access|null}) {
       <SidebarContent>
         {groups.map((g) => (
           <SidebarGroup key={g.label}>
-            <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider">{g.label}</SidebarGroupLabel>
-            <SidebarGroupContent><SidebarMenu>
+            <SidebarGroupLabel className="h-auto p-0"><Button type="button" variant="ghost" className="h-8 w-full justify-between px-2 text-[11px] font-semibold uppercase text-muted-foreground" aria-expanded={!collapsedGroups.includes(g.label)} aria-controls={'admin-group-' + g.label.replaceAll(' ', '-')} onClick={() => setCollapsedGroups(v => v.includes(g.label) ? v.filter(x => x !== g.label) : [...v, g.label])}>{g.label}<ChevronDown className={collapsedGroups.includes(g.label) ? 'h-3 w-3 -rotate-90' : 'h-3 w-3'} /></Button></SidebarGroupLabel>
+            <div className="admin-nav-group-content" data-open={state === 'collapsed' || !collapsedGroups.includes(g.label)} inert={state !== 'collapsed' && collapsedGroups.includes(g.label) ? true : undefined} id={'admin-group-' + g.label.replaceAll(' ', '-')}><SidebarGroupContent className="overflow-hidden"><SidebarMenu>
               {g.items.filter(it=>permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',subcategories:'categories','home-products':'settings','header-footer':'settings'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''))).map((it) => {
                 const active = 'exact' in it ? path === it.to || path === it.to + '/' : path.startsWith(it.to);
                 return (
                   <SidebarMenuItem key={it.to}>
                     <SidebarMenuButton asChild isActive={active} tooltip={it.title} className="h-10 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:shadow-admin">
-                      <Link to={it.to} onClick={() => setOpenMobile(false)}>
+                      <Link to={it.to} preload="intent" aria-current={active ? 'page' : undefined} onClick={() => setOpenMobile(false)}>
                         <Tone tone={active ? '' : it.tone} className={active ? 'h-7 w-7 bg-primary-foreground/20' : 'h-7 w-7'}><it.icon className="h-4 w-4" /></Tone>
                         <span className="font-medium">{it.title}</span>
                       </Link>
@@ -160,7 +183,7 @@ function Nav({access}:{access:Access|null}) {
                   </SidebarMenuItem>
                 );
               })}
-            </SidebarMenu></SidebarGroupContent>
+            </SidebarMenu></SidebarGroupContent></div>
           </SidebarGroup>
         ))}
       </SidebarContent>
@@ -170,6 +193,7 @@ function Nav({access}:{access:Access|null}) {
 
 function Shell({ email, role, access }: { email: string; role?: string | undefined; access:Access|null }) {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const notificationFn=useServerFn(getNotifications);
   const sessionLog=useServerFn(logSession);
   const notices=useQuery({queryKey:['admin','notifications'],queryFn:()=>notificationFn(),refetchInterval:30000});
@@ -183,7 +207,7 @@ function Shell({ email, role, access }: { email: string; role?: string | undefin
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="admin-toolbar sticky top-0 z-20 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b bg-card/95 px-3 py-3 backdrop-blur sm:flex md:px-6">
             <div className="flex min-w-0 items-center gap-2"><SidebarTrigger className="h-10 w-10 shrink-0" /><span className="truncate text-sm font-semibold sm:hidden">Captain Marine</span></div>
-            <form className="relative order-last col-span-2 min-w-0 flex-1 sm:order-none sm:max-w-md" onSubmit={(e) => { e.preventDefault(); if (search.trim()) window.location.assign(`/admin/orders?q=${encodeURIComponent(search.trim())}`); }}>
+            <form className="relative order-last col-span-2 min-w-0 flex-1 sm:order-none sm:max-w-md" onSubmit={(e) => { e.preventDefault(); if (search.trim()) void navigate({ to: '/admin/orders', search: { q: search.trim() } }); }}>
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search orders by ID, phone or email…" className="h-10 rounded-xl bg-secondary pl-9" />
             </form>
@@ -197,9 +221,15 @@ function Shell({ email, role, access }: { email: string; role?: string | undefin
               </div>
             </div>
           </header>
-          <main className="admin-content min-w-0 flex-1 p-3 sm:p-4 lg:p-6"><ResponsiveTables /><Outlet /></main>
+          <main className="admin-content min-w-0 flex-1 p-3 sm:p-4 lg:p-6"><ResponsiveTables /><AdminSection /></main>
         </div>
       </div>
     </SidebarProvider>
   );
+}
+
+function AdminSection() {
+  const path = useRouterState({ select: state => state.resolvedLocation?.pathname ?? state.location.pathname });
+  const pending = useRouterState({ select: state => state.status === 'pending' });
+  return <div className="admin-section" key={path} aria-busy={pending}><Outlet /></div>;
 }

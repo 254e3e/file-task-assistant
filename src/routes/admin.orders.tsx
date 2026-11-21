@@ -26,6 +26,8 @@ function Orders() {
   const s = Route.useSearch(); const nav = useNavigate({ from: '/admin/orders' });
   const status = s.status ?? 'all';
   const [q, setQ] = useState(s.q ?? ''); const [term, setTerm] = useState(s.q ?? '');
+  // Header searches also work when the Orders section is already mounted.
+  useEffect(() => { setQ(s.q ?? ''); setTerm(s.q ?? ''); }, [s.q]);
   const [from, setFrom] = useState(''); const [to, setTo] = useState('');
   const [page, setPage] = useState(1); const [sel, setSel] = useState<string[]>([]);
   const [bulk, setBulk] = useState('');

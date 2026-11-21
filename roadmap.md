@@ -44,6 +44,7 @@
 - [ ] Replace mode verified only by rule tests (not run against the live catalog); cPanel run unverified (needs the owner's server).
 
 ## Admin experience
-- [ ] Continuous lightweight ship video, accessible login controls and responsive layout without changing authentication.
-- [ ] Inspect and improve section navigation, shared query reuse, loading and consistent reduced-motion-aware transitions.
-- [ ] Verify authenticated menus, refresh, mobile navigation, product/order dialogs and backup screen; live cPanel requires deployment access.
+- [x] Continuous lightweight ship video, accessible login controls and responsive layout without changing authentication.
+- [x] Improve section navigation: intent code preloading, shared short-lived query reuse, client-side header/page links, real skeletons and reduced-motion-aware transitions.
+- [x] Verify all 28 authenticated menus, refresh, incorrect login, video loop, mobile navigation, product/order dialogs, backup screen and delayed responses; 20 regression tests passed.
+- [ ] Verify successful username/password sign-in with the owner's credentials and run on live cPanel (no credentials or cPanel access; authenticated checks used a temporary managed session).
