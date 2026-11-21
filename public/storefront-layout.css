@@ -213,7 +213,11 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
 .shop-page aside.shop-filters .stars svg{width:15px;height:15px}
 
 /* About page: photos in the former icon-only panels */
-.about-page .about-mark{position:relative;overflow:hidden;background:linear-gradient(180deg,transparent 60%,rgba(7,22,43,.35)),url("/__l5e/assets-v1/bb3ecea5-5207-4277-9c5c-2e79fe37bc82/about-showroom.jpg") center/cover no-repeat!important;justify-content:flex-end!important;min-height:340px}
+.about-page .about-mark{position:relative;overflow:hidden;background:linear-gradient(180deg,transparent 60%,rgba(7,22,43,.35)),url("/__l5e/assets-v1/c891784c-8978-4112-b337-230aeb6c41e9/about-showroom.webp") center/cover no-repeat!important;justify-content:flex-end!important;min-height:340px}
 .about-page .about-mark>*{display:none!important}
-.about-page .about-logistics{position:relative;overflow:hidden;background:linear-gradient(180deg,transparent 55%,rgba(7,22,43,.55)),url("/__l5e/assets-v1/85407cc8-6994-4b70-92c9-b8ae7124abaf/about-logistics.jpg") center/cover no-repeat!important;min-height:320px}
+.about-page .about-logistics{position:relative;overflow:hidden;background:linear-gradient(180deg,transparent 55%,rgba(7,22,43,.55)),url("/__l5e/assets-v1/4997e686-2c9f-4e49-9d07-8b5142502ce7/about-logistics.webp") center/cover no-repeat!important;min-height:320px}
 .about-page .about-logistics>*{display:none!important}
+
+/* Reserve the final top-bar height before its script runs, so the whole page doesn't jump (layout shift). */
+.top-strip .top-inner { min-height: 44px; box-sizing: border-box; }
+@media (max-width: 900px) { .top-strip .top-inner { min-height: 36px; } }
