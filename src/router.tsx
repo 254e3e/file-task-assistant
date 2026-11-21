@@ -5,6 +5,9 @@ import { routeTree } from "./routeTree.gen";
 export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
   const queryClient = new QueryClient();
+  // Reuse section reads during short back-and-forth navigation. Mutations still
+  // invalidate their existing keys; authorization remains checked on the server.
+  queryClient.setQueryDefaults(['admin'], { staleTime: 30_000 });
 
   const router = createRouter({
     routeTree,

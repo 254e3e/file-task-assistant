@@ -42,3 +42,8 @@
 - [x] Owner-only admin section: export ZIP (records + image files + checksums), import with preview, Add/Replace modes, conflict choices, resumable restore, history.
 - [x] Export and Add-as-copies restore verified in preview; restored images display on the shop page; v6 cPanel package built.
 - [ ] Replace mode verified only by rule tests (not run against the live catalog); cPanel run unverified (needs the owner's server).
+
+## Admin experience
+- [ ] Continuous lightweight ship video, accessible login controls and responsive layout without changing authentication.
+- [ ] Inspect and improve section navigation, shared query reuse, loading and consistent reduced-motion-aware transitions.
+- [ ] Verify authenticated menus, refresh, mobile navigation, product/order dialogs and backup screen; live cPanel requires deployment access.
