@@ -225,16 +225,20 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
 /* Slightly larger category circles; preserve the complete product arrangement. */
 .home-category-slider .home-cat > span { width: 154px; max-width: 154px; height: 154px; }
 .home-category-slider .home-cat img { object-fit: contain; padding: 0; }
-@media (min-width: 769px) {
+@media (min-width: 1025px) {
   .home-category-slider .home-cats { gap: 24px !important; }
   .home-category-slider .home-cat { flex: 0 0 calc((100% - 120px) / 6) !important; }
   .home-category-slider .home-cat > span { aspect-ratio: 1; width: 100%; height: auto; }
 }
 @media (max-width: 1024px) {
+  .home-category-slider .home-cats { gap: 16px !important; }
+  .home-category-slider .home-cat { flex: 0 0 calc((100% - 48px) / 4) !important; min-width: 0; }
+  .home-category-slider .home-cat > span { aspect-ratio: 1; width: 100% !important; height: auto !important; }
   .home-category-slider .home-cat > span { max-width: 130px !important; }
 }
 @media (max-width: 640px) {
-  .home-category-slider .home-cats { gap: 4px !important; }
-  .home-category-slider .home-cat { flex-basis: calc(33.3333% - 2.66667px) !important; }
+  .home-category-slider .home-cats { gap: 12px !important; }
+  .home-category-slider .home-cat { flex: 0 0 calc((100% - 12px) / 2) !important; }
   .home-category-slider .home-cat > span { width: 100% !important; max-width: 140px !important; height: auto !important; }
+  .home-category-slider .home-cat { overflow-wrap: anywhere; }
 }
