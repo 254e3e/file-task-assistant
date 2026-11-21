@@ -939,16 +939,16 @@
   },
   "/media/engines-propulsion.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/d518d43f-07ec-425f-b6e7-2cb4629cb21d/media-engines-propulsion.webp",
+      "url": "/__l5e/assets-v1/6fdfb1aa-e33e-4935-91cf-ca7fa29041f4/engines-propulsion-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 66026
+      "bytes": 115010
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/d518d43f-07ec-425f-b6e7-2cb4629cb21d/media-engines-propulsion.webp",
+      "url": "/__l5e/assets-v1/286b9d7d-eb55-4e3b-8b48-ec18adbeb8ba/engines-propulsion-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 15126
+      "bytes": 22714
     }
   },
   "/media/epoxy-systems-resins.jpg": {
