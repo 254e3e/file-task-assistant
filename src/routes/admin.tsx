@@ -59,7 +59,7 @@ const groups = [
     { title: 'Store Settings', to: '/admin/settings', icon: Settings, tone: 'slate' },
     { title: 'Reports', to: '/admin/reports', icon: BarChart3, tone: 'green' },
   ] },
-  { label: 'System', items: [{ title: 'Notifications', to: '/admin/notifications', icon: Bell, tone: 'yellow' }, { title: 'Admin Accounts', to: '/admin/accounts', icon: UserCog, tone: 'red' }, { title: 'Activity Logs', to: '/admin/activity', icon: History, tone: 'slate' }] },
+  { label: 'System', items: [{ title: 'Notifications', to: '/admin/notifications', icon: Bell, tone: 'yellow' }, { title: 'Admin Accounts', to: '/admin/accounts', icon: UserCog, tone: 'red' }, { title: 'Activity Logs', to: '/admin/activity', icon: History, tone: 'slate' }, { title: 'Product Backup & Restore', to: '/admin/backups', icon: Package, tone: 'orange' }] },
 ] as const;
 
 function AdminRoot() {

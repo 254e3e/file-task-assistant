@@ -20,6 +20,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAccountsRouteImport } from './routes/admin.accounts'
 import { Route as AdminActivityRouteImport } from './routes/admin.activity'
+import { Route as AdminBackupsRouteImport } from './routes/admin.backups'
 import { Route as AdminBlockedRouteImport } from './routes/admin.blocked'
 import { Route as AdminBrandsRouteImport } from './routes/admin.brands'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
@@ -108,6 +109,11 @@ const AdminAccountsRoute = AdminAccountsRouteImport.update({
 const AdminActivityRoute = AdminActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBackupsRoute = AdminBackupsRouteImport.update({
+  id: '/backups',
+  path: '/backups',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminBlockedRoute = AdminBlockedRouteImport.update({
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/backups': typeof AdminBackupsRoute
   '/admin/blocked': typeof AdminBlockedRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -340,6 +347,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/backups': typeof AdminBackupsRoute
   '/admin/blocked': typeof AdminBlockedRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -388,6 +396,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/backups': typeof AdminBackupsRoute
   '/admin/blocked': typeof AdminBlockedRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -437,6 +446,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
+    | '/admin/backups'
     | '/admin/blocked'
     | '/admin/brands'
     | '/admin/categories'
@@ -483,6 +493,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
+    | '/admin/backups'
     | '/admin/blocked'
     | '/admin/brands'
     | '/admin/categories'
@@ -530,6 +541,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
+    | '/admin/backups'
     | '/admin/blocked'
     | '/admin/brands'
     | '/admin/categories'
@@ -665,6 +677,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/admin/activity'
       preLoaderRoute: typeof AdminActivityRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/backups': {
+      id: '/admin/backups'
+      path: '/backups'
+      fullPath: '/admin/backups'
+      preLoaderRoute: typeof AdminBackupsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/blocked': {
@@ -911,6 +930,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminAccountsRoute: typeof AdminAccountsRoute
   AdminActivityRoute: typeof AdminActivityRoute
+  AdminBackupsRoute: typeof AdminBackupsRoute
   AdminBlockedRoute: typeof AdminBlockedRoute
   AdminBrandsRoute: typeof AdminBrandsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
@@ -941,6 +961,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAccountsRoute: AdminAccountsRoute,
   AdminActivityRoute: AdminActivityRoute,
+  AdminBackupsRoute: AdminBackupsRoute,
   AdminBlockedRoute: AdminBlockedRoute,
   AdminBrandsRoute: AdminBrandsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,

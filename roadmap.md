@@ -37,3 +37,8 @@
 ## Quote and service forms
 - [x] Repair storefront link navigation; both forms saved and read back in signed-in admin messages, private attachment download verified, desktop/mobile layouts and 12 focused tests passed.
 - [ ] Verify owner email delivery (Cloud sender domain not configured; live cPanel access unavailable).
+
+## Product Backup & Restore
+- [x] Owner-only admin section: export ZIP (records + image files + checksums), import with preview, Add/Replace modes, conflict choices, resumable restore, history.
+- [x] Export and Add-as-copies restore verified in preview; restored images display on the shop page; v6 cPanel package built.
+- [ ] Replace mode verified only by rule tests (not run against the live catalog); cPanel run unverified (needs the owner's server).
