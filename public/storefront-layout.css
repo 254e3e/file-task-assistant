@@ -183,3 +183,31 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
   .featured-slider-section .section-heading { align-items: flex-start; gap: 12px; }
   .featured-slider-section .view-all { white-space: nowrap; }
 }
+
+/* Shop sidebar filters — card style */
+.shop-page aside.shop-filters{background:var(--muted);border:1px solid var(--border);border-radius:18px;padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+.shop-page aside.shop-filters h3{display:flex;align-items:center;gap:8px;margin:18px 4px 8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--secondary)}
+.shop-page aside.shop-filters h3:first-child{margin-top:0}
+.shop-page aside.shop-filters h3::before{content:"";width:4px;height:16px;border-radius:4px;background:var(--primary)}
+.shop-page aside.shop-filters h3:not(:first-child){border-top:1px dashed var(--border);padding-top:16px}
+.shop-page aside.shop-filters>a{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#fff;border:1px solid transparent;color:var(--foreground);font-size:14px;font-weight:600;line-height:1.3;transition:all .18s ease}
+.shop-page aside.shop-filters>a svg{width:15px;height:15px;flex:none;color:var(--primary);transition:transform .18s ease}
+.shop-page aside.shop-filters>a:hover{border-color:var(--primary);transform:translateX(3px);box-shadow:0 6px 16px -10px rgba(244,106,11,.6)}
+.shop-page aside.shop-filters>a:hover svg{transform:translateX(2px)}
+.shop-page aside.shop-filters>a.active{background:linear-gradient(135deg,var(--primary),#ff8a3d);color:#fff;border-color:transparent;box-shadow:0 10px 22px -12px rgba(244,106,11,.9)}
+.shop-page aside.shop-filters>a.active svg{color:#fff}
+.shop-page aside.shop-filters>label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#fff;border:1px solid var(--border);font-size:14px;font-weight:600;color:var(--foreground);cursor:pointer;transition:all .18s ease}
+.shop-page aside.shop-filters>label:hover{border-color:var(--primary);background:var(--orange-soft)}
+.shop-page aside.shop-filters>label:has(input:checked){border-color:var(--primary);background:var(--orange-soft);color:var(--secondary)}
+.shop-page aside.shop-filters input[type=checkbox],.shop-page aside.shop-filters input[type=radio]{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:none;margin:0;border:2px solid #cbd5e1;background:#fff;display:grid;place-content:center;cursor:pointer;transition:all .15s ease}
+.shop-page aside.shop-filters input[type=checkbox]{border-radius:6px}
+.shop-page aside.shop-filters input[type=radio]{border-radius:50%}
+.shop-page aside.shop-filters input[type=checkbox]:checked{background:var(--primary);border-color:var(--primary)}
+.shop-page aside.shop-filters input[type=checkbox]:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.shop-page aside.shop-filters input[type=radio]:checked{border-color:var(--primary)}
+.shop-page aside.shop-filters input[type=radio]:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.shop-page aside.shop-filters .small{display:inline-block;margin:0 4px 8px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--border);font-weight:700;color:var(--secondary);font-size:13px}
+.shop-page aside.shop-filters input[type=range]{-webkit-appearance:none;appearance:none;width:calc(100% - 8px);margin:4px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--primary),#ff8a3d);outline:none}
+.shop-page aside.shop-filters input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
+.shop-page aside.shop-filters input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--primary);cursor:pointer}
+.shop-page aside.shop-filters .stars svg{width:15px;height:15px}
