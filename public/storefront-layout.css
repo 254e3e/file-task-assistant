@@ -225,6 +225,11 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
 /* Slightly larger category circles; preserve the complete product arrangement. */
 .home-category-slider .home-cat > span { width: 154px; max-width: 154px; height: 154px; }
 .home-category-slider .home-cat img { object-fit: contain; padding: 0; }
+@media (min-width: 769px) {
+  .home-category-slider .home-cats { gap: 24px !important; }
+  .home-category-slider .home-cat { flex: 0 0 calc((100% - 120px) / 6) !important; }
+  .home-category-slider .home-cat > span { aspect-ratio: 1; width: 100%; height: auto; }
+}
 @media (max-width: 1024px) {
   .home-category-slider .home-cat > span { max-width: 130px !important; }
 }

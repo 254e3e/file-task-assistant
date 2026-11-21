@@ -337,30 +337,30 @@
   },
   "/media/boat-building.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/d9785989-e1a3-4e39-be56-a4462082de3d/media-boat-building.webp",
+      "url": "/__l5e/assets-v1/6380069d-cd6f-4b36-b499-74c3e8cb838a/boat-building-reference-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 83698
+      "bytes": 49724
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/d9785989-e1a3-4e39-be56-a4462082de3d/media-boat-building.webp",
+      "url": "/__l5e/assets-v1/4b0ea4a2-6e03-4132-85dc-c974a58c788c/boat-building-reference-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 16036
+      "bytes": 9856
     }
   },
   "/media/boat-care.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/91d03d9d-5bda-4c44-ad6c-60ce1a2ecfe9/media-boat-care.webp",
+      "url": "/__l5e/assets-v1/20e86e4f-70d8-4b52-915c-55a55915d9ec/boat-care-reference-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 65470
+      "bytes": 63072
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/91d03d9d-5bda-4c44-ad6c-60ce1a2ecfe9/media-boat-care.webp",
+      "url": "/__l5e/assets-v1/168e43b3-f14c-47da-af6f-3363aea139eb/boat-care-reference-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 13728
+      "bytes": 12670
     }
   },
   "/media/boat-polish-pad.jpg": {
@@ -1191,16 +1191,16 @@
   },
   "/media/hardware.webp": {
     "display": {
-      "url": "/__l5e/assets-v1/b52dd872-f8d9-4041-aa9b-a6d1215cabd8/hardware-studio-display.webp",
+      "url": "/__l5e/assets-v1/e26350e6-36d1-4ef4-b091-30de657c061d/hardware-reference-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 58008
+      "bytes": 59622
     },
     "thumb": {
-      "url": "/__l5e/assets-v1/d91d05e2-31fc-430a-bc08-7b6dfe24dbdb/hardware-studio-thumb.webp",
+      "url": "/__l5e/assets-v1/e8457783-cdcd-410a-8852-7a15e2312834/hardware-reference-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 12410
+      "bytes": 12382
     }
   },
   "/media/hatches-ventilation.webp": {
@@ -1821,16 +1821,16 @@
   },
   "/media/pumps-sanitation.webp": {
     "display": {
-      "url": "/__l5e/assets-v1/f57c6d1f-ef95-403f-bb7e-d93ee50bd075/pumps-sanitation-studio-display.webp",
+      "url": "/__l5e/assets-v1/c6dd1058-39ff-42cd-b816-0005b20c7024/pumps-sanitation-reference-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 35808
+      "bytes": 78720
     },
     "thumb": {
-      "url": "/__l5e/assets-v1/658412d2-b14b-454b-962b-2db0cf5bcb63/pumps-sanitation-studio-thumb.webp",
+      "url": "/__l5e/assets-v1/0938f3c2-279a-4e6d-acb6-560f8cfdb2e6/pumps-sanitation-reference-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 8236
+      "bytes": 12936
     }
   },
   "/media/quick-coupling-system.jpg": {
@@ -1975,16 +1975,16 @@
   },
   "/media/safety-mooring.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/5703d757-78e0-4c6a-86de-b56aa1763e89/media-safety-mooring.webp",
+      "url": "/__l5e/assets-v1/18ef3c65-5bd6-4a2e-a643-f2f343fd1288/safety-mooring-reference-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 84508
+      "bytes": 39024
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/5703d757-78e0-4c6a-86de-b56aa1763e89/media-safety-mooring.webp",
+      "url": "/__l5e/assets-v1/83216659-2853-49be-a340-171f7313b2e7/safety-mooring-reference-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 18846
+      "bytes": 8838
     }
   },
   "/media/safety-signs-symbols.jpg": {
@@ -2395,16 +2395,16 @@
   },
   "/media/windlass-anchors.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/0831c3f6-9e15-4b6f-8284-c2711649245d/media-windlass-anchors.webp",
+      "url": "/__l5e/assets-v1/2c1189b6-f2e3-41c6-a127-b9aeeedaf9bf/windlass-anchors-reference-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 67314
+      "bytes": 58364
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/0831c3f6-9e15-4b6f-8284-c2711649245d/media-windlass-anchors.webp",
+      "url": "/__l5e/assets-v1/000d167e-ec02-44a6-a7d1-36f785e08424/windlass-anchors-reference-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 16118
+      "bytes": 11064
     }
   },
   "/media/windlasses-anchoring.webp": {
