@@ -673,16 +673,16 @@
   },
   "/media/control-steering.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/59e8a91c-6a2b-4b5c-8771-a0593474fb58/media-control-steering.webp",
+      "url": "/__l5e/assets-v1/2f076f74-fc82-4ce4-9bab-fd42ff036fbd/control-steering-category-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 70172
+      "bytes": 118432
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/59e8a91c-6a2b-4b5c-8771-a0593474fb58/media-control-steering.webp",
+      "url": "/__l5e/assets-v1/de843ad4-db95-4f4f-b02a-40272b201a4c/control-steering-category-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 15382
+      "bytes": 25470
     }
   },
   "/media/courtesy-accent-lights.jpg": {
@@ -827,16 +827,16 @@
   },
   "/media/electrical.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/81d7abf0-c63f-46a7-a7df-328c52e01a0d/media-electrical.webp",
+      "url": "/__l5e/assets-v1/ca1641fb-4349-4bb7-8ce0-10028100c5c1/electrical-category-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 61428
+      "bytes": 132266
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/81d7abf0-c63f-46a7-a7df-328c52e01a0d/media-electrical.webp",
+      "url": "/__l5e/assets-v1/be83fa40-1f97-438b-8d8b-a6ece274ebe0/electrical-category-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 15008
+      "bytes": 27524
     }
   },
   "/media/electronic-steering-accessories.jpg": {
@@ -869,16 +869,16 @@
   },
   "/media/electronics-navigation.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/df12de69-d50c-4aad-bdb7-2e5e0613c84b/media-electronics-navigation.webp",
+      "url": "/__l5e/assets-v1/f06c1a3a-b352-4a3f-85fb-2a280198b46f/electronics-navigation-category-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 55856
+      "bytes": 103598
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/df12de69-d50c-4aad-bdb7-2e5e0613c84b/media-electronics-navigation.webp",
+      "url": "/__l5e/assets-v1/cae67412-f91d-4559-8fc3-2060de422876/electronics-navigation-category-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 13392
+      "bytes": 22312
     }
   },
   "/media/emergency-communication-devices.jpg": {
@@ -1457,16 +1457,16 @@
   },
   "/media/lighting.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/ffa808de-4937-4192-b1d5-09b247f1e1c6/media-lighting.webp",
+      "url": "/__l5e/assets-v1/135e1776-260c-4c13-8485-e6eaa74f29b6/lighting-category-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 66016
+      "bytes": 154288
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/ffa808de-4937-4192-b1d5-09b247f1e1c6/media-lighting.webp",
+      "url": "/__l5e/assets-v1/28b43809-810c-4f0c-8cd0-072037f40fba/lighting-category-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 14936
+      "bytes": 28398
     }
   },
   "/media/locks-latches.jpg": {
