@@ -673,16 +673,16 @@
   },
   "/media/control-steering.webp": {
     "display": {
-      "url": "/__l5e/assets-v1/2f076f74-fc82-4ce4-9bab-fd42ff036fbd/control-steering-category-display.webp",
+      "url": "/__l5e/assets-v1/0cac4a64-94e7-4f56-8f2c-cdeb67f48bb7/control-steering-studio-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 118432
+      "bytes": 67926
     },
     "thumb": {
-      "url": "/__l5e/assets-v1/de843ad4-db95-4f4f-b02a-40272b201a4c/control-steering-category-thumb.webp",
+      "url": "/__l5e/assets-v1/ff86de44-328f-4c3c-8710-d80329b00c50/control-steering-studio-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 25470
+      "bytes": 14180
     }
   },
   "/media/courtesy-accent-lights.jpg": {
@@ -827,16 +827,16 @@
   },
   "/media/electrical.webp": {
     "display": {
-      "url": "/__l5e/assets-v1/ca1641fb-4349-4bb7-8ce0-10028100c5c1/electrical-category-display.webp",
+      "url": "/__l5e/assets-v1/d69070d6-a568-4609-a41e-e38838ffa7b8/electrical-studio-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 132266
+      "bytes": 73356
     },
     "thumb": {
-      "url": "/__l5e/assets-v1/be83fa40-1f97-438b-8d8b-a6ece274ebe0/electrical-category-thumb.webp",
+      "url": "/__l5e/assets-v1/c7f7e2f4-8025-4ee0-b20d-b6a82036d069/electrical-studio-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 27524
+      "bytes": 14390
     }
   },
   "/media/electronic-steering-accessories.jpg": {
@@ -869,16 +869,16 @@
   },
   "/media/electronics-navigation.webp": {
     "display": {
-      "url": "/__l5e/assets-v1/f06c1a3a-b352-4a3f-85fb-2a280198b46f/electronics-navigation-category-display.webp",
+      "url": "/__l5e/assets-v1/785915ea-6565-4fdf-b628-fe7570bf9f52/electronics-navigation-studio-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 103598
+      "bytes": 58052
     },
     "thumb": {
-      "url": "/__l5e/assets-v1/cae67412-f91d-4559-8fc3-2060de422876/electronics-navigation-category-thumb.webp",
+      "url": "/__l5e/assets-v1/05d1d54b-1051-4027-932d-407648952050/electronics-navigation-studio-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 22312
+      "bytes": 11900
     }
   },
   "/media/emergency-communication-devices.jpg": {
@@ -939,16 +939,16 @@
   },
   "/media/engines-propulsion.webp": {
     "display": {
-      "url": "/__l5e/assets-v1/6fdfb1aa-e33e-4935-91cf-ca7fa29041f4/engines-propulsion-display.webp",
+      "url": "/__l5e/assets-v1/7605b8cc-a57a-4407-80be-c775027e0191/engines-propulsion-studio-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 115010
+      "bytes": 52030
     },
     "thumb": {
-      "url": "/__l5e/assets-v1/286b9d7d-eb55-4e3b-8b48-ec18adbeb8ba/engines-propulsion-thumb.webp",
+      "url": "/__l5e/assets-v1/cd444bf5-9585-4dd0-9a84-b536a6396851/engines-propulsion-studio-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 22714
+      "bytes": 12026
     }
   },
   "/media/epoxy-systems-resins.jpg": {
@@ -1191,16 +1191,16 @@
   },
   "/media/hardware.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/fc12a296-09a4-4e6f-8c81-242daf9de72b/media-hardware.webp",
+      "url": "/__l5e/assets-v1/b52dd872-f8d9-4041-aa9b-a6d1215cabd8/hardware-studio-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 66520
+      "bytes": 58008
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/fc12a296-09a4-4e6f-8c81-242daf9de72b/media-hardware.webp",
+      "url": "/__l5e/assets-v1/d91d05e2-31fc-430a-bc08-7b6dfe24dbdb/hardware-studio-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 15522
+      "bytes": 12410
     }
   },
   "/media/hatches-ventilation.webp": {
@@ -1457,16 +1457,16 @@
   },
   "/media/lighting.webp": {
     "display": {
-      "url": "/__l5e/assets-v1/135e1776-260c-4c13-8485-e6eaa74f29b6/lighting-category-display.webp",
+      "url": "/__l5e/assets-v1/f4401b32-347c-4b3b-9d60-b9b5e6c25265/lighting-studio-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 154288
+      "bytes": 80094
     },
     "thumb": {
-      "url": "/__l5e/assets-v1/28b43809-810c-4f0c-8cd0-072037f40fba/lighting-category-thumb.webp",
+      "url": "/__l5e/assets-v1/e7abfbce-84bc-4e62-977d-b0d000b846da/lighting-studio-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 28398
+      "bytes": 14188
     }
   },
   "/media/locks-latches.jpg": {
@@ -1821,16 +1821,16 @@
   },
   "/media/pumps-sanitation.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/86ae1776-6172-44b2-aac8-3571d645d4ba/media-pumps-sanitation.webp",
+      "url": "/__l5e/assets-v1/f57c6d1f-ef95-403f-bb7e-d93ee50bd075/pumps-sanitation-studio-display.webp",
       "width": 900,
       "height": 900,
-      "bytes": 54812
+      "bytes": 35808
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/86ae1776-6172-44b2-aac8-3571d645d4ba/media-pumps-sanitation.webp",
+      "url": "/__l5e/assets-v1/658412d2-b14b-454b-962b-2db0cf5bcb63/pumps-sanitation-studio-thumb.webp",
       "width": 320,
       "height": 320,
-      "bytes": 13496
+      "bytes": 8236
     }
   },
   "/media/quick-coupling-system.jpg": {
