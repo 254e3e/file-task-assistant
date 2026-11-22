@@ -33,7 +33,7 @@
 6. উপরে **Import** → **Choose File** → `database/schema.sql` → নিচে **Import**।
    সফল হলে সবুজ লেখা আসবে, বাম পাশে ২৫টা টেবিল দেখাবে।
 7. আবার **Import** → `database/data.sql` → **Import**।
-   এতে আপনার বর্তমান অর্ডার, অ্যাডমিন অ্যাকাউন্ট (dihan) আর সেটিংস চলে আসবে।
+   এতে আপনার বর্তমান অর্ডার, অ্যাডমিন অ্যাকাউন্ট (munna) আর সেটিংস চলে আসবে।
 
 > phpMyAdmin না চাইলে: PHASE C শেষ হলে **Run JS script → install-database** চাপলেও একই কাজ হবে।
 
@@ -114,7 +114,7 @@
 
 1. ব্রাউজারে `https://captainmarineuae.com` খুলুন — হোমপেজ আগের মতো দেখাবে।
 2. **কাস্টমার:** My Account → Register → নতুন অ্যাকাউন্ট → লগইন।
-3. **অ্যাডমিন:** `https://captainmarineuae.com/admin` → ইউজারনেম `dihan` ও আগের পাসওয়ার্ড।
+3. **অ্যাডমিন:** `https://captainmarineuae.com/admin` → ইউজারনেম `munna` ও বর্তমান পাসওয়ার্ড।
    পাসওয়ার্ড মনে না থাকলে বা নতুন অ্যাডমিন লাগলে: `.env`-এ `ADMIN_USERNAME=...` আর `ADMIN_PASSWORD=...` লিখুন → **Run JS script → create-admin** → তারপর ওই দুই লাইন `.env` থেকে মুছে দিন।
 4. **প্রোডাক্ট:** Admin → Products → একটা প্রোডাক্ট এডিট → Save।
 5. **ছবি আপলোড:** Admin → Media Library → ছবি আপলোড।
