@@ -72,3 +72,11 @@
 - [x] Remove footer admin link and centre image-free orange/white login, without forgot password; form fit and visibility verified at five viewports.
 - [x] Add settings password visibility and verify-after-update logic; both signed-in eye controls and five focused tests passed. Temporary admin access removed.
 - [ ] Verify live password save/new sign-in: test account password initialization returned Internal Server Error; cPanel access unavailable.
+
+## Contact & communication
+- [x] Official email info@captainmarineuae.com and WhatsApp +971555538760 everywhere (5 pages checked desktop/phone; no old addresses).
+- [x] Floating WhatsApp button + popup, admin on/off and editable text (verified live).
+- [x] Admin "Contact & Communication Settings" (email, WhatsApp, popup, greeting, Telegram status).
+- [x] Admin "Customer Inquiries": list, details, type/status filters, search, New/In Progress/Completed, delete (verified with real contact + quote submissions).
+- [x] cPanel emails every form submission to the official email (tests pass).
+- [ ] Real email delivery to info@captainmarineuae.com not verified: needs cPanel upload + SMTP; Lovable preview has no email sender.
