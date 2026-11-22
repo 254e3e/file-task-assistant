@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -29,6 +29,14 @@ function rangeFor(p: string, cf: string, ct: string) {
 const pieColors: Record<string, string> = { pending: 'var(--chart-4)', confirmed: 'var(--chart-3)', processing: 'var(--chart-3)', shipped: 'var(--chart-1)', delivered: 'var(--chart-2)', cancelled: 'var(--chart-5)', returned: 'var(--chart-5)', refunded: 'var(--muted-foreground)' };
 
 function Dashboard() {
+  const [focusedStatus, setFocusedStatus] = useState<string | null>(null);
+  const [reduceMotion, setReduceMotion] = useState(true);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduceMotion(media.matches);
+    sync(); media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
   const [preset, setPreset] = useState<string>('Last 30 Days');
   const [cf, setCf] = useState(''); const [ct, setCt] = useState('');
   const range = useMemo(() => rangeFor(preset, cf, ct), [preset, cf, ct]);
@@ -45,6 +53,7 @@ function Dashboard() {
     ['Total Customers', c.totalCustomers, Users, 'blue'], ['New Customers', c.newCustomers, UserPlus, 'green'],
   ] as const : [];
   const totalMix = d?.statusMix.reduce((a, s) => a + s.count, 0) ?? 0;
+  const selectedMix = d?.statusMix.find(s => s.status === focusedStatus);
   return (
     <div>
       <PageHeader title="Dashboard" subtitle="Welcome back — here's what's happening in your store." actions={
@@ -60,15 +69,15 @@ function Dashboard() {
       <div className="mt-4 grid gap-4 sm:grid-cols-3">{Object.entries(summary.data??{}).filter(([,v])=>v!==null).map(([key,value])=><StatCard key={key} label={{reviews:'Pending Reviews',returns:'Pending Returns',messages:'Unread Messages'}[key]??key} value={Number(value)} icon={<Activity className="h-5 w-5"/>} tone="orange"/>)}</div>
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Panel title={`Sales Overview · ${aed(c?.rangeSales ?? 0)} from ${c?.rangeOrders ?? 0} orders`} icon={<TrendingUp className="h-5 w-5 text-primary" />} className="xl:col-span-2">
-          <div className="h-72">
+          <div className="admin-sales-chart h-72">
             {d?.series.length ? (
-              <ResponsiveContainer><AreaChart data={d.series} margin={{ left: 0, right: 8 }}>
-                <defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.35} /><stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} /></linearGradient></defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="date" tickFormatter={(v) => v.slice(5)} fontSize={12} stroke="var(--muted-foreground)" />
-                <YAxis fontSize={12} stroke="var(--muted-foreground)" width={60} />
-                <Tooltip formatter={(v: number, n) => (n === 'sales' ? aed(v) : v)} />
-                <Area type="monotone" dataKey="sales" stroke="var(--chart-1)" strokeWidth={3} fill="url(#sg)" dot={{ r: 4, fill: 'var(--chart-1)' }} />
+              <ResponsiveContainer><AreaChart data={d.series} margin={{ left: 0, right: 12, top: 16, bottom: 4 }} accessibilityLayer>
+                <defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.28} /><stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.015} /></linearGradient></defs>
+                <CartesianGrid strokeDasharray="2 6" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="date" tickFormatter={(v) => v.slice(5)} fontSize={11} stroke="var(--muted-foreground)" axisLine={false} tickLine={false} tickMargin={12} minTickGap={32} />
+                <YAxis fontSize={11} stroke="var(--muted-foreground)" width={52} axisLine={false} tickLine={false} tickMargin={10} />
+                <Tooltip cursor={{ stroke: 'var(--chart-1)', strokeDasharray: '4 4', strokeOpacity: 0.45 }} content={({ active, payload, label }) => active && payload?.length ? <div className="admin-chart-tooltip"><p className="text-xs text-muted-foreground">{String(label)}</p><p className="mt-1 text-xs font-medium text-muted-foreground">Sales</p><p className="mt-1 text-base font-semibold tabular-nums">{aed(Number(payload[0]?.value ?? 0))}</p></div> : null} />
+                <Area type="monotone" dataKey="sales" stroke="var(--chart-1)" strokeWidth={3} fill="url(#sg)" isAnimationActive={!reduceMotion} animationDuration={650} dot={{ r: 3, fill: 'var(--card)', strokeWidth: 2 }} activeDot={{ r: 6, fill: 'var(--chart-1)', stroke: 'var(--card)', strokeWidth: 3 }} />
               </AreaChart></ResponsiveContainer>
             ) : <Empty title="No sales in this period" text="Choose a different date range to see sales." />}
           </div>
@@ -76,11 +85,11 @@ function Dashboard() {
         <Panel title="Order Status" icon={<PieIcon className="h-5 w-5 text-info" />}>
           {totalMix ? (
             <div className="flex flex-col items-center gap-4 sm:flex-row xl:flex-col 2xl:flex-row">
-              <div className="relative h-48 w-48 shrink-0">
-                <ResponsiveContainer><PieChart><Pie data={d!.statusMix} dataKey="count" nameKey="status" innerRadius={60} outerRadius={88} paddingAngle={2}>{d!.statusMix.map((s) => <Cell key={s.status} fill={pieColors[s.status]} />)}</Pie></PieChart></ResponsiveContainer>
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><span className="text-2xl font-bold">{totalMix}</span><span className="text-xs text-muted-foreground">Orders</span></div>
+              <div className="admin-status-chart relative h-52 w-52 shrink-0" onMouseLeave={() => setFocusedStatus(null)}>
+                <ResponsiveContainer><PieChart><Pie data={d?.statusMix ?? []} dataKey="count" nameKey="status" innerRadius={72} outerRadius={96} paddingAngle={4} cornerRadius={5} stroke="var(--card)" strokeWidth={2} isAnimationActive={!reduceMotion} animationDuration={650}>{d?.statusMix.map((s) => <Cell key={s.status} fill={pieColors[s.status] ?? 'var(--muted-foreground)'} className="admin-status-segment" opacity={!focusedStatus || focusedStatus === s.status ? 1 : 0.3} onMouseEnter={() => setFocusedStatus(s.status)} />)}</Pie></PieChart></ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><span className="text-3xl font-semibold tabular-nums">{selectedMix?.count ?? totalMix}</span><span className="mt-1 text-xs capitalize text-muted-foreground">{selectedMix?.status ?? 'Total orders'}</span></div>
               </div>
-              <ul className="w-full space-y-2 text-sm">{d!.statusMix.map((s) => <li key={s.status} className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 capitalize"><span className="h-2.5 w-2.5 rounded-full" style={{ background: pieColors[s.status] }} />{s.status}</span><span className="font-semibold">{Math.round((s.count / totalMix) * 100)}%</span></li>)}</ul>
+              <ul className="w-full space-y-1 text-sm">{d?.statusMix.map((s) => <li key={s.status}><Button variant="ghost" className="admin-status-legend h-auto w-full justify-between gap-3 px-3 py-3" aria-label={`${s.status}: ${s.count} orders, ${Math.round((s.count / totalMix) * 100)} percent`} aria-pressed={focusedStatus === s.status} onMouseEnter={() => setFocusedStatus(s.status)} onMouseLeave={() => setFocusedStatus(null)} onFocus={() => setFocusedStatus(s.status)} onBlur={() => setFocusedStatus(null)} onClick={() => setFocusedStatus(v => v === s.status ? null : s.status)}><span className="flex min-w-0 items-center gap-2 capitalize"><svg width="10" height="10" aria-hidden="true" className="shrink-0"><circle cx="5" cy="5" r="4" fill={pieColors[s.status] ?? 'var(--muted-foreground)'} /></svg>{s.status}</span><span className="flex shrink-0 items-center gap-3 tabular-nums"><span className="text-xs text-muted-foreground">{s.count}</span><span className="font-semibold">{Math.round((s.count / totalMix) * 100)}%</span></span></Button></li>)}</ul>
             </div>
           ) : <Empty title="No orders yet" />}
         </Panel>

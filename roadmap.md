@@ -51,5 +51,9 @@
 - [ ] Verify successful username/password sign-in with the owner's credentials and run on live cPanel (no credentials or cPanel access; authenticated checks used a temporary managed session).
 
 ## Login visual correction
+## Admin menu and chart polish
+- [ ] Smooth sidebar hover/press/focus feedback and refine sales/status charts without changing data or access; verify signed-in navigation, chart interaction and mobile layout.
+
+## Login visual correction
 - [x] Remove login video, use static maritime imagery and simplify form decoration; images, full-form fit, absence of video and password visibility verified at four desktop/mobile sizes; six existing access/login tests passed.
 - [x] Replace synthetic image-layer motion with real maritime footage and refine the login form; verified at 1440×900, 869×481, 768×1024, 390×844 and 320×640, plus password visibility, remembered username and reduced motion; six existing access/login tests passed, authentication unchanged.
