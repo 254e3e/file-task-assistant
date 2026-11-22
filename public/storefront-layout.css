@@ -274,3 +274,16 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
 @media (max-width: 767px) {
   .side-cart { width: 80vw !important; max-width: 80vw !important; min-width: 0 !important; }
 }
+
+/* Shop categories: keep text readable on hover (selected stays orange with white text) */
+.shop-page aside.shop-filters .cm-category-row:not(.active) .cm-category-select:hover,
+.shop-page aside.shop-filters .cm-category-all:not(.active):hover,
+.shop-page aside.shop-filters .cm-category-row:not(.active) .cm-category-toggle:hover { background:var(--orange-soft, #fff1e7); color:var(--secondary); }
+.shop-page aside.shop-filters .cm-category-row:not(.active) .cm-category-toggle:hover { color:var(--primary); }
+.shop-page aside.shop-filters .cm-category-row.active .cm-category-select,
+.shop-page aside.shop-filters .cm-category-row.active .cm-category-select:hover,
+.shop-page aside.shop-filters .cm-category-row.active .cm-category-toggle,
+.shop-page aside.shop-filters .cm-category-row.active .cm-category-toggle:hover,
+.shop-page aside.shop-filters .cm-category-all.active:hover { background:transparent; color:var(--primary-foreground); }
+.shop-page aside.shop-filters .cm-category-all.active:hover { background:var(--primary); }
+.shop-page aside.shop-filters .cm-category-row.active:hover { filter:brightness(1.05); }
