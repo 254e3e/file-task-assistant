@@ -56,3 +56,5 @@ use the editor.
 - Admin record tables switch to labelled cards whenever their own area is narrower than the table needs (measured by `ResponsiveTables`, not a fixed screen width), and short cells stay on one line; this keeps every admin list readable with the sidebar open on tablets and small laptops without editing each page.
 
 - Invoices are derived from the order at read time; per-order edits are stored as `catalog_items(kind='invoices')` overrides and company details as site setting `invoice`, so the placed order is never changed and both hosting versions work without new tables. The catalog loader reads only real catalog kinds. Invoice email fires only on a transition into `confirmed`, via the self-hosted `send-invoice-email` SMTP function with an atomic once-per-confirmation receipt.
+
+- Shop category filtering uses the shared browser-safe category tree helper and local ProductBrowser selection; expansion is independent so parent and descendant products filter in place without leaving Shop.

@@ -242,3 +242,27 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
   .home-category-slider .home-cat > span { width: 100% !important; max-width: 140px !important; height: auto !important; }
   .home-category-slider .home-cat { overflow-wrap: anywhere; }
 }
+
+/* Tree selection stays in ProductBrowser; expansion is independent of filtering. */
+.shop-page .cm-category-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; border:1px solid var(--border); border-radius:8px; background:var(--card); }
+.shop-page .cm-category-branch { min-width:0; }
+.shop-page .cm-category-row.active, .shop-page .cm-category-all.active { background:var(--primary); color:var(--primary-foreground); }
+.shop-page aside.shop-filters .cm-category-select, .shop-page aside.shop-filters .cm-category-all { min-width:0; width:100%; height:auto; min-height:44px; padding:10px 12px; white-space:normal; overflow-wrap:anywhere; justify-content:flex-start; text-align:start; line-height:1.4; font-weight:600; color:inherit; }
+.shop-page aside.shop-filters .cm-category-all { border:1px solid var(--border); border-radius:8px; background:var(--card); }
+.shop-page aside.shop-filters .cm-category-all.active { background:var(--primary); color:var(--primary-foreground); }
+.shop-page aside.shop-filters .cm-category-toggle { width:36px; height:40px; padding:8px; justify-content:center; color:var(--primary); }
+.shop-page .cm-category-row.active .cm-category-toggle { color:var(--primary-foreground); }
+.shop-page .cm-category-toggle svg { transition:transform 180ms ease; flex-shrink:0; }
+.shop-page .cm-category-toggle[aria-expanded="true"] svg { transform:rotate(90deg); }
+.shop-page .cm-category-children { display:grid; gap:6px; margin:6px 0 8px 10px; padding-left:8px; border-left:2px solid var(--border); }
+.shop-page .shop-layout > section { min-width:0; }
+.storefront .home-product-section { margin-block:28px 36px; min-width:0; }
+.storefront .home-product-section .tab-row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:22px; padding:0; }
+.storefront .home-product-section .tab-row button { min-height:44px; max-width:100%; white-space:normal; }
+.storefront .home-product-section .home-section { margin-top:0; }
+@media(max-width:640px) {
+  .storefront .home-product-section { margin-block:24px 30px; }
+  .storefront .home-product-section .tab-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .storefront .home-product-section .tab-row button { width:100%; padding:10px 8px; }
+}
+@media(prefers-reduced-motion:reduce) { .shop-page .cm-category-toggle svg { transition:none; } }

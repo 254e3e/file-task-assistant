@@ -63,3 +63,7 @@
 - [ ] Live delivery on cPanel not checked (no cPanel access); Lovable preview has no email sender, so it records "not set up".
 - [x] Admin Invoices section: list, view, edit invoice fields, print, resend; edit/save verified.
 - [x] Order details open as a centred popup with a distinctive design; verified desktop/phone.
+
+## Shop category filters and homepage spacing
+- [x] Keep category selection on Shop, show main categories with expandable subcategories; main/child selection and All verified with live products, four rule tests passed.
+- [x] Separate homepage product tabs from service tiles; 24–28px gap and no horizontal overflow verified at 320, 390, 869 and 1440px. Existing imported hydration warnings remain outside this change.
