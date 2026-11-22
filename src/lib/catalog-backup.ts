@@ -85,6 +85,22 @@ export type Mode = 'replace' | 'add';
 export type ConflictChoice = 'skip' | 'update' | 'copy';
 export type Conflict = { id: string; name: string; reason: string; existing: string };
 
+/** Replacement must not discard current products when a complete restore is impossible. */
+export function assertRestoreReady(mode: Mode, missingCategories: string[], failedImages: string[]) {
+  if (mode === 'replace' && missingCategories.length) throw new Error('Replace stopped: some products have no matching category. Existing products have not been removed.');
+  if (failedImages.length) throw new Error('Some images could not be restored. Retry the same ZIP; product records have not been replaced.');
+}
+
+/** Explicit paging keeps stock in large backups beyond the backend's default row limit. */
+export async function readBackupInventory(page: (offset: number, limit: number) => Promise<InventoryRow[]>) {
+  const rows: InventoryRow[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const batch = await page(offset, 1000);
+    rows.push(...batch);
+    if (batch.length < 1000) return rows;
+  }
+}
+
 /** Products in the backup that clash with current products by ID, SKU or slug (only matters when adding). */
 export function findConflicts(backup: Row[], current: Row[]): Conflict[] {
   const byId = new Map(current.map(p => [String(p['id']), p])), bySku = new Map(current.filter(p => p['sku']).map(p => [String(p['sku']).toLowerCase(), p])), bySlug = new Map(current.filter(p => p['slug']).map(p => [String(p['slug']), p]));
@@ -109,7 +125,7 @@ export const categoryReference = (c: Row): Row => ({ id: c['id'], name: c['name'
 
 /** Maps each backup category to an existing website category: same ID first, then the same web-address path, then the same name path. */
 export function matchCategories(backup: Row[], current: Row[]) {
-  const path = (c: Row, all: Row[], key: 'slug' | 'name') => { const parts: string[] = []; let x: Row | undefined = c, d = 0; while (x && d++ < 20) { parts.unshift(String(x[key] ?? '').trim().toLowerCase()); x = x['parent_id'] ? all.find(y => y['id'] === x!['parent_id']) : undefined; } return parts.join('/'); };
+  const path = (c: Row, all: Row[], key: 'slug' | 'name') => { const parts: string[] = []; let x: Row | undefined = c, d = 0; while (x && d++ < 20) { parts.unshift(String(x[key] ?? '').trim().toLowerCase()); const parent: unknown = x['parent_id']; x = parent ? all.find(y => y['id'] === parent) : undefined; } return parts.join('/'); };
   const ids = new Set(current.map(c => c['id']));
   const bySlug = new Map(current.filter(c => c['slug']).map(c => [path(c, current, 'slug'), c['id']]));
   const byName = new Map(current.map(c => [path(c, current, 'name'), c['id']]));
@@ -157,12 +173,12 @@ export function planRestore(backup: BackupCatalog, current: { categories: Row[];
     const c = clash.get(p['id']);
     if (c && choice === 'skip') { skipped.push(String(p['name'])); continue; }
     let row = { ...p };
-    if (c && choice === 'update') { const ex = (p['sku'] && curBySku.get(String(p['sku']).toLowerCase())) || curBySlug.get(p['slug']) || curById.get(p['id']); row['id'] = ex!['id']; row['slug'] = ex!['slug']; }
+    if (c && choice === 'update') { const ex = (p['sku'] && curBySku.get(String(p['sku']).toLowerCase())) || curBySlug.get(p['slug']) || curById.get(p['id']); if (!ex) throw new Error('Conflicting product could not be found.'); row['id'] = ex['id']; row['slug'] = ex['slug']; }
     else if (c || curById.has(p['id'])) { row['id'] = `${p['id']}-${shortId(p['id'])}`; let s = `${p['slug']}-copy`, n = 2; while (slugs.has(s)) s = `${p['slug']}-copy-${n++}`; row['slug'] = s; if (p['sku']) row['sku'] = `${p['sku']}-COPY`; }
     slugs.add(row['slug']); prodMap.set(p['id'], row['id']); products.push(row);
   }
   for (const p of products) attach(p, prodMap);
-  const inventory = backup.inventory.filter(i => prodMap.has(i['product_id'])).map(i => ({ ...i, product_id: prodMap.get(i['product_id'])! }));
+  const inventory = backup.inventory.flatMap(i => { const product_id = prodMap.get(i.product_id); return product_id ? [{ ...i, product_id }] : []; });
   return { categories: [] as Row[], products, brands, inventory, hide: { categories: [] as string[], products: [] as string[], brands: [] as string[] }, skipped: [...noCategory, ...skipped], noCategory, conflicts };
 }
 function depth(c: Row, all: Row[]) { let d = 0, p = c['parent_id']; while (p && d < 20) { d++; p = all.find(x => x['id'] === p)?.['parent_id']; } return d; }

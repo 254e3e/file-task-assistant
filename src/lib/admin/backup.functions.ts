@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { authorize } from './access';
 import { invalidateCatalog, mergeCatalog } from '@/lib/catalog-store';
 import { isImageContent } from '@/lib/image-validation';
+import { readBackupInventory } from '@/lib/catalog-backup';
 
 type Ctx = { supabase: any; userId: string; claims: any };
 // Product Backup is limited to the owner-level "backups" permission.
@@ -28,12 +29,15 @@ const clean = (r: Record<string, any>) => { const { _deleted, stock_quantity, ..
 export const getBackupSource = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { db } = await owner(context as Ctx);
   const cat = await rawCatalog(db);
-  const levels = await db.from('inventory_levels').select('product_id,quantity,low_threshold');
-  if (levels.error) throw new Error('Could not read stock levels.');
+  const levels = await readBackupInventory(async (offset, limit) => {
+    const res = await db.from('inventory_levels').select('product_id,quantity,low_threshold').order('product_id').range(offset, offset + limit - 1);
+    if (res.error) throw new Error('Could not read stock levels.');
+    return (res.data ?? []).map((l: any) => ({ product_id: String(l.product_id), quantity: Number(l.quantity), low_threshold: Number(l.low_threshold) }));
+  });
   const ids = new Set(cat.products.map(p => p['id']));
   return {
     categories: cat.categories.map(clean), products: cat.products.map(clean), brands: cat.brands.map(clean),
-    inventory: (levels.data ?? []).filter((l: any) => ids.has(l.product_id)).map((l: any) => ({ product_id: l.product_id, quantity: Number(l.quantity), low_threshold: Number(l.low_threshold) })),
+    inventory: levels.filter(l => ids.has(l.product_id)),
   };
 });
 
@@ -82,15 +86,20 @@ const ids = z.array(id).max(50000);
 /** Final restore step: stock levels, hiding old records in Replace mode, and the history entry. */
 export const finishRestore = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({
   mode: z.enum(['replace', 'add']), hide: z.object({ categories: ids, products: ids, brands: ids }),
+  productIds: ids,
   inventory: z.array(z.object({ product_id: id, quantity: z.number().int().min(0).max(100000000), low_threshold: z.number().int().min(0).max(100000000) })).max(50000),
   summary: z.record(z.string(), z.any()),
 }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await owner(context as Ctx);
   const cat = await rawCatalog(db);
   const now = new Date().toISOString();
-  const hideRows = (['products', 'brands'] as const).flatMap(kind => { const set = new Set(data.hide[kind]); return cat[kind].filter(r => set.has(r['id'])).map(r => ({ kind, id: String(r['id']), data: { ...r, _deleted: true }, updated_at: now })); });
-  for (let i = 0; i < hideRows.length; i += 500) { const res = await db.from('catalog_items').upsert(hideRows.slice(i, i + 500)); if (res.error) throw new Error('Could not remove old catalog records.'); }
+  const savedIds = new Set(cat.products.map(p => String(p['id'])));
+  if (data.productIds.some(id => !savedIds.has(id))) throw new Error('Some restored products are missing. Old products have not been removed.');
+  if (data.mode === 'replace' && !data.productIds.length) throw new Error('An empty backup cannot replace the product catalog.');
+  const keepIds = new Set(data.productIds);
+  const hideRows = data.mode === 'replace' ? (['products', 'brands'] as const).flatMap(kind => { const set = new Set(data.hide[kind]); return cat[kind].filter(r => set.has(r['id']) && (kind !== 'products' || !keepIds.has(String(r['id'])))).map(r => ({ kind, id: String(r['id']), data: { ...r, _deleted: true }, updated_at: now })); }) : [];
   for (let i = 0; i < data.inventory.length; i += 500) { const res = await db.from('inventory_levels').upsert(data.inventory.slice(i, i + 500).map(l => ({ ...l, updated_at: now })), { onConflict: 'product_id' }); if (res.error) throw new Error('Could not restore stock levels.'); }
+  for (let i = 0; i < hideRows.length; i += 500) { const res = await db.from('catalog_items').upsert(hideRows.slice(i, i + 500)); if (res.error) throw new Error('Could not remove old catalog records.'); }
   invalidateCatalog();
   // Verify against the database rather than trusting the browser's counts.
   const after = await rawCatalog(db);

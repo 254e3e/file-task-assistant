@@ -80,3 +80,9 @@
 - [x] Admin "Customer Inquiries": list, details, type/status filters, search, New/In Progress/Completed, delete (verified with real contact + quote submissions).
 - [x] cPanel emails every form submission to the official email (tests pass).
 - [ ] Real email delivery to info@captainmarineuae.com not verified: needs cPanel upload + SMTP; Lovable preview has no email sender.
+
+## Final cPanel delivery
+- [x] Downloaded ZIP restores all 45 removed products to original categories; ID/SKU/price and all stock verified in isolated MySQL, extra product removal checked; orders/users untouched.
+- [x] Audit forms/order email paths: Contact, Quote + attachment, Service/Warranty UI submissions; newsletter, signed-in reviews/returns, checkout, confirmed invoice and auth mail endpoints accepted by local SMTP; 44 app and 18 mail tests passed.
+- [ ] Real mailbox delivery and installation on cPanel (blocked: no cPanel/SMTP access; preview sender not configured).
+- [x] v7 cPanel ZIP built; 229 media files downloaded, 2159 archive entries/integrity/no secrets checked; final package username login and backup screen verified at 780px/390px; safe update guide and test report included.

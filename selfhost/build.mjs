@@ -44,12 +44,26 @@ writeFileSync(join(COPY, 'public/storefront-checkout.css'), readFileSync(join(CO
 const HOST_RE = /(?:https:\/\/[a-z0-9-]+\.lovable\.app)?\/__l5e\/assets-v1\/([0-9a-f-]{36})\/([A-Za-z0-9._%-]+)/g;
 const assets = new Map();
 const textExt = new Set(['.ts', '.tsx', '.js', '.mjs', '.json', '.css', '.html']);
+// Only imported pointers are runtime dependencies; archived unused pointers can refer to retired media.
+const usedPointers = new Set();
+function pointerImports(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) { pointerImports(p); continue; }
+    if (!['.ts', '.tsx', '.js', '.mjs'].includes(extname(name))) continue;
+    for (const match of readFileSync(p, 'utf8').matchAll(/(?:from\s*|import\s*\()\s*['"]([^'"]+\.asset\.json)['"]/g)) {
+      const spec = match[1];
+      usedPointers.add(spec.startsWith('@/') ? join(COPY, 'src', spec.slice(2)) : join(dirname(p), spec));
+    }
+  }
+}
+pointerImports(join(COPY, 'src'));
 function walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) { if (name !== 'node_modules') walk(p); continue; }
-    if (!textExt.has(extname(name)) || name.endsWith('.asset.json')) continue; // unused upload pointers
+    if (!textExt.has(extname(name)) || (name.endsWith('.asset.json') && !usedPointers.has(p))) continue;
     const s = readFileSync(p, 'utf8');
     if (!s.includes('/__l5e/assets-v1/')) continue;
     writeFileSync(p, s.replace(HOST_RE, (m, id, file) => { assets.set(`${id}/${file}`, m.startsWith('http') ? m : 'https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app' + m); return `/cdn/${id}/${file}`; }));

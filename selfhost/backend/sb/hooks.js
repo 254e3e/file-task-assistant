@@ -6,6 +6,15 @@ async function notify(conn, section, title, target) {
   await insertRow(conn, 'admin_notifications', { section, title, target: String(target) });
 }
 
+async function submissionEmail(conn, table, row) {
+  const setting = await selectOne(conn, 'catalog_items', { kind: 'site_settings', id: 'contact' });
+  const officialEmail = typeof setting?.data?.value?.email === 'string' ? setting.data.value.email : '';
+  afterCommit(conn, async () => {
+    const { sendSubmissionEmail } = await import('./submission-mail.js');
+    await sendSubmissionEmail(table, row, { officialEmail });
+  });
+}
+
 export async function afterInsert(conn, table, row) {
   if (table === 'checkout_orders') {
     afterCommit(conn, async () => {
@@ -43,7 +52,11 @@ export async function afterInsert(conn, table, row) {
       await sendInquiryEmail(row, { officialEmail });
     });
   }
-  else if (table === 'return_requests') await notify(conn, 'returns', 'New return request', row.id);
+  else if (table === 'return_requests') {
+    await notify(conn, 'returns', 'New return request', row.id);
+    await submissionEmail(conn, table, row);
+  }
+  else if (table === 'newsletter_subscribers' || table === 'product_reviews') await submissionEmail(conn, table, row);
   else if (table === 'inventory_levels') await afterInventoryChange(conn, row);
 }
 
@@ -65,7 +78,7 @@ export async function beforeChange(conn, table, oldRow, newRow /* null for delet
   }
 }
 
-export const tablesWithInsertHooks = new Set(['checkout_orders', 'profiles', 'contact_messages', 'return_requests', 'inventory_levels']);
+export const tablesWithInsertHooks = new Set(['checkout_orders', 'profiles', 'contact_messages', 'return_requests', 'inventory_levels', 'newsletter_subscribers', 'product_reviews']);
 
 // Auth lifecycle (create_customer_profile + claim_customer_orders)
 export async function afterUserCreated(conn, user) {

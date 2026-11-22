@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryReference, collectImages, planRestore, rewriteImages, validateBackup, ZIP_REF, type BackupCatalog } from './catalog-backup';
+import { assertRestoreReady, readBackupInventory, categoryReference, collectImages, planRestore, rewriteImages, validateBackup, ZIP_REF, type BackupCatalog } from './catalog-backup';
 
 const backup: BackupCatalog = {
   categories: [{ id: 'cat-a', name: 'Anchors', slug: 'anchors', parent_id: null }, { id: 'sub-a', name: 'Chains', slug: 'chains', parent_id: 'cat-a' }],
@@ -14,6 +14,28 @@ const current = {
 };
 
 describe('product backup restore', () => {
+  it('reuploading an exported catalog replaces extras and returns every product to its category', () => {
+    const plan = planRestore(backup, { categories: backup.categories, products: [{ id: 'extra', name: 'Extra', category_id: 'cat-a' }], brands: backup.brands }, 'replace');
+    expect(plan.products.map(p => [p['id'], p['category_id']])).toEqual([['p-1', 'sub-a'], ['p-2', 'cat-a']]);
+    expect(plan.hide.products).toEqual(['extra']);
+    expect(plan.categories).toEqual([]);
+    expect(plan.hide.categories).toEqual([]);
+    expect(plan.inventory).toEqual([{ product_id: 'p-1', quantity: 5, low_threshold: 1 }]);
+  });
+  it('replacement stops rather than deleting current products if a category is missing', () => {
+    expect(() => assertRestoreReady('replace', ['Anchor'], [])).toThrow('no matching category');
+    expect(() => assertRestoreReady('add', ['Anchor'], [])).not.toThrow();
+  });
+  it('image upload failures stop product writes instead of clearing saved images', () => {
+    expect(() => assertRestoreReady('replace', [], ['images/products/1.jpg'])).toThrow('images could not be restored');
+    expect(() => assertRestoreReady('replace', [], [])).not.toThrow();
+  });
+  it('exports stock for all 1001 products beyond the first page', async () => {
+    const rows = Array.from({ length: 1001 }, (_, i) => ({ product_id: `p-${i}`, quantity: i, low_threshold: 1 }));
+    const result = await readBackupInventory(async (offset, limit) => rows.slice(offset, offset + limit));
+    expect(result).toHaveLength(1001);
+    expect(result[1000]).toEqual({ product_id: 'p-1000', quantity: 1000, low_threshold: 1 });
+  });
   it('replace keeps backup IDs and removes only catalog records missing from the backup', () => {
     const plan = planRestore(backup, current, 'replace');
     expect(plan.products.map(p => p['id'])).toEqual(['p-1', 'p-2']);
@@ -37,7 +59,9 @@ describe('product backup restore', () => {
     expect(plan.products.map(p => [p['id'], p['category_id']])).toEqual([['p-1', 'sub-x'], ['p-2', 'cat-x']]);
   });
   it('skips a product whose category no longer exists instead of creating it', () => {
-    const plan = planRestore(backup, { ...current, categories: [current.categories[0]!], products: [] }, 'add');
+    const category = current.categories[0];
+    if (!category) throw new Error('Test category missing');
+    const plan = planRestore(backup, { ...current, categories: [category], products: [] }, 'add');
     expect(plan.noCategory).toEqual(['Anchor']);
     expect(plan.products.map(p => p['id'])).toEqual(['p-2']);
   });
@@ -51,7 +75,8 @@ describe('product backup restore', () => {
   });
   it('copy creates a new product with a new ID, web address and SKU, the same on every retry', () => {
     const a = planRestore(backup, current, 'add', 'copy', 'seed'), b = planRestore(backup, current, 'add', 'copy', 'seed');
-    const copy = a.products.find(p => p['name'] === 'Anchor')!;
+    const copy = a.products.find(p => p['name'] === 'Anchor');
+    if (!copy) throw new Error('Test copied product missing');
     expect(copy['id']).not.toBe('p-1'); expect(copy['slug']).toBe('anchor-copy'); expect(copy['sku']).toBe('A1-COPY');
     expect(b.products.find(p => p['name'] === 'Anchor')?.['id']).toBe(copy['id']);
   });

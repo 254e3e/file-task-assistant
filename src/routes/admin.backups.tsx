@@ -12,7 +12,7 @@ import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { collectImages, formatBytes, planRestore, ZIP_REF, type ConflictChoice, type Mode } from '@/lib/catalog-backup';
+import { assertRestoreReady, collectImages, formatBytes, planRestore, ZIP_REF, type ConflictChoice, type Mode } from '@/lib/catalog-backup';
 import { finishRestore, getBackupSource, listBackupHistory, logBackupEvent, restoreBackupImage, restoreBackupRows } from '@/lib/admin/backup.functions';
 import type { OpenedBackup } from '@/lib/catalog-backup-zip';
 
@@ -112,6 +112,8 @@ function ImportTab() {
     const state: Checkpoint = readCk(key) ?? { images: {}, failed: {}, batches: 0 };
     const save = () => localStorage.setItem(key, JSON.stringify(state));
     try {
+      assertRestoreReady(mode, plan.noCategory, []);
+      if (mode === 'replace' && !plan.products.length) throw new Error('An empty backup cannot replace the product catalog.');
       const { readBackupImage } = await import('@/lib/catalog-backup-zip');
       // 1. Images used by the records being written.
       const needed = new Set(collectImages(plan).filter(x => x.url.startsWith(ZIP_REF)).map(x => x.url.slice(ZIP_REF.length)));
@@ -125,6 +127,7 @@ function ImportTab() {
         }));
         save();
       }
+      assertRestoreReady(mode, plan.noCategory, Object.keys(state.failed));
       // 2. Records in order: categories, brands, products — batched, skipping batches already written.
       const mapped = { categories: plan.categories, brands: plan.brands, products: plan.products };
       const swap = (u: string) => u.startsWith(ZIP_REF) ? state.images[u.slice(ZIP_REF.length)] ?? '' : u;
@@ -132,13 +135,15 @@ function ImportTab() {
       const rows = rewriteImages({ ...mapped, inventory: [] }, swap);
       const batches = (['brands', 'products'] as const).flatMap(kind => { const list = rows[kind], out: { kind: typeof kind; rows: Record<string, any>[] }[] = []; for (let i = 0; i < list.length; i += 200) out.push({ kind, rows: list.slice(i, i + 200) }); return out; });
       for (let i = state.batches; i < batches.length; i++) {
-        setProg({ done: i, total: batches.length, label: `Saving ${batches[i]!.kind} (batch ${i + 1} of ${batches.length})` });
-        await upRows({ data: batches[i] as any }); state.batches = i + 1; save();
+        const batch = batches[i];
+        if (!batch) throw new Error('Restore batch is missing.');
+        setProg({ done: i, total: batches.length, label: `Saving ${batch.kind} (batch ${i + 1} of ${batches.length})` });
+        await upRows({ data: batch as any }); state.batches = i + 1; save();
       }
       // 3. Stock, old-record clean-up (Replace only), verification and history.
       setProg({ done: 1, total: 1, label: 'Checking the restored catalog' });
       const summary = { filename: b.name, size: b.size, backup_id: b.manifest.backup_id, status: Object.keys(state.failed).length ? 'completed with warnings' : 'completed', categories: rows.categories.length, brands: rows.brands.length, products: rows.products.length, images: Object.keys(state.images).length, failed_images: Object.keys(state.failed).length, skipped: plan.skipped.length, conflict_choice: mode === 'add' ? choice : null };
-      const r = await finish({ data: { mode, hide: plan.hide, inventory: plan.inventory, summary } });
+      const r = await finish({ data: { mode, hide: plan.hide, productIds: rows.products.map(p => String(p['id'])), inventory: plan.inventory, summary } });
       state.finished = true; localStorage.removeItem(key);
       setReport({ verified: r.verified, failed: state.failed, skipped: plan.skipped, written: { categories: rows.categories.length, brands: rows.brands.length, products: rows.products.length }, hidden: r.hidden });
       qc.invalidateQueries({ queryKey: ['admin'] });
@@ -172,7 +177,7 @@ function ImportTab() {
         <div><Label className="mb-2 block font-semibold">How should it be restored?</Label>
           <RadioGroup value={mode} onValueChange={v => setMode(v as Mode)} className="space-y-2">
             <label className="flex cursor-pointer gap-3 rounded-xl border p-3"><RadioGroupItem value="add" className="mt-1" /><span><span className="font-semibold">Add products</span><span className="block text-xs text-muted-foreground">Keeps every current product. Matching categories are reused; clashes follow your choice below.</span></span></label>
-            <label className="flex cursor-pointer gap-3 rounded-xl border p-3"><RadioGroupItem value="replace" className="mt-1" /><span><span className="font-semibold">Replace product catalog</span><span className="block text-xs text-muted-foreground">Catalog becomes exactly the backup. Products, categories and brands not in the backup are removed. Orders, customers, admins and settings are not touched.</span></span></label>
+            <label className="flex cursor-pointer gap-3 rounded-xl border p-3"><RadioGroupItem value="replace" className="mt-1" /><span><span className="font-semibold">Replace product catalog</span><span className="block text-xs text-muted-foreground">Restores backup products into their existing categories and removes products and brands absent from the backup. Categories, orders, customers, admins and settings stay unchanged.</span></span></label>
           </RadioGroup></div>
         <div>{mode === 'add' ? <>
           <Label className="mb-2 block font-semibold">Conflicts: {plan.conflicts.length} product(s) match an existing SKU, web address or ID</Label>
