@@ -120,7 +120,7 @@ function Login() {
     <div className="admin-login relative isolate">
       <LoginScene />
       <div className="admin-login-brand"><Brand /></div>
-      <form onSubmit={submit} aria-busy={busy} className="admin-login-form relative w-full max-w-md space-y-6 rounded-lg border p-7 sm:p-10">
+      <form onSubmit={submit} aria-busy={busy} className="admin-login-form relative w-full max-w-md rounded-lg border">
         <div className="login-shield"><ShieldCheck aria-hidden="true" /></div>
         <div className="text-center"><h1 className="text-3xl font-bold"><span className="text-primary">Admin</span> Login</h1><p className="mt-2 text-sm text-muted-foreground">Sign in to your admin account</p></div>
         <div className="space-y-2"><Label htmlFor="em">Username</Label><div className="relative"><UserRound className="login-field-icon" aria-hidden="true" /><Input id="em" autoComplete="username" placeholder="Your username" maxLength={100} required disabled={busy} aria-describedby={err ? 'login-error' : undefined} value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 bg-card/80 pl-11" /></div></div>

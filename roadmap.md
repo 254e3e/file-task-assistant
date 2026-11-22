@@ -49,3 +49,6 @@
 - [x] Improve section navigation: intent code preloading, shared short-lived query reuse, client-side header/page links, real skeletons and reduced-motion-aware transitions.
 - [x] Verify all 28 authenticated menus, refresh, incorrect login, video loop, mobile navigation, product/order dialogs, backup screen and delayed responses; 20 regression tests passed.
 - [ ] Verify successful username/password sign-in with the owner's credentials and run on live cPanel (no credentials or cPanel access; authenticated checks used a temporary managed session).
+
+## Login visual correction
+- [x] Replace synthetic image-layer motion with real maritime footage and refine the login form; verified at 1440×900, 869×481, 768×1024, 390×844 and 320×640, plus password visibility, remembered username and reduced motion; six existing access/login tests passed, authentication unchanged.
