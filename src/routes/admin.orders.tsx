@@ -120,14 +120,14 @@ function OrderSheet({ id, onClose }: { id?: string | undefined; onClose: () => v
     <>
     <Dialog open={!!id} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="admin-theme order-popup flex max-h-[94dvh] w-[min(1080px,calc(100vw-24px))] max-w-none flex-col gap-0 overflow-hidden p-0">
-        <header className="order-popup-head relative shrink-0 px-5 pb-5 pt-5 pr-14 sm:px-7">
-          <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+        <header className="order-popup-head relative shrink-0 px-5 pb-5 pt-5 pr-14 sm:px-7 sm:pr-20">
+          <div className="flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-start">
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] opacity-70">Order manifest</p>
               <DialogTitle className="mt-1 flex items-center gap-2 truncate text-2xl font-bold tracking-tight"><ShoppingBag className="h-6 w-6 shrink-0 text-primary" />{o?.order_number ?? 'Loading order…'}</DialogTitle>
-              <DialogDescription className="mt-1 text-sm opacity-75">{o ? `${fmtDate(o.created_at)} · ${o.shipping_label}` : ' '}</DialogDescription>
+              <DialogDescription className="mt-1 text-sm text-inherit opacity-75">{o ? `${fmtDate(o.created_at)} · ${o.shipping_label}` : ' '}</DialogDescription>
             </div>
-            {o && <div className="text-right"><p className="text-[11px] uppercase tracking-[0.2em] opacity-70">Total</p><p className="text-3xl font-bold tabular-nums">{aed(o.total)}</p><div className="mt-1 flex justify-end gap-1.5"><StatusBadge status={o.status} /><StatusBadge status={o.payment_status} /></div></div>}
+            {o && <div className="shrink-0 sm:text-right"><p className="text-[11px] uppercase tracking-[0.2em] opacity-70">Total</p><p className="text-3xl font-bold tabular-nums">{aed(o.total)}</p><div className="mt-1 flex gap-1.5 sm:justify-end [&>span]:bg-background"><StatusBadge status={o.status} /><StatusBadge status={o.payment_status} /></div></div>}
           </div>
           {o && (stopped ? <p className="mt-4 rounded-lg bg-destructive/15 px-3 py-2 text-sm font-medium capitalize text-destructive">This order is {o.status}.</p> : (
             <ol className="order-track mt-5 grid grid-cols-5 gap-1" aria-label="Order progress">

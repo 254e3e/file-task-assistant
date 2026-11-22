@@ -58,7 +58,8 @@
 - [x] Replace synthetic image-layer motion with real maritime footage and refine the login form; verified at 1440×900, 869×481, 768×1024, 390×844 and 320×640, plus password visibility, remembered username and reduced motion; six existing access/login tests passed, authentication unchanged.
 
 ## Invoices
-- [ ] Professional invoice with company name, address, WhatsApp and email (editable company details).
-- [ ] Email the invoice to the customer automatically when an order is confirmed (cPanel SMTP; Cloud has no sender set up).
-- [ ] Admin Invoices section: list, view, edit invoice fields, print, resend.
-- [ ] Order details open as a centred popup with a distinctive design instead of a side panel.
+- [x] Professional invoice with company name, address, WhatsApp and email (editable company details); verified desktop/phone.
+- [x] Email the invoice automatically when an order is confirmed — built for cPanel SMTP (once-per-confirmation, 11 tests pass).
+- [ ] Live delivery on cPanel not checked (no cPanel access); Lovable preview has no email sender, so it records "not set up".
+- [x] Admin Invoices section: list, view, edit invoice fields, print, resend; edit/save verified.
+- [x] Order details open as a centred popup with a distinctive design; verified desktop/phone.
