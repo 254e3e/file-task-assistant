@@ -53,3 +53,4 @@ use the editor.
 - Server and route error pages silently reload up to twice within 30s before showing the error; brief preview wake-up/compile glitches heal while persistent failures still surface. The failed server-entry import is never cached.
 - Admin section links preload route code on intent and share short-lived Query caches; keep mutation invalidation and server authorization intact to avoid redundant navigation reads without weakening access.
 - Admin login decoration uses static hosted image layers and scoped viewport-fitting form styles, independent from authentication and dashboard styling so presentation edits cannot affect sign-in.
+- Admin record tables switch to labelled cards whenever their own area is narrower than the table needs (measured by `ResponsiveTables`, not a fixed screen width), and short cells stay on one line; this keeps every admin list readable with the sidebar open on tablets and small laptops without editing each page.
