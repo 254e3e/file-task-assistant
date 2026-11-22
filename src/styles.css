@@ -347,6 +347,10 @@
 }
 .admin-login-form { background:var(--card); box-shadow:var(--login-shadow); border:1px solid var(--border); border-top:4px solid var(--primary); padding:32px; min-width:0; }
 .admin-login-form > :not(:first-child) { margin-top:20px; }
+.admin-login-brand { display:flex; justify-content:center; padding:0 8px 20px; border-bottom:1px solid var(--border); position:relative; }
+.admin-login-brand::after { content:""; position:absolute; bottom:-2px; left:calc(50% - 22px); width:44px; height:3px; background:var(--primary); border-radius:2px; }
+.admin-login-brand img { width:100%; max-width:300px; height:auto; aspect-ratio:1600 / 533; object-fit:contain; }
+.admin-login-heading { text-align:center; }
 .admin-login-form h1 { letter-spacing:0; }
 .login-field-icon { position:absolute; top:15px; left:14px; width:18px; height:18px; color:var(--primary); pointer-events:none; }
 .admin-login input:focus-visible { box-shadow:0 0 0 3px color-mix(in oklch,var(--primary) 20%,transparent); }
@@ -355,6 +359,7 @@
 .admin-login-submit { background:var(--login-button); color:var(--primary-foreground); font-size:15px; font-weight:700; }
 @media(max-width:640px) { .admin-login { padding:24px 16px; } .admin-login-form { padding:24px 20px; } }
 @media(max-height:550px) { .admin-login { padding:16px; } .admin-login-form { padding:20px 24px; } .admin-login-form > :not(:first-child) { margin-top:12px; } }
+@media(max-height:550px) { .admin-login-brand { padding-bottom:12px; } .admin-login-brand img { max-width:216px; } }
 .admin-section { min-width: 0; animation: admin-section-enter var(--admin-motion-duration) var(--admin-motion-ease); }
 /* Do not transform the section: fixed sheets must stay anchored to the viewport. */
 @keyframes admin-section-enter { from { opacity: 0; } to { opacity: 1; } }

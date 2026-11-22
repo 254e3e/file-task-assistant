@@ -16,6 +16,7 @@ import { getNotifications, logSession } from '@/lib/admin/management.functions';
 import { Tone } from '@/components/admin/kit';
 import { adminLogin } from '@/lib/admin/login.functions';
 import { ResponsiveTables } from '@/components/admin/responsive-tables';
+import captainMarineLogo from '@/assets/imported/images-captain-marine-logo.jpg.asset.json';
 
 export const Route = createFileRoute('/admin')({
   head: () => ({ meta: [
@@ -120,8 +121,8 @@ function Login() {
   return (
     <div className="admin-login relative isolate">
       <form onSubmit={submit} aria-busy={busy} className="admin-login-form relative w-full max-w-md rounded-lg border">
-        <p className="text-sm font-semibold text-primary">Captain Marine</p>
-        <div><h1 className="text-2xl font-semibold">Admin Login</h1><p className="mt-2 text-sm text-muted-foreground">Sign in to your admin account</p></div>
+        <div className="admin-login-brand"><img src={captainMarineLogo.url} alt="Captain Marine Hardware Trading FZE" width={1600} height={533} fetchPriority="high" /></div>
+        <div className="admin-login-heading"><h1 className="text-2xl font-semibold">Admin Login</h1><p className="mt-2 text-sm text-muted-foreground">Sign in to your admin account</p></div>
         <div className="space-y-2"><Label htmlFor="em">Username</Label><div className="relative"><UserRound className="login-field-icon" aria-hidden="true" /><Input id="em" autoComplete="username" placeholder="Your username" maxLength={100} required disabled={busy} aria-describedby={err ? 'login-error' : undefined} value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 bg-card/80 pl-11" /></div></div>
         <div className="space-y-2"><Label htmlFor="pw">Password</Label><div className="relative"><LockKeyhole className="login-field-icon" aria-hidden="true" /><Input id="pw" autoComplete="current-password" placeholder="Your password" type={showPassword ? 'text' : 'password'} required disabled={busy} aria-describedby={err ? 'login-error' : undefined} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 bg-card/80 pl-11 pr-12" /><Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1 h-10 w-10" disabled={busy} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} title={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></div></div>
         <div className="login-options"><label className="flex min-w-0 items-center gap-2 text-xs"><input type="checkbox" checked={rememberUsername} disabled={busy} onChange={e => setRememberUsername(e.target.checked)} />Remember username</label></div>
