@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import type { Session } from '@supabase/supabase-js';
-import { LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog, Eye, EyeOff, ArrowRight, LockKeyhole, ChevronDown, ShieldCheck, UserRound } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog, Eye, EyeOff, ArrowRight, LockKeyhole, ChevronDown, UserRound } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getAdminMe, listOrders } from '@/lib/admin/admin.functions';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuBadge, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
@@ -121,14 +121,12 @@ function Login() {
       <LoginScene />
       <div className="admin-login-brand"><Brand /></div>
       <form onSubmit={submit} aria-busy={busy} className="admin-login-form relative w-full max-w-md rounded-lg border">
-        <div className="login-shield"><ShieldCheck aria-hidden="true" /></div>
-        <div className="text-center"><h1 className="text-3xl font-bold"><span className="text-primary">Admin</span> Login</h1><p className="mt-2 text-sm text-muted-foreground">Sign in to your admin account</p></div>
+        <div><h1 className="text-2xl font-semibold">Admin Login</h1><p className="mt-2 text-sm text-muted-foreground">Sign in to your admin account</p></div>
         <div className="space-y-2"><Label htmlFor="em">Username</Label><div className="relative"><UserRound className="login-field-icon" aria-hidden="true" /><Input id="em" autoComplete="username" placeholder="Your username" maxLength={100} required disabled={busy} aria-describedby={err ? 'login-error' : undefined} value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 bg-card/80 pl-11" /></div></div>
         <div className="space-y-2"><Label htmlFor="pw">Password</Label><div className="relative"><LockKeyhole className="login-field-icon" aria-hidden="true" /><Input id="pw" autoComplete="current-password" placeholder="Your password" type={showPassword ? 'text' : 'password'} required disabled={busy} aria-describedby={err ? 'login-error' : undefined} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 bg-card/80 pl-11 pr-12" /><Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1 h-10 w-10" disabled={busy} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} title={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></div></div>
         <div className="login-options"><label className="flex min-w-0 items-center gap-2 text-xs"><input type="checkbox" checked={rememberUsername} disabled={busy} onChange={e => setRememberUsername(e.target.checked)} />Remember username</label><a href="/my-account" className="text-xs text-primary hover:underline" title="Customer password recovery; username-only admins require owner assistance">Forgot password?</a></div>
         {err && <p id="login-error" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive" role="alert">{err}</p>}
         <Button type="submit" className="admin-login-submit h-12 w-full" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}{busy ? 'Signing in…' : 'Login'}{!busy && <ArrowRight className="h-4 w-4" />}</Button>
-        <div className="login-secure"><ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" /><span>Secure Access Only</span></div>
       </form>
     </div>
   );
