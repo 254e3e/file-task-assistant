@@ -269,3 +269,8 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
 
 /* Hide archived admin links before the saved footer hydrates. */
 .ref-footer a[href="/admin"], .ref-footer a[href="/auth"] { display:none!important; }
+
+/* Phone: cart side panel opens at 80% width */
+@media (max-width: 767px) {
+  .side-cart { width: 80vw !important; max-width: 80vw !important; min-width: 0 !important; }
+}
