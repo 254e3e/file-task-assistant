@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { adminUsername } from './login-schema';
+import { changeAndVerifyPassword } from './password-change';
 
 async function passwordClient() {
   const { createClient } = await import('@supabase/supabase-js');
@@ -31,7 +32,7 @@ export const saveMyAdminLogin=createServerFn({method:'POST'}).middleware([requir
   const email=String(context.claims['email']??'');const client=await passwordClient();const verified=await client.auth.signInWithPassword({email,password:data.current_password});if(verified.error||verified.data.user?.id!==context.userId)throw new Error('Current password is incorrect.');
   const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
   const existing=await db.from('admin_login_names').select('user_id').eq('username',data.username).maybeSingle();if(existing.error)throw new Error('Unable to check username.');if(existing.data&&existing.data.user_id!==context.userId)throw new Error('That username is already in use.');
-  if(data.new_password){const updated=await client.auth.updateUser({password:data.new_password,current_password:data.current_password});if(updated.error)throw new Error(updated.error.message);}
+  if(data.new_password) await changeAndVerifyPassword(client.auth,email,context.userId,data.current_password,data.new_password);
   const saved=await db.from('admin_login_names').upsert({user_id:context.userId,username:data.username});if(saved.error)throw new Error('Unable to save username.');
-  await db.from('admin_activity').insert({actor:context.userId,actor_email:email,action:'Own administrator login updated',target:data.username});await client.auth.signOut();return {ok:true};
+  await db.from('admin_activity').insert({actor:context.userId,actor_email:email,action:'Own administrator login updated',target:data.username});await client.auth.signOut({scope:'local'});return {ok:true};
 });

@@ -266,3 +266,6 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
   .storefront .home-product-section .tab-row button { width:100%; padding:10px 8px; }
 }
 @media(prefers-reduced-motion:reduce) { .shop-page .cm-category-toggle svg { transition:none; } }
+
+/* Hide archived admin links before the saved footer hydrates. */
+.ref-footer a[href="/admin"], .ref-footer a[href="/auth"] { display:none!important; }

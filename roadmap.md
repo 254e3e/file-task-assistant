@@ -69,5 +69,6 @@
 - [x] Separate homepage product tabs from service tiles; 24–28px gap and no horizontal overflow verified at 320, 390, 869 and 1440px. Existing imported hydration warnings remain outside this change.
 
 ## Admin login simplification
-- [ ] Remove footer admin link and centre image-free orange/white login, without forgot password.
-- [ ] Add settings password visibility and verify saved password with new sign-in.
+- [x] Remove footer admin link and centre image-free orange/white login, without forgot password; form fit and visibility verified at five viewports.
+- [x] Add settings password visibility and verify-after-update logic; both signed-in eye controls and five focused tests passed. Temporary admin access removed.
+- [ ] Verify live password save/new sign-in: test account password initialization returned Internal Server Error; cPanel access unavailable.
