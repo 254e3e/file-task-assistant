@@ -24,11 +24,13 @@ import { Route as AdminBackupsRouteImport } from './routes/admin.backups'
 import { Route as AdminBlockedRouteImport } from './routes/admin.blocked'
 import { Route as AdminBrandsRouteImport } from './routes/admin.brands'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminCommunicationRouteImport } from './routes/admin.communication'
 import { Route as AdminCouponsRouteImport } from './routes/admin.coupons'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
 import { Route as AdminHeaderFooterRouteImport } from './routes/admin.header-footer'
 import { Route as AdminHomeProductsRouteImport } from './routes/admin.home-products'
 import { Route as AdminIncompleteOrdersRouteImport } from './routes/admin.incomplete-orders'
+import { Route as AdminInquiriesRouteImport } from './routes/admin.inquiries'
 import { Route as AdminInventoryRouteImport } from './routes/admin.inventory'
 import { Route as AdminInvoicesRouteImport } from './routes/admin.invoices'
 import { Route as AdminMediaRouteImport } from './routes/admin.media'
@@ -132,6 +134,11 @@ const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCommunicationRoute = AdminCommunicationRouteImport.update({
+  id: '/communication',
+  path: '/communication',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCouponsRoute = AdminCouponsRouteImport.update({
   id: '/coupons',
   path: '/coupons',
@@ -155,6 +162,11 @@ const AdminHomeProductsRoute = AdminHomeProductsRouteImport.update({
 const AdminIncompleteOrdersRoute = AdminIncompleteOrdersRouteImport.update({
   id: '/incomplete-orders',
   path: '/incomplete-orders',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInquiriesRoute = AdminInquiriesRouteImport.update({
+  id: '/inquiries',
+  path: '/inquiries',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminInventoryRoute = AdminInventoryRouteImport.update({
@@ -310,11 +322,13 @@ export interface FileRoutesByFullPath {
   '/admin/blocked': typeof AdminBlockedRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/communication': typeof AdminCommunicationRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/header-footer': typeof AdminHeaderFooterRoute
   '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
+  '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/inventory': typeof AdminInventoryRoute
   '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/media': typeof AdminMediaRoute
@@ -358,11 +372,13 @@ export interface FileRoutesByTo {
   '/admin/blocked': typeof AdminBlockedRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/communication': typeof AdminCommunicationRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/header-footer': typeof AdminHeaderFooterRoute
   '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
+  '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/inventory': typeof AdminInventoryRoute
   '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/media': typeof AdminMediaRoute
@@ -408,11 +424,13 @@ export interface FileRoutesById {
   '/admin/blocked': typeof AdminBlockedRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/communication': typeof AdminCommunicationRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/header-footer': typeof AdminHeaderFooterRoute
   '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
+  '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/inventory': typeof AdminInventoryRoute
   '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/media': typeof AdminMediaRoute
@@ -459,11 +477,13 @@ export interface FileRouteTypes {
     | '/admin/blocked'
     | '/admin/brands'
     | '/admin/categories'
+    | '/admin/communication'
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/header-footer'
     | '/admin/home-products'
     | '/admin/incomplete-orders'
+    | '/admin/inquiries'
     | '/admin/inventory'
     | '/admin/invoices'
     | '/admin/media'
@@ -507,11 +527,13 @@ export interface FileRouteTypes {
     | '/admin/blocked'
     | '/admin/brands'
     | '/admin/categories'
+    | '/admin/communication'
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/header-footer'
     | '/admin/home-products'
     | '/admin/incomplete-orders'
+    | '/admin/inquiries'
     | '/admin/inventory'
     | '/admin/invoices'
     | '/admin/media'
@@ -556,11 +578,13 @@ export interface FileRouteTypes {
     | '/admin/blocked'
     | '/admin/brands'
     | '/admin/categories'
+    | '/admin/communication'
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/header-footer'
     | '/admin/home-products'
     | '/admin/incomplete-orders'
+    | '/admin/inquiries'
     | '/admin/inventory'
     | '/admin/invoices'
     | '/admin/media'
@@ -719,6 +743,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCategoriesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/communication': {
+      id: '/admin/communication'
+      path: '/communication'
+      fullPath: '/admin/communication'
+      preLoaderRoute: typeof AdminCommunicationRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/coupons': {
       id: '/admin/coupons'
       path: '/coupons'
@@ -752,6 +783,13 @@ declare module '@tanstack/react-router' {
       path: '/incomplete-orders'
       fullPath: '/admin/incomplete-orders'
       preLoaderRoute: typeof AdminIncompleteOrdersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/inquiries': {
+      id: '/admin/inquiries'
+      path: '/inquiries'
+      fullPath: '/admin/inquiries'
+      preLoaderRoute: typeof AdminInquiriesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/inventory': {
@@ -953,11 +991,13 @@ interface AdminRouteChildren {
   AdminBlockedRoute: typeof AdminBlockedRoute
   AdminBrandsRoute: typeof AdminBrandsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminCommunicationRoute: typeof AdminCommunicationRoute
   AdminCouponsRoute: typeof AdminCouponsRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminHeaderFooterRoute: typeof AdminHeaderFooterRoute
   AdminHomeProductsRoute: typeof AdminHomeProductsRoute
   AdminIncompleteOrdersRoute: typeof AdminIncompleteOrdersRoute
+  AdminInquiriesRoute: typeof AdminInquiriesRoute
   AdminInventoryRoute: typeof AdminInventoryRoute
   AdminInvoicesRoute: typeof AdminInvoicesRoute
   AdminMediaRoute: typeof AdminMediaRoute
@@ -985,11 +1025,13 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBlockedRoute: AdminBlockedRoute,
   AdminBrandsRoute: AdminBrandsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminCommunicationRoute: AdminCommunicationRoute,
   AdminCouponsRoute: AdminCouponsRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminHeaderFooterRoute: AdminHeaderFooterRoute,
   AdminHomeProductsRoute: AdminHomeProductsRoute,
   AdminIncompleteOrdersRoute: AdminIncompleteOrdersRoute,
+  AdminInquiriesRoute: AdminInquiriesRoute,
   AdminInventoryRoute: AdminInventoryRoute,
   AdminInvoicesRoute: AdminInvoicesRoute,
   AdminMediaRoute: AdminMediaRoute,

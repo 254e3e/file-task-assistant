@@ -287,3 +287,20 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
 .shop-page aside.shop-filters .cm-category-all.active:hover { background:transparent; color:var(--primary-foreground); }
 .shop-page aside.shop-filters .cm-category-all.active:hover { background:var(--primary); }
 .shop-page aside.shop-filters .cm-category-row.active:hover { filter:brightness(1.05); }
+
+/* Floating WhatsApp contact button + popup */
+.cm-wa-float{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.cm-wa-float>*{pointer-events:auto}
+.cm-wa-btn{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:50%;background:#25d366;color:#fff;box-shadow:0 10px 24px -8px rgba(18,140,74,.7);transition:transform .2s ease,box-shadow .2s ease;animation:cm-wa-pulse 2.6s ease-out infinite}
+.cm-wa-btn:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 14px 28px -8px rgba(18,140,74,.8)}
+.cm-wa-btn:focus-visible{outline:3px solid #0b1f3a;outline-offset:3px}
+.cm-wa-pop{position:relative;max-width:240px;margin-bottom:6px;padding:12px 30px 12px 14px;border-radius:14px 14px 4px 14px;background:#fff;border:1px solid #e2e8f0;box-shadow:0 12px 30px -12px rgba(11,31,58,.35);animation:cm-wa-in .35s ease .8s both}
+.cm-wa-pop a{display:grid;gap:3px;color:#0b1f3a;font-size:13px;line-height:1.4;text-decoration:none}
+.cm-wa-pop strong{font-size:13px;color:#128c4a}
+.cm-wa-close{position:absolute;top:4px;right:6px;width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:#64748b;font-size:18px;line-height:1;cursor:pointer}
+.cm-wa-close:hover{background:#f1f5f9;color:#0b1f3a}
+@keyframes cm-wa-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes cm-wa-pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55),0 10px 24px -8px rgba(18,140,74,.7)}70%{box-shadow:0 0 0 14px rgba(37,211,102,0),0 10px 24px -8px rgba(18,140,74,.7)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0),0 10px 24px -8px rgba(18,140,74,.7)}}
+@media (max-width:767px){.cm-wa-float{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}.cm-wa-btn{width:52px;height:52px}.cm-wa-pop{max-width:170px;padding:10px 26px 10px 12px}.cm-wa-pop a{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.cm-wa-btn,.cm-wa-pop{animation:none}}
+body:has(.side-cart) .cm-wa-float{display:none}

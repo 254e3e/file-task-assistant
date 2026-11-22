@@ -48,7 +48,8 @@ const groups = [
   ] },
   { label: 'Marketing & settings', items: [
     { title: 'Newsletter Subscribers', to: '/admin/newsletter', icon: Users, tone: 'green' },
-    { title: 'Contact Messages', to: '/admin/messages', icon: Bell, tone: 'blue' },
+    { title: 'Customer Inquiries', to: '/admin/inquiries', icon: Bell, tone: 'blue' },
+    { title: 'Contact & Communication', to: '/admin/communication', icon: Settings, tone: 'green' },
     { title: 'Media Library', to: '/admin/media', icon: Package, tone: 'yellow' },
     { title: 'Tax / VAT', to: '/admin/tax', icon: TicketPercent, tone: 'orange' },
     { title: 'SEO Management', to: '/admin/seo', icon: Search, tone: 'green' },
@@ -163,7 +164,7 @@ function Nav({access}:{access:Access|null}) {
           <SidebarGroup key={g.label}>
             <SidebarGroupLabel className="h-auto p-0"><Button type="button" variant="ghost" className="h-8 w-full justify-between px-2 text-[11px] font-semibold uppercase text-muted-foreground" aria-expanded={!collapsedGroups.includes(g.label)} aria-controls={'admin-group-' + g.label.replaceAll(' ', '-')} onClick={() => setCollapsedGroups(v => v.includes(g.label) ? v.filter(x => x !== g.label) : [...v, g.label])}>{g.label}<ChevronDown className={collapsedGroups.includes(g.label) ? 'h-3 w-3 -rotate-90' : 'h-3 w-3'} /></Button></SidebarGroupLabel>
             <div className="admin-nav-group-content" data-open={state === 'collapsed' || !collapsedGroups.includes(g.label)} inert={state !== 'collapsed' && collapsedGroups.includes(g.label) ? true : undefined} id={'admin-group-' + g.label.replaceAll(' ', '-')}><SidebarGroupContent className="overflow-hidden"><SidebarMenu>
-              {g.items.filter(it=>permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',invoices:'orders',subcategories:'categories','home-products':'settings','header-footer':'settings'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''))).map((it) => {
+              {g.items.filter(it=>permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',invoices:'orders',subcategories:'categories','home-products':'settings','header-footer':'settings',inquiries:'messages',communication:'settings'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''))).map((it) => {
                 const active = 'exact' in it ? path === it.to || path === it.to + '/' : path.startsWith(it.to);
                 return (
                   <SidebarMenuItem key={it.to}>

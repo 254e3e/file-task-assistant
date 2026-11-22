@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BUSINESS_CONTACT, resolveBusinessContact, contactSettingsSchema } from './business-contact';
+import { BUSINESS_CONTACT, resolveBusinessContact, contactSettingsSchema, whatsappLink } from './business-contact';
 describe('official business contact routing', () => {
-  it('uses the requested owner inbox', () => expect(BUSINESS_CONTACT.email).toBe('captainmarinedmc@gmail.com'));
+  it('uses the requested owner inbox', () => expect(BUSINESS_CONTACT.email).toBe('info@captainmarineuae.com'));
   it('routes the local WhatsApp number internationally', () => {
     expect(BUSINESS_CONTACT.whatsapp).toBe('0555538760');
     expect(BUSINESS_CONTACT.whatsappDigits).toBe('971555538760');
@@ -23,5 +23,15 @@ describe('official business contact routing', () => {
     expect(contactSettingsSchema.safeParse({...BUSINESS_CONTACT,email:'not-an-email'}).success).toBe(false);
     expect(contactSettingsSchema.safeParse({...BUSINESS_CONTACT,public_url:'javascript:alert(1)'}).success).toBe(false);
     expect(contactSettingsSchema.safeParse({...BUSINESS_CONTACT,public_url:'https://captainmarineuae.com'}).success).toBe(true);
+  });
+  it('opens WhatsApp chats at wa.me/971555538760', () => {
+    expect(whatsappLink(resolveBusinessContact({}).whatsappDigits)).toBe('https://wa.me/971555538760');
+    expect(whatsappLink('971555538760', 'Hi there')).toBe('https://wa.me/971555538760?text=Hi%20there');
+  });
+  it('shows the floating WhatsApp button and popup unless the admin turns them off', () => {
+    const on = resolveBusinessContact({});
+    expect([on.whatsapp_float_enabled, on.whatsapp_popup_enabled, on.email_links_enabled]).toEqual([true, true, true]);
+    const off = resolveBusinessContact({ whatsapp_float_enabled: false, whatsapp_popup_enabled: false, email_links_enabled: false });
+    expect([off.whatsapp_float_enabled, off.whatsapp_popup_enabled, off.email_links_enabled]).toEqual([false, false, false]);
   });
 });

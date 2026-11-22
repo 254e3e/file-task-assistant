@@ -10,7 +10,7 @@ import { crawlableCatalog } from '@/lib/crawlable-catalog';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261121-perf";
+const ADDON_VERSION = "20261122-contact";
 
 export async function servePage(pathname: string, search = new URLSearchParams()): Promise<Response> {
   const db = await loadCatalog();
@@ -31,7 +31,10 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     // Install before imported router scripts: these two documents use add-on forms.
     html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script></head>');
     const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
-    html = html.replace('</head>', `<script>window.CaptainMarineBusinessContact=${JSON.stringify(resolveBusinessContact(settings['contact'])).replace(/</g, '\\u003c')};</script><script src="/storefront-contact.js?v=${ADDON_VERSION}" defer></script></head>`);
+    const businessContact = resolveBusinessContact(settings['contact']);
+    // Archived pages still contain retired addresses; serve the official email from settings.
+    html = html.replace(/sales@genuine-marine\.com|captainmarinedmc@gmail\.com/g, escapeHtml(businessContact.email));
+    html = html.replace('</head>', `<script>window.CaptainMarineBusinessContact=${JSON.stringify(businessContact).replace(/</g, '\\u003c')};</script><script src="/storefront-contact.js?v=${ADDON_VERSION}" defer></script></head>`);
     if (clean === '/privacy-policy' && !settings['page_privacy']) settings['page_privacy'] = { values: {}, sections: [privacyDisclosure] };
     const catalog = JSON.stringify({ categories: [...db.categories].sort((a: any, b: any) => a.sort_order - b.sort_order), settings }).replace(/</g, '\\u003c');
     const pageKey = (Object.keys(websitePages) as PageKey[]).find(k => websitePages[k].path === clean);
@@ -42,7 +45,8 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     const contact = (settings['contact'] ?? {}) as { address?: string; whatsapp?: string; hours?: string };
     html = html.replace(/(<p class="fc-row"><span><svg[^]*?<\/svg><\/span>)Dubai, United Arab Emirates/g, (_, prefix) => prefix + escapeHtml(contact.address ?? 'Dubai, United Arab Emirates'))
       .replace(/(<p class="fc-row"><span>⏱<\/span>)Contact us for visiting hours/g, (_, prefix) => prefix + escapeHtml(contact.hours ?? 'Contact us for visiting hours'))
-      .replace(/(<a class="fc-row" href=")https:\/\/wa.me\/8801828525386("[^>]*><span>☎<\/span>)\+880 1828 525386/g, (_, prefix, suffix) => prefix + `https://wa.me/${(contact.whatsapp ?? '').replace(/\D/g, '')}` + suffix + escapeHtml(contact.whatsapp));
+      .replace(/(<a class="fc-row" href=")https:\/\/wa.me\/8801828525386("[^>]*><span>☎<\/span>)\+880 1828 525386/g, (_, prefix, suffix) => prefix + `https://wa.me/${businessContact.whatsappDigits}` + suffix + escapeHtml(businessContact.whatsapp));
+    html = html.replace(/8801828525386/g, businessContact.whatsappDigits).replace(/\+880 1828 525386/g, escapeHtml(businessContact.whatsapp));
     // The saved /shop document has an empty filter list; pre-fill it with the live catalog so the page doesn't jump when it loads.
     if (clean === '/shop') html = prefillShopFilters(html, db).replace('</body>', `<script>(function(){var a=document.querySelector('aside.shop-filters');if(!a)return;var st=document.createElement('style');st.textContent='aside.shop-filters{min-height:'+Math.ceil(a.getBoundingClientRect().height)+'px}';document.head.appendChild(st);var done=function(){st.remove();};var dip=false;var mo=new MutationObserver(function(){var x=document.querySelector('aside.shop-filters');var c=x?x.querySelectorAll('a').length:0;if(c<=1){if(!dip)st.textContent+='aside.shop-filters>*{visibility:hidden}';dip=true;}else if(dip){mo.disconnect();requestAnimationFrame(done);}});mo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo.disconnect();done();},8000);})();</script></body>`);
     if (clean === '/shop') html = html.replace('<section class="shop-banner">', '<section class="shop-banner"><img src="/images/marine-yacht.webp" alt="" width="1920" height="800"/>');

@@ -1,0 +1,2 @@
+ALTER TABLE public.catalog_items DROP CONSTRAINT catalog_items_kind_check;
+ALTER TABLE public.catalog_items ADD CONSTRAINT catalog_items_kind_check CHECK (kind = ANY (ARRAY['products'::text, 'categories'::text, 'brands'::text, 'site_settings'::text, 'invoices'::text, 'inquiries'::text]));

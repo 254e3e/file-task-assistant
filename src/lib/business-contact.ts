@@ -1,11 +1,19 @@
 import { z } from 'zod';
 // Defaults shared by the archived public contact adapters; saved settings take priority.
 export const BUSINESS_CONTACT = {
-  email: 'captainmarinedmc@gmail.com',
+  email: 'info@captainmarineuae.com',
   whatsapp: '0555538760',
   whatsappDigits: '971555538760',
   address: 'Dubai Maritime City\nShop No.: W100C\nWarehouse No.: W177\nDubai, United Arab Emirates\nPostal Code: 32111',
   public_url: 'https://captainmarineuae.com',
+};
+
+export const COMMUNICATION_DEFAULTS = {
+  email_links_enabled: true,
+  whatsapp_float_enabled: true,
+  whatsapp_popup_enabled: true,
+  whatsapp_popup_message: 'Need help choosing marine parts? Chat with Captain Marine on WhatsApp.',
+  whatsapp_greeting: '',
 };
 
 export function whatsappDigits(value: string) {
@@ -19,7 +27,20 @@ export const contactSettingsSchema = z.object({
   whatsapp: z.string().trim().min(6).max(30).refine(v => /^[1-9]\d{7,14}$/.test(whatsappDigits(v)), 'Enter a valid WhatsApp number including country code, or a UAE local number.'),
   address: z.string().trim().min(5).max(1000),
   public_url: z.string().trim().max(300).refine(v => /^https:\/\/[a-z0-9.-]+(?::\d+)?\/?$/i.test(v), 'Use the public website HTTPS address without a page path.').optional(),
+  email_links_enabled: z.boolean().optional(),
+  whatsapp_float_enabled: z.boolean().optional(),
+  whatsapp_popup_enabled: z.boolean().optional(),
+  whatsapp_popup_message: z.string().trim().max(200).optional(),
+  whatsapp_greeting: z.string().trim().max(300).optional(),
 }).passthrough();
+
+const flag = (settings: Record<string, unknown>, key: keyof typeof COMMUNICATION_DEFAULTS) => typeof settings[key] === 'boolean' ? settings[key] as boolean : COMMUNICATION_DEFAULTS[key] as boolean;
+const words = (settings: Record<string, unknown>, key: 'whatsapp_popup_message' | 'whatsapp_greeting') => typeof settings[key] === 'string' ? (settings[key] as string).trim() : COMMUNICATION_DEFAULTS[key];
+
+/** WhatsApp chat link for the official number, with the optional greeting pre-filled. */
+export function whatsappLink(digits: string, greeting = '') {
+  return `https://wa.me/${digits}${greeting ? `?text=${encodeURIComponent(greeting)}` : ''}`;
+}
 
 export function resolveBusinessContact(settings: Record<string, unknown> = {}) {
   const email = typeof settings['email'] === 'string' && settings['email'] ? settings['email'] : BUSINESS_CONTACT.email;
@@ -30,5 +51,10 @@ export function resolveBusinessContact(settings: Record<string, unknown> = {}) {
     whatsappDigits: whatsappDigits(whatsapp),
     address: typeof settings['address'] === 'string' && settings['address'] ? settings['address'] : BUSINESS_CONTACT.address,
     public_url: typeof settings['public_url'] === 'string' && settings['public_url'] ? settings['public_url'] : BUSINESS_CONTACT.public_url,
+    email_links_enabled: flag(settings, 'email_links_enabled'),
+    whatsapp_float_enabled: flag(settings, 'whatsapp_float_enabled'),
+    whatsapp_popup_enabled: flag(settings, 'whatsapp_popup_enabled'),
+    whatsapp_popup_message: words(settings, 'whatsapp_popup_message') || COMMUNICATION_DEFAULTS.whatsapp_popup_message,
+    whatsapp_greeting: words(settings, 'whatsapp_greeting'),
   };
 }

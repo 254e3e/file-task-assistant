@@ -34,10 +34,13 @@ export async function afterInsert(conn, table, row) {
     }
   } else if (table === 'profiles') await notify(conn, 'customers', 'New customer', row.id);
   else if (table === 'contact_messages') {
-    await notify(conn, 'messages', 'New contact message', row.id);
+    await notify(conn, 'messages', 'New customer inquiry', row.id);
+    const setting = await selectOne(conn, 'catalog_items', { kind: 'site_settings', id: 'contact' });
+    let data = setting?.data; if (typeof data === 'string') { try { data = JSON.parse(data); } catch { data = null; } }
+    const officialEmail = typeof data?.value?.email === 'string' ? data.value.email : '';
     afterCommit(conn, async () => {
       const { sendInquiryEmail } = await import('./inquiry-mail.js');
-      await sendInquiryEmail(row);
+      await sendInquiryEmail(row, { officialEmail });
     });
   }
   else if (table === 'return_requests') await notify(conn, 'returns', 'New return request', row.id);

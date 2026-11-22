@@ -1,3 +1,3 @@
-import {createFileRoute} from '@tanstack/react-router';
-import {ManagementList} from '@/components/admin/management-list';
-export const Route=createFileRoute('/admin/messages')({head:()=>({meta:[{title:'Contact Messages | Captain Marine Admin'},{name:'description',content:'Manage Captain Marine contact messages.'},{property:'og:title',content:'Contact Messages | Captain Marine Admin'},{property:'og:description',content:'Captain Marine contact messages management.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:()=> <ManagementList section="messages"/>});
+import { createFileRoute, redirect } from '@tanstack/react-router';
+// Contact messages now live in Customer Inquiries; keep old links working.
+export const Route = createFileRoute('/admin/messages')({ beforeLoad: () => { throw redirect({ to: '/admin/inquiries' }); } });
