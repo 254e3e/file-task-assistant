@@ -50,9 +50,8 @@
 - [x] Verify all 28 authenticated menus, refresh, incorrect login, video loop, mobile navigation, product/order dialogs, backup screen and delayed responses; 20 regression tests passed.
 - [ ] Verify successful username/password sign-in with the owner's credentials and run on live cPanel (no credentials or cPanel access; authenticated checks used a temporary managed session).
 
-## Login visual correction
 ## Admin menu and chart polish
-- [ ] Smooth sidebar hover/press/focus feedback and refine sales/status charts without changing data or access; verify signed-in navigation, chart interaction and mobile layout.
+- [x] Smooth sidebar hover/press/focus feedback and refine sales/status charts without changing data or access; signed-in navigation, sales tooltip, status selection, mobile layout and reduced motion verified; six login/access tests passed.
 
 ## Login visual correction
 - [x] Remove login video, use static maritime imagery and simplify form decoration; images, full-form fit, absence of video and password visibility verified at four desktop/mobile sizes; six existing access/login tests passed.
