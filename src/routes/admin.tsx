@@ -16,7 +16,6 @@ import { getNotifications, logSession } from '@/lib/admin/management.functions';
 import { Tone } from '@/components/admin/kit';
 import { adminLogin } from '@/lib/admin/login.functions';
 import { ResponsiveTables } from '@/components/admin/responsive-tables';
-import { LoginScene } from '@/components/admin/login-scene';
 
 export const Route = createFileRoute('/admin')({
   head: () => ({ meta: [
@@ -119,13 +118,12 @@ function Login() {
   }
   return (
     <div className="admin-login relative isolate">
-      <LoginScene />
-      <div className="admin-login-brand"><Brand /></div>
       <form onSubmit={submit} aria-busy={busy} className="admin-login-form relative w-full max-w-md rounded-lg border">
+        <p className="text-sm font-semibold text-primary">Captain Marine</p>
         <div><h1 className="text-2xl font-semibold">Admin Login</h1><p className="mt-2 text-sm text-muted-foreground">Sign in to your admin account</p></div>
         <div className="space-y-2"><Label htmlFor="em">Username</Label><div className="relative"><UserRound className="login-field-icon" aria-hidden="true" /><Input id="em" autoComplete="username" placeholder="Your username" maxLength={100} required disabled={busy} aria-describedby={err ? 'login-error' : undefined} value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 bg-card/80 pl-11" /></div></div>
         <div className="space-y-2"><Label htmlFor="pw">Password</Label><div className="relative"><LockKeyhole className="login-field-icon" aria-hidden="true" /><Input id="pw" autoComplete="current-password" placeholder="Your password" type={showPassword ? 'text' : 'password'} required disabled={busy} aria-describedby={err ? 'login-error' : undefined} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 bg-card/80 pl-11 pr-12" /><Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1 h-10 w-10" disabled={busy} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} title={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></div></div>
-        <div className="login-options"><label className="flex min-w-0 items-center gap-2 text-xs"><input type="checkbox" checked={rememberUsername} disabled={busy} onChange={e => setRememberUsername(e.target.checked)} />Remember username</label><a href="/my-account" className="text-xs text-primary hover:underline" title="Customer password recovery; username-only admins require owner assistance">Forgot password?</a></div>
+        <div className="login-options"><label className="flex min-w-0 items-center gap-2 text-xs"><input type="checkbox" checked={rememberUsername} disabled={busy} onChange={e => setRememberUsername(e.target.checked)} />Remember username</label></div>
         {err && <p id="login-error" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive" role="alert">{err}</p>}
         <Button type="submit" className="admin-login-submit h-12 w-full" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}{busy ? 'Signing in…' : 'Login'}{!busy && <ArrowRight className="h-4 w-4" />}</Button>
       </form>

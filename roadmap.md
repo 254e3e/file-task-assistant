@@ -67,3 +67,7 @@
 ## Shop category filters and homepage spacing
 - [x] Keep category selection on Shop, show main categories with expandable subcategories; main/child selection and All verified with live products, four rule tests passed.
 - [x] Separate homepage product tabs from service tiles; 24–28px gap and no horizontal overflow verified at 320, 390, 869 and 1440px. Existing imported hydration warnings remain outside this change.
+
+## Admin login simplification
+- [ ] Remove footer admin link and centre image-free orange/white login, without forgot password.
+- [ ] Add settings password visibility and verify saved password with new sign-in.
