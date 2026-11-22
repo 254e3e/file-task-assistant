@@ -4,7 +4,7 @@ import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { Search, Download, Eye, Printer, Loader2, ShoppingBag, Phone, Mail, MapPin, StickyNote } from 'lucide-react';
+import { Search, Download, Eye, Printer, Loader2, ShoppingBag, Phone, Mail, MapPin, StickyNote, FileText, Pencil } from 'lucide-react';
 import { listOrders, getOrder, updateOrderStatus, updateOrderDetails, ORDER_STATUSES } from '@/lib/admin/admin.functions';
 import { PageHeader, Panel, StatusBadge, Empty, TableSkeleton, aed, fmtDate, downloadCsv } from '@/components/admin/kit';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,9 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { InvoicePreview, InvoiceEditor, printInvoice, useSendInvoice } from '@/components/admin/invoice-tools';
+import { getInvoice } from '@/lib/admin/invoice.functions';
 
 export const Route = createFileRoute('/admin/orders')({
   validateSearch: z.object({ status: z.string().optional(), q: z.string().optional(), open: z.string().optional() }),
@@ -93,68 +95,102 @@ function Orders() {
   );
 }
 
+const STEPS = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'] as const;
+
 function OrderSheet({ id, onClose }: { id?: string | undefined; onClose: () => void }) {
   const fn = useServerFn(getOrder); const upd = useServerFn(updateOrderStatus); const det = useServerFn(updateOrderDetails); const qc = useQueryClient();
   const q = useQuery({ queryKey: ['admin', 'order', id], queryFn: () => fn({ data: { id: id! } }), enabled: !!id });
   const [status, setStatus] = useState(''); const [note, setNote] = useState(''); const [pay, setPay] = useState('unpaid'); const [notes, setNotes] = useState('');
+  const [invoiceView, setInvoiceView] = useState(false); const [invoiceEdit, setInvoiceEdit] = useState(false);
+  const send = useSendInvoice(); const inv = useServerFn(getInvoice);
   useEffect(() => { if (q.data) { setStatus(q.data.order.status); setPay(q.data.order.payment_status); setNotes(q.data.order.internal_notes ?? ''); setNote(''); } }, [q.data]);
   const done = (m: string) => { toast.success(m); qc.invalidateQueries({ queryKey: ['admin'] }); };
-  const sM = useMutation({ mutationFn: () => upd({ data: { ids: [id!], status: status as any, note } }), onSuccess: () => done('Order status updated'), onError: (e: Error) => toast.error(e.message) });
+  const sM = useMutation({ mutationFn: () => upd({ data: { ids: [id!], status: status as any, note } }), onSuccess: (r) => {
+    done('Order status updated');
+    const s = r.invoices?.[id!];
+    if (s === 'accepted') toast.success('Invoice emailed to the customer');
+    else if (s === 'not_configured') toast.message('Invoice ready — email sending is not set up on this hosting yet');
+    else if (s === 'no_email') toast.message('Invoice ready — this customer has no email address');
+    else if (s === 'failed') toast.error('The invoice email could not be sent');
+  }, onError: (e: Error) => toast.error(e.message) });
   const dM = useMutation({ mutationFn: () => det({ data: { id: id!, payment_status: pay as any, internal_notes: notes } }), onSuccess: () => done('Order saved'), onError: (e: Error) => toast.error(e.message) });
   const o: any = q.data?.order; const b = o?.billing ?? {}; const sh = o?.shipping_address ?? b;
+  const step = o ? STEPS.indexOf(o.status) : -1; const stopped = o && step < 0;
   return (
-    <Sheet open={!!id} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent className="admin-theme w-full overflow-y-auto sm:max-w-2xl">
-        <SheetHeader><SheetTitle className="flex items-center gap-2"><ShoppingBag className="h-5 w-5 text-primary" />{o?.order_number ?? 'Order'}</SheetTitle></SheetHeader>
-        {q.isLoading || !o ? <div className="mt-6"><TableSkeleton rows={8} /></div> : (
-          <div className="mt-4 space-y-5" id="print-order">
-            <div className="flex flex-wrap items-center gap-2"><StatusBadge status={o.status} /><StatusBadge status={o.payment_status} /><span className="text-sm text-muted-foreground">{fmtDate(o.created_at)}</span>
-              <Button size="sm" variant="outline" className="ml-auto" onClick={() => printOrder(o)}><Printer className="h-4 w-4" />Print invoice</Button></div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border p-3 text-sm"><p className="mb-1 font-semibold">{o.customer_name}</p><p className="flex items-center gap-2 text-muted-foreground"><Phone className="h-3.5 w-3.5" />{b.phone}</p><p className="flex items-center gap-2 text-muted-foreground"><Mail className="h-3.5 w-3.5" />{b.email}</p></div>
-              <div className="rounded-xl border p-3 text-sm"><p className="mb-1 flex items-center gap-2 font-semibold"><MapPin className="h-3.5 w-3.5" />{o.shipping_label}</p><p className="text-muted-foreground">{[sh.address, sh.apartment, sh.city, sh.state, sh.country].filter(Boolean).join(', ')}</p></div>
+    <>
+    <Dialog open={!!id} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="admin-theme order-popup flex max-h-[94dvh] w-[min(1080px,calc(100vw-24px))] max-w-none flex-col gap-0 overflow-hidden p-0">
+        <header className="order-popup-head relative shrink-0 px-5 pb-5 pt-5 pr-14 sm:px-7">
+          <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] opacity-70">Order manifest</p>
+              <DialogTitle className="mt-1 flex items-center gap-2 truncate text-2xl font-bold tracking-tight"><ShoppingBag className="h-6 w-6 shrink-0 text-primary" />{o?.order_number ?? 'Loading order…'}</DialogTitle>
+              <DialogDescription className="mt-1 text-sm opacity-75">{o ? `${fmtDate(o.created_at)} · ${o.shipping_label}` : ' '}</DialogDescription>
             </div>
-            <div className="rounded-xl border">
-              {(o.items ?? []).map((it: any) => <div key={it.id} className="flex items-center gap-3 border-b p-3 last:border-0"><img src={it.image} alt="" className="h-12 w-12 rounded-lg border object-contain" /><div className="flex-1 text-sm"><p className="font-medium">{it.name}</p><p className="text-muted-foreground">{it.qty} × {aed(it.price)}</p></div><p className="font-semibold">{aed(it.qty * it.price)}</p></div>)}
-              <div className="space-y-1 bg-secondary p-3 text-sm">
-                <Row l="Subtotal" v={aed(o.subtotal)} /><Row l="Shipping" v={o.quote_required ? 'Quotation' : aed(o.shipping_fee)} /><Row l={`VAT (${Number(o.vat_rate) * 100 || 0}%)`} v={aed(o.vat_amount)} /><Row l="Discount" v={aed(0)} />
-                <div className="flex justify-between border-t pt-2 text-base font-bold"><span>Total</span><span>{aed(o.total)}</span></div>
-                <Row l="Payment method" v={o.payment_method === 'cod' ? 'Cash on delivery' : o.payment_method} />
+            {o && <div className="text-right"><p className="text-[11px] uppercase tracking-[0.2em] opacity-70">Total</p><p className="text-3xl font-bold tabular-nums">{aed(o.total)}</p><div className="mt-1 flex justify-end gap-1.5"><StatusBadge status={o.status} /><StatusBadge status={o.payment_status} /></div></div>}
+          </div>
+          {o && (stopped ? <p className="mt-4 rounded-lg bg-destructive/15 px-3 py-2 text-sm font-medium capitalize text-destructive">This order is {o.status}.</p> : (
+            <ol className="order-track mt-5 grid grid-cols-5 gap-1" aria-label="Order progress">
+              {STEPS.map((st, i) => <li key={st} data-done={i <= step || undefined} data-current={i === step || undefined} className="min-w-0"><span className="order-track-bar block h-1.5 rounded-full" /><span className="mt-1.5 block truncate text-[11px] font-medium capitalize">{st}</span></li>)}
+            </ol>))}
+        </header>
+        {q.isLoading || !o ? <div className="p-6"><TableSkeleton rows={8} /></div> : (
+          <div className="min-h-0 flex-1 overflow-y-auto bg-secondary/60">
+            <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+              <div className="min-w-0 space-y-5">
+                <section className="order-receipt rounded-2xl border bg-card shadow-admin">
+                  <div className="flex items-center justify-between border-b px-4 py-3"><p className="text-sm font-semibold">Items ({(o.items ?? []).length})</p><p className="text-xs text-muted-foreground">{o.payment_method === 'cod' ? 'Cash on delivery' : o.payment_method}</p></div>
+                  {(o.items ?? []).map((it: any) => <div key={it.id} className="flex items-center gap-3 border-b border-dashed px-4 py-3 last:border-0"><img src={it.image} alt="" className="h-14 w-14 shrink-0 rounded-xl border bg-background object-contain p-1" /><div className="min-w-0 flex-1 text-sm"><p className="truncate font-medium">{it.name}</p><p className="text-muted-foreground">{it.qty} × {aed(it.price)}</p></div><p className="whitespace-nowrap font-semibold">{aed(it.qty * it.price)}</p></div>)}
+                  <div className="order-receipt-totals space-y-1.5 rounded-b-2xl px-4 py-4 text-sm">
+                    <Row l="Subtotal" v={aed(o.subtotal)} />{Number(o.discount) > 0 && <Row l={`Discount${o.coupon_code ? ` (${o.coupon_code})` : ''}`} v={'− ' + aed(o.discount)} />}<Row l="Shipping" v={o.quote_required ? 'Quotation' : aed(o.shipping_fee)} /><Row l={`VAT (${Number(o.vat_rate) || 0}%)`} v={aed(o.vat_amount)} />
+                    <div className="flex justify-between border-t pt-2 text-base font-bold"><span>Total</span><span>{aed(o.total)}</span></div>
+                  </div>
+                </section>
+                <section className="rounded-2xl border bg-card p-4 shadow-admin">
+                  <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><FileText className="h-4 w-4 text-primary" />Invoice</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" onClick={() => setInvoiceView(true)}><Eye className="h-4 w-4" />View</Button>
+                    <Button size="sm" variant="outline" onClick={() => setInvoiceEdit(true)}><Pencil className="h-4 w-4" />Edit</Button>
+                    <Button size="sm" variant="outline" onClick={async () => { const d = await qc.fetchQuery({ queryKey: ['admin', 'invoice', id], queryFn: () => inv({ data: { id: id! } }) }); printInvoice(d.doc); }}><Printer className="h-4 w-4" />Print / PDF</Button>
+                    <Button size="sm" disabled={send.isPending} onClick={() => send.mutate(id!)}>{send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}Email customer</Button>
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">Confirming the order emails this invoice to the customer automatically.</p>
+                </section>
+                {o.notes && <p className="rounded-2xl border border-primary/30 bg-accent p-4 text-sm"><StickyNote className="mr-1 inline h-4 w-4 text-primary" />Customer note: {o.notes}</p>}
+                <section className="rounded-2xl border bg-card p-4 shadow-admin"><p className="mb-3 text-sm font-semibold">Timeline</p>
+                  <ol className="relative space-y-3 border-l-2 border-primary/30 pl-4">{q.data!.history.map((h: any) => <li key={h.id} className="text-sm"><span className="absolute -left-[7px] mt-1 h-3 w-3 rounded-full bg-primary" /><p><StatusBadge status={h.status} /> <span className="text-muted-foreground">{fmtDate(h.created_at)}</span></p>{(h.note || h.changed_by_email) && <p className="text-xs text-muted-foreground">{h.note}{h.changed_by_email ? ` — ${h.changed_by_email}` : ''}</p>}</li>)}
+                    {!q.data!.history.length && <li className="text-sm text-muted-foreground">Placed {fmtDate(o.created_at)}</li>}</ol></section>
+              </div>
+              <div className="min-w-0 space-y-5">
+                <section className="rounded-2xl border bg-card p-4 shadow-admin text-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Customer</p>
+                  <p className="mt-1 text-base font-semibold">{o.customer_name}</p>
+                  <a href={`tel:${b.phone}`} className="mt-2 flex items-center gap-2 text-muted-foreground hover:text-primary"><Phone className="h-3.5 w-3.5 shrink-0" />{b.phone}</a>
+                  <a href={`mailto:${b.email}`} className="mt-1 flex min-w-0 items-center gap-2 break-all text-muted-foreground hover:text-primary"><Mail className="h-3.5 w-3.5 shrink-0" />{b.email}</a>
+                  <div className="mt-4 border-t border-dashed pt-3"><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Deliver to</p><p className="mt-1 flex items-start gap-2 text-muted-foreground"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />{[sh.address, sh.apartment, sh.city, sh.state, sh.country].filter(Boolean).join(', ')}</p></div>
+                </section>
+                <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-admin">
+                  <p className="text-sm font-semibold">Update status</p>
+                  <Select value={status} onValueChange={setStatus}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{ORDER_STATUSES.map((x) => <SelectItem key={x} value={x} className="capitalize">{x}</SelectItem>)}</SelectContent></Select>
+                  <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the timeline (optional)" />
+                  <Button className="w-full" disabled={sM.isPending || (status === o.status && !note)} onClick={() => sM.mutate()}>{sM.isPending && <Loader2 className="h-4 w-4 animate-spin" />}{status === 'confirmed' && o.status !== 'confirmed' ? 'Confirm & email invoice' : 'Update status'}</Button>
+                </section>
+                <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-admin">
+                  <p className="text-sm font-semibold">Payment & internal notes</p>
+                  <Select value={pay} onValueChange={setPay}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['unpaid', 'paid', 'refunded'].map((x) => <SelectItem key={x} value={x} className="capitalize">{x}</SelectItem>)}</SelectContent></Select>
+                  <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Private notes — customers never see these" rows={3} />
+                  <Button variant="outline" className="w-full" disabled={dM.isPending} onClick={() => dM.mutate()}>{dM.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Save</Button>
+                </section>
+                {q.data!.customerOrders.length > 0 && <section className="rounded-2xl border bg-card p-4 shadow-admin"><p className="mb-2 text-sm font-semibold">Other orders from this customer</p><ul className="space-y-1.5 text-sm">{q.data!.customerOrders.map((c: any) => <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2"><span className="font-medium">{c.order_number}</span><span className="flex items-center gap-2">{aed(c.total)} <StatusBadge status={c.status} /></span></li>)}</ul></section>}
               </div>
             </div>
-            {o.notes && <p className="rounded-xl bg-accent p-3 text-sm"><StickyNote className="mr-1 inline h-4 w-4" />Customer note: {o.notes}</p>}
-            <div className="space-y-2 rounded-xl border p-3">
-              <p className="text-sm font-semibold">Update status</p>
-              <div className="flex flex-wrap gap-2"><Select value={status} onValueChange={setStatus}><SelectTrigger className="w-44"><SelectValue /></SelectTrigger><SelectContent>{ORDER_STATUSES.map((x) => <SelectItem key={x} value={x} className="capitalize">{x}</SelectItem>)}</SelectContent></Select>
-                <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the timeline (optional)" className="min-w-[180px] flex-1" />
-                <Button disabled={sM.isPending || (status === o.status && !note)} onClick={() => sM.mutate()}>{sM.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Update</Button></div>
-            </div>
-            <div className="space-y-2 rounded-xl border p-3">
-              <p className="text-sm font-semibold">Payment & internal notes</p>
-              <Select value={pay} onValueChange={setPay}><SelectTrigger className="w-44"><SelectValue /></SelectTrigger><SelectContent>{['unpaid', 'paid', 'refunded'].map((x) => <SelectItem key={x} value={x} className="capitalize">{x}</SelectItem>)}</SelectContent></Select>
-              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Private notes — customers never see these" rows={3} />
-              <Button variant="outline" disabled={dM.isPending} onClick={() => dM.mutate()}>{dM.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Save</Button>
-            </div>
-            <div><p className="mb-2 text-sm font-semibold">Timeline</p>
-              <ol className="relative space-y-3 border-l-2 border-primary/30 pl-4">{q.data!.history.map((h: any) => <li key={h.id} className="text-sm"><span className="absolute -left-[7px] mt-1 h-3 w-3 rounded-full bg-primary" /><p><StatusBadge status={h.status} /> <span className="text-muted-foreground">{fmtDate(h.created_at)}</span></p>{(h.note || h.changed_by_email) && <p className="text-xs text-muted-foreground">{h.note}{h.changed_by_email ? ` — ${h.changed_by_email}` : ''}</p>}</li>)}
-                {!q.data!.history.length && <li className="text-sm text-muted-foreground">Placed {fmtDate(o.created_at)}</li>}</ol></div>
-            {q.data!.customerOrders.length > 0 && <div><p className="mb-2 text-sm font-semibold">Other orders from this customer</p><ul className="space-y-1 text-sm">{q.data!.customerOrders.map((c: any) => <li key={c.id} className="flex justify-between rounded-lg bg-secondary px-3 py-2"><span>{c.order_number}</span><span>{aed(c.total)} · <StatusBadge status={c.status} /></span></li>)}</ul></div>}
           </div>
         )}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
+    <InvoicePreview id={id} open={invoiceView} onClose={() => setInvoiceView(false)} onEdit={() => { setInvoiceView(false); setInvoiceEdit(true); }} />
+    <InvoiceEditor id={id} open={invoiceEdit} onClose={() => setInvoiceEdit(false)} />
+    </>
   );
 }
-const Row = ({ l, v }: { l: string; v: string }) => <div className="flex justify-between"><span className="text-muted-foreground">{l}</span><span>{v}</span></div>;
-
-function printOrder(o: any) {
-  const b = o.billing ?? {}; const w = window.open('', '_blank', 'width=800,height=900'); if (!w) return;
-  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-  w.document.write(`<html><head><title>${esc(o.order_number)}</title><style>body{font-family:system-ui;padding:32px;color:#0B1F3A}h1{color:#FF830D}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #E5E7EB;text-align:left}.r{text-align:right}</style></head><body>
-  <img src="/images/captain-marine-logo.jpg" style="height:60px"><h1>Invoice ${esc(o.order_number)}</h1><p>${esc(new Date(o.created_at).toLocaleString())} · Status: ${esc(o.status)} · Payment: ${esc(o.payment_status)}</p>
-  <p><b>${esc(o.customer_name)}</b><br>${esc(b.phone)}<br>${esc(b.email)}<br>${esc([b.address, b.city, b.country].filter(Boolean).join(', '))}</p>
-  <table><tr><th>Product</th><th>Qty</th><th class=r>Price</th><th class=r>Total</th></tr>${(o.items ?? []).map((i: any) => `<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td class=r>AED ${Number(i.price).toFixed(2)}</td><td class=r>AED ${(i.qty * i.price).toFixed(2)}</td></tr>`).join('')}
-  <tr><td colspan=3 class=r>Subtotal</td><td class=r>AED ${Number(o.subtotal).toFixed(2)}</td></tr><tr><td colspan=3 class=r>Shipping</td><td class=r>${o.quote_required ? 'Quotation' : 'AED ' + Number(o.shipping_fee).toFixed(2)}</td></tr><tr><td colspan=3 class=r>VAT</td><td class=r>AED ${Number(o.vat_amount).toFixed(2)}</td></tr><tr><th colspan=3 class=r>Total</th><th class=r>AED ${Number(o.total).toFixed(2)}</th></tr></table>
-  <script>onload=()=>print()</script></body></html>`);
-  w.document.close();
-}
+const Row = ({ l, v }: { l: string; v: string }) => <div className="flex justify-between gap-3"><span className="text-muted-foreground">{l}</span><span className="whitespace-nowrap">{v}</span></div>;

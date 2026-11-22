@@ -123,11 +123,22 @@ export const getOrder = createServerFn({ method: 'POST' }).middleware([requireSu
 
 export const updateOrderStatus = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ ids: z.array(z.string().uuid()).min(1).max(200), status: z.enum(ORDER_STATUSES), note: z.string().max(500).default('') }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, 'orders');
+  const before = await db.from('checkout_orders').select('id,status').in('id', data.ids);
   const res = await db.from('checkout_orders').update({ status: data.status, updated_at: new Date().toISOString() }).in('id', data.ids).select('id,order_number');
   if (res.error) throw new Error(res.error.message);
+  // Newly confirmed orders email their invoice to the customer; a mail problem never undoes the status change.
+  let invoices: Record<string, string> = {};
+  if (data.status === 'confirmed') {
+    const fresh = (before.data ?? []).filter((o: any) => o.status !== 'confirmed').map((o: any) => o.id as string);
+    if (fresh.length) {
+      const { deliverInvoice } = await import('./invoice-mail.server');
+      const results = await Promise.all(fresh.map(async (id: string) => [id, await deliverInvoice(db, id, 'confirmed').catch(() => 'failed')] as const));
+      invoices = Object.fromEntries(results);
+    }
+  }
   await db.from('order_status_history').insert(data.ids.map((id) => ({ order_id: id, status: data.status, note: data.note, changed_by: context.userId, changed_by_email: email })));
   await log(db, context as Ctx, email, 'Order status changed', (res.data ?? []).map((o: any) => o.order_number).join(', '), { status: data.status });
-  return { updated: res.data?.length ?? 0 };
+  return { updated: res.data?.length ?? 0, invoices };
 });
 
 export const updateOrderDetails = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid(), payment_status: z.enum(PAYMENT_STATUSES), internal_notes: z.string().max(4000) }).parse(i)).handler(async ({ data, context }) => {

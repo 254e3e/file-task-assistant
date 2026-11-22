@@ -42,7 +42,7 @@ async function readCatalog(current: number): Promise<Catalog> {
     const rows: { kind: string; id: string; data: Row }[] = [];
     // Explicit ranges avoid the API's default row cap as the catalog grows.
     for (let offset = 0; ; offset += 1000) {
-      const res = await supabaseAdmin.from('catalog_items').select('kind,id,data').order('kind').order('id').range(offset, offset + 999);
+      const res = await supabaseAdmin.from('catalog_items').select('kind,id,data').in('kind', [...CATALOG_KINDS]).order('kind').order('id').range(offset, offset + 999);
       if (res.error) throw res.error;
       rows.push(...(res.data ?? []) as typeof rows);
       if ((res.data?.length ?? 0) < 1000) break;

@@ -30,6 +30,7 @@ import { Route as AdminHeaderFooterRouteImport } from './routes/admin.header-foo
 import { Route as AdminHomeProductsRouteImport } from './routes/admin.home-products'
 import { Route as AdminIncompleteOrdersRouteImport } from './routes/admin.incomplete-orders'
 import { Route as AdminInventoryRouteImport } from './routes/admin.inventory'
+import { Route as AdminInvoicesRouteImport } from './routes/admin.invoices'
 import { Route as AdminMediaRouteImport } from './routes/admin.media'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
 import { Route as AdminNewsletterRouteImport } from './routes/admin.newsletter'
@@ -159,6 +160,11 @@ const AdminIncompleteOrdersRoute = AdminIncompleteOrdersRouteImport.update({
 const AdminInventoryRoute = AdminInventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInvoicesRoute = AdminInvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMediaRoute = AdminMediaRouteImport.update({
@@ -310,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
   '/admin/inventory': typeof AdminInventoryRoute
+  '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
   '/admin/inventory': typeof AdminInventoryRoute
+  '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
@@ -406,6 +414,7 @@ export interface FileRoutesById {
   '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
   '/admin/inventory': typeof AdminInventoryRoute
+  '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
@@ -456,6 +465,7 @@ export interface FileRouteTypes {
     | '/admin/home-products'
     | '/admin/incomplete-orders'
     | '/admin/inventory'
+    | '/admin/invoices'
     | '/admin/media'
     | '/admin/messages'
     | '/admin/newsletter'
@@ -503,6 +513,7 @@ export interface FileRouteTypes {
     | '/admin/home-products'
     | '/admin/incomplete-orders'
     | '/admin/inventory'
+    | '/admin/invoices'
     | '/admin/media'
     | '/admin/messages'
     | '/admin/newsletter'
@@ -551,6 +562,7 @@ export interface FileRouteTypes {
     | '/admin/home-products'
     | '/admin/incomplete-orders'
     | '/admin/inventory'
+    | '/admin/invoices'
     | '/admin/media'
     | '/admin/messages'
     | '/admin/newsletter'
@@ -749,6 +761,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminInventoryRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/invoices': {
+      id: '/admin/invoices'
+      path: '/invoices'
+      fullPath: '/admin/invoices'
+      preLoaderRoute: typeof AdminInvoicesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/media': {
       id: '/admin/media'
       path: '/media'
@@ -940,6 +959,7 @@ interface AdminRouteChildren {
   AdminHomeProductsRoute: typeof AdminHomeProductsRoute
   AdminIncompleteOrdersRoute: typeof AdminIncompleteOrdersRoute
   AdminInventoryRoute: typeof AdminInventoryRoute
+  AdminInvoicesRoute: typeof AdminInvoicesRoute
   AdminMediaRoute: typeof AdminMediaRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
   AdminNewsletterRoute: typeof AdminNewsletterRoute
@@ -971,6 +991,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminHomeProductsRoute: AdminHomeProductsRoute,
   AdminIncompleteOrdersRoute: AdminIncompleteOrdersRoute,
   AdminInventoryRoute: AdminInventoryRoute,
+  AdminInvoicesRoute: AdminInvoicesRoute,
   AdminMediaRoute: AdminMediaRoute,
   AdminMessagesRoute: AdminMessagesRoute,
   AdminNewsletterRoute: AdminNewsletterRoute,

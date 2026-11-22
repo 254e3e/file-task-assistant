@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import type { Session } from '@supabase/supabase-js';
-import { LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog, Eye, EyeOff, ArrowRight, LockKeyhole, ChevronDown, UserRound } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog, Eye, EyeOff, ArrowRight, LockKeyhole, ChevronDown, UserRound, FileText } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getAdminMe, listOrders } from '@/lib/admin/admin.functions';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuBadge, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
@@ -36,6 +36,7 @@ const groups = [
   { label: 'Store management', items: [
     { title: 'Orders', to: '/admin/orders', icon: ShoppingBag, tone: 'blue', badge: true },
     { title: 'Incomplete Orders', to: '/admin/incomplete-orders', icon: History, tone: 'orange' },
+    { title: 'Invoices', to: '/admin/invoices', icon: FileText, tone: 'green' },
     { title: 'Products', to: '/admin/products', icon: Package, tone: 'yellow' },
     { title: 'Inventory', to: '/admin/inventory', icon: Package, tone: 'orange' },
     { title: 'Product Reviews', to: '/admin/reviews', icon: ShoppingBag, tone: 'yellow' },
@@ -164,7 +165,7 @@ function Nav({access}:{access:Access|null}) {
           <SidebarGroup key={g.label}>
             <SidebarGroupLabel className="h-auto p-0"><Button type="button" variant="ghost" className="h-8 w-full justify-between px-2 text-[11px] font-semibold uppercase text-muted-foreground" aria-expanded={!collapsedGroups.includes(g.label)} aria-controls={'admin-group-' + g.label.replaceAll(' ', '-')} onClick={() => setCollapsedGroups(v => v.includes(g.label) ? v.filter(x => x !== g.label) : [...v, g.label])}>{g.label}<ChevronDown className={collapsedGroups.includes(g.label) ? 'h-3 w-3 -rotate-90' : 'h-3 w-3'} /></Button></SidebarGroupLabel>
             <div className="admin-nav-group-content" data-open={state === 'collapsed' || !collapsedGroups.includes(g.label)} inert={state !== 'collapsed' && collapsedGroups.includes(g.label) ? true : undefined} id={'admin-group-' + g.label.replaceAll(' ', '-')}><SidebarGroupContent className="overflow-hidden"><SidebarMenu>
-              {g.items.filter(it=>permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',subcategories:'categories','home-products':'settings','header-footer':'settings'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''))).map((it) => {
+              {g.items.filter(it=>permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',invoices:'orders',subcategories:'categories','home-products':'settings','header-footer':'settings'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''))).map((it) => {
                 const active = 'exact' in it ? path === it.to || path === it.to + '/' : path.startsWith(it.to);
                 return (
                   <SidebarMenuItem key={it.to}>

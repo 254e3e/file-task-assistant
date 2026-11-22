@@ -441,3 +441,21 @@
   }
   .admin-theme button:active, .admin-login-submit:hover:not(:disabled), .admin-theme [data-sidebar="menu-button"]:hover, .admin-theme [data-sidebar="menu-button"]:active, .admin-theme [data-sidebar="menu-button"]:hover > div { transform: none; }
 }
+
+/* Order details popup: manifest-style header with progress track and receipt totals. */
+.admin-theme .order-popup-head {
+  background: linear-gradient(135deg, var(--foreground) 0%, color-mix(in oklab, var(--foreground) 78%, var(--primary)) 100%);
+  color: var(--background);
+  border-bottom: 3px solid var(--primary);
+}
+.admin-theme.order-popup > button.absolute { color: var(--background); opacity: .85; z-index: 2; }
+.admin-theme .order-track .order-track-bar { background: color-mix(in oklab, var(--background) 22%, transparent); }
+.admin-theme .order-track [data-done] .order-track-bar { background: var(--primary); }
+.admin-theme .order-track [data-current] .order-track-bar { box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 35%, transparent); }
+.admin-theme .order-track li:not([data-done]) > span:last-child { opacity: .6; }
+.admin-theme .order-receipt-totals {
+  background: radial-gradient(circle at 8px 0, transparent 6px, var(--secondary) 6.5px) top left / 16px 100% repeat-x;
+  padding-top: 20px;
+}
+.admin-theme.order-popup[role="dialog"] { max-height: 94dvh; overflow: hidden; padding: 0; }
+.admin-theme.invoice-flush[role="dialog"] { padding: 0; overflow: hidden; }
