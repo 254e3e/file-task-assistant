@@ -2910,5 +2910,117 @@
       "height": 320,
       "bytes": 16104
     }
+  },
+  "/media/galley-equipment.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/86f558ed-05cd-43b0-8bf9-6218f654b598/galley-equipment-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 54708
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/88a95cba-afde-4846-9d40-37f65243dc04/galley-equipment-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 17666
+    }
+  },
+  "/media/cool-boxes.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/43516c15-8c7c-49d6-a9b2-502f2bb4b93a/cool-boxes-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 36772
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/3d3279f6-95ae-4100-a599-9ee070343d41/cool-boxes-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 13720
+    }
+  },
+  "/media/ice-makers.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/3010ce56-24a3-4967-9ceb-773626557859/ice-makers-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 32800
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/bb079215-1791-4802-82ea-6320798b3d70/ice-makers-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12228
+    }
+  },
+  "/media/oven-cookers-grills.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/fa14e3c5-f9c3-405f-a551-eaf6da46630a/oven-cookers-grills-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 47254
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/eec4f2c3-b016-40c8-81cb-1aa57ad827ea/oven-cookers-grills-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 17202
+    }
+  },
+  "/media/refrigerators.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/133ae26b-83cf-455b-9cbe-ca4b492b9213/refrigerators-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 25052
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/e7788251-7ba3-4a7e-bd1e-ec46e1a90d22/refrigerators-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 8816
+    }
+  },
+  "/media/sinks-basins.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/9e0a8003-a24c-4669-a829-34910b9b6116/sinks-basins-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 29608
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/c5fda86e-d9c5-4ce3-bc4d-df2d6a8f83b7/sinks-basins-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 10984
+    }
+  },
+  "/media/taps-accessories.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/a72e7486-4ee6-41d0-9e0f-923e9203480b/taps-accessories-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 24596
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/f523bfe7-fe9a-4719-a431-28363049da35/taps-accessories-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 9196
+    }
+  },
+  "/media/water-heaters.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/ff3b8af6-a64e-47ff-bdcd-6c6868c0f1a1/water-heaters-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 37418
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/3e7c6e1e-f246-4f08-8466-8d2f9813bb12/water-heaters-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 14034
+    }
   }
 }

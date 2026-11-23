@@ -1759,6 +1759,86 @@
       "sort_order": 236,
       "image_url": "/media/wobble-rollers.webp",
       "description": ""
+    },
+    {
+      "id": "sub-galley",
+      "name": "Galley Equipment",
+      "slug": "galley-equipment",
+      "parent_id": null,
+      "show_on_home": true,
+      "sort_order": 15,
+      "image_url": "/media/galley-equipment.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-galley-cool-boxes",
+      "name": "Cool Boxes",
+      "slug": "cool-boxes",
+      "parent_id": "sub-galley",
+      "show_on_home": false,
+      "sort_order": 237,
+      "image_url": "/media/cool-boxes.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-galley-ice-makers",
+      "name": "Ice Makers",
+      "slug": "ice-makers",
+      "parent_id": "sub-galley",
+      "show_on_home": false,
+      "sort_order": 238,
+      "image_url": "/media/ice-makers.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-galley-oven-cookers-grills",
+      "name": "Oven, Cookers & Grills",
+      "slug": "oven-cookers-grills",
+      "parent_id": "sub-galley",
+      "show_on_home": false,
+      "sort_order": 239,
+      "image_url": "/media/oven-cookers-grills.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-galley-refrigerators",
+      "name": "Refrigerators",
+      "slug": "refrigerators",
+      "parent_id": "sub-galley",
+      "show_on_home": false,
+      "sort_order": 240,
+      "image_url": "/media/refrigerators.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-galley-sinks-basins",
+      "name": "Sinks & Basins",
+      "slug": "sinks-basins",
+      "parent_id": "sub-galley",
+      "show_on_home": false,
+      "sort_order": 241,
+      "image_url": "/media/sinks-basins.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-galley-taps-accessories",
+      "name": "Taps & Accessories",
+      "slug": "taps-accessories",
+      "parent_id": "sub-galley",
+      "show_on_home": false,
+      "sort_order": 242,
+      "image_url": "/media/taps-accessories.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-galley-water-heaters",
+      "name": "Water Heaters",
+      "slug": "water-heaters",
+      "parent_id": "sub-galley",
+      "show_on_home": false,
+      "sort_order": 243,
+      "image_url": "/media/water-heaters.webp",
+      "description": ""
     }
   ],
   "brands": [
