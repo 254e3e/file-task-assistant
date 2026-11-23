@@ -1999,6 +1999,66 @@
       "sort_order": 258,
       "image_url": "/media/kayaks-v2.webp",
       "description": ""
+    },
+    {
+      "id": "sub-marine-ac",
+      "name": "Marine AC Accessories & Components",
+      "slug": "marine-ac-accessories-components",
+      "parent_id": null,
+      "show_on_home": true,
+      "sort_order": 19,
+      "image_url": "/media/marine-ac-accessories-components-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-marine-ac-air-handlers",
+      "name": "Air Handlers",
+      "slug": "air-handlers",
+      "parent_id": "sub-marine-ac",
+      "show_on_home": false,
+      "sort_order": 259,
+      "image_url": "/media/air-handlers-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-marine-ac-chiller-accessories",
+      "name": "Chiller Accessories",
+      "slug": "chiller-accessories",
+      "parent_id": "sub-marine-ac",
+      "show_on_home": false,
+      "sort_order": 260,
+      "image_url": "/media/chiller-accessories-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-marine-ac-chillers",
+      "name": "Chillers",
+      "slug": "chillers",
+      "parent_id": "sub-marine-ac",
+      "show_on_home": false,
+      "sort_order": 261,
+      "image_url": "/media/chillers-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-marine-ac-fresh-air-makers",
+      "name": "Fresh Air Makers",
+      "slug": "fresh-air-makers",
+      "parent_id": "sub-marine-ac",
+      "show_on_home": false,
+      "sort_order": 262,
+      "image_url": "/media/fresh-air-makers-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-marine-ac-self-contained-acs",
+      "name": "Self Contained AC's",
+      "slug": "self-contained-acs",
+      "parent_id": "sub-marine-ac",
+      "show_on_home": false,
+      "sort_order": 263,
+      "image_url": "/media/self-contained-acs-v2.webp",
+      "description": ""
     }
   ],
   "brands": [

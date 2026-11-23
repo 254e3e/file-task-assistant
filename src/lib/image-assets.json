@@ -3274,5 +3274,89 @@
       "height": 320,
       "bytes": 15470
     }
+  },
+  "/media/marine-ac-accessories-components-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/9e865e78-04b1-4d9c-bdd8-cc1c711b02e6/marine-ac-accessories-components-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 49988
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/d51d57ad-d222-4737-bea7-e83289f2bf6f/marine-ac-accessories-components-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 16424
+    }
+  },
+  "/media/air-handlers-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/13b33d14-cd38-47f5-83be-e63e72b4cbc0/air-handlers-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 18954
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/4fd6ba99-45e8-4086-84ba-a109617c1e54/air-handlers-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 6838
+    }
+  },
+  "/media/chiller-accessories-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/4f381011-2d68-4044-8e86-c9385cb9c8d7/chiller-accessories-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 43966
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/38fedde9-03ae-4c45-8a90-10f0f5249025/chiller-accessories-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 16754
+    }
+  },
+  "/media/chillers-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/bf18abf2-e41d-4717-ba87-a9f38157179e/chillers-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 14032
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/6e72d2b8-0f26-4c16-83e7-41a07df392ce/chillers-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 5148
+    }
+  },
+  "/media/fresh-air-makers-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/aadee49a-4497-4b53-a0e8-7259c0daabdf/fresh-air-makers-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 13620
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/9bcabda2-7534-4fa3-be7e-b6ac2584035c/fresh-air-makers-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 4776
+    }
+  },
+  "/media/self-contained-acs-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/848357b5-5d6c-4c5a-bd67-14a23410f2e1/self-contained-acs-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 30640
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/645e010f-74a1-4541-afc4-f91114b2652a/self-contained-acs-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11110
+    }
   }
 }
