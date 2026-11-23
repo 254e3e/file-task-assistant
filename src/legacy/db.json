@@ -2059,6 +2059,86 @@
       "sort_order": 263,
       "image_url": "/media/self-contained-acs-v2.webp",
       "description": ""
+    },
+    {
+      "id": "sub-lubricants",
+      "name": "Marine Lubricants & Oils",
+      "slug": "marine-lubricants-oils",
+      "parent_id": null,
+      "show_on_home": true,
+      "sort_order": 20,
+      "image_url": "/media/marine-lubricants-oils-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-lubricants-engine-oils",
+      "name": "Engine Oils",
+      "slug": "engine-oils",
+      "parent_id": "sub-lubricants",
+      "show_on_home": false,
+      "sort_order": 264,
+      "image_url": "/media/engine-oils-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-lubricants-gear-oils",
+      "name": "Gear Oils",
+      "slug": "gear-oils",
+      "parent_id": "sub-lubricants",
+      "show_on_home": false,
+      "sort_order": 265,
+      "image_url": "/media/gear-oils-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-lubricants-general-lubricants",
+      "name": "General Lubricants",
+      "slug": "general-lubricants",
+      "parent_id": "sub-lubricants",
+      "show_on_home": false,
+      "sort_order": 266,
+      "image_url": "/media/general-lubricants-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-lubricants-greases",
+      "name": "Greases",
+      "slug": "greases",
+      "parent_id": "sub-lubricants",
+      "show_on_home": false,
+      "sort_order": 267,
+      "image_url": "/media/greases-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-lubricants-hydraulic-oils",
+      "name": "Hydraulic Oils",
+      "slug": "hydraulic-oils",
+      "parent_id": "sub-lubricants",
+      "show_on_home": false,
+      "sort_order": 268,
+      "image_url": "/media/hydraulic-oils-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-lubricants-marine-coolants-antifreeze",
+      "name": "Marine Coolants & Antifreeze",
+      "slug": "marine-coolants-antifreeze",
+      "parent_id": "sub-lubricants",
+      "show_on_home": false,
+      "sort_order": 269,
+      "image_url": "/media/marine-coolants-antifreeze-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-lubricants-transmission-fluids",
+      "name": "Transmission Fluids",
+      "slug": "transmission-fluids",
+      "parent_id": "sub-lubricants",
+      "show_on_home": false,
+      "sort_order": 270,
+      "image_url": "/media/transmission-fluids-v2.webp",
+      "description": ""
     }
   ],
   "brands": [

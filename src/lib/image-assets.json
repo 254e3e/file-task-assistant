@@ -3358,5 +3358,117 @@
       "height": 320,
       "bytes": 11110
     }
+  },
+  "/media/marine-lubricants-oils-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/a6d433f3-3431-4400-ade3-c6bb7ca97f9b/marine-lubricants-oils-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 105942
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/28d3a7ff-fd62-4c9b-9aef-ed313d7f7ad8/marine-lubricants-oils-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 32222
+    }
+  },
+  "/media/engine-oils-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/b31eb61c-9be4-47d5-8787-bdf1eb762fcc/engine-oils-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 78848
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/6b66b423-08b1-4c91-b213-1e0931337e1e/engine-oils-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 27420
+    }
+  },
+  "/media/gear-oils-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/2fc21053-3b3c-44ad-9052-a91f4538ff5e/gear-oils-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 48052
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/bf61b694-0f59-405f-87af-256da1989090/gear-oils-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 16750
+    }
+  },
+  "/media/general-lubricants-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/6f664f98-4dd3-4edb-824e-953ebd1b4aa5/general-lubricants-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 76882
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/d37046f1-da39-4510-88aa-1b88f517d872/general-lubricants-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 26570
+    }
+  },
+  "/media/greases-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/91dbfe32-49f6-4cce-b603-1efeaf5195d6/greases-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 65922
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/ab14bb97-1289-4503-aa2c-5b003a3c07e4/greases-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 22684
+    }
+  },
+  "/media/hydraulic-oils-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/e0c7fc62-cf6f-4886-b89e-1b88b7aa6bc7/hydraulic-oils-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 51960
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/767057ed-68b7-434c-9601-e3e3cac38f05/hydraulic-oils-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 17964
+    }
+  },
+  "/media/marine-coolants-antifreeze-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/d29d7626-bde9-45dd-8003-e0d458c931e8/marine-coolants-antifreeze-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 55372
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/90a5765b-0db7-420b-96b9-54d8e32fa76c/marine-coolants-antifreeze-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 18684
+    }
+  },
+  "/media/transmission-fluids-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/18ba958b-db5d-4bec-943e-9b1d0dee09a2/transmission-fluids-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 63394
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/b0317f9b-7312-45bf-a1ab-e163ed0aa645/transmission-fluids-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 21744
+    }
   }
 }
