@@ -1609,6 +1609,156 @@
       "sort_order": 222,
       "image_url": "/media/marine-subwoofers.webp",
       "description": ""
+    },
+    {
+      "id": "sub-trailer",
+      "name": "Trailer Accessories",
+      "slug": "trailer-accessories",
+      "parent_id": null,
+      "show_on_home": true,
+      "sort_order": 14,
+      "image_url": "/media/trailer-accessories.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-ball-mount-kits",
+      "name": "Ball Mount Kits",
+      "slug": "ball-mount-kits",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 223,
+      "image_url": "/media/ball-mount-kits.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-bow-guards",
+      "name": "Bow Guards",
+      "slug": "bow-guards",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 224,
+      "image_url": "/media/bow-guards.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-bow-rollers",
+      "name": "Bow Rollers",
+      "slug": "bow-rollers",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 225,
+      "image_url": "/media/bow-rollers.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-couplers",
+      "name": "Couplers",
+      "slug": "couplers",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 226,
+      "image_url": "/media/couplers.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-keel-rollers",
+      "name": "Keel Rollers",
+      "slug": "keel-rollers",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 227,
+      "image_url": "/media/keel-rollers.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-tiller-ropes",
+      "name": "Tiller Ropes",
+      "slug": "tiller-ropes",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 228,
+      "image_url": "/media/tiller-ropes.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-trailer-balls",
+      "name": "Trailer Balls",
+      "slug": "trailer-balls",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 229,
+      "image_url": "/media/trailer-balls.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-trailer-hub",
+      "name": "Trailer Hub",
+      "slug": "trailer-hub",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 230,
+      "image_url": "/media/trailer-hub.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-trailer-jacks",
+      "name": "Trailer Jacks",
+      "slug": "trailer-jacks",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 231,
+      "image_url": "/media/trailer-jacks.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-trailer-light",
+      "name": "Trailer Light",
+      "slug": "trailer-light",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 232,
+      "image_url": "/media/trailer-light.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-trailer-sockets",
+      "name": "Trailer Sockets",
+      "slug": "trailer-sockets",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 233,
+      "image_url": "/media/trailer-sockets.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-trailer-winches",
+      "name": "Trailer Winches",
+      "slug": "trailer-winches",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 234,
+      "image_url": "/media/trailer-winches.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-winch-strap-belts",
+      "name": "Winch Strap & Belts",
+      "slug": "winch-strap-belts",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 235,
+      "image_url": "/media/winch-strap-belts.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-trailer-wobble-rollers",
+      "name": "Wobble Rollers",
+      "slug": "wobble-rollers",
+      "parent_id": "sub-trailer",
+      "show_on_home": false,
+      "sort_order": 236,
+      "image_url": "/media/wobble-rollers.webp",
+      "description": ""
     }
   ],
   "brands": [
