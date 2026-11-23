@@ -107,7 +107,7 @@
       "parent_id": null,
       "show_on_home": true,
       "sort_order": 16,
-      "image_url": "/media/seating-pedestals-main.webp",
+      "image_url": "/media/seating-pedestals-main-fitw.webp",
       "description": ""
     },
     {
@@ -127,7 +127,7 @@
       "parent_id": null,
       "show_on_home": true,
       "sort_order": 13,
-      "image_url": "/media/marine-audio.webp",
+      "image_url": "/media/marine-audio-systems-clean.webp",
       "description": ""
     },
     {
@@ -157,7 +157,7 @@
       "parent_id": null,
       "show_on_home": true,
       "sort_order": 17,
-      "image_url": "/media/hatches-ventilation-v2.webp",
+      "image_url": "/media/hatches-ventilation-v2-fitw.webp",
       "description": ""
     },
     {
@@ -197,7 +197,7 @@
       "parent_id": null,
       "show_on_home": true,
       "sort_order": 5,
-      "image_url": "/media/control-steering-systems.webp",
+      "image_url": "/media/control-steering-systems-fitw.webp",
       "description": ""
     },
     {
@@ -1567,7 +1567,7 @@
       "parent_id": "sub-audio",
       "show_on_home": false,
       "sort_order": 218,
-      "image_url": "/media/marine-amplifiers.webp",
+      "image_url": "/media/marine-amplifiers-fit.webp",
       "description": ""
     },
     {
@@ -1577,7 +1577,7 @@
       "parent_id": "sub-audio",
       "show_on_home": false,
       "sort_order": 219,
-      "image_url": "/media/marine-audio-accessories.webp",
+      "image_url": "/media/marine-audio-accessories-fit.webp",
       "description": ""
     },
     {
@@ -1587,7 +1587,7 @@
       "parent_id": "sub-audio",
       "show_on_home": false,
       "sort_order": 220,
-      "image_url": "/media/marine-speakers.webp",
+      "image_url": "/media/marine-speakers-fit.webp",
       "description": ""
     },
     {
@@ -1597,7 +1597,7 @@
       "parent_id": "sub-audio",
       "show_on_home": false,
       "sort_order": 221,
-      "image_url": "/media/marine-stereos.webp",
+      "image_url": "/media/marine-stereos-fit.webp",
       "description": ""
     },
     {
@@ -1607,7 +1607,7 @@
       "parent_id": "sub-audio",
       "show_on_home": false,
       "sort_order": 222,
-      "image_url": "/media/marine-subwoofers.webp",
+      "image_url": "/media/marine-subwoofers-fit.webp",
       "description": ""
     },
     {
@@ -1617,7 +1617,7 @@
       "parent_id": null,
       "show_on_home": true,
       "sort_order": 14,
-      "image_url": "/media/trailer-accessories.webp",
+      "image_url": "/media/trailer-accessories-clean.webp",
       "description": ""
     },
     {
@@ -1627,7 +1627,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 223,
-      "image_url": "/media/ball-mount-kits.webp",
+      "image_url": "/media/ball-mount-kits-fit.webp",
       "description": ""
     },
     {
@@ -1637,7 +1637,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 224,
-      "image_url": "/media/bow-guards.webp",
+      "image_url": "/media/bow-guards-fit.webp",
       "description": ""
     },
     {
@@ -1647,7 +1647,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 225,
-      "image_url": "/media/bow-rollers.webp",
+      "image_url": "/media/bow-rollers-fit.webp",
       "description": ""
     },
     {
@@ -1657,7 +1657,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 226,
-      "image_url": "/media/couplers.webp",
+      "image_url": "/media/couplers-fit.webp",
       "description": ""
     },
     {
@@ -1667,7 +1667,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 227,
-      "image_url": "/media/keel-rollers.webp",
+      "image_url": "/media/keel-rollers-fit.webp",
       "description": ""
     },
     {
@@ -1677,7 +1677,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 228,
-      "image_url": "/media/tiller-ropes.webp",
+      "image_url": "/media/tiller-ropes-fit.webp",
       "description": ""
     },
     {
@@ -1687,7 +1687,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 229,
-      "image_url": "/media/trailer-balls.webp",
+      "image_url": "/media/trailer-balls-fit.webp",
       "description": ""
     },
     {
@@ -1697,7 +1697,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 230,
-      "image_url": "/media/trailer-hub.webp",
+      "image_url": "/media/trailer-hub-fit.webp",
       "description": ""
     },
     {
@@ -1707,7 +1707,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 231,
-      "image_url": "/media/trailer-jacks.webp",
+      "image_url": "/media/trailer-jacks-fit.webp",
       "description": ""
     },
     {
@@ -1717,7 +1717,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 232,
-      "image_url": "/media/trailer-light.webp",
+      "image_url": "/media/trailer-light-fit.webp",
       "description": ""
     },
     {
@@ -1727,7 +1727,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 233,
-      "image_url": "/media/trailer-sockets.webp",
+      "image_url": "/media/trailer-sockets-fit.webp",
       "description": ""
     },
     {
@@ -1737,7 +1737,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 234,
-      "image_url": "/media/trailer-winches.webp",
+      "image_url": "/media/trailer-winches-fit.webp",
       "description": ""
     },
     {
@@ -1747,7 +1747,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 235,
-      "image_url": "/media/winch-strap-belts.webp",
+      "image_url": "/media/winch-strap-belts-fit.webp",
       "description": ""
     },
     {
@@ -1757,7 +1757,7 @@
       "parent_id": "sub-trailer",
       "show_on_home": false,
       "sort_order": 236,
-      "image_url": "/media/wobble-rollers.webp",
+      "image_url": "/media/wobble-rollers-fit.webp",
       "description": ""
     },
     {
@@ -1767,7 +1767,7 @@
       "parent_id": null,
       "show_on_home": true,
       "sort_order": 15,
-      "image_url": "/media/galley-equipment.webp",
+      "image_url": "/media/galley-equipment-fitw.webp",
       "description": ""
     },
     {
@@ -1777,7 +1777,7 @@
       "parent_id": "sub-galley",
       "show_on_home": false,
       "sort_order": 237,
-      "image_url": "/media/cool-boxes.webp",
+      "image_url": "/media/cool-boxes-fit.webp",
       "description": ""
     },
     {
@@ -1787,7 +1787,7 @@
       "parent_id": "sub-galley",
       "show_on_home": false,
       "sort_order": 238,
-      "image_url": "/media/ice-makers.webp",
+      "image_url": "/media/ice-makers-fit.webp",
       "description": ""
     },
     {
@@ -1797,7 +1797,7 @@
       "parent_id": "sub-galley",
       "show_on_home": false,
       "sort_order": 239,
-      "image_url": "/media/oven-cookers-grills.webp",
+      "image_url": "/media/oven-cookers-grills-fit.webp",
       "description": ""
     },
     {
@@ -1807,7 +1807,7 @@
       "parent_id": "sub-galley",
       "show_on_home": false,
       "sort_order": 240,
-      "image_url": "/media/refrigerators.webp",
+      "image_url": "/media/refrigerators-fit.webp",
       "description": ""
     },
     {
@@ -1817,7 +1817,7 @@
       "parent_id": "sub-galley",
       "show_on_home": false,
       "sort_order": 241,
-      "image_url": "/media/sinks-basins.webp",
+      "image_url": "/media/sinks-basins-fit.webp",
       "description": ""
     },
     {
@@ -1827,7 +1827,7 @@
       "parent_id": "sub-galley",
       "show_on_home": false,
       "sort_order": 242,
-      "image_url": "/media/taps-accessories.webp",
+      "image_url": "/media/taps-accessories-fit.webp",
       "description": ""
     },
     {
@@ -1837,7 +1837,7 @@
       "parent_id": "sub-galley",
       "show_on_home": false,
       "sort_order": 243,
-      "image_url": "/media/water-heaters.webp",
+      "image_url": "/media/water-heaters-fit.webp",
       "description": ""
     },
     {
@@ -1847,7 +1847,7 @@
       "parent_id": "sub-seating",
       "show_on_home": false,
       "sort_order": 244,
-      "image_url": "/media/seating-accessories.webp",
+      "image_url": "/media/seating-accessories-fit.webp",
       "description": ""
     },
     {
@@ -1857,7 +1857,7 @@
       "parent_id": "sub-seating",
       "show_on_home": false,
       "sort_order": 245,
-      "image_url": "/media/seating-footrests.webp",
+      "image_url": "/media/seating-footrests-fit.webp",
       "description": ""
     },
     {
@@ -1867,7 +1867,7 @@
       "parent_id": "sub-seating",
       "show_on_home": false,
       "sort_order": 246,
-      "image_url": "/media/pedestals-columns.webp",
+      "image_url": "/media/pedestals-columns-fit.webp",
       "description": ""
     },
     {
@@ -1877,7 +1877,7 @@
       "parent_id": "sub-seating",
       "show_on_home": false,
       "sort_order": 247,
-      "image_url": "/media/boat-seats.webp",
+      "image_url": "/media/boat-seats-fit.webp",
       "description": ""
     },
     {
@@ -1887,7 +1887,7 @@
       "parent_id": "sub-hatches",
       "show_on_home": false,
       "sort_order": 248,
-      "image_url": "/media/blowers-ventilators-v2.webp",
+      "image_url": "/media/blowers-ventilators-v2-fit.webp",
       "description": ""
     },
     {
@@ -1897,7 +1897,7 @@
       "parent_id": "sub-hatches",
       "show_on_home": false,
       "sort_order": 249,
-      "image_url": "/media/clear-view-screens-v2.webp",
+      "image_url": "/media/clear-view-screens-v2-fit.webp",
       "description": ""
     },
     {
@@ -1907,7 +1907,7 @@
       "parent_id": "sub-hatches",
       "show_on_home": false,
       "sort_order": 250,
-      "image_url": "/media/boat-fans-v2.webp",
+      "image_url": "/media/boat-fans-v2-fit.webp",
       "description": ""
     },
     {
@@ -1917,7 +1917,7 @@
       "parent_id": "sub-hatches",
       "show_on_home": false,
       "sort_order": 251,
-      "image_url": "/media/hatches-v2.webp",
+      "image_url": "/media/hatches-v2-fit.webp",
       "description": ""
     },
     {
@@ -1927,7 +1927,7 @@
       "parent_id": "sub-hatches",
       "show_on_home": false,
       "sort_order": 252,
-      "image_url": "/media/portholes-v2.webp",
+      "image_url": "/media/portholes-v2-fit.webp",
       "description": ""
     },
     {
@@ -1937,7 +1937,7 @@
       "parent_id": "sub-hatches",
       "show_on_home": false,
       "sort_order": 253,
-      "image_url": "/media/vents-v2.webp",
+      "image_url": "/media/vents-v2-fit.webp",
       "description": ""
     },
     {
@@ -1947,7 +1947,7 @@
       "parent_id": "sub-hatches",
       "show_on_home": false,
       "sort_order": 254,
-      "image_url": "/media/windows-sunroofs-v2.webp",
+      "image_url": "/media/windows-sunroofs-v2-fit.webp",
       "description": ""
     },
     {
@@ -1957,7 +1957,7 @@
       "parent_id": null,
       "show_on_home": true,
       "sort_order": 18,
-      "image_url": "/media/water-sports-equipment-v2.webp",
+      "image_url": "/media/water-sports-equipment-v2-fitw.webp",
       "description": ""
     },
     {
@@ -1967,7 +1967,7 @@
       "parent_id": "sub-water-sports",
       "show_on_home": false,
       "sort_order": 255,
-      "image_url": "/media/all-inflatable-boats-v2.webp",
+      "image_url": "/media/all-inflatable-boats-v2-fit.webp",
       "description": ""
     },
     {
@@ -1977,7 +1977,7 @@
       "parent_id": "sub-water-sports",
       "show_on_home": false,
       "sort_order": 256,
-      "image_url": "/media/inflatable-accessories-v2.webp",
+      "image_url": "/media/inflatable-accessories-v2-fit.webp",
       "description": ""
     },
     {
@@ -1987,7 +1987,7 @@
       "parent_id": "sub-water-sports",
       "show_on_home": false,
       "sort_order": 257,
-      "image_url": "/media/kayak-accessories-v2.webp",
+      "image_url": "/media/kayak-accessories-v2-fit.webp",
       "description": ""
     },
     {
@@ -1997,7 +1997,7 @@
       "parent_id": "sub-water-sports",
       "show_on_home": false,
       "sort_order": 258,
-      "image_url": "/media/kayaks-v2.webp",
+      "image_url": "/media/kayaks-v2-fit.webp",
       "description": ""
     },
     {
@@ -2007,7 +2007,7 @@
       "parent_id": null,
       "show_on_home": true,
       "sort_order": 19,
-      "image_url": "/media/marine-ac-accessories-components-v2.webp",
+      "image_url": "/media/marine-ac-accessories-components-v2-fitw.webp",
       "description": ""
     },
     {
@@ -2017,7 +2017,7 @@
       "parent_id": "sub-marine-ac",
       "show_on_home": false,
       "sort_order": 259,
-      "image_url": "/media/air-handlers-v2.webp",
+      "image_url": "/media/air-handlers-v2-fit.webp",
       "description": ""
     },
     {
@@ -2027,7 +2027,7 @@
       "parent_id": "sub-marine-ac",
       "show_on_home": false,
       "sort_order": 260,
-      "image_url": "/media/chiller-accessories-v2.webp",
+      "image_url": "/media/chiller-accessories-v2-fit.webp",
       "description": ""
     },
     {
@@ -2037,7 +2037,7 @@
       "parent_id": "sub-marine-ac",
       "show_on_home": false,
       "sort_order": 261,
-      "image_url": "/media/chillers-v2.webp",
+      "image_url": "/media/chillers-v2-fit.webp",
       "description": ""
     },
     {
@@ -2047,7 +2047,7 @@
       "parent_id": "sub-marine-ac",
       "show_on_home": false,
       "sort_order": 262,
-      "image_url": "/media/fresh-air-makers-v2.webp",
+      "image_url": "/media/fresh-air-makers-v2-fit.webp",
       "description": ""
     },
     {
@@ -2057,7 +2057,7 @@
       "parent_id": "sub-marine-ac",
       "show_on_home": false,
       "sort_order": 263,
-      "image_url": "/media/self-contained-acs-v2.webp",
+      "image_url": "/media/self-contained-acs-v2-fit.webp",
       "description": ""
     },
     {
@@ -2067,7 +2067,7 @@
       "parent_id": null,
       "show_on_home": true,
       "sort_order": 20,
-      "image_url": "/media/marine-lubricants-oils-v2.webp",
+      "image_url": "/media/marine-lubricants-oils-v2-fitw.webp",
       "description": ""
     },
     {
@@ -2077,7 +2077,7 @@
       "parent_id": "sub-lubricants",
       "show_on_home": false,
       "sort_order": 264,
-      "image_url": "/media/engine-oils-v2.webp",
+      "image_url": "/media/engine-oils-v2-fit.webp",
       "description": ""
     },
     {
@@ -2087,7 +2087,7 @@
       "parent_id": "sub-lubricants",
       "show_on_home": false,
       "sort_order": 265,
-      "image_url": "/media/gear-oils-v2.webp",
+      "image_url": "/media/gear-oils-v2-fit.webp",
       "description": ""
     },
     {
@@ -2097,7 +2097,7 @@
       "parent_id": "sub-lubricants",
       "show_on_home": false,
       "sort_order": 266,
-      "image_url": "/media/general-lubricants-v2.webp",
+      "image_url": "/media/general-lubricants-v2-fit.webp",
       "description": ""
     },
     {
@@ -2107,7 +2107,7 @@
       "parent_id": "sub-lubricants",
       "show_on_home": false,
       "sort_order": 267,
-      "image_url": "/media/greases-v2.webp",
+      "image_url": "/media/greases-v2-fit.webp",
       "description": ""
     },
     {
@@ -2117,7 +2117,7 @@
       "parent_id": "sub-lubricants",
       "show_on_home": false,
       "sort_order": 268,
-      "image_url": "/media/hydraulic-oils-v2.webp",
+      "image_url": "/media/hydraulic-oils-v2-fit.webp",
       "description": ""
     },
     {
@@ -2127,7 +2127,7 @@
       "parent_id": "sub-lubricants",
       "show_on_home": false,
       "sort_order": 269,
-      "image_url": "/media/marine-coolants-antifreeze-v2.webp",
+      "image_url": "/media/marine-coolants-antifreeze-v2-fit.webp",
       "description": ""
     },
     {
@@ -2137,7 +2137,7 @@
       "parent_id": "sub-lubricants",
       "show_on_home": false,
       "sort_order": 270,
-      "image_url": "/media/transmission-fluids-v2.webp",
+      "image_url": "/media/transmission-fluids-v2-fit.webp",
       "description": ""
     }
   ],

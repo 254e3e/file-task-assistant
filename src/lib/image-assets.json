@@ -3470,5 +3470,999 @@
       "height": 320,
       "bytes": 21744
     }
+  },
+  "/media/marine-amplifiers-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/de44e179-7fac-4d4c-9317-fe90fd008d5c/marine-amplifiers-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 18484
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/61312d89-05cd-442e-8525-46b20c55d646/marine-amplifiers-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 5974
+    }
+  },
+  "/media/marine-audio-accessories-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/5589a4fc-2752-4f1d-8760-902e9bef262b/marine-audio-accessories-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 32848
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/ecc53082-5ddd-40fa-9712-00f237d49b2d/marine-audio-accessories-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11610
+    }
+  },
+  "/media/marine-speakers-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/dabf842a-17aa-4ff9-8923-f02e701fb3f4/marine-speakers-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 53052
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/c9ba63f9-8c1a-44be-bc1c-9c11242a3bf3/marine-speakers-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 16884
+    }
+  },
+  "/media/marine-stereos-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/58951712-b622-4637-8e12-8f2744eb445c/marine-stereos-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 37518
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/b98e2ef7-5f21-4ff6-a44c-e1a4e4ec222b/marine-stereos-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12078
+    }
+  },
+  "/media/marine-subwoofers-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/f324c1b1-4c2e-4c8b-8930-71dfe3ec3333/marine-subwoofers-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 32578
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/53aeb1b7-c91e-4e7c-8669-a6f5f7e83a32/marine-subwoofers-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11152
+    }
+  },
+  "/media/control-steering-systems-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/0fee318d-949c-4024-ac82-e94479023877/control-steering-systems-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 49764
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/2c20a9df-99e0-430e-8c0f-8f395c64e8f7/control-steering-systems-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 13928
+    }
+  },
+  "/media/trailer-accessories-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/02504b60-4aaa-4e64-9db9-ce6f45b50ee2/trailer-accessories-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 37002
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/ecef14d8-6d15-4de3-8f88-52941821a0da/trailer-accessories-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 10656
+    }
+  },
+  "/media/ball-mount-kits-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/160ed5e7-0033-458e-ae3b-1815043e6b8a/ball-mount-kits-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 35858
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/3062d5d9-0c5d-43ac-92ca-9a2e5c06b9a5/ball-mount-kits-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12614
+    }
+  },
+  "/media/bow-guards-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/d1019621-0b01-4387-b393-db52138a28e2/bow-guards-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 30042
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/df5a6f21-78d8-4026-af92-7426fa52898c/bow-guards-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 10412
+    }
+  },
+  "/media/bow-rollers-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/de6ac1bc-cd65-4f54-8445-458410c2c5bb/bow-rollers-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 37634
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/d149375d-78ff-4207-a9b8-dd0e6d552ee3/bow-rollers-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12884
+    }
+  },
+  "/media/couplers-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/03b310b1-bab7-4219-9722-fcfbdbd0e237/couplers-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 35094
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/111ae936-029e-4117-ac8c-fd55e813dba1/couplers-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11630
+    }
+  },
+  "/media/keel-rollers-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/f15e0ed1-6960-4448-84b4-0b031d1dc5a2/keel-rollers-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 28980
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/62bab7cc-45fd-4d46-9187-9016af3f9d36/keel-rollers-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 9748
+    }
+  },
+  "/media/tiller-ropes-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/ff8fb52c-eb5e-43fe-8113-4e696eb89531/tiller-ropes-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 54304
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/9f080c97-a965-4f39-b7a7-3d11a4c5d123/tiller-ropes-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 16386
+    }
+  },
+  "/media/trailer-balls-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/48f90ca0-4457-4bf4-8f70-bd5a8223e8e2/trailer-balls-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 34346
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/f1374a04-720b-4c0a-9e30-5006a449db3e/trailer-balls-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11902
+    }
+  },
+  "/media/trailer-hub-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/2b5d53bb-f740-4a8e-889d-b3890c9851d2/trailer-hub-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 37798
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/5077e770-29ec-4364-a8f8-5d79f901a44c/trailer-hub-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12540
+    }
+  },
+  "/media/trailer-jacks-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/9f9b110e-5a2a-4069-9f63-15b25fe0f82a/trailer-jacks-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 23136
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/0e35525f-4775-4100-a9e9-3236530c897a/trailer-jacks-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 7874
+    }
+  },
+  "/media/trailer-light-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/84d3fa3c-4c03-4140-be3f-15a2d4495d13/trailer-light-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 45306
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/e1130d62-eb3f-47a8-9e7f-54b569acbed7/trailer-light-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 14626
+    }
+  },
+  "/media/trailer-sockets-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/a952abbd-57f5-4e37-974a-3eb73df486b5/trailer-sockets-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 38240
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/1d86040b-9068-466a-9f35-9fb52a29e8ee/trailer-sockets-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12916
+    }
+  },
+  "/media/trailer-winches-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/1c4cffc4-d134-4e73-ac64-f9990be84cf6/trailer-winches-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 40002
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/e70b48fb-087a-49ae-8443-e6372500c03d/trailer-winches-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 13240
+    }
+  },
+  "/media/winch-strap-belts-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/cf510a26-2cd6-44dc-b9a8-eaa09d0207e3/winch-strap-belts-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 32068
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/c326176f-85c1-44a2-a95a-7476b6ad53d3/winch-strap-belts-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 10206
+    }
+  },
+  "/media/wobble-rollers-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/3dfab261-ad5b-4904-b466-6176b45f5171/wobble-rollers-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 48688
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/7e9d4fc9-b6cf-4282-9bcb-7f68f77d052a/wobble-rollers-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 15722
+    }
+  },
+  "/media/galley-equipment-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/85fd49e4-cb65-4684-b58f-8521c8c0a79d/galley-equipment-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 46356
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/d31c01c2-aeb6-4946-b0f9-b727360ddcd5/galley-equipment-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12444
+    }
+  },
+  "/media/cool-boxes-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/2786feea-9ff0-4208-80ac-410d1a79ff0e/cool-boxes-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 36790
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/0e1c88cf-04f0-4832-a5b8-a502cd6abf43/cool-boxes-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12262
+    }
+  },
+  "/media/ice-makers-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/9a89e2dd-90a5-4848-b2e5-90b5758caf38/ice-makers-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 32356
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/6a247d08-ee26-49e6-ba9b-01d82cfaeddf/ice-makers-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11028
+    }
+  },
+  "/media/oven-cookers-grills-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/ab45659a-afc5-4abe-87a6-a7d10c011a66/oven-cookers-grills-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 46770
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/de9d1fcf-ed90-4a57-bafa-466ad56dc418/oven-cookers-grills-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 15222
+    }
+  },
+  "/media/refrigerators-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/c9fd1d97-f709-40da-b6f7-ac83cda8c488/refrigerators-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 25180
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/2429a3eb-41d1-4840-8192-5181fbe4de9b/refrigerators-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 8402
+    }
+  },
+  "/media/sinks-basins-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/c3ee47ee-acf4-4a28-bb7a-3b8088be1426/sinks-basins-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 29756
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/5303a211-51e3-4221-bf7d-fdb62380376d/sinks-basins-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 9728
+    }
+  },
+  "/media/taps-accessories-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/30949067-1502-4bff-bb59-063c956ded7f/taps-accessories-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 23662
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/7c709938-9832-4dc2-8113-3f25cd3f2884/taps-accessories-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 8188
+    }
+  },
+  "/media/water-heaters-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/9301085c-1814-4a6a-aa76-bb2347a27b06/water-heaters-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 37166
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/894d22db-c12c-479f-a66e-16ca6076e9cc/water-heaters-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12480
+    }
+  },
+  "/media/seating-pedestals-main-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/6a726ee9-8b6a-453e-962a-d035e7f60f81/seating-pedestals-main-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 36370
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/b8073240-966f-40a3-98c4-cc7f2a2a6fa5/seating-pedestals-main-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11054
+    }
+  },
+  "/media/seating-accessories-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/3341a09c-689f-4afa-9a66-74a200a29f43/seating-accessories-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 26760
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/ff8a6d37-5a5e-4537-924c-266fbf22ab55/seating-accessories-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 8850
+    }
+  },
+  "/media/seating-footrests-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/a2a3968d-3ac2-4833-9634-482b2cca47aa/seating-footrests-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 22640
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/bb9482d1-231c-4655-ae1b-8a8e9b325a13/seating-footrests-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 7606
+    }
+  },
+  "/media/pedestals-columns-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/58db0010-9fae-4093-b0a4-f722c5c081f1/pedestals-columns-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 34126
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/194077e5-a19a-4957-acdd-115de64bd38d/pedestals-columns-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11604
+    }
+  },
+  "/media/boat-seats-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/bd106ef7-36b2-4b95-bd86-063d2fa3ceb1/boat-seats-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 43036
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/476d4c6b-0350-481b-985a-e455f9e6396c/boat-seats-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 14734
+    }
+  },
+  "/media/hatches-ventilation-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/00f244ce-be7a-4263-845b-ab08df0d80c6/hatches-ventilation-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 54402
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/26852a2c-87c9-477c-8377-996f57556985/hatches-ventilation-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 15268
+    }
+  },
+  "/media/blowers-ventilators-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/7eb2224f-a865-4364-9233-e19024e6b2d6/blowers-ventilators-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 34158
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/94c45ee9-975a-426b-bfb3-1a8b70dd2729/blowers-ventilators-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11528
+    }
+  },
+  "/media/clear-view-screens-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/fd085c53-907e-4864-ab9d-41065f120115/clear-view-screens-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 18818
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/219fb362-a42d-4bdd-8019-71d506b6b32e/clear-view-screens-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 6126
+    }
+  },
+  "/media/boat-fans-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/ad4d0467-c620-4b5a-86aa-c2c5ce6fc547/boat-fans-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 44814
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/19b32544-144f-42da-b8e4-80e4d7fe3347/boat-fans-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 14826
+    }
+  },
+  "/media/hatches-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/f0a484a1-d0fe-4926-a41e-b2e08fdf1eba/hatches-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 33894
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/208330a5-e4f8-4ec8-aad1-48de14189e22/hatches-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11222
+    }
+  },
+  "/media/portholes-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/13fa516b-2af9-41f0-b44a-20f62d3e38fe/portholes-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 42488
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/04f60ab8-5f22-42ca-b401-3f887ee3a5bb/portholes-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 14310
+    }
+  },
+  "/media/vents-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/7920410e-3325-46ce-8d03-fd73318fb48e/vents-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 52812
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/124a148c-44b1-4cb0-a77b-419968c32113/vents-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 17472
+    }
+  },
+  "/media/windows-sunroofs-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/69d15f56-2e7b-4293-8c41-aa2c52743586/windows-sunroofs-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 16088
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/a30bed22-bd4f-471a-9246-fd096f351f6d/windows-sunroofs-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 5144
+    }
+  },
+  "/media/water-sports-equipment-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/6c97d9c0-0fdb-4b4f-a7d5-27590ff6a295/water-sports-equipment-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 72194
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/0fffcbf2-d92d-4dde-a592-6b8d814ec933/water-sports-equipment-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 18978
+    }
+  },
+  "/media/all-inflatable-boats-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/49855c99-1a6c-4f4c-8770-86436092b808/all-inflatable-boats-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 38114
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/03ffb4c0-c319-46d0-bebe-3860299f947f/all-inflatable-boats-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12574
+    }
+  },
+  "/media/inflatable-accessories-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/631a39fc-f614-45c9-a893-1a4f94419334/inflatable-accessories-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 47956
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/bc007da1-1570-4371-b5e4-18f1f3976338/inflatable-accessories-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 15730
+    }
+  },
+  "/media/kayak-accessories-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/2d1e0904-44e0-4ed2-82a3-d06486fee23d/kayak-accessories-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 42552
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/df7a9870-cce9-4a60-b768-a3542d6d2284/kayak-accessories-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 14404
+    }
+  },
+  "/media/kayaks-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/c5a451af-f801-4f5a-8456-332bb46de31e/kayaks-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 43454
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/bcddb45a-1c51-43bf-88c3-dc43683586b1/kayaks-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 13612
+    }
+  },
+  "/media/marine-ac-accessories-components-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/64450009-a01a-42dd-8ed7-315413bfa36f/marine-ac-accessories-components-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 42168
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/3a8d1e7a-bc47-4236-b074-544ee0f3f9c7/marine-ac-accessories-components-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11878
+    }
+  },
+  "/media/air-handlers-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/7ef884fd-bacf-4b05-bff0-ebba96b7392d/air-handlers-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 18280
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/170396d1-bbca-4853-a266-394f92049c76/air-handlers-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 6386
+    }
+  },
+  "/media/chiller-accessories-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/5415d3d0-32dc-4bdd-9f18-f9f7098b0907/chiller-accessories-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 43462
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/7534a572-60c9-418c-95b8-9b7100d8d394/chiller-accessories-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 14706
+    }
+  },
+  "/media/chillers-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/4bd0df4d-8f20-4f6c-af9b-8ba652876400/chillers-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 13716
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/b3ccf04c-381d-4c96-a4f9-cd3fccfbcfe3/chillers-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 4810
+    }
+  },
+  "/media/fresh-air-makers-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/3404d14a-0929-40aa-b898-868ddb8c60f5/fresh-air-makers-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 13682
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/b71fb244-14f2-4cf8-aac1-59ebb3837c32/fresh-air-makers-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 4460
+    }
+  },
+  "/media/self-contained-acs-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/e8da89ca-afe7-40d7-9da9-e2b1237a2880/self-contained-acs-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 29994
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/3425e4b4-7519-448e-a854-22663773404b/self-contained-acs-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 10176
+    }
+  },
+  "/media/marine-lubricants-oils-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/a54bed07-b67f-44db-8332-9240d4ae881b/marine-lubricants-oils-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 76308
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/2be89c73-bf2b-46f3-8eb7-39e0fa7e24ba/marine-lubricants-oils-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 20188
+    }
+  },
+  "/media/engine-oils-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/697100e9-c293-42ca-bb4f-8a4deefd95ee/engine-oils-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 67004
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/718957f9-3352-447d-bb3d-3014d30f1b78/engine-oils-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 21504
+    }
+  },
+  "/media/gear-oils-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/95bb389e-1002-4a83-b8fc-acbc6aa0cfae/gear-oils-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 41006
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/d63a0eb5-f0dc-4d51-a059-ea547a927bea/gear-oils-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 13650
+    }
+  },
+  "/media/general-lubricants-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/de87d87b-3b02-4539-a6e0-eda54a95c0a1/general-lubricants-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 64384
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/bcc3e5e3-db5d-4993-903e-3291754067f7/general-lubricants-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 20478
+    }
+  },
+  "/media/greases-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/e0314086-9a3c-42f7-8d91-2c77cc47394d/greases-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 55638
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/9a65973e-dedb-4488-872d-27844d91bbd9/greases-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 17604
+    }
+  },
+  "/media/hydraulic-oils-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/40da667e-034f-4778-b1dd-db57aea9dce9/hydraulic-oils-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 44302
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/4a1e4589-6f4d-4cfd-82a4-cc06406a12e6/hydraulic-oils-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 14766
+    }
+  },
+  "/media/marine-coolants-antifreeze-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/ca750b0c-fc90-41f6-a61a-d3ab363d7ba0/marine-coolants-antifreeze-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 47464
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/cd56913d-5dfe-446b-b7ce-a6c1dfe72440/marine-coolants-antifreeze-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 15234
+    }
+  },
+  "/media/transmission-fluids-v2-fit.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/f4a41e98-e982-4fe1-92f8-5391640c02d4/transmission-fluids-v2-fit-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 53734
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/1f3e5e96-bd31-4ef5-b73d-75e9274f81a1/transmission-fluids-v2-fit-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 17130
+    }
+  },
+  "/media/seating-pedestals-main-fitw.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/cb18a2bb-5615-4ad2-b78a-935cf09fc136/seating-pedestals-main-fitw-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 37408
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/91c1f1d8-af1b-4181-a9f6-0d8ca63e2567/seating-pedestals-main-fitw-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 10836
+    }
+  },
+  "/media/hatches-ventilation-v2-fitw.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/7c4e7e53-a807-4a02-b444-4de55390c944/hatches-ventilation-v2-fitw-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 56292
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/768484d8-1fac-4536-8fab-09247b626add/hatches-ventilation-v2-fitw-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 14486
+    }
+  },
+  "/media/control-steering-systems-fitw.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/ec51e9a3-0469-467c-b3df-faef80b7b4c7/control-steering-systems-fitw-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 51942
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/bf02d620-dec3-48ea-a1cd-483d0c8add42/control-steering-systems-fitw-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 13726
+    }
+  },
+  "/media/trailer-accessories-fitw.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/6fc8d043-ed71-4814-b13b-ad62b08eb55a/trailer-accessories-fitw-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 39424
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/dea83d9f-b5b8-4181-bfe0-a70a0cac28e7/trailer-accessories-fitw-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 10540
+    }
+  },
+  "/media/galley-equipment-fitw.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/7ada6374-9e3f-4077-ac1f-7d98cff0c028/galley-equipment-fitw-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 49110
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/69d2b21e-0412-4d89-98a4-d8ae6db6b7fb/galley-equipment-fitw-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12348
+    }
+  },
+  "/media/water-sports-equipment-v2-fitw.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/35efab6c-3396-45d2-a45a-1a62bed80a24/water-sports-equipment-v2-fitw-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 72732
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/c4db7937-188e-437f-8318-0f971367abb1/water-sports-equipment-v2-fitw-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 18924
+    }
+  },
+  "/media/marine-ac-accessories-components-v2-fitw.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/31b62d23-8035-4f0b-a588-ebb58adb0ba6/marine-ac-accessories-components-v2-fitw-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 43872
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/2ccf25e1-b3da-4d35-961e-7556bcd4f8e7/marine-ac-accessories-components-v2-fitw-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11962
+    }
+  },
+  "/media/marine-lubricants-oils-v2-fitw.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/d2497e5e-20d7-4da6-a65d-0bab713ce37c/marine-lubricants-oils-v2-fitw-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 78326
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/695d88b5-e875-4cd3-b388-de483eb863c2/marine-lubricants-oils-v2-fitw-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 20166
+    }
+  },
+  "/media/trailer-accessories-clean.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/75df9d70-f8c8-4d09-98cd-c1af41878c29/trailer-accessories-clean-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 38504
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/10fee829-c824-4cae-810a-42ebe40c7c0d/trailer-accessories-clean-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11060
+    }
+  },
+  "/media/marine-audio-systems-clean.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/5fb45225-bf32-464d-bd26-da997da6835f/marine-audio-systems-clean-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 43422
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/4aee918b-d6d0-4dc2-b545-0e088f050f68/marine-audio-systems-clean-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 11746
+    }
   }
 }
