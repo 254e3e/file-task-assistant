@@ -3092,5 +3092,117 @@
       "height": 320,
       "bytes": 16338
     }
+  },
+  "/media/hatches-ventilation-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/24df2f1a-16fa-452e-b5b3-3714a1c54921/hatches-ventilation-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 63664
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/39cc9b5e-5c7f-46c9-b9be-11c066a61150/hatches-ventilation-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 21762
+    }
+  },
+  "/media/blowers-ventilators-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/7551fc01-0d68-4c5a-a3a0-879fa5b25c82/blowers-ventilators-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 35222
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/4954c91a-b099-400d-b1d1-2eb58e867bd3/blowers-ventilators-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12980
+    }
+  },
+  "/media/clear-view-screens-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/2a81caec-f13a-44ac-8bc2-566c5c847440/clear-view-screens-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 18728
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/7bf15c32-f385-43f3-aa35-282c70539e0e/clear-view-screens-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 6628
+    }
+  },
+  "/media/boat-fans-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/4fe76dec-005e-416b-ad78-50989069d373/boat-fans-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 45456
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/eefed069-8d60-484d-b36b-f806d0374f08/boat-fans-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 16866
+    }
+  },
+  "/media/hatches-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/eac4a741-b30b-438d-ad1a-3759be8beb7b/hatches-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 34432
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/8f574856-6375-4dd0-bed3-0ba5698258c6/hatches-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12878
+    }
+  },
+  "/media/portholes-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/e4821f04-b609-4c67-b740-c3f85a282c5d/portholes-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 42734
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/dff3d054-4d24-46a1-bc08-733c6adb1f90/portholes-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 15960
+    }
+  },
+  "/media/vents-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/e2a1bb48-8e1d-426a-820a-d335dc8720d8/vents-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 53344
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/63da6f17-b073-438b-b116-89bcd21aafe7/vents-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 19866
+    }
+  },
+  "/media/windows-sunroofs-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/f8b624fe-03f9-4b6e-a0a3-b35ca414c24c/windows-sunroofs-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 16486
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/23f7631a-fd3e-4361-8ed6-f42ba288a0bc/windows-sunroofs-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 5648
+    }
   }
 }

@@ -154,10 +154,10 @@
       "id": "sub-hatches",
       "name": "Hatches & Ventilation",
       "slug": "hatches-ventilation",
-      "parent_id": "cat-fit",
-      "show_on_home": false,
-      "sort_order": 28,
-      "image_url": "/media/hatches-ventilation.webp",
+      "parent_id": null,
+      "show_on_home": true,
+      "sort_order": 17,
+      "image_url": "/media/hatches-ventilation-v2.webp",
       "description": ""
     },
     {
@@ -1878,6 +1878,76 @@
       "show_on_home": false,
       "sort_order": 247,
       "image_url": "/media/boat-seats.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-hatches-blowers-ventilators",
+      "name": "Blowers & Ventilators",
+      "slug": "blowers-ventilators",
+      "parent_id": "sub-hatches",
+      "show_on_home": false,
+      "sort_order": 248,
+      "image_url": "/media/blowers-ventilators-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-hatches-clear-view-screens",
+      "name": "Clear View Screens",
+      "slug": "clear-view-screens",
+      "parent_id": "sub-hatches",
+      "show_on_home": false,
+      "sort_order": 249,
+      "image_url": "/media/clear-view-screens-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-hatches-boat-fans",
+      "name": "Fans",
+      "slug": "boat-fans",
+      "parent_id": "sub-hatches",
+      "show_on_home": false,
+      "sort_order": 250,
+      "image_url": "/media/boat-fans-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-hatches-hatches",
+      "name": "Hatches",
+      "slug": "hatches",
+      "parent_id": "sub-hatches",
+      "show_on_home": false,
+      "sort_order": 251,
+      "image_url": "/media/hatches-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-hatches-portholes",
+      "name": "Portholes",
+      "slug": "portholes",
+      "parent_id": "sub-hatches",
+      "show_on_home": false,
+      "sort_order": 252,
+      "image_url": "/media/portholes-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-hatches-vents",
+      "name": "Vents",
+      "slug": "vents",
+      "parent_id": "sub-hatches",
+      "show_on_home": false,
+      "sort_order": 253,
+      "image_url": "/media/vents-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-hatches-windows-sunroofs",
+      "name": "Windows/Sunroofs",
+      "slug": "windows-sunroofs",
+      "parent_id": "sub-hatches",
+      "show_on_home": false,
+      "sort_order": 254,
+      "image_url": "/media/windows-sunroofs-v2.webp",
       "description": ""
     }
   ],
