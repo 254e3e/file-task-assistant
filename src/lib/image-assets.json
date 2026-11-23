@@ -3022,5 +3022,75 @@
       "height": 320,
       "bytes": 14034
     }
+  },
+  "/media/seating-pedestals-main.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/e7aa0846-382f-41a1-8e5e-743f889cbda4/seating-pedestals-main-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 43626
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/dd87698a-7511-4251-acc1-c18c595e5e36/seating-pedestals-main-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 15296
+    }
+  },
+  "/media/seating-accessories.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/6ce153c1-3e46-4ba5-825f-ebed17958453/seating-accessories-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 26794
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/26746467-e4ea-476c-9ece-04976df1f7ee/seating-accessories-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 9648
+    }
+  },
+  "/media/seating-footrests.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/f346baf4-094b-4ada-95c9-465546dd3535/seating-footrests-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 23300
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/981e873d-fe8e-496f-934e-94b72a49f39a/seating-footrests-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 8340
+    }
+  },
+  "/media/pedestals-columns.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/47266b7b-1c48-4727-a212-d2111b8829e9/pedestals-columns-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 34088
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/91476311-9898-4ebe-a303-8c79294b1361/pedestals-columns-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 12924
+    }
+  },
+  "/media/boat-seats.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/311e45a6-7f0e-4519-9324-ae8d5364219b/boat-seats-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 43796
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/c33dfa06-b59a-4bc9-bb8f-d7b76d0e3c37/boat-seats-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 16338
+    }
   }
 }

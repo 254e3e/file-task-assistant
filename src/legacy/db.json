@@ -104,10 +104,10 @@
       "id": "sub-seating",
       "name": "Seating & Pedestals",
       "slug": "seating-pedestals",
-      "parent_id": "cat-deck",
-      "show_on_home": false,
-      "sort_order": 23,
-      "image_url": "/media/seating-pedestals.webp",
+      "parent_id": null,
+      "show_on_home": true,
+      "sort_order": 16,
+      "image_url": "/media/seating-pedestals-main.webp",
       "description": ""
     },
     {
@@ -1838,6 +1838,46 @@
       "show_on_home": false,
       "sort_order": 243,
       "image_url": "/media/water-heaters.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-seating-seating-accessories",
+      "name": "Accessories",
+      "slug": "seating-accessories",
+      "parent_id": "sub-seating",
+      "show_on_home": false,
+      "sort_order": 244,
+      "image_url": "/media/seating-accessories.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-seating-seating-footrests",
+      "name": "Footrests",
+      "slug": "seating-footrests",
+      "parent_id": "sub-seating",
+      "show_on_home": false,
+      "sort_order": 245,
+      "image_url": "/media/seating-footrests.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-seating-pedestals-columns",
+      "name": "Pedestals & Columns",
+      "slug": "pedestals-columns",
+      "parent_id": "sub-seating",
+      "show_on_home": false,
+      "sort_order": 246,
+      "image_url": "/media/pedestals-columns.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-seating-boat-seats",
+      "name": "Seats",
+      "slug": "boat-seats",
+      "parent_id": "sub-seating",
+      "show_on_home": false,
+      "sort_order": 247,
+      "image_url": "/media/boat-seats.webp",
       "description": ""
     }
   ],
