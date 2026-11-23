@@ -3204,5 +3204,75 @@
       "height": 320,
       "bytes": 5648
     }
+  },
+  "/media/water-sports-equipment-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/e60b3b3a-e262-4187-90f5-42e7606de7bc/water-sports-equipment-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 90146
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/26e6c13e-67fe-44f0-80f7-1949686ee5ec/water-sports-equipment-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 27710
+    }
+  },
+  "/media/all-inflatable-boats-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/301ce65d-9e2f-400a-9c8b-6c14682d7b7f/all-inflatable-boats-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 39786
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/98dca1ce-f994-4bd7-99f9-c1a5040e39b6/all-inflatable-boats-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 14470
+    }
+  },
+  "/media/inflatable-accessories-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/44237384-4800-4a0b-be0f-b1c283ebfa0b/inflatable-accessories-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 49952
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/66176e87-e0f5-41d9-bdb5-3792d14b3fd8/inflatable-accessories-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 17768
+    }
+  },
+  "/media/kayak-accessories-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/892f27e3-ecfc-43dc-b4c4-5b751a94322e/kayak-accessories-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 44096
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/fbc26e7d-546c-458b-bfb4-2502124f6557/kayak-accessories-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 16232
+    }
+  },
+  "/media/kayaks-v2.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/f0ad2a91-d98d-4402-8efb-de83070c8f5e/kayaks-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 44716
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/57d97549-2919-44d5-96f5-a84edb7acd44/kayaks-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 15470
+    }
   }
 }

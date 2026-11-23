@@ -1949,6 +1949,56 @@
       "sort_order": 254,
       "image_url": "/media/windows-sunroofs-v2.webp",
       "description": ""
+    },
+    {
+      "id": "sub-water-sports",
+      "name": "Water Sports Equipment",
+      "slug": "water-sports-equipment",
+      "parent_id": null,
+      "show_on_home": true,
+      "sort_order": 18,
+      "image_url": "/media/water-sports-equipment-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-water-sports-all-inflatable-boats",
+      "name": "All Inflatable Boats",
+      "slug": "all-inflatable-boats",
+      "parent_id": "sub-water-sports",
+      "show_on_home": false,
+      "sort_order": 255,
+      "image_url": "/media/all-inflatable-boats-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-water-sports-inflatable-accessories",
+      "name": "Inflatable Accessories",
+      "slug": "inflatable-accessories",
+      "parent_id": "sub-water-sports",
+      "show_on_home": false,
+      "sort_order": 256,
+      "image_url": "/media/inflatable-accessories-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-water-sports-kayak-accessories",
+      "name": "Kayak Accessories",
+      "slug": "kayak-accessories",
+      "parent_id": "sub-water-sports",
+      "show_on_home": false,
+      "sort_order": 257,
+      "image_url": "/media/kayak-accessories-v2.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-water-sports-kayaks",
+      "name": "Kayaks",
+      "slug": "kayaks",
+      "parent_id": "sub-water-sports",
+      "show_on_home": false,
+      "sort_order": 258,
+      "image_url": "/media/kayaks-v2.webp",
+      "description": ""
     }
   ],
   "brands": [
