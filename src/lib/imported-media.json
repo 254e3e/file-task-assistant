@@ -117,7 +117,7 @@
   "/media/lighting-accessories-components.jpg": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/9614ed14-9dc7-4f45-bfeb-f7088f9f7097/media-lighting-accessories-components.jpg",
   "/media/lighting.webp": "/__l5e/assets-v1/f4401b32-347c-4b3b-9d60-b9b5e6c25265/lighting-studio-display.webp",
   "/media/locks-latches.jpg": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/43e63a37-d78f-47ec-a73b-f2653c580698/media-locks-latches.jpg",
-  "/media/marine-audio.webp": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/56efa673-6390-444e-8f32-9e79759ef528/media-marine-audio.webp",
+  "/media/marine-audio.webp": "/__l5e/assets-v1/2a49c439-bc7c-4668-8873-b0568b1e198e/marine-audio-systems-display.webp",
   "/media/marine-batteries.jpg": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/fc6c09f0-23d7-4e5d-a1f1-c86bc60e16af/media-marine-batteries.jpg",
   "/media/marine-bolts-nuts-screws.jpg": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/bc550120-d6cb-4b7d-be68-d471c0ff9065/media-marine-bolts-nuts-screws.jpg",
   "/media/marine-clamps.jpg": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/534ed39d-9ccb-4133-a263-9a0e4daf15cb/media-marine-clamps.jpg",
@@ -189,5 +189,10 @@
   "/media/windlasses.jpg": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/a7b9ac6c-e25c-4e88-9a42-c8bb9326e9ae/media-windlasses.jpg",
   "/media/wiper-system.jpg": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/436e1860-5f5f-4b73-893c-2a354f221d0f/media-wiper-system.jpg",
   "/media/admin-login-sunset.webp": "/__l5e/assets-v1/4021e02e-cb75-495b-9760-9244b88b83b8/login-sunset.webp",
-  "/media/admin-login-container.webp": "/__l5e/assets-v1/92ca05e6-9d65-44cb-9632-7fb35178fe7e/login-container.webp"
+  "/media/admin-login-container.webp": "/__l5e/assets-v1/92ca05e6-9d65-44cb-9632-7fb35178fe7e/login-container.webp",
+  "/media/marine-amplifiers.webp": "/__l5e/assets-v1/e4f48a71-efec-40ad-81ce-3795bf03981f/marine-amplifiers-display.webp",
+  "/media/marine-audio-accessories.webp": "/__l5e/assets-v1/ff6aeeca-efef-471c-aadc-0e8ccd519f79/marine-audio-accessories-display.webp",
+  "/media/marine-speakers.webp": "/__l5e/assets-v1/5233a30f-7f16-4e39-97a7-5e777bedbfaf/marine-speakers-display.webp",
+  "/media/marine-stereos.webp": "/__l5e/assets-v1/d003df89-108c-46e9-b0f4-abc2ef133d4f/marine-stereos-display.webp",
+  "/media/marine-subwoofers.webp": "/__l5e/assets-v1/f1db8891-9d9f-45c9-ae03-99c21daf957d/marine-subwoofers-display.webp"
 }

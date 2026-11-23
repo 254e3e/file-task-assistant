@@ -1559,6 +1559,56 @@
       "sort_order": 217,
       "image_url": "/media/waterjets.jpg?v=1",
       "description": ""
+    },
+    {
+      "id": "sub-audio-amplifiers",
+      "name": "Marine Amplifiers",
+      "slug": "marine-amplifiers",
+      "parent_id": "sub-audio",
+      "show_on_home": false,
+      "sort_order": 218,
+      "image_url": "/media/marine-amplifiers.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-audio-audio-accessories",
+      "name": "Marine Audio Accessories",
+      "slug": "marine-audio-accessories",
+      "parent_id": "sub-audio",
+      "show_on_home": false,
+      "sort_order": 219,
+      "image_url": "/media/marine-audio-accessories.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-audio-speakers",
+      "name": "Marine Speakers",
+      "slug": "marine-speakers",
+      "parent_id": "sub-audio",
+      "show_on_home": false,
+      "sort_order": 220,
+      "image_url": "/media/marine-speakers.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-audio-stereos",
+      "name": "Marine Stereos",
+      "slug": "marine-stereos",
+      "parent_id": "sub-audio",
+      "show_on_home": false,
+      "sort_order": 221,
+      "image_url": "/media/marine-stereos.webp",
+      "description": ""
+    },
+    {
+      "id": "sub-audio-subwoofers",
+      "name": "Marine Subwoofers",
+      "slug": "marine-subwoofers",
+      "parent_id": "sub-audio",
+      "show_on_home": false,
+      "sort_order": 222,
+      "image_url": "/media/marine-subwoofers.webp",
+      "description": ""
     }
   ],
   "brands": [

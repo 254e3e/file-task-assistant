@@ -1485,16 +1485,16 @@
   },
   "/media/marine-audio.webp": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/56efa673-6390-444e-8f32-9e79759ef528/media-marine-audio.webp",
-      "width": 720,
+      "url": "/__l5e/assets-v1/2a49c439-bc7c-4668-8873-b0568b1e198e/marine-audio-systems-display.webp",
+      "width": 900,
       "height": 900,
-      "bytes": 84498
+      "bytes": 40082
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/56efa673-6390-444e-8f32-9e79759ef528/media-marine-audio.webp",
-      "width": 256,
+      "url": "/__l5e/assets-v1/8b6b41e3-c85b-4398-b5fc-9118a589ebda/marine-audio-systems-thumb.webp",
+      "width": 320,
       "height": 320,
-      "bytes": 20948
+      "bytes": 13368
     }
   },
   "/media/marine-batteries.jpg": {
@@ -2615,6 +2615,76 @@
       "width": 320,
       "height": 320,
       "bytes": 10490
+    }
+  },
+  "/media/marine-amplifiers.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/e4f48a71-efec-40ad-81ce-3795bf03981f/marine-amplifiers-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 14960
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/1ccd026e-5d6b-4997-b5f0-406373ce5a20/marine-amplifiers-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 4944
+    }
+  },
+  "/media/marine-audio-accessories.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/ff6aeeca-efef-471c-aadc-0e8ccd519f79/marine-audio-accessories-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 27934
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/21b1a9c2-60c0-44f8-9559-12715e458b09/marine-audio-accessories-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 10026
+    }
+  },
+  "/media/marine-speakers.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/5233a30f-7f16-4e39-97a7-5e777bedbfaf/marine-speakers-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 45142
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/55ebe864-5aca-417d-bfba-ed307516ab4c/marine-speakers-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 15182
+    }
+  },
+  "/media/marine-stereos.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/d003df89-108c-46e9-b0f4-abc2ef133d4f/marine-stereos-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 30736
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/bdad9964-5817-4aab-9afb-9436d0761355/marine-stereos-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 10986
+    }
+  },
+  "/media/marine-subwoofers.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/f1db8891-9d9f-45c9-ae03-99c21daf957d/marine-subwoofers-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 27402
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/60705ecb-a1c8-4571-840a-fb5e61ce979a/marine-subwoofers-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 9512
     }
   }
 }
