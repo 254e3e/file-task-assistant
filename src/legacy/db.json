@@ -124,9 +124,9 @@
       "id": "sub-audio",
       "name": "Marine Audio Systems",
       "slug": "marine-audio",
-      "parent_id": "cat-elec",
-      "show_on_home": false,
-      "sort_order": 25,
+      "parent_id": null,
+      "show_on_home": true,
+      "sort_order": 13,
       "image_url": "/media/marine-audio.webp",
       "description": ""
     },
