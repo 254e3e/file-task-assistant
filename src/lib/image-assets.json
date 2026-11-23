@@ -2686,5 +2686,19 @@
       "height": 320,
       "bytes": 9512
     }
+  },
+  "/media/control-steering-systems.webp": {
+    "display": {
+      "url": "/__l5e/assets-v1/1050fe89-db1a-4c15-8782-5978ee2ea556/control-steering-systems-display.webp",
+      "width": 900,
+      "height": 900,
+      "bytes": 53584
+    },
+    "thumb": {
+      "url": "/__l5e/assets-v1/4ee9a39d-6d35-493a-8f87-62167f77eb31/control-steering-systems-thumb.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 17316
+    }
   }
 }

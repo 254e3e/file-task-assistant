@@ -192,12 +192,12 @@
     },
     {
       "id": "sub-control-steering",
-      "name": "Control & Steering",
+      "name": "Control & Steering Systems",
       "slug": "control-steering",
       "parent_id": null,
       "show_on_home": true,
       "sort_order": 5,
-      "image_url": "/media/control-steering.webp",
+      "image_url": "/media/control-steering-systems.webp",
       "description": ""
     },
     {
