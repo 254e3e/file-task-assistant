@@ -103,6 +103,7 @@
 - [x] Verify checked save/reload and homepage display, unchecked homepage exclusion and All Brands display, mobile dialog and absent CSV inputs; nine rule tests passed, temporary brand/access removed.
 
 ## Product bulk actions and Trash
-- [ ] Add selection, page/filter-wide selection and bulk Trash actions to Products.
-- [ ] Add Trash list with bulk restore and permanent deletion; preserve original brand/category/subcategory on restore.
-- [ ] Verify real signed-in lifecycle, public visibility and mobile controls; no changes to live cPanel without deployment access.
+- [x] Add selection, page/filter-wide selection and bulk Trash actions to Products.
+- [x] Add Trash list with bulk restore and permanent deletion; preserve original brand/category/subcategory on restore.
+- [x] Verify two real test products through bulk Trash, Restore, original category/brand read-back and permanent-delete confirmation/reload; public catalog exclusion, mobile controls and 21 focused tests passed, test products/access removed.
+- [ ] Verify on live cPanel (blocked: no deployment access).
