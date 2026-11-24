@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { ApiError, query, tx, uuid, nowDb, fromDbTime, insertRow } from './db.js';
 import { afterUserCreated, claimOrders } from './hooks.js';
 import { sendMail, mailConfigured } from './mail.js';
+import { emailLayout, escapeMail } from './email-layout.js';
 
 const ACCESS_TTL = 3600;
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -106,7 +107,7 @@ async function sendLink(conn, u, type, redirectTo) {
   await sendMail({
     to: u.email, subject,
     text: `${action}:\n${link}\n\nIf you did not request this, you can ignore this email.`,
-    html: `<p>${action}:</p><p><a href="${link}">${action}</a></p><p style="color:#666">If you did not request this, you can ignore this email.</p>`,
+    html: emailLayout({ title: action, content: `<p><a href="${escapeMail(link)}" style="font-weight:700">${escapeMail(action)}</a></p><p>If you did not request this, you can ignore this email.</p>`, footer: 'Captain Marine UAE · Account security' }),
   });
 }
 

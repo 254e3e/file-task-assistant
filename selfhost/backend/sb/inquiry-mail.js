@@ -1,4 +1,5 @@
 import { sendMail } from './mail.js';
+import { emailLayout, mailDetails, mailSection, mailText } from './email-layout.js';
 const EMAIL = /^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/;
 function inquiryType(subject) {
   const s = String(subject || '').toLowerCase();
@@ -22,7 +23,9 @@ export async function sendInquiryEmail(row, { send = sendMail, env = process.env
       String(row.message || ''), '',
       `View or update it in Admin > Customer Inquiries: ${env.SITE_URL || ''}/admin/inquiries`,
     ].join('\n');
-    const sent = await send({ to, subject: `Captain Marine — ${type} inquiry: ${row.subject}`, text });
+    const html = emailLayout({ title: `New ${type} inquiry`, reference: `Reference: ${row.id}`, site: env.SITE_URL, actionPath: '/admin/inquiries', actionLabel: 'View inquiry',
+      content: mailSection('Customer details', mailDetails([['Submitted', `${when} (UAE time)`], ['Name', row.name], ['Email', row.email], ['Phone', row.phone || '—'], ['Subject', row.subject]])) + mailSection('Message', mailText(row.message)), footer: to });
+    const sent = await send({ to, subject: `Captain Marine — ${type} inquiry: ${row.subject}`, text, html });
     if (!sent) throw new Error('SMTP unavailable');
     logger.info(`[inquiry-mail] SMTP accepted id=${row.id}`);
     return true;

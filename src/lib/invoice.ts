@@ -5,6 +5,15 @@ import { taxTotals } from './tax';
 
 export const INVOICE_DEFAULT_COMPANY = 'Captain Marine Hardware Trading FZE';
 
+export const invoiceCompanyFieldSchema = z.object({
+  label: z.string().trim().min(1).max(100),
+  value: z.string().trim().max(1000),
+  position: z.enum(['above_address', 'below_address', 'below_contact', 'footer']),
+});
+const invoiceLogoSchema = z.string().trim().max(2000).refine(v => {
+  if (!v) return true;
+  try { return new URL(v).protocol === 'https:'; } catch { return false; }
+}, 'Use a secure HTTPS image link.');
 export const invoiceCompanySchema = z.object({
   name: z.string().trim().min(2).max(160),
   trn: z.string().trim().max(60).default(''),
@@ -14,6 +23,8 @@ export const invoiceCompanySchema = z.object({
   website: z.string().trim().max(300).default(''),
   footer_note: z.string().trim().max(500).default(''),
   terms: z.string().trim().max(2000).default(''),
+  logo_url: invoiceLogoSchema.default(''),
+  extra_fields: z.array(invoiceCompanyFieldSchema).max(20).default([]),
 });
 export type InvoiceCompany = z.infer<typeof invoiceCompanySchema>;
 
@@ -56,6 +67,8 @@ export function resolveInvoiceCompany(invoiceSetting: unknown, contactSetting: u
     whatsapp: pick('whatsapp', contact.whatsapp), email: pick('email', contact.email), website: pick('website', contact.public_url),
     footer_note: pick('footer_note', 'Thank you for choosing Captain Marine.'),
     terms: pick('terms', 'Goods remain the property of Captain Marine until paid in full. Please quote the invoice number in all correspondence.'),
+    logo_url: invoiceLogoSchema.safeParse(s['logo_url']).success ? String(s['logo_url'] ?? '').trim() : '',
+    extra_fields: (Array.isArray(s['extra_fields']) ? s['extra_fields'] : []).flatMap(field => { const parsed = invoiceCompanyFieldSchema.safeParse(field); return parsed.success ? [parsed.data] : []; }).slice(0, 20),
   };
 }
 
@@ -86,11 +99,11 @@ export function buildInvoice(order: Record<string, any>, record: InvoiceRecord |
     bill_name: r.bill_name ?? String(order['customer_name'] ?? ''), bill_phone: r.bill_phone ?? String(b.phone ?? ''), bill_email: r.bill_email ?? String(b.email ?? ''),
     bill_address: r.bill_address ?? address, items, shipping_fee, discount, notes: r.notes ?? String(order['notes'] ?? ''),
     subtotal, vat_rate, vat_amount, total, quote_required: Boolean(order['quote_required']), company,
-    logo_url: `${site}/images/captain-marine-logo.jpg`, email_status: r.email_status ?? '', emailed_at: r.emailed_at ?? '',
+    logo_url: company.logo_url || `${site}/images/captain-marine-logo.jpg`, email_status: r.email_status ?? '', emailed_at: r.emailed_at ?? '',
   };
 }
 
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
 const nl = (s: string) => esc(s).replace(/\n/g, '<br>');
 export const invoiceMoney = (n: number) => `AED ${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const date = (s: string) => { const d = new Date(s); return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); };
@@ -99,6 +112,7 @@ const date = (s: string) => { const d = new Date(s); return Number.isNaN(d.getTi
 export function renderInvoiceHtml(doc: InvoiceDoc, opts: { print?: boolean; intro?: string } = {}) {
   const c = doc.company;
   const navy = '#0B1F3A', orange = '#F47B10', line = '#E6E9EF', muted = '#5B6B82';
+  const extra = (position: z.infer<typeof invoiceCompanyFieldSchema>['position']) => c.extra_fields.filter(f => f.position === position && f.value).map(f => `<div style="font-size:12px;line-height:1.6;color:${muted};margin-top:6px"><b>${esc(f.label)}:</b> ${nl(f.value)}</div>`).join('');
   const rows = doc.items.map((i, n) => `<tr><td style="padding:10px 12px;border-bottom:1px solid ${line};color:${muted}">${n + 1}</td><td style="padding:10px 12px;border-bottom:1px solid ${line};color:${navy}">${esc(i.name)}</td><td style="padding:10px 12px;border-bottom:1px solid ${line};text-align:center">${i.qty}</td><td style="padding:10px 12px;border-bottom:1px solid ${line};text-align:right;white-space:nowrap">${invoiceMoney(i.price)}</td><td style="padding:10px 12px;border-bottom:1px solid ${line};text-align:right;white-space:nowrap;font-weight:600">${invoiceMoney(i.qty * i.price)}</td></tr>`).join('');
   const sum = (l: string, v: string, strong = false) => `<tr><td style="padding:6px 0;color:${strong ? navy : muted};${strong ? 'font-weight:700;font-size:16px' : ''}">${l}</td><td style="padding:6px 0;text-align:right;white-space:nowrap;color:${navy};${strong ? 'font-weight:700;font-size:16px' : ''}">${v}</td></tr>`;
   const pay = doc.payment_method === 'cod' ? 'Cash on delivery' : doc.payment_method;
@@ -112,8 +126,10 @@ ${opts.intro ? `<div style="max-width:720px;margin:0 auto 16px;font-size:15px;li
 <tr><td class="pad" style="padding:28px 32px 20px"><table role="presentation" class="stack" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td class="col" valign="top" style="width:55%"><img src="${esc(doc.logo_url)}" alt="${esc(c.name)}" style="height:56px;display:block;margin-bottom:12px">
 <div style="font-size:16px;font-weight:700">${esc(c.name)}</div>
+${extra('above_address')}
 <div style="font-size:12px;line-height:1.6;color:${muted};margin-top:4px">${nl(c.address)}</div>
-<div style="font-size:12px;line-height:1.7;color:${muted};margin-top:6px">WhatsApp: <a href="https://wa.me/${esc(wa.replace(/^\+/, ''))}" style="color:${navy};text-decoration:none">${esc(c.whatsapp)}</a><br>Email: <a href="mailto:${esc(c.email)}" style="color:${navy};text-decoration:none">${esc(c.email)}</a>${c.website ? `<br>${esc(c.website.replace(/^https?:\/\//, ''))}` : ''}${c.trn ? `<br>TRN: ${esc(c.trn)}` : ''}</div></td>
+${extra('below_address')}
+<div style="font-size:12px;line-height:1.7;color:${muted};margin-top:6px">WhatsApp: <a href="https://wa.me/${esc(wa.replace(/^\+/, ''))}" style="color:${navy};text-decoration:none">${esc(c.whatsapp)}</a><br>Email: <a href="mailto:${esc(c.email)}" style="color:${navy};text-decoration:none">${esc(c.email)}</a>${c.website ? `<br>${esc(c.website.replace(/^https?:\/\//, ''))}` : ''}${c.trn ? `<br>TRN: ${esc(c.trn)}` : ''}</div>${extra('below_contact')}</td>
 <td class="col" valign="top" style="text-align:right"><div class="inv-title" style="font-size:30px;font-weight:800;letter-spacing:4px;color:${orange}">INVOICE</div>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-left:auto;margin-top:10px;font-size:12px">
 <tr><td style="padding:3px 10px 3px 0;color:${muted}">Invoice no.</td><td style="font-weight:700">${esc(doc.number)}</td></tr>
@@ -130,6 +146,7 @@ ${sum('Subtotal', invoiceMoney(doc.subtotal))}${doc.discount ? sum('Discount', '
 <tr><td colspan="2" style="border-top:2px solid ${navy};font-size:0;line-height:0;padding-top:4px">&nbsp;</td></tr>${sum('Total due', invoiceMoney(doc.total), true)}</table></td></tr></table></td></tr>
 ${doc.notes ? `<tr><td style="padding:16px 32px 0"><div style="font-size:12px;line-height:1.6;color:${muted};border-left:3px solid ${orange};padding:8px 12px;background:#FFF7EE"><b style="color:${navy}">Note:</b> ${nl(doc.notes)}</div></td></tr>` : ''}
 <tr><td style="padding:22px 32px 26px"><div style="font-size:11px;line-height:1.6;color:${muted}">${nl(c.terms)}</div>
+${extra('footer')}
 <div style="margin-top:14px;padding-top:14px;border-top:1px solid ${line};font-size:12px;font-weight:700;color:${navy};text-align:center">${esc(c.footer_note)}</div></td></tr>
 </table></div>${opts.print ? '<script>onload=()=>setTimeout(()=>print(),300)</script>' : ''}</body></html>`;
 }
@@ -139,5 +156,6 @@ export function invoiceText(doc: InvoiceDoc) {
     ...doc.items.map((i) => `${i.name} × ${i.qty} — ${invoiceMoney(i.qty * i.price)}`), '',
     `Subtotal: ${invoiceMoney(doc.subtotal)}`, doc.discount ? `Discount: ${invoiceMoney(doc.discount)}` : '', `Shipping: ${doc.quote_required ? 'To be quoted' : invoiceMoney(doc.shipping_fee)}`,
     `VAT: ${invoiceMoney(doc.vat_amount)}`, `Total due: ${invoiceMoney(doc.total)}`, '',
-    doc.company.address, `WhatsApp: ${doc.company.whatsapp}`, `Email: ${doc.company.email}`].filter((l) => l !== '').join('\n');
+    doc.company.address, `WhatsApp: ${doc.company.whatsapp}`, `Email: ${doc.company.email}`,
+    ...doc.company.extra_fields.filter(f => f.value).map(f => `${f.label}: ${f.value}`)].filter((l) => l !== '').join('\n');
 }

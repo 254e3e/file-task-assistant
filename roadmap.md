@@ -90,3 +90,9 @@
 ## Category directory refinement
 - [x] Reduce main category card/image sizes and refine grid spacing; desktop, tablet and phone checked.
 - [x] Replace subcategory-count badges with total products across category descendants; all 20 live totals matched the catalog and nine focused tests passed.
+
+## Email presentation and invoice customization
+- [ ] Style cPanel order, inquiry and other submission emails without changing delivery or receipts.
+- [ ] Add invoice logo and ordered custom company fields to the existing invoice settings editor.
+- [ ] Verify products-only download/restore category matching and the invoice save/read-back flow.
+- [ ] Verify updated emails on live cPanel (blocked: no cPanel or SMTP access).

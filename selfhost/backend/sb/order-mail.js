@@ -3,9 +3,9 @@ import { mkdir, open, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sendMail } from './mail.js';
+import { emailLayout, mailDetails, mailItems, mailSection, mailText } from './email-layout.js';
 
 const appRoot = fileURLToPath(new URL('../', import.meta.url));
-const escape = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const money = (v) => `AED ${Number(v || 0).toFixed(2)}`;
 const address = (v) => {
   const s = String(v || '').trim();
@@ -25,7 +25,14 @@ export function orderMessage(order, kind, env = process.env) {
     order.quote_required ? 'International shipping charges will be confirmed separately.' : '',
     `Contact: ${contact}`, env.ORDER_CONTACT_PHONE || '', env.SITE_URL || ''].filter(Boolean).join('\n');
   return { to, subject: `Captain Marine UAE — ${kind === 'customer' ? 'Order received' : 'New order'} ${order.order_number}`, text,
-    html: `<h1>${escape(heading)}</h1><pre style="white-space:pre-wrap;font-family:Arial,sans-serif;line-height:1.6">${escape(text)}</pre>` };
+    html: emailLayout({ title: heading, reference: `Order ${order.order_number}`, site: env.SITE_URL,
+      actionPath: kind === 'admin' ? '/admin/orders' : '',
+      content: mailSection('Order details', mailDetails([['Customer', name], ['Status', order.status || 'pending'], ['Email', billing.email], ['Phone', billing.phone], ['Delivery', order.shipping_label]]))
+        + mailSection('Products', mailItems(Array.isArray(order.items) ? order.items : [], money))
+        + mailSection('Order summary', mailDetails([['Subtotal', money(order.subtotal)], ['Discount', money(order.discount)], ['Shipping', order.quote_required ? 'To be confirmed separately' : money(order.shipping_fee)], ['VAT', money(order.vat_amount)], ['Total', money(order.total)]]))
+        + (order.notes ? mailSection('Notes', mailText(order.notes)) : ''),
+      footer: ['Thank you for choosing Captain Marine.', contact, env.ORDER_CONTACT_PHONE || ''].filter(Boolean).join('\n'),
+    }) };
 }
 
 export async function sendOrderEmails(order, { send = sendMail, env = process.env, receiptDir, logger = console } = {}) {

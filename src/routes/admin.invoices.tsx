@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
-import { Eye, Loader2, Mail, Pencil, Printer, Search, Building2, FileText } from 'lucide-react';
+import { Eye, Loader2, Mail, Pencil, Printer, Search, Building2, FileText, Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 import { listInvoices, getInvoiceSettings, saveInvoiceSettings } from '@/lib/admin/invoice.functions';
 import type { InvoiceCompany } from '@/lib/invoice';
 import { PageHeader, Panel, StatusBadge, Empty, TableSkeleton, Tone, Field, aed, fmtDate } from '@/components/admin/kit';
@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ImageUpload } from '@/components/admin/image-upload';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const TITLE = 'Invoices | Captain Marine Admin';
 const DESC = 'View, edit, print and email customer invoices.';
@@ -26,7 +28,7 @@ function Invoices() {
     <div>
       <PageHeader title="Invoices" subtitle="Every order's invoice — preview, edit, print or email it to the customer." crumbs={[{ label: 'Invoices' }]} />
       <Tabs defaultValue="list">
-        <TabsList className="mb-4"><TabsTrigger value="list"><FileText className="mr-1.5 h-4 w-4" />Invoices</TabsTrigger><TabsTrigger value="company"><Building2 className="mr-1.5 h-4 w-4" />Company details</TabsTrigger></TabsList>
+        <TabsList className="mb-4"><TabsTrigger value="list"><FileText className="mr-1.5 h-4 w-4" />Invoices</TabsTrigger><TabsTrigger value="company"><Building2 className="mr-1.5 h-4 w-4" />Edit Invoice</TabsTrigger></TabsList>
         <TabsContent value="list"><InvoiceList /></TabsContent>
         <TabsContent value="company"><CompanyForm /></TabsContent>
       </Tabs>
@@ -50,7 +52,7 @@ function InvoiceList() {
       {query.isLoading ? <TableSkeleton /> : !rows.length ? <Empty title="No invoices found" text="Invoices appear here as soon as customers place orders." /> : (
         <div className="overflow-x-auto"><table className="w-full text-sm">
           <thead><tr className="border-b bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground"><th className="p-3">Invoice</th><th className="p-3">Customer</th><th className="p-3">Total</th><th className="p-3">Order</th><th className="p-3">Email</th><th className="p-3">Date</th><th className="p-3 text-right">Actions</th></tr></thead>
-          <tbody>{rows.map((r: any) => { const [label, tone] = EMAIL_STATUS[r.email_status] ?? EMAIL_STATUS['']!; return (
+          <tbody>{rows.map((r: any) => { const [label, tone] = EMAIL_STATUS[r.email_status] ?? ['Not emailed', 'slate']; return (
             <tr key={r.id} className="border-b transition hover:bg-secondary/60">
               <td className="p-3 font-semibold">{r.number}<p className="text-xs font-normal text-muted-foreground">{r.order_number}{r.edited ? ' · edited' : ''}</p></td>
               <td className="p-3">{r.customer}<p className="text-xs text-muted-foreground">{r.email}</p></td>
@@ -81,12 +83,19 @@ function CompanyForm() {
   const q = useQuery({ queryKey: ['admin', 'invoice-settings'], queryFn: () => get() });
   const [f, setF] = useState<InvoiceCompany | null>(null);
   useEffect(() => { if (q.data) setF(q.data); }, [q.data]);
-  const m = useMutation({ mutationFn: () => save({ data: f! }), onSuccess: () => { toast.success('Company details saved'); qc.invalidateQueries({ queryKey: ['admin'] }); }, onError: (e: Error) => toast.error(e.message.includes('[') ? 'Please check the company name, address, WhatsApp and email.' : e.message) });
+  const m = useMutation({ mutationFn: () => { if (!f) throw new Error('Invoice settings are not ready.'); return save({ data: f }); }, onSuccess: () => { toast.success('Invoice settings saved'); qc.invalidateQueries({ queryKey: ['admin'] }); }, onError: (e: Error) => toast.error(e.message.includes('[') ? 'Please check the company details, secure logo link and additional field labels.' : e.message) });
   if (!f) return <Panel><TableSkeleton rows={6} /></Panel>;
-  const set = (k: keyof InvoiceCompany, v: string) => setF({ ...f, [k]: v });
+  const set = (k: Exclude<keyof InvoiceCompany, 'extra_fields'>, v: string) => setF({ ...f, [k]: v });
+  const updateField = (index: number, change: Partial<InvoiceCompany['extra_fields'][number]>) => setF({ ...f, extra_fields: f.extra_fields.map((field, i) => i === index ? { ...field, ...change } : field) });
+  const moveField = (index: number, direction: number) => {
+    const next = [...f.extra_fields]; const field = next[index]; const target = index + direction;
+    if (!field || target < 0 || target >= next.length) return;
+    next.splice(index, 1); next.splice(target, 0, field); setF({ ...f, extra_fields: next });
+  };
   return (
     <Panel title="Company details on every invoice" icon={<Building2 className="h-4 w-4 text-primary" />}>
       <form className="grid gap-4 md:grid-cols-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
+        <Field label="Company logo" className="md:col-span-2"><ImageUpload value={f.logo_url} onChange={url => set('logo_url', url)} /></Field>
         <Field label="Company name"><Input value={f.name} onChange={(e) => set('name', e.target.value)} required maxLength={160} /></Field>
         <Field label="TRN / VAT number" hint="Optional. Shown under the contact details."><Input value={f.trn} onChange={(e) => set('trn', e.target.value)} maxLength={60} /></Field>
         <Field label="WhatsApp"><Input value={f.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} required maxLength={40} /></Field>
@@ -95,7 +104,16 @@ function CompanyForm() {
         <Field label="Website"><Input value={f.website} onChange={(e) => set('website', e.target.value)} maxLength={300} /></Field>
         <Field label="Thank-you line"><Input value={f.footer_note} onChange={(e) => set('footer_note', e.target.value)} maxLength={500} /></Field>
         <Field label="Terms & conditions" className="md:col-span-2"><Textarea rows={3} value={f.terms} onChange={(e) => set('terms', e.target.value)} maxLength={2000} /></Field>
-        <div className="md:col-span-2"><Button type="submit" disabled={m.isPending}>{m.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Save company details</Button></div>
+        <section className="space-y-4 border-t pt-4 md:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Additional company information</h3><Button type="button" variant="outline" size="sm" disabled={f.extra_fields.length >= 20} onClick={() => setF({ ...f, extra_fields: [...f.extra_fields, { label: '', value: '', position: 'below_contact' }] })}><Plus className="h-4 w-4" />Add field</Button></div>
+          {f.extra_fields.map((field, index) => <div key={index} className="grid min-w-0 gap-3 border-b pb-4 sm:grid-cols-2">
+            <Field label={`Field ${index + 1} label`}><Input aria-label={`Field ${index + 1} label`} value={field.label} required maxLength={100} onChange={e => updateField(index, { label: e.target.value })} /></Field>
+            <Field label="Position"><Select value={field.position} onValueChange={position => { if (position === 'above_address' || position === 'below_address' || position === 'below_contact' || position === 'footer') updateField(index, { position }); }}><SelectTrigger aria-label={`Field ${index + 1} position`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="above_address">Above address</SelectItem><SelectItem value="below_address">Below address</SelectItem><SelectItem value="below_contact">Below email & phone</SelectItem><SelectItem value="footer">Invoice footer</SelectItem></SelectContent></Select></Field>
+            <Field label="Value" className="sm:col-span-2"><Textarea aria-label={`Field ${index + 1} value`} rows={2} maxLength={1000} value={field.value} onChange={e => updateField(index, { value: e.target.value })} /></Field>
+            <div className="flex gap-2 sm:col-span-2"><Button type="button" size="icon" variant="outline" title="Move up" aria-label={`Move field ${index + 1} up`} disabled={index === 0} onClick={() => moveField(index, -1)}><ArrowUp className="h-4 w-4" /></Button><Button type="button" size="icon" variant="outline" title="Move down" aria-label={`Move field ${index + 1} down`} disabled={index === f.extra_fields.length - 1} onClick={() => moveField(index, 1)}><ArrowDown className="h-4 w-4" /></Button><Button type="button" size="icon" variant="outline" title="Remove field" aria-label={`Remove field ${index + 1}`} onClick={() => setF({ ...f, extra_fields: f.extra_fields.filter((_, i) => i !== index) })}><Trash2 className="h-4 w-4" /></Button></div>
+          </div>)}
+        </section>
+        <div className="md:col-span-2"><Button type="submit" disabled={m.isPending}>{m.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Save invoice settings</Button></div>
       </form>
     </Panel>
   );
