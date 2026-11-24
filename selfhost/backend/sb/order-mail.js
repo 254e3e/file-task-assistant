@@ -13,11 +13,15 @@ const address = (v) => {
   return s;
 };
 
-export function orderMessage(order, kind, env = process.env) {
+const validEmail = (v) => /^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(String(v || '').trim());
+
+// The official company email (Admin > Contact & Communication) receives the owner copy and is shown to customers; cPanel settings are only a fallback.
+export function orderMessage(order, kind, env = process.env, officialEmail = '') {
+  const official = validEmail(officialEmail) ? String(officialEmail).trim() : '';
   const billing = order.billing || {};
   const name = [billing.first_name, billing.last_name].filter(Boolean).join(' ') || order.customer_name || 'Customer';
-  const to = address(kind === 'customer' ? billing.email : env.ORDER_ADMIN_EMAIL || env.SMTP_USER);
-  const contact = env.ORDER_CONTACT_EMAIL || env.SMTP_USER || '';
+  const to = address(kind === 'customer' ? billing.email : official || env.ORDER_ADMIN_EMAIL || env.SMTP_USER);
+  const contact = official || env.ORDER_CONTACT_EMAIL || env.SMTP_USER || '';
   const lines = (Array.isArray(order.items) ? order.items : []).map((item) => `${item.name} | Quantity: ${item.qty} | ${money(item.price)} | ${money(Number(item.price) * Number(item.qty))}`);
   const heading = kind === 'customer' ? 'Your order has been received' : 'New customer order';
   const text = [heading, `Order: ${order.order_number}`, `Customer: ${name}`, `Status: ${order.status || 'pending'}`, ...lines,
@@ -35,14 +39,14 @@ export function orderMessage(order, kind, env = process.env) {
     }) };
 }
 
-export async function sendOrderEmails(order, { send = sendMail, env = process.env, receiptDir, logger = console } = {}) {
+export async function sendOrderEmails(order, { send = sendMail, env = process.env, receiptDir, logger = console, officialEmail = '' } = {}) {
   if (!/^[a-zA-Z0-9-]{1,100}$/.test(String(order.id || ''))) throw new Error('Invalid order receipt ID');
   const root = receiptDir || join(resolve(env.UPLOADS_DIR || join(appRoot, 'uploads')), '.order-mail');
   return Promise.all(['admin', 'customer'].map(async (kind) => {
     const file = join(root, `${order.id}-${kind}.json`);
     let claimed = false;
     try {
-      const message = orderMessage(order, kind, env);
+      const message = orderMessage(order, kind, env, officialEmail);
       await mkdir(root, { recursive: true, mode: 0o700 });
       let handle;
       try { handle = await open(file, 'wx', 0o600); }

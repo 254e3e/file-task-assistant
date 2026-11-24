@@ -17,9 +17,11 @@ async function submissionEmail(conn, table, row) {
 
 export async function afterInsert(conn, table, row) {
   if (table === 'checkout_orders') {
+    const contactSetting = await selectOne(conn, 'catalog_items', { kind: 'site_settings', id: 'contact' });
+    const officialEmail = typeof contactSetting?.data?.value?.email === 'string' ? contactSetting.data.value.email : '';
     afterCommit(conn, async () => {
       const { sendOrderEmails } = await import('./order-mail.js');
-      await sendOrderEmails(row);
+      await sendOrderEmails(row, { officialEmail });
     });
     // link_completed_checkout
     await query(conn, "UPDATE incomplete_orders SET status='converted', converted_order_id=?, last_activity_at=? WHERE session_id=? AND converted_order_id IS NULL", [row.id, nowDb(), row.submission_id]);

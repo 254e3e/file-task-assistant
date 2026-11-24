@@ -21,6 +21,11 @@ test('confirmation uses checkout email, not the admin address', () => {
 test('admin recipient can use the existing configured notification address', () => {
   assert.equal(orderMessage(order, 'admin', { ...env, ORDER_ADMIN_EMAIL: 'owner@example.test' }).to, 'owner@example.test');
 });
+test('owner copy goes to the official company email from Contact & Communication', () => {
+  assert.equal(orderMessage(order, 'admin', { ...env, ORDER_ADMIN_EMAIL: 'owner@example.test' }, 'info@captainmarineuae.com').to, 'info@captainmarineuae.com');
+  assert.equal(orderMessage(order, 'customer', env, 'info@captainmarineuae.com').to, 'customer@example.test');
+  assert.match(orderMessage(order, 'customer', env, 'info@captainmarineuae.com').text, /Contact: info@captainmarineuae\.com/);
+});
 test('confirmation retains saved order values and checkout customer details', () => {
   const message = orderMessage(order, 'customer', env);
   assert.match(message.text, /CM-EMAIL-TEST/);
