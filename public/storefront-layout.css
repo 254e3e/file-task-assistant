@@ -358,3 +358,5 @@ a.view-all:hover svg{transform:translateX(3px)}
 @media (max-width:640px){a.view-all{padding:7px 13px;font-size:13px;gap:6px}a.view-all svg{width:14px;height:14px}}
 .cm-wa-float.is-left{right:auto;left:20px;flex-direction:row-reverse}
 @media (max-width:767px){.cm-wa-float.is-left{right:auto;left:14px}}
+@media (min-width:1101px){.why-row{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media (min-width:768px) and (max-width:1100px){.why-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
