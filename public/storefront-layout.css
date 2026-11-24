@@ -34,6 +34,27 @@ html:lang(ar-AE) .shopping-page:has(.subcategory-directory) .shopping-heading h1
   line-height: 1;
 }
 html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
+/* Main category directory: larger, complete product arrangements without changing subcategories. */
+.shopping-page > .all-categories {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.shopping-page > .all-categories > .category-directory-item > div {
+  background: var(--card) !important;
+}
+.shopping-page > .all-categories > .category-directory-item > div img,
+.shopping-page > .all-categories > .category-directory-item:hover > div img {
+  padding: 0 !important;
+  object-fit: contain !important;
+}
+@media (min-width: 1440px) {
+  .shopping-page > .all-categories { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1024px) {
+  .shopping-page > .all-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .shopping-page > .all-categories { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 1024px) {
   .shopping-page .subcategory-directory .all-categories { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 18px !important; }
 }
