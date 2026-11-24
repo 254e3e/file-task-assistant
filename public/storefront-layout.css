@@ -356,3 +356,5 @@ a.view-all svg{width:16px;height:16px;transition:transform .2s}
 a.view-all:hover,a.view-all:focus-visible{background:#f26b1d;color:#fff!important;box-shadow:0 6px 16px -6px rgba(242,107,29,.6);transform:translateY(-1px)}
 a.view-all:hover svg{transform:translateX(3px)}
 @media (max-width:640px){a.view-all{padding:7px 13px;font-size:13px;gap:6px}a.view-all svg{width:14px;height:14px}}
+.cm-wa-float.is-left{right:auto;left:20px;flex-direction:row-reverse}
+@media (max-width:767px){.cm-wa-float.is-left{right:auto;left:14px}}

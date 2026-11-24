@@ -35,3 +35,16 @@ describe('official business contact routing', () => {
     expect([off.whatsapp_float_enabled, off.whatsapp_popup_enabled, off.email_links_enabled]).toEqual([false, false, false]);
   });
 });
+
+describe('WhatsApp button admin details', () => {
+  it('defaults to bottom right with Captain Marine title', () => {
+    const c = resolveBusinessContact({});
+    expect(c.whatsapp_position).toBe('right');
+    expect(c.whatsapp_popup_title).toBe('Captain Marine');
+  });
+  it('uses saved left position and title', () => {
+    const c = resolveBusinessContact({ whatsapp_position: 'left', whatsapp_popup_title: 'Sales Team' });
+    expect(c.whatsapp_position).toBe('left');
+    expect(c.whatsapp_popup_title).toBe('Sales Team');
+  });
+});

@@ -33,8 +33,10 @@ function Communication() {
     </div></Panel>
     <Panel title="WhatsApp" icon={<MessageCircle className="h-4 w-4" />}><div className="grid gap-4">
       <Field label="WhatsApp number" hint="UAE local (0555538760) or international (+971555538760)."><Input aria-label="WhatsApp number" value={v['whatsapp'] ?? ''} onChange={e => s.set('whatsapp', e.target.value)} /></Field>
-      <Toggle label="Floating WhatsApp button" hint="Round button fixed at the bottom-right of every page." checked={v['whatsapp_float_enabled'] !== false} onChange={x => s.set('whatsapp_float_enabled', x)} />
+      <Toggle label="Floating WhatsApp button" hint="Round button fixed at the bottom of every page." checked={v['whatsapp_float_enabled'] !== false} onChange={x => s.set('whatsapp_float_enabled', x)} />
       <Toggle label="Popup message" hint="Small message bubble next to the button." checked={v['whatsapp_popup_enabled'] !== false} onChange={x => s.set('whatsapp_popup_enabled', x)} />
+      <Field label="Button position" hint="Which bottom corner of the screen the button sits in."><div className="flex gap-2">{(['right', 'left'] as const).map(pos => <Button key={pos} type="button" size="sm" variant={(v['whatsapp_position'] ?? 'right') === pos ? 'default' : 'outline'} onClick={() => s.set('whatsapp_position', pos)}>{pos === 'right' ? 'Bottom right' : 'Bottom left'}</Button>)}</div></Field>
+      <Field label="Popup title"><Input aria-label="Popup title" maxLength={60} value={v['whatsapp_popup_title'] ?? ''} onChange={e => s.set('whatsapp_popup_title', e.target.value)} /></Field>
       <Field label="Popup message text"><Textarea aria-label="Popup message text" maxLength={200} value={v['whatsapp_popup_message'] ?? ''} onChange={e => s.set('whatsapp_popup_message', e.target.value)} /></Field>
       <Field label="Greeting message (optional)" hint="Pre-filled in WhatsApp when a customer opens the chat."><Textarea aria-label="Greeting message" maxLength={300} value={v['whatsapp_greeting'] ?? ''} onChange={e => s.set('whatsapp_greeting', e.target.value)} /></Field>
       {digits && <Button variant="outline" asChild className="w-fit"><a href={whatsappLink(digits, String(v['whatsapp_greeting'] ?? '').trim())} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Test WhatsApp link</a></Button>}

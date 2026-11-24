@@ -14,6 +14,8 @@ export const COMMUNICATION_DEFAULTS = {
   whatsapp_popup_enabled: true,
   whatsapp_popup_message: 'Need help choosing marine parts? Chat with Captain Marine on WhatsApp.',
   whatsapp_greeting: '',
+  whatsapp_popup_title: 'Captain Marine',
+  whatsapp_position: 'right' as 'right' | 'left',
 };
 
 export function whatsappDigits(value: string) {
@@ -32,6 +34,8 @@ export const contactSettingsSchema = z.object({
   whatsapp_popup_enabled: z.boolean().optional(),
   whatsapp_popup_message: z.string().trim().max(200).optional(),
   whatsapp_greeting: z.string().trim().max(300).optional(),
+  whatsapp_popup_title: z.string().trim().max(60).optional(),
+  whatsapp_position: z.enum(['right', 'left']).optional(),
 }).passthrough();
 
 const flag = (settings: Record<string, unknown>, key: keyof typeof COMMUNICATION_DEFAULTS) => typeof settings[key] === 'boolean' ? settings[key] as boolean : COMMUNICATION_DEFAULTS[key] as boolean;
@@ -56,5 +60,7 @@ export function resolveBusinessContact(settings: Record<string, unknown> = {}) {
     whatsapp_popup_enabled: flag(settings, 'whatsapp_popup_enabled'),
     whatsapp_popup_message: words(settings, 'whatsapp_popup_message') || COMMUNICATION_DEFAULTS.whatsapp_popup_message,
     whatsapp_greeting: words(settings, 'whatsapp_greeting'),
+    whatsapp_popup_title: typeof settings['whatsapp_popup_title'] === 'string' && settings['whatsapp_popup_title'].trim() ? settings['whatsapp_popup_title'].trim() : COMMUNICATION_DEFAULTS.whatsapp_popup_title,
+    whatsapp_position: settings['whatsapp_position'] === 'left' ? 'left' as const : 'right' as const,
   };
 }
