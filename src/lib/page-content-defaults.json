@@ -57,64 +57,64 @@
         "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1) > strong:nth-of-type(1)",
         "node": 0,
         "type": "text",
-        "label": "Expert Support",
-        "value": "Expert Support"
+        "label": "24/7 Support",
+        "value": "24/7 Support"
       },
       {
         "id": "f7",
         "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1) > small:nth-of-type(1)",
         "node": 0,
         "type": "text",
-        "label": "From real people",
-        "value": "From real people"
+        "label": "Marine specialists",
+        "value": "Marine specialists"
       },
       {
         "id": "f8",
         "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1) > strong:nth-of-type(1)",
         "node": 0,
         "type": "text",
-        "label": "Quality Products",
-        "value": "Quality Products"
+        "label": "Fast Delivery",
+        "value": "Fast Delivery"
       },
       {
         "id": "f9",
         "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1) > small:nth-of-type(1)",
         "node": 0,
         "type": "text",
-        "label": "Trusted brands",
-        "value": "Trusted brands"
+        "label": "UAE & international",
+        "value": "UAE & international"
       },
       {
         "id": "f10",
         "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > span:nth-of-type(1) > strong:nth-of-type(1)",
         "node": 0,
         "type": "text",
-        "label": "Quick Response",
-        "value": "Quick Response"
+        "label": "Quality Assured",
+        "value": "Quality Assured"
       },
       {
         "id": "f11",
         "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > span:nth-of-type(1) > small:nth-of-type(1)",
         "node": 0,
         "type": "text",
-        "label": "Sales assistance",
-        "value": "Sales assistance"
+        "label": "100% genuine products",
+        "value": "100% genuine products"
       },
       {
         "id": "f12",
         "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > span:nth-of-type(1) > strong:nth-of-type(1)",
         "node": 0,
         "type": "text",
-        "label": "Dedicated Sales Team",
-        "value": "Dedicated Sales Team"
+        "label": "Secure Payment",
+        "value": "Secure Payment"
       },
       {
         "id": "f13",
         "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > span:nth-of-type(1) > small:nth-of-type(1)",
         "node": 0,
         "type": "text",
-        "label": "Here for you",
-        "value": "Here for you"
+        "label": "Safe & simple",
+        "value": "Safe & simple"
       },
       {
         "id": "f14",
