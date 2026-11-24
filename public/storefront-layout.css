@@ -292,6 +292,15 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
 .shop-page .cm-category-toggle[aria-expanded="true"] svg { transform:rotate(90deg); }
 .shop-page .cm-category-children { display:grid; gap:6px; margin:6px 0 8px 10px; padding-left:8px; border-left:2px solid var(--border); }
 .shop-page .shop-layout > section { min-width:0; }
+/* Give the category tree more room without changing the product/filter behavior. */
+@media (min-width: 801px) {
+  .shop-page .shop-layout { grid-template-columns: 270px minmax(0, 1fr); gap: 24px; }
+}
+.shop-page aside.shop-filters h3:first-child { font-size: 16px; letter-spacing: 0; }
+.shop-page aside.shop-filters .cm-category-select,
+.shop-page aside.shop-filters .cm-category-all { font-size: 16px; min-height: 50px; padding: 12px 14px; }
+.shop-page aside.shop-filters .cm-category-toggle { width: 40px; height: 46px; }
+.shop-page aside.shop-filters .cm-category-toggle svg { width: 18px; height: 18px; }
 .storefront .home-product-section { margin-block:28px 36px; min-width:0; }
 .storefront .home-product-section .tab-row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:22px; padding:0; }
 .storefront .home-product-section .tab-row button { min-height:44px; max-width:100%; white-space:normal; }
