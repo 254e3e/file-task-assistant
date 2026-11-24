@@ -43,6 +43,10 @@ export async function handleSb(req, { internal = false, ip = 'unknown' } = {}) {
         const { sendInvoiceEmail } = await import('./invoice-mail.js');
         res = new Response(JSON.stringify(await sendInvoiceEmail(await req.json().catch(() => null))), { status: 200, headers: { 'content-type': 'application/json' } });
       }
+      else if (path === '/functions/v1/send-admin-recovery-email' && req.method === 'POST' && ctx.role === 'service') {
+        const { sendAdminRecoveryEmail } = await import('./admin-recovery-mail.js');
+        res = new Response(JSON.stringify(await sendAdminRecoveryEmail(await req.json().catch(() => null))), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
       else res = new Response(JSON.stringify({ message: 'Not found' }), { status: 404, headers: { 'content-type': 'application/json' } });
     }
   } catch (e) {

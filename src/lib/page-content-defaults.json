@@ -1334,16 +1334,16 @@
         "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(5) > a:nth-of-type(2)",
         "node": 0,
         "type": "text",
-        "label": "arafathossaindihan@gmail.com",
-        "value": "arafathossaindihan@gmail.com"
+        "label": "info@captainmarineuae.com",
+        "value": "info@captainmarineuae.com"
       },
       {
         "id": "f34",
         "selector": "div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(5) > a:nth-of-type(2)",
         "attribute": "href",
         "type": "link",
-        "label": "arafathossaindihan@gmail.com — href",
-        "value": "mailto:arafathossaindihan@gmail.com"
+        "label": "info@captainmarineuae.com — href",
+        "value": "mailto:info@captainmarineuae.com"
       }
     ]
   }

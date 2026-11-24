@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { attemptsLeft, isLoginBlocked, loginBlockKey, RECOVERY_TTL_MS, signRecoveryToken, verifyRecoveryToken } from './login-guard';
+import { activeFailures, LOGIN_BLOCK_MS, attemptsLeft, isLoginBlocked, loginBlockKey, RECOVERY_TTL_MS, signRecoveryToken, verifyRecoveryToken } from './login-guard';
 
 const secret = 'test-secret-that-is-long-enough';
 describe('admin login blocking', () => {
   it('allows the first two wrong passwords', () => { expect(isLoginBlocked(2)).toBe(false); expect(attemptsLeft(2)).toBe(1); });
   it('blocks the device after the third wrong password', () => { expect(isLoginBlocked(3)).toBe(true); expect(attemptsLeft(3)).toBe(0); });
+  it('keeps the device blocked for 24 hours', () => expect(isLoginBlocked(activeFailures(3, 0, LOGIN_BLOCK_MS - 1))).toBe(true));
+  it('lifts the block after 24 hours', () => expect(isLoginBlocked(activeFailures(3, 0, LOGIN_BLOCK_MS))).toBe(false));
   it('blocks per device address', () => expect(loginBlockKey('203.0.113.9')).not.toBe(loginBlockKey('203.0.113.10')));
 });
 describe('admin recovery links', () => {

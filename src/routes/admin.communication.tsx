@@ -27,7 +27,7 @@ function Communication() {
   return <div className="space-y-6">
     <PageHeader title="Contact & Communication Settings" subtitle="One place for the email and WhatsApp details used across the whole website." crumbs={[{ label: 'Contact & Communication' }]} />
     <Panel title="Email" icon={<Mail className="h-4 w-4" />}><div className="grid gap-4">
-      <Field label="Official company email" hint="Shown on every page and used for form notifications."><Input aria-label="Official company email" type="email" value={v['email'] ?? ''} onChange={e => s.set('email', e.target.value)} /></Field>
+      <Field label="Official company email" hint="Shown on every page and used for form notifications and admin password/username recovery emails."><Input aria-label="Official company email" type="email" value={v['email'] ?? ''} onChange={e => s.set('email', e.target.value)} /></Field>
       <Toggle label="Show email contact links" hint="Turn off to hide email links on the website." checked={v['email_links_enabled'] !== false} onChange={x => s.set('email_links_enabled', x)} />
       <p className="text-sm text-muted-foreground">Form notifications: {status.isLoading ? 'checking…' : status.data?.smtp ? <Badge>Email sending is set up</Badge> : <Badge variant="outline">Sent from your cPanel website (its email account) — not available in this preview</Badge>}</p>
     </div></Panel>

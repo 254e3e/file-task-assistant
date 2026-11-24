@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminRecoveryRouteImport } from './routes/admin-recovery'
 import { Route as GetAQuoteRouteImport } from './routes/get-a-quote'
 import { Route as OrderEmailPreviewRouteImport } from './routes/order-email-preview'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -72,6 +73,11 @@ const SplatRoute = SplatRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRecoveryRoute = AdminRecoveryRouteImport.update({
+  id: '/admin-recovery',
+  path: '/admin-recovery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GetAQuoteRoute = GetAQuoteRouteImport.update({
@@ -311,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin-recovery': typeof AdminRecoveryRoute
   '/get-a-quote': typeof GetAQuoteRoute
   '/order-email-preview': typeof OrderEmailPreviewRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -361,6 +368,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/admin-recovery': typeof AdminRecoveryRoute
   '/get-a-quote': typeof GetAQuoteRoute
   '/order-email-preview': typeof OrderEmailPreviewRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -413,6 +421,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin-recovery': typeof AdminRecoveryRoute
   '/get-a-quote': typeof GetAQuoteRoute
   '/order-email-preview': typeof OrderEmailPreviewRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -466,6 +475,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/admin'
+    | '/admin-recovery'
     | '/get-a-quote'
     | '/order-email-preview'
     | '/robots.txt'
@@ -516,6 +526,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$'
+    | '/admin-recovery'
     | '/get-a-quote'
     | '/order-email-preview'
     | '/robots.txt'
@@ -567,6 +578,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/admin'
+    | '/admin-recovery'
     | '/get-a-quote'
     | '/order-email-preview'
     | '/robots.txt'
@@ -619,6 +631,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AdminRecoveryRoute: typeof AdminRecoveryRoute
   GetAQuoteRoute: typeof GetAQuoteRoute
   OrderEmailPreviewRoute: typeof OrderEmailPreviewRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -657,6 +670,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-recovery': {
+      id: '/admin-recovery'
+      path: '/admin-recovery'
+      fullPath: '/admin-recovery'
+      preLoaderRoute: typeof AdminRecoveryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/get-a-quote': {
@@ -1058,6 +1078,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
   AdminRoute: AdminRouteWithChildren,
+  AdminRecoveryRoute: AdminRecoveryRoute,
   GetAQuoteRoute: GetAQuoteRoute,
   OrderEmailPreviewRoute: OrderEmailPreviewRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

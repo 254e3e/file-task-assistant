@@ -1,6 +1,6 @@
 // Server-only storage for admin sign-in blocks and single-use recovery links (existing submission_limits table).
 import { getRequest } from '@tanstack/react-start/server';
-import { isLoginBlocked, loginBlockKey, LOGIN_BLOCK_PREFIX, RECOVERY_USED_PREFIX } from './login-guard';
+import { activeFailures, blockedUntil, isLoginBlocked, loginBlockKey, LOGIN_BLOCK_PREFIX, RECOVERY_USED_PREFIX } from './login-guard';
 
 export function requestIp() {
   const h = getRequest().headers;
@@ -16,9 +16,9 @@ async function admin() { return (await import('@/integrations/supabase/client.se
 
 export async function loginFailures(ip: string) {
   const db = await admin();
-  const r = await db.from('submission_limits').select('attempts').eq('key', loginBlockKey(ip)).maybeSingle();
+  const r = await db.from('submission_limits').select('attempts,window_start').eq('key', loginBlockKey(ip)).maybeSingle();
   if (r.error) throw new Error('Sign-in is temporarily unavailable.');
-  return Number(r.data?.attempts ?? 0);
+  return activeFailures(Number(r.data?.attempts ?? 0), r.data?.window_start);
 }
 export async function deviceBlocked(ip: string) { return isLoginBlocked(await loginFailures(ip)); }
 export async function recordLoginFailure(ip: string) {
@@ -30,11 +30,12 @@ export async function recordLoginFailure(ip: string) {
 export async function clearLoginFailures(ip: string) {
   const db = await admin(); await db.from('submission_limits').delete().eq('key', loginBlockKey(ip));
 }
-export async function listLoginBlocks() {
+export type LoginBlock = { ip: string; failures: number; at: string; until: string };
+export async function listLoginBlocks(): Promise<LoginBlock[]> {
   const db = await admin();
   const r = await db.from('submission_limits').select('key,attempts,window_start').like('key', LOGIN_BLOCK_PREFIX + '%').order('window_start', { ascending: false }).limit(200);
   if (r.error) throw new Error('Unable to load blocked devices.');
-  return (r.data ?? []).map((x: any) => ({ ip: String(x.key).slice(LOGIN_BLOCK_PREFIX.length), failures: Number(x.attempts), at: x.window_start, blocked: isLoginBlocked(Number(x.attempts)) }));
+  return (r.data ?? []).map((x: any) => ({ ip: String(x.key).slice(LOGIN_BLOCK_PREFIX.length), failures: activeFailures(Number(x.attempts), x.window_start), at: x.window_start, until: blockedUntil(x.window_start).toISOString() })).filter((x: any) => isLoginBlocked(x.failures));
 }
 export async function recoveryUsed(nonce: string) {
   const db = await admin(); const r = await db.from('submission_limits').select('key').eq('key', RECOVERY_USED_PREFIX + nonce).maybeSingle();

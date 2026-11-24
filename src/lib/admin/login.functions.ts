@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { adminUsername } from './login-schema';
 import { changeAndVerifyPassword } from './password-change';
+import { attemptsLeft } from './login-guard';
+export const ADMIN_LOGIN_BLOCKED='Too many failed attempts. This device is blocked from admin login for 24 hours.';
 
 async function passwordClient() {
   const { createClient } = await import('@supabase/supabase-js');
@@ -11,15 +13,19 @@ async function passwordClient() {
   return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>{const h=new Headers(init?.headers);if(key.startsWith('sb_')&&h.get('Authorization')===`Bearer ${key}`)h.delete('Authorization');h.set('apikey',key);return fetch(input,{...init,headers:h});}}});
 }
 export const adminLogin=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({username:adminUsername,password:z.string().min(1).max(200)}).parse(v)).handler(async({data})=>{
+  const guard=await import('./login-guard.server');const ip=guard.requestIp();
+  if(await guard.deviceBlocked(ip))throw new Error(ADMIN_LOGIN_BLOCKED);
+  const fail=async():Promise<never>=>{const n=await guard.recordLoginFailure(ip);const left=attemptsLeft(n);throw new Error(left?`Username or password is incorrect. ${left} ${left===1?'attempt':'attempts'} left before this device is blocked.`:ADMIN_LOGIN_BLOCKED);};
   const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
   const lookup=await db.from('admin_login_names').select('user_id').eq('username',data.username).maybeSingle();
-  if(lookup.error||!lookup.data)throw new Error('Username or password is incorrect.');
+  if(lookup.error)throw new Error('Sign-in is temporarily unavailable.');if(!lookup.data)return fail();
   const access=await db.from('admin_access').select('active').eq('user_id',lookup.data.user_id).maybeSingle();
-  if(access.error||!access.data?.active)throw new Error('Username or password is incorrect.');
+  if(access.error)throw new Error('Sign-in is temporarily unavailable.');if(!access.data?.active)return fail();
   const user=await db.auth.admin.getUserById(lookup.data.user_id);
-  const email=user.data.user?.email;if(user.error||!email)throw new Error('Username or password is incorrect.');
+  const email=user.data.user?.email;if(user.error||!email)return fail();
   const client=await passwordClient();const result=await client.auth.signInWithPassword({email,password:data.password});
-  if(result.error||!result.data.session)throw new Error('Username or password is incorrect.');
+  if(result.error||!result.data.session)return fail();
+  await guard.clearLoginFailures(ip);
   return {access_token:result.data.session.access_token,refresh_token:result.data.session.refresh_token};
 });
 export const getMyAdminLogin=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{

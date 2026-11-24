@@ -1,15 +1,22 @@
 // Pure admin sign-in safety rules shared by the login, recovery and unblock server functions.
 export const MAX_FAILED_LOGINS = 3;
 export const RECOVERY_TTL_MS = 30 * 60 * 1000;
+export const LOGIN_BLOCK_MS = 24 * 60 * 60 * 1000;
 export const LOGIN_BLOCK_PREFIX = 'admin-login-block:';
 export const RECOVERY_USED_PREFIX = 'admin-recovery-used:';
 export type RecoveryKind = 'password' | 'username';
 export type RecoveryClaims = { u: string; k: RecoveryKind; e: number; n: string };
 
 export const loginBlockKey = (ip: string) => LOGIN_BLOCK_PREFIX + (ip.trim().slice(0, 100) || 'unknown');
+/** Failed sign-ins older than 24 hours no longer count, so a block lifts by itself after 24 hours. */
+export const activeFailures = (failures: number, lastFailureAt: string | number | Date | null | undefined, now = Date.now()) => {
+  const at = lastFailureAt == null || lastFailureAt === "" ? NaN : new Date(lastFailureAt).getTime();
+  return Number.isFinite(at) && now - at < LOGIN_BLOCK_MS ? Math.max(0, failures) : 0;
+};
 /** The device is blocked once it has reached the maximum number of failed sign-ins. */
 export const isLoginBlocked = (failures: number) => failures >= MAX_FAILED_LOGINS;
 export const attemptsLeft = (failures: number) => Math.max(0, MAX_FAILED_LOGINS - failures);
+export const blockedUntil = (lastFailureAt: string | number | Date) => new Date(new Date(lastFailureAt).getTime() + LOGIN_BLOCK_MS);
 
 const enc = new TextEncoder();
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
