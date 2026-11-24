@@ -34,7 +34,7 @@
       var counts = {};
       (res[1] || []).forEach(function (p) { if (p.brand) counts[p.brand] = (counts[p.brand] || 0) + 1; });
       return (res[0] || []).slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
-        .map(function (b) { return { id:b.id, name: b.name, logo: b.logo_url, count: counts[b.name] || 0 }; });
+        .map(function (b) { return { id:b.id, name: b.name, logo: b.logo_url, sort_order: b.sort_order, show_on_home: b.show_on_home, count: counts[b.name] || 0 }; });
     }).catch(function () { return []; });
     return brandsP;
   }
@@ -50,15 +50,13 @@
   function mountHome() {
     var sec = document.querySelector("section.brand-heading");
     if (!sec || sec.querySelector(".cmb-root")) return;
-    Promise.all([load(),fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_brands").then(r=>r.json()).catch(()=>[])]).then(function (res) {
-      var cfg=res[1]?.[0]?.value||{},list=res[0];
-      if(cfg.brand_ids?.length) list=list.filter(b=>cfg.brand_ids.includes(b.id));
-      var limit=Math.max(1,Math.min(100,Number(cfg.count)||HOME_LIMIT));
-      if (!list.length || !sec.isConnected || sec.querySelector(".cmb-root")) return;
+    Promise.all([load(),fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_brands").then(r=>r.json()).catch(()=>[]),import('/storefront-selections.js?v=20261124-brands')]).then(function (res) {
+      var cfg=res[1]?.[0]?.value||{},list=res[2].homeBrands(res[0],cfg);
+      if (!sec.isConnected || sec.querySelector(".cmb-root")) return;
       sec.classList.add("cmb-ready");
       sec.insertAdjacentHTML("beforeend",
         '<div class="cmb-root cmb-home"><div class="cmb-head"><h2>Shop By Brand</h2><i aria-hidden="true"></i><p>Top marine brands we supply worldwide.</p></div>' +
-        '<div class="cmb-grid">' + list.slice(0, limit).map(tile).join("") + '</div>' +
+        '<div class="cmb-grid">' + list.map(tile).join("") + '</div>' +
         '<div class="cmb-more"><a class="cmb-btn" href="' + P + '">View All Brands ' + arrow + '</a></div></div>');
       mountCollections();
     });

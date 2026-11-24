@@ -3,12 +3,11 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { Search, Download, Eye, Star, Plus, Pencil, Trash2, Upload, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save } from 'lucide-react';
-import { useRef } from 'react';
+import { Search, Download, Eye, Star, Plus, Pencil, Trash2, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { deleteCatalogItem, importProducts, saveCatalogItem } from '@/lib/admin/store-admin.functions';
-import { Field, parseCsv } from '@/components/admin/kit';
+import { deleteCatalogItem, saveCatalogItem } from '@/lib/admin/store-admin.functions';
+import { Field } from '@/components/admin/kit';
 import { ImageUpload } from '@/components/admin/image-upload';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
@@ -43,21 +42,13 @@ function Products() {
   const under = (id: string, root: string): boolean => { let c = byId.get(id); while (c) { if (c.id === root) return true; c = c.parent_id ? byId.get(c.parent_id) : undefined; } return false; };
   const list = (q.data?.products ?? []).filter((p) => (!term || `${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(term.toLowerCase())) && (cat === 'all' || productCategories(p).some(id=>under(id, cat))) && (stock === 'all' || (stock === 'low' ? p.stock !== 'in' : p.stock === stock)));
   const [edit, setEdit] = useState<Partial<CatProduct> | null>(null);
-  const qc = useQueryClient(); const del = useServerFn(deleteCatalogItem); const imp = useServerFn(importProducts);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const qc = useQueryClient(); const del = useServerFn(deleteCatalogItem);
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'catalog'] });
   const remove = async (p: CatProduct) => { if (!confirm(`Delete "${p.name}" from the store?`)) return; try { await del({ data: { kind: 'products', id: p.id } }); toast.success('Product deleted'); refresh(); } catch (e) { toast.error((e as Error).message); } };
-  const importCsv = async (f?: File) => {
-    if (!f) return;
-    const rows = parseCsv(await f.text()).map((r) => { const c = cats.find((x) => x.id === r['category_id'] || x.name.toLowerCase() === String(r['category'] ?? '').split('›').pop()?.trim().toLowerCase());
-      return { name: r['name'], sku: r['sku'], brand: r['brand'] ?? '', price: Number(r['price'] || 0), old_price: r['old_price'] || null, stock: r['stock'] || 'in', featured: r['featured'] === 'true', image_url: r['image_url'] ?? '', short_description: r['short_description'] ?? '', description: r['description'] ?? '', category_id: c?.id ?? r['category_id'] ?? '' }; }).filter((r) => r.name);
-    if (rows.some((r) => !r.category_id)) { toast.error('Every row needs a category or category_id column that matches an existing category.'); return; }
-    try { const r = await imp({ data: { rows } }); toast.success(`${r.count} products imported`); refresh(); } catch (e) { toast.error((e as Error).message); } finally { if (fileRef.current) fileRef.current.value = ''; }
-  };
   const rows = list.slice((page - 1) * PAGE, page * PAGE); const pages = Math.max(1, Math.ceil(list.length / PAGE));
   return (
     <div>
-      <PageHeader title="Product Catalog" subtitle={`${q.data?.products.length ?? 0} products in your store`} crumbs={[{ label: 'Products' }]} actions={<><Button onClick={() => setEdit({ stock: 'in', featured: false, price: 0 })}><Plus className="h-4 w-4" />Add product</Button><Button variant="outline" onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" />Import CSV</Button><input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={(e) => importCsv(e.target.files?.[0])} /><Button variant="outline" onClick={() => downloadCsv('products.csv', list.map((p) => ({ name: p.name, sku: p.sku, category_id: p.category_id, image_url: p.image_url, brand: p.brand, category: path(p.category_id), price: p.price, old_price: p.old_price ?? '', stock: p.stock, featured: p.featured })))}><Download className="h-4 w-4" />Export CSV</Button></>} />
+      <PageHeader title="Product Catalog" subtitle={`${q.data?.products.length ?? 0} products in your store`} crumbs={[{ label: 'Products' }]} actions={<><Button onClick={() => setEdit({ stock: 'in', featured: false, price: 0 })}><Plus className="h-4 w-4" />Add product</Button><Button variant="outline" onClick={() => downloadCsv('products.csv', list.map((p) => ({ name: p.name, sku: p.sku, category_id: p.category_id, image_url: p.image_url, brand: p.brand, category: path(p.category_id), price: p.price, old_price: p.old_price ?? '', stock: p.stock, featured: p.featured })))}><Download className="h-4 w-4" />Export CSV</Button></>} />
       <Panel>
         <div className="mb-4 flex flex-wrap gap-2">
           <div className="relative min-w-[220px] flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={term} onChange={(e) => { setTerm(e.target.value); setPage(1); }} placeholder="Search name, SKU or brand" className="pl-9" /></div>

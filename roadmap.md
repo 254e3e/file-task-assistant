@@ -96,3 +96,8 @@
 - [x] Add invoice logo and ordered custom company fields to the existing invoice settings editor; nine invoice tests passed.
 - [x] Verify invoice field/position save and reload, mobile fit, and products-only ZIP download/re-upload matching all 45 products to existing categories; 15 backup rule tests passed, live catalog unchanged and test settings/access removed.
 - [ ] Verify updated emails on live cPanel (blocked: no cPanel or SMTP access).
+
+## CSV controls and homepage brands
+- [ ] Remove product CSV import and stock CSV import controls only; preserve exports and ZIP backup.
+- [ ] Add saved homepage visibility switch to brand add/edit; keep every brand on View All Brands.
+- [ ] Verify signed-in save/read-back and homepage versus all-brands visibility, plus mobile layout.

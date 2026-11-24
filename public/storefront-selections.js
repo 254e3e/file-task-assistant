@@ -53,3 +53,13 @@ export function homeProducts(products, categories, section, tab) {
   if (source === 'new') list = [...list].sort((a,b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
   return list.slice(0, section.count);
 }
+
+export function brandOnHome(brand, config = {}) {
+  if (typeof brand.show_on_home === 'boolean') return brand.show_on_home;
+  return !config.brand_ids?.length || config.brand_ids.includes(brand.id);
+}
+
+export function homeBrands(brands, config = {}) {
+  return brands.filter(brand => brandOnHome(brand, config))
+    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+}
