@@ -25,6 +25,11 @@ describe('invoice', () => {
   it('rejects executable logo links', () => {
     expect(invoiceCompanySchema.safeParse({ ...resolveInvoiceCompany({}, {}), logo_url: 'javascript:alert(1)' }).success).toBe(false);
   });
+  it('uses uploaded local logos as absolute website images in email invoices', () => {
+    const company = invoiceCompanySchema.parse({ ...resolveInvoiceCompany({}, {}), website: 'https://captainmarineuae.com', logo_url: '/uploads/2026-11-24/company.png' });
+    expect(buildInvoice(order, null, company).logo_url).toBe('https://captainmarineuae.com/uploads/2026-11-24/company.png');
+    expect(invoiceCompanySchema.safeParse({ ...company, logo_url: '//attacker.test/logo.png' }).success).toBe(false);
+  });
   it('shows company name, address, WhatsApp and email on the invoice', () => {
     const company = resolveInvoiceCompany({ name: 'Captain Marine Hardware Trading FZE' }, { email: 'info@captainmarineuae.com', whatsapp: '0555538760', address: 'Dubai Maritime City' });
     const html = renderInvoiceHtml(buildInvoice(order, null, company));

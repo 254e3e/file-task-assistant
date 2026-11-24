@@ -12,6 +12,7 @@ export const invoiceCompanyFieldSchema = z.object({
 });
 const invoiceLogoSchema = z.string().trim().max(2000).refine(v => {
   if (!v) return true;
+  if (/^\/uploads\/[a-zA-Z0-9/_.-]+$/.test(v) && !v.includes('..')) return true;
   try { return new URL(v).protocol === 'https:'; } catch { return false; }
 }, 'Use a secure HTTPS image link.');
 export const invoiceCompanySchema = z.object({
@@ -99,7 +100,7 @@ export function buildInvoice(order: Record<string, any>, record: InvoiceRecord |
     bill_name: r.bill_name ?? String(order['customer_name'] ?? ''), bill_phone: r.bill_phone ?? String(b.phone ?? ''), bill_email: r.bill_email ?? String(b.email ?? ''),
     bill_address: r.bill_address ?? address, items, shipping_fee, discount, notes: r.notes ?? String(order['notes'] ?? ''),
     subtotal, vat_rate, vat_amount, total, quote_required: Boolean(order['quote_required']), company,
-    logo_url: company.logo_url || `${site}/images/captain-marine-logo.jpg`, email_status: r.email_status ?? '', emailed_at: r.emailed_at ?? '',
+    logo_url: company.logo_url.startsWith('/uploads/') ? `${site}${company.logo_url}` : company.logo_url || `${site}/images/captain-marine-logo.jpg`, email_status: r.email_status ?? '', emailed_at: r.emailed_at ?? '',
   };
 }
 

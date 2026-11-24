@@ -92,7 +92,7 @@
 - [x] Replace subcategory-count badges with total products across category descendants; all 20 live totals matched the catalog and nine focused tests passed.
 
 ## Email presentation and invoice customization
-- [ ] Style cPanel order, inquiry and other submission emails without changing delivery or receipts.
-- [ ] Add invoice logo and ordered custom company fields to the existing invoice settings editor.
-- [ ] Verify products-only download/restore category matching and the invoice save/read-back flow.
+- [x] Style cPanel order, inquiry, submission and account emails without changing delivery or receipts; 18 mail regression tests passed and mobile samples checked.
+- [x] Add invoice logo and ordered custom company fields to the existing invoice settings editor; nine invoice tests passed.
+- [x] Verify invoice field/position save and reload, mobile fit, and products-only ZIP download/re-upload matching all 45 products to existing categories; 15 backup rule tests passed, live catalog unchanged and test settings/access removed.
 - [ ] Verify updated emails on live cPanel (blocked: no cPanel or SMTP access).
