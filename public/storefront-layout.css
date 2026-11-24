@@ -349,3 +349,10 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
 @media (max-width:767px){.cm-wa-float{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}.cm-wa-btn{width:52px;height:52px}.cm-wa-pop{max-width:170px;padding:10px 26px 10px 12px}.cm-wa-pop a{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.cm-wa-btn,.cm-wa-pop{animation:none}}
 body:has(.side-cart) .cm-wa-float{display:none}
+
+/* View All pill buttons on home sections */
+a.view-all{display:inline-flex!important;align-items:center;gap:8px;padding:9px 18px 9px 20px;border:1.5px solid #f26b1d;border-radius:999px;background:#fff;color:#f26b1d!important;font-weight:600;font-size:14px;line-height:1;text-decoration:none!important;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s,transform .2s;flex-shrink:0;align-self:center}
+a.view-all svg{width:16px;height:16px;transition:transform .2s}
+a.view-all:hover,a.view-all:focus-visible{background:#f26b1d;color:#fff!important;box-shadow:0 6px 16px -6px rgba(242,107,29,.6);transform:translateY(-1px)}
+a.view-all:hover svg{transform:translateX(3px)}
+@media (max-width:640px){a.view-all{padding:7px 13px;font-size:13px;gap:6px}a.view-all svg{width:14px;height:14px}}
