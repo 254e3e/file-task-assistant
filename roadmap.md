@@ -107,3 +107,8 @@
 - [x] Add Trash list with bulk restore and permanent deletion; preserve original brand/category/subcategory on restore.
 - [x] Verify two real test products through bulk Trash, Restore, original category/brand read-back and permanent-delete confirmation/reload; public catalog exclusion, mobile controls and 21 focused tests passed, test products/access removed.
 - [ ] Verify on live cPanel (blocked: no deployment access).
+
+## Admin login security
+- [x] Forgot password / Forgot username on admin login, emailed to the official company email; link sets a new one and the old stops working; verified with a test admin.
+- [x] Block a device for 24 hours after 3 wrong admin passwords; unblock list in Admin Accounts; verified.
+- [ ] Recovery email delivery verified only on cPanel SMTP (preview has no email sender; live cPanel not accessible).
