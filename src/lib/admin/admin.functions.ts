@@ -22,6 +22,9 @@ async function log(db: any, ctx: Ctx, email: string, action: string, target: str
 
 
 export const getAdminMe = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  // A device blocked after 3 wrong admin passwords cannot open the admin panel, even with a session from another sign-in path.
+  const guard = await import('./login-guard.server');
+  if (await guard.deviceBlocked(guard.requestIp())) throw new Error('Too many failed attempts. This device is blocked from admin login for 24 hours.');
   const result = await context.supabase.from('admin_access').select('role,active,permissions').eq('user_id',context.userId).maybeSingle();
   const access=result.data;
   return { email: String((context.claims as any)?.email ?? ''), roles: access ? [access.role] : [], isStaff: Boolean(!result.error && access?.active), access };
