@@ -3,6 +3,16 @@ import { categoryProductCounts } from './category-counts';
 
 const categories = [{ id: 'main', parent_id: null }, { id: 'sub', parent_id: 'main' }, { id: 'child', parent_id: 'sub' }, { id: 'empty', parent_id: 'main' }];
 describe('automatic subcategory product counts', () => {
+  it('shows the main category total across all subcategory branches, not the number of subcategories', () => {
+    const counts = categoryProductCounts(categories, [
+      { category_id: 'sub' },
+      { category_id: 'sub' },
+      { category_id: 'child' },
+      { category_id: 'empty' },
+      { category_id: 'unrelated' },
+    ]);
+    expect(counts.get('main')).toBe(4);
+  });
   it('counts multiple assignments once per shared ancestor', () => {
     const counts = categoryProductCounts(categories, [{category_id:'child',category_ids:['sub','empty']}]);
     expect(counts.get('main')).toBe(1);

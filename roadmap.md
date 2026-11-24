@@ -86,3 +86,7 @@
 - [x] Audit forms/order email paths: Contact, Quote + attachment, Service/Warranty UI submissions; newsletter, signed-in reviews/returns, checkout, confirmed invoice and auth mail endpoints accepted by local SMTP; 44 app and 18 mail tests passed.
 - [ ] Real mailbox delivery and installation on cPanel (blocked: no cPanel/SMTP access; preview sender not configured).
 - [x] v7 cPanel ZIP built; 229 media files downloaded, 2159 archive entries/integrity/no secrets checked; final package username login and backup screen verified at 780px/390px; safe update guide and test report included.
+
+## Category directory refinement
+- [x] Reduce main category card/image sizes and refine grid spacing; desktop, tablet and phone checked.
+- [x] Replace subcategory-count badges with total products across category descendants; all 20 live totals matched the catalog and nine focused tests passed.
