@@ -43,6 +43,7 @@ use the editor.
 - Self-hosted order SMTP notifications register in insert hooks and run only after commit; independent customer/admin atomic receipts under private `uploads/.order-mail` prevent resends across retries and restarts without a schema migration.
 - Homepage product sections use `home_products`, brand selections use `home_brands`, and collection slides retain `home_collections` in existing catalog settings; reuse the settings permission and shared storefront selector so Cloud and self-hosted copies read the same configuration without schema changes.
 - Brand-level `show_on_home` overrides legacy homepage selections; unedited brands retain the old selection, every checked brand is shown in display order, and the all-brands directory remains unfiltered.
+- Product Trash uses existing catalog JSON deletion markers with product-authorized batched server functions; restore preserves raw associations, permanent deletion retains only a suppression tombstone to prevent bundled products resurfacing, and shared media/order/stock history is never removed.
 
 - Website page editor grouping is presentation-only and preserves legacy field IDs and setting keys so saved storefront edits remain compatible.
 - Header/footer presentation uses the shared `header_footer` catalog setting and a storefront add-on; contact and social edits reuse `contact` under existing settings access so both hosting versions stay compatible without schema changes.

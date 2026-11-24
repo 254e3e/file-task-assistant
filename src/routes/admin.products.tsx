@@ -3,10 +3,10 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { Search, Download, Eye, Star, Plus, Pencil, Trash2, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save } from 'lucide-react';
+import { Search, Download, Eye, Star, Plus, Pencil, Trash2, RotateCcw, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { deleteCatalogItem, saveCatalogItem } from '@/lib/admin/store-admin.functions';
+import { saveCatalogItem } from '@/lib/admin/store-admin.functions';
 import { Field } from '@/components/admin/kit';
 import { ImageUpload } from '@/components/admin/image-upload';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -21,6 +21,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ProductGallery, ProductSelections } from '@/components/admin/product-selections';
 import { productCategories } from '@/lib/product-options';
 import { ProductSeo } from '@/components/admin/product-seo';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { changeProductTrash, listProductTrash } from '@/lib/admin/product-trash.functions';
 
 export const Route = createFileRoute('/admin/products')({
   validateSearch: z.object({ stock: z.string().optional() }),
@@ -36,40 +39,71 @@ function Products() {
   const fn = useServerFn(getCatalog);
   const q = useQuery({ queryKey: ['admin', 'catalog'], queryFn: () => fn(), staleTime: 10000 });
   const [term, setTerm] = useState(''); const [cat, setCat] = useState('all'); const [stock, setStock] = useState(s.stock ?? 'all'); const [page, setPage] = useState(1);
+  const trashFn = useServerFn(listProductTrash); const change = useServerFn(changeProductTrash);
+  const trashQuery = useQuery({ queryKey: ['admin', 'product-trash'], queryFn: () => trashFn() });
+  const [view, setView] = useState('active'); const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<{ action: 'trash' | 'restore' | 'permanent'; ids: string[] } | null>(null);
+  const [confirmation, setConfirmation] = useState('');
+  const inTrash = view === 'trash';
+  const source = inTrash ? (trashQuery.data ?? []) as CatProduct[] : q.data?.products ?? [];
   const cats = q.data?.categories ?? [];
   const byId = useMemo(() => new Map(cats.map((c) => [c.id, c] as const)), [cats]);
   const path = (id: string) => { const out: string[] = []; let c = byId.get(id); while (c) { out.unshift(c.name); c = c.parent_id ? byId.get(c.parent_id) : undefined; } return out.join(' › '); };
   const under = (id: string, root: string): boolean => { let c = byId.get(id); while (c) { if (c.id === root) return true; c = c.parent_id ? byId.get(c.parent_id) : undefined; } return false; };
-  const list = (q.data?.products ?? []).filter((p) => (!term || `${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(term.toLowerCase())) && (cat === 'all' || productCategories(p).some(id=>under(id, cat))) && (stock === 'all' || (stock === 'low' ? p.stock !== 'in' : p.stock === stock)));
+  const list = source.filter((p) => (!term || `${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(term.toLowerCase())) && (cat === 'all' || productCategories(p).some(id=>under(id, cat))) && (stock === 'all' || (stock === 'low' ? p.stock !== 'in' : p.stock === stock)));
   const [edit, setEdit] = useState<Partial<CatProduct> | null>(null);
-  const qc = useQueryClient(); const del = useServerFn(deleteCatalogItem);
-  const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'catalog'] });
-  const remove = async (p: CatProduct) => { if (!confirm(`Delete "${p.name}" from the store?`)) return; try { await del({ data: { kind: 'products', id: p.id } }); toast.success('Product deleted'); refresh(); } catch (e) { toast.error((e as Error).message); } };
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] });
+  const toggle = (id: string, checked: boolean) => setSelected(previous => { const next = new Set(previous); if (checked) next.add(id); else next.delete(id); return next; });
+  const request = (action: 'trash' | 'restore' | 'permanent', ids: string[]) => { setPending({ action, ids }); setConfirmation(''); };
+  const execute = async () => {
+    if (!pending) return;
+    setBusy(true);
+    try {
+      let done = 0;
+      for (let i = 0; i < pending.ids.length; i += 100) {
+        const result = await change({ data: { action: pending.action, ids: pending.ids.slice(i, i + 100) } }); done += result.count;
+      }
+      toast.success(`${done} products ${pending.action === 'trash' ? 'moved to Trash' : pending.action === 'restore' ? 'restored' : 'permanently deleted'}`);
+      setPending(null); setSelected(new Set()); setPage(1);
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setBusy(false); await refresh(); }
+  };
   const rows = list.slice((page - 1) * PAGE, page * PAGE); const pages = Math.max(1, Math.ceil(list.length / PAGE));
   return (
     <div>
       <PageHeader title="Product Catalog" subtitle={`${q.data?.products.length ?? 0} products in your store`} crumbs={[{ label: 'Products' }]} actions={<><Button onClick={() => setEdit({ stock: 'in', featured: false, price: 0 })}><Plus className="h-4 w-4" />Add product</Button><Button variant="outline" onClick={() => downloadCsv('products.csv', list.map((p) => ({ name: p.name, sku: p.sku, category_id: p.category_id, image_url: p.image_url, brand: p.brand, category: path(p.category_id), price: p.price, old_price: p.old_price ?? '', stock: p.stock, featured: p.featured })))}><Download className="h-4 w-4" />Export CSV</Button></>} />
+      <Tabs value={view} onValueChange={v => { setView(v); setSelected(new Set()); setPage(1); }} className="mb-4"><TabsList><TabsTrigger value="active">Products ({q.data?.products.length ?? 0})</TabsTrigger><TabsTrigger value="trash"><Trash2 className="mr-1.5 h-4 w-4" />Trash ({trashQuery.data?.length ?? 0})</TabsTrigger></TabsList></Tabs>
       <Panel>
         <div className="mb-4 flex flex-wrap gap-2">
           <div className="relative min-w-[220px] flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={term} onChange={(e) => { setTerm(e.target.value); setPage(1); }} placeholder="Search name, SKU or brand" className="pl-9" /></div>
           <Select value={cat} onValueChange={(v) => { setCat(v); setPage(1); }}><SelectTrigger className="w-56"><SelectValue placeholder="All categories" /></SelectTrigger><SelectContent><SelectItem value="all">All categories</SelectItem>{cats.filter((c) => !c.parent_id).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
           <Select value={stock} onValueChange={(v) => { setStock(v); setPage(1); }}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All stock</SelectItem><SelectItem value="in">In stock</SelectItem><SelectItem value="low">Low / out</SelectItem><SelectItem value="out">Out of stock</SelectItem></SelectContent></Select>
         </div>
-        {q.isLoading ? <TableSkeleton /> : !rows.length ? <Empty title="No products match" /> : (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold">{selected.size} selected</span>
+          <Button size="sm" variant="outline" disabled={!list.length || busy} onClick={() => setSelected(new Set(list.map(p => p.id)))}>Select all matching ({list.length})</Button>
+          <Button size="sm" variant="ghost" disabled={!selected.size || busy} onClick={() => setSelected(new Set())}>Clear selection</Button>
+          {inTrash ? <><Button size="sm" variant="outline" disabled={!selected.size || busy} onClick={() => request('restore', [...selected])}><RotateCcw className="h-4 w-4" />Restore selected</Button><Button size="sm" variant="destructive" disabled={!selected.size || busy} onClick={() => request('permanent', [...selected])}><Trash2 className="h-4 w-4" />Delete permanently</Button></> : <Button size="sm" variant="destructive" disabled={!selected.size || busy} onClick={() => request('trash', [...selected])}><Trash2 className="h-4 w-4" />Move to Trash</Button>}
+        </div>
+        {(inTrash ? trashQuery.isLoading : q.isLoading) ? <TableSkeleton /> : !rows.length ? <Empty title="No products match" /> : (
           <div className="overflow-x-auto"><table className="w-full min-w-[820px] text-sm">
-            <thead><tr className="border-b bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground"><th className="p-3">Image</th><th className="p-3">Product</th><th className="p-3">Category</th><th className="p-3">Price</th><th className="p-3">Stock</th><th className="p-3 text-right">Actions</th></tr></thead>
+            <thead><tr className="border-b bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground"><th className="p-3"><Checkbox aria-label="Select current page" checked={rows.length > 0 && rows.every(p => selected.has(p.id)) ? true : rows.some(p => selected.has(p.id)) ? "indeterminate" : false} onCheckedChange={checked => setSelected(previous => { const next = new Set(previous); rows.forEach(p => { if (checked === true) next.add(p.id); else next.delete(p.id); }); return next; })} /></th><th className="p-3">Image</th><th className="p-3">Product</th><th className="p-3">Category</th><th className="p-3">Price</th><th className="p-3">Stock</th><th className="p-3 text-right">Actions</th></tr></thead>
             <tbody>{rows.map((p) => { const [l, t] = stockLabel[p.stock] ?? [p.stock, 'slate']; return (
               <tr key={p.id} className="border-b hover:bg-secondary/60">
+                <td className="p-3"><Checkbox aria-label={`Select ${p.name}`} checked={selected.has(p.id)} onCheckedChange={checked => toggle(p.id, checked === true)} /></td>
                 <td className="p-3"><img src={p.image_url} alt="" loading="lazy" className="h-12 w-12 rounded-lg border bg-card object-contain" /></td>
                 <td className="p-3"><p className="flex items-center gap-1 font-semibold">{p.name}{p.featured && <Star className="h-3.5 w-3.5 fill-primary text-primary" />}</p><p className="text-xs text-muted-foreground">SKU {p.sku} · {p.brand}</p></td>
                 <td className="p-3 text-muted-foreground">{path(p.category_id)}</td>
                 <td className="p-3 font-semibold">{aed(p.price)}{p.old_price ? <p className="text-xs font-normal text-muted-foreground line-through">{aed(p.old_price)}</p> : null}</td>
                 <td className="p-3"><Tone tone={t} className="rounded-full px-2 py-0.5 text-xs font-semibold">{l}</Tone></td>
-                <td className="p-3 text-right"><div className="flex justify-end gap-1"><Button size="icon" variant="outline" title="Edit" onClick={() => setEdit(p)}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="outline" title="Delete" onClick={() => remove(p)}><Trash2 className="h-4 w-4 text-destructive" /></Button><Button size="icon" variant="outline" asChild><a href={`/product/${p.slug}`} target="_blank" rel="noreferrer" title="Preview"><Eye className="h-4 w-4" /></a></Button></div></td>
+                <td className="p-3 text-right"><div className="flex justify-end gap-1">{inTrash ? <><Button size="icon" variant="outline" title="Restore" aria-label={`Restore ${p.name}`} onClick={() => request('restore', [p.id])}><RotateCcw className="h-4 w-4" /></Button><Button size="icon" variant="outline" title="Delete permanently" aria-label={`Delete ${p.name} permanently`} onClick={() => request('permanent', [p.id])}><Trash2 className="h-4 w-4 text-destructive" /></Button></> : <><Button size="icon" variant="outline" title="Edit" onClick={() => setEdit(p)}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="outline" title="Move to Trash" aria-label={`Move ${p.name} to Trash`} onClick={() => request('trash', [p.id])}><Trash2 className="h-4 w-4 text-destructive" /></Button><Button size="icon" variant="outline" asChild><a href={`/product/${p.slug}`} target="_blank" rel="noreferrer" title="Preview"><Eye className="h-4 w-4" /></a></Button></>}</div></td>
               </tr>); })}</tbody></table></div>
         )}
         <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground"><span>Showing {rows.length} of {list.length}</span><div className="flex items-center gap-2"><Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button><span>Page {page} of {pages}</span><Button size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button></div></div>
       </Panel>
+      <Dialog open={!!pending} onOpenChange={open => { if (!open && !busy) setPending(null); }}><DialogContent><DialogHeader><DialogTitle>{pending?.action === 'permanent' ? 'Permanently delete' : pending?.action === 'restore' ? 'Restore' : 'Move to Trash'} {pending?.ids.length ?? 0} products?</DialogTitle></DialogHeader><p className="text-sm text-muted-foreground">{pending?.action === 'permanent' ? 'This cannot be undone. Type DELETE to confirm. Orders and stock history stay unchanged.' : pending?.action === 'restore' ? 'Products return to their original brand, category and subcategory.' : 'Products will be hidden from the store and can be restored from Trash.'}</p>{pending?.action === 'permanent' && <Input aria-label="Type DELETE to confirm" value={confirmation} onChange={e => setConfirmation(e.target.value)} />}<DialogFooter><Button variant="outline" disabled={busy} onClick={() => setPending(null)}>Cancel</Button><Button variant={pending?.action === 'restore' ? 'default' : 'destructive'} disabled={busy || (pending?.action === 'permanent' && confirmation !== 'DELETE')} onClick={execute}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Confirm</Button></DialogFooter></DialogContent></Dialog>
       {edit && <ProductDialog value={edit} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); refresh(); }} />}
     </div>
   );

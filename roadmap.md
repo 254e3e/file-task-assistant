@@ -101,3 +101,8 @@
 - [x] Remove product CSV import and stock CSV import controls only; preserve exports and ZIP backup.
 - [x] Add saved homepage visibility switch to brand add/edit; keep every brand on View All Brands and consolidate homepage brand editing into Brands.
 - [x] Verify checked save/reload and homepage display, unchecked homepage exclusion and All Brands display, mobile dialog and absent CSV inputs; nine rule tests passed, temporary brand/access removed.
+
+## Product bulk actions and Trash
+- [ ] Add selection, page/filter-wide selection and bulk Trash actions to Products.
+- [ ] Add Trash list with bulk restore and permanent deletion; preserve original brand/category/subcategory on restore.
+- [ ] Verify real signed-in lifecycle, public visibility and mobile controls; no changes to live cPanel without deployment access.
