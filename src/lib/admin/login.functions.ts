@@ -14,14 +14,14 @@ async function passwordClient() {
 }
 export const adminLogin=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({username:adminUsername,password:z.string().min(1).max(200)}).parse(v)).handler(async({data})=>{
   const guard=await import('./login-guard.server');const ip=guard.requestIp();
-  if(await guard.deviceBlocked(ip))throw new Error(ADMIN_LOGIN_BLOCKED);
-  const fail=async():Promise<never>=>{const n=await guard.recordLoginFailure(ip);const left=attemptsLeft(n);throw new Error(left?`Username or password is incorrect. ${left} ${left===1?'attempt':'attempts'} left before this device is blocked.`:ADMIN_LOGIN_BLOCKED);};
+  // Run the device-block check and username lookup together; the block is still enforced before any password check.
   const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
-  const lookup=await db.from('admin_login_names').select('user_id').eq('username',data.username).maybeSingle();
+  const [blocked,lookup]=await Promise.all([guard.deviceBlocked(ip),db.from('admin_login_names').select('user_id').eq('username',data.username).maybeSingle()]);
+  if(blocked)throw new Error(ADMIN_LOGIN_BLOCKED);
+  const fail=async():Promise<never>=>{const n=await guard.recordLoginFailure(ip);const left=attemptsLeft(n);throw new Error(left?`Username or password is incorrect. ${left} ${left===1?'attempt':'attempts'} left before this device is blocked.`:ADMIN_LOGIN_BLOCKED);};
   if(lookup.error)throw new Error('Sign-in is temporarily unavailable.');if(!lookup.data)return fail();
-  const access=await db.from('admin_access').select('active').eq('user_id',lookup.data.user_id).maybeSingle();
+  const [access,user]=await Promise.all([db.from('admin_access').select('active').eq('user_id',lookup.data.user_id).maybeSingle(),db.auth.admin.getUserById(lookup.data.user_id)]);
   if(access.error)throw new Error('Sign-in is temporarily unavailable.');if(!access.data?.active)return fail();
-  const user=await db.auth.admin.getUserById(lookup.data.user_id);
   const email=user.data.user?.email;if(user.error||!email)return fail();
   const client=await passwordClient();const result=await client.auth.signInWithPassword({email,password:data.password});
   if(result.error||!result.data.session)return fail();

@@ -35,6 +35,11 @@ for t, m in META.items():
     counts[t] = len(rows)
     for r in rows:
         lines.append(f'INSERT INTO `{t}` (' + ','.join(f'`{c}`' for c in cols) + ') VALUES (' + ','.join(lit(r.get(c), m['columns'][c]['type']) for c in cols) + ');')
+# Uploaded product pictures: register them so the self-hosted file store serves the copies placed in uploads/<bucket>/.
+objs = run("select bucket_id, name, coalesce(metadata->>'mimetype','image/webp') mime, coalesce((metadata->>'size')::int,0) size, created_at from storage.objects where bucket_id='catalog-images' and name ~ '^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+[.](jpe?g|png|webp|gif)$'")
+counts['storage_objects'] = len(objs)
+for o in objs:
+    lines.append('INSERT IGNORE INTO `storage_objects` (`bucket`,`name`,`mime`,`size`,`created_at`) VALUES (' + ','.join([lit(o['bucket_id'],'text'), lit(o['name'],'text'), lit(o['mime'],'text'), str(o['size']), lit(o['created_at'],'timestamp')]) + ');')
 lines += ['', 'SET FOREIGN_KEY_CHECKS=1;']
 open(sys.argv[1], 'w').write('\n'.join(lines) + '\n')
 print(json.dumps(counts))

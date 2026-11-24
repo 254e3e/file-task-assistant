@@ -107,7 +107,7 @@ async function sendLink(conn, u, type, redirectTo) {
   await sendMail({
     to: u.email, subject,
     text: `${action}:\n${link}\n\nIf you did not request this, you can ignore this email.`,
-    html: emailLayout({ title: action, content: `<p><a href="${escapeMail(link)}" style="font-weight:700">${escapeMail(action)}</a></p><p>If you did not request this, you can ignore this email.</p>`, footer: 'Captain Marine UAE · Account security' }),
+    html: emailLayout({ title: action, site: siteUrl(), content: `<p><a href="${escapeMail(link)}" style="font-weight:700">${escapeMail(action)}</a></p><p>If you did not request this, you can ignore this email.</p>`, footer: 'Captain Marine UAE · Account security' }),
   });
 }
 

@@ -2,6 +2,15 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import importedMedia from "./lib/imported-media.json";
+
+// Archived bundles still request a few original /assets/ files (price symbol font, page photos)
+// that now live as hosted assets; send them to the same-origin hosted copy so fonts load without CORS.
+const legacyAssets: Record<string, string> = Object.fromEntries(
+  Object.entries(importedMedia as Record<string, string>)
+    .filter(([path]) => path.startsWith("/assets/"))
+    .map(([path, url]) => [path, url.replace(/^https:\/\/[^/]+(?=\/__l5e\/)/, "")]),
+);
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -54,6 +63,8 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const legacy = legacyAssets[new URL(request.url).pathname];
+    if (legacy) return new Response(null, { status: 302, headers: { Location: legacy, "cache-control": "public, max-age=86400" } });
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

@@ -40,6 +40,12 @@ patch('src/lib/telegram-notify.ts', "headers: { Authorization: `Bearer ${lovable
 // Google sign-in needs the old platform's sign-in broker: hide the button (email + password stays)
 writeFileSync(join(COPY, 'public/storefront-checkout.css'), readFileSync(join(COPY, 'public/storefront-checkout.css'), 'utf8') + '\n/* self-hosted: email + password sign-in only */\n.cm-social-login{display:none!important}\n');
 
+// Self-hosted copy: no Lovable services, so the privacy notice and framing policy describe the own server only.
+{ const f = join(COPY, 'src/lib/page-content.ts'); const src = readFileSync(f, 'utf8');
+  const next = src.replace(/export const privacyDisclosure = \{title:'[^']*',text:'(?:[^'\\]|\\.)*'\};/, "export const privacyDisclosure = {title:'Website data',text:'We use account sign-in to keep customer sessions in your browser. Contact details, addresses, orders, unfinished checkout details and submitted quotation or service requests (including attachments) are stored securely on our own website server for customer support and order processing. Images supplied by administrators are stored with the website. Quotation country flags are loaded from FlagCDN, which receives requests from your browser.\\n\\nWe do not use third-party visitor tracking or advertising cookies.'};");
+  if (next === src) throw new Error('privacy notice patch target not found'); writeFileSync(f, next); }
+patch('src/lib/storefront-performance.ts', "frame-ancestors 'self' https://*.lovable.app https://lovable.dev https://*.lovable.dev;", "frame-ancestors 'self';");
+
 // 3) images hosted on the old platform -> local /cdn/ files
 const HOST_RE = /(?:https:\/\/[a-z0-9-]+\.lovable\.app)?\/__l5e\/assets-v1\/([0-9a-f-]{36})\/([A-Za-z0-9._%-]+)/g;
 const assets = new Map();
@@ -88,6 +94,8 @@ mkdirSync(join(APP, 'uploads/catalog-images'), { recursive: true });
 mkdirSync(join(APP, 'database'), { recursive: true });
 cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(APP, 'database/schema.sql'));
 if (process.env.DATA_SQL) cpSync(process.env.DATA_SQL, join(APP, 'database/data.sql'));
+// Optional: product pictures already uploaded to the current store (UPLOADS_SRC/<bucket>/<file>) so a fresh install shows them.
+if (process.env.UPLOADS_SRC) cpSync(process.env.UPLOADS_SRC, join(APP, 'uploads'), { recursive: true });
 writeFileSync(join(APP, 'uploads/README.txt'), 'Admin-uploaded product images are saved here. Keep this folder when updating the site.\n');
 
 // download hosted media
