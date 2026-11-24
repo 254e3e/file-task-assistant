@@ -27,7 +27,7 @@ function Brands() {
   const [term, setTerm] = useState('');
   const [edit, setEdit] = useState<Brand | null>(null);
   const brands = (q.data?.brands ?? []) as Brand[];
-  const homeConfig = q.data?.site_settings.find(s => s['key'] === 'home_brands')?.['value'] ?? {};
+  const homeConfig = q.data?.settings['home_brands'] ?? {};
   return <div>
     <PageHeader title="Brands" crumbs={[{ label: 'Brands' }]} actions={<Button onClick={() => setEdit({ name: '', logo_url: '', sort_order: brands.length + 1, show_on_home: false })}><Plus className="h-4 w-4" />Add brand</Button>} />
     <div className="relative mb-6 max-w-md"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search brands" value={term} onChange={(e) => setTerm(e.target.value)} /></div>

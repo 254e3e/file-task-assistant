@@ -98,6 +98,6 @@
 - [ ] Verify updated emails on live cPanel (blocked: no cPanel or SMTP access).
 
 ## CSV controls and homepage brands
-- [ ] Remove product CSV import and stock CSV import controls only; preserve exports and ZIP backup.
-- [ ] Add saved homepage visibility switch to brand add/edit; keep every brand on View All Brands.
-- [ ] Verify signed-in save/read-back and homepage versus all-brands visibility, plus mobile layout.
+- [x] Remove product CSV import and stock CSV import controls only; preserve exports and ZIP backup.
+- [x] Add saved homepage visibility switch to brand add/edit; keep every brand on View All Brands and consolidate homepage brand editing into Brands.
+- [x] Verify checked save/reload and homepage display, unchecked homepage exclusion and All Brands display, mobile dialog and absent CSV inputs; nine rule tests passed, temporary brand/access removed.
