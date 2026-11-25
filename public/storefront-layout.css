@@ -282,7 +282,7 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
 @media (max-width: 640px) {
   .home-category-slider .home-cats { gap: 12px !important; }
   .home-category-slider .home-cat { flex: 0 0 calc((100% - 12px) / 2) !important; }
-  .home-category-slider .home-cat > span { width: 100% !important; max-width: 140px !important; height: auto !important; }
+  .home-category-slider .home-cat > span { width: 100% !important; max-width: 112px !important; height: auto !important; }
   .home-category-slider .home-cat { overflow-wrap: anywhere; }
 }
 
