@@ -4,10 +4,8 @@
 .top-strip.cm-topbar-ready .top-inner { gap: 16px; }
 .cm-mobile-hero-shipping { display:none; }
 @media (max-width:640px) {
-  .cm-mobile-hero-shipping { display:flex; align-items:center; justify-content:center; width:calc(100% - 12px); min-height:30px; margin:4px auto 0; padding:5px 6px; background:var(--secondary); color:var(--primary-foreground); font-size:10px; font-weight:700; line-height:1.4; text-align:center; text-transform:uppercase; letter-spacing:0; overflow-wrap:anywhere; border-radius:8px 8px 0 0; }
+  .cm-mobile-hero-shipping { display:flex; align-items:center; justify-content:center; width:100%; min-height:30px; margin:0; padding:5px 8px; background:var(--secondary); color:var(--primary-foreground); font-size:10px; font-weight:700; line-height:1.4; text-align:center; text-transform:uppercase; letter-spacing:0; overflow-wrap:anywhere; border-bottom:2px solid var(--primary); }
   .category-section.home-category-strip { padding-bottom:8px; }
-  .cm-mobile-hero-shipping + .cm-hero-slider { margin-top:0; }
-  .cm-mobile-hero-shipping + .cm-hero-slider .cm-hero-frame { border-top-left-radius:0; border-top-right-radius:0; }
 }
 /* Category directories share a full-width banner; cards stay unchanged. */
 .storefront { --category-banner: var(--secondary); --category-banner-foreground: var(--primary-foreground); }

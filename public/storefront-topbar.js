@@ -26,7 +26,7 @@
         mobileShipping = document.createElement('div');
         mobileShipping.className = 'cm-mobile-hero-shipping';
       }
-      if (mobileShipping.nextElementSibling !== hero) hero.before(mobileShipping);
+      if (mobileShipping.nextElementSibling !== strip) strip.before(mobileShipping);
       if (mobileShipping.textContent !== shipping.textContent) mobileShipping.textContent = shipping.textContent;
     } else if (mobileShipping) mobileShipping.remove();
     if (!inner || inner.querySelector('.cm-tb-wa')) return;
