@@ -75,4 +75,4 @@ use the editor.
 - Category directory banners read optional `page_heading` and existing `description` from category JSON; the shared archived page wrapper scopes banners to directories so other shopping pages and both hosting versions remain unchanged.
 - Homepage hero slides use validated `hero_slider` settings and an archived React factory; render images only in both SSR and browser, preserving dormant copy/color keys for compatibility. Image links fall back to legacy button links; generated defaults remain bundled asset pointers for both hosting versions.
 - Memoize admin navigation/content boundaries and batch relevant table mutations per frame so toolbar typing and unrelated DOM updates do not rescan every record; keep polling, invalidation and server access checks intact.
-- Hero images share a natural-height grid in SSR/browser and decode before activation, preventing cropped images, height jumps between slides and blank transitions.
+- Hero images use a natural-height grid and decode before activation; all storefront documents load scoped hero styles/config so client navigation Home cannot stack images.

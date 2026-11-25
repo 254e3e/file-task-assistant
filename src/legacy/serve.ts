@@ -12,7 +12,7 @@ import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261125-slider-natural-frame";
+const ADDON_VERSION = "20261125-slider-navigation";
 
 export async function servePage(pathname: string, search = new URLSearchParams()): Promise<Response> {
   const db = await loadCatalog();
@@ -35,10 +35,12 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
     const hero = heroSliderSchema.safeParse(settings['hero_slider']);
     const heroConfig = hero.success ? hero.data : defaultHeroSlider;
+    // Any storefront document can navigate Home without a document reload.
+    // Load the scoped slider styles and fallback settings before that navigation.
+    settings['hero_slider'] = heroConfig;
+    html = html.replace('</head>', `<link rel="stylesheet" href="/hero-slider.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineHeroDefault=${JSON.stringify(heroConfig).replace(/</g,'\\u003c')};</script></head>`);
     if(clean === '/') {
-      settings['hero_slider'] = heroConfig;
       html = html.replace(/<section class="marine-hero"[^]*?<\/section>/, heroSliderMarkup(heroConfig));
-      html = html.replace('</head>', `<link rel="stylesheet" href="/hero-slider.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineHeroDefault=${JSON.stringify(heroConfig).replace(/</g,'\\u003c')};</script></head>`);
     }
     const businessContact = resolveBusinessContact(settings['contact']);
     // Archived pages still contain retired addresses; serve the official email from settings.
