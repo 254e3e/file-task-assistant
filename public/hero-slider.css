@@ -5,7 +5,7 @@
 .cm-hero-image img.is-active { opacity:1; }
 .cm-hero-image-link { z-index:1; }
 .cm-hero-shade { z-index:-1; pointer-events:none; background:color-mix(in srgb,var(--secondary) var(--hero-overlay),transparent); }
-.cm-hero-content { width:100%; padding-block:54px 80px; pointer-events:none; z-index:2; }
+.cm-hero-content { width:100%; padding:54px 32px 80px; margin-inline:auto; pointer-events:none; z-index:2; }
 .cm-hero-copy { max-width:580px; min-width:0; }
 .cm-hero-eyebrow { display:block; margin-bottom:12px; color:var(--hero-eyebrow); font-size:15px; font-weight:750; letter-spacing:0; overflow-wrap:anywhere; }
 .cm-hero-copy h1, .cm-hero-copy h2 { color:var(--hero-text); font-size:44px; font-weight:750; line-height:1.15; letter-spacing:0; overflow-wrap:anywhere; margin:0; }

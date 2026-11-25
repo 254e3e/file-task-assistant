@@ -19,5 +19,5 @@ export type HeroSlider = z.infer<typeof heroSliderSchema>;
 export const newHeroSlide: HeroSlide = { id:'new', enabled:true, image:'', image_alt:'', image_link:'', eyebrow:'', title:'', text:'', text_color:'#ffffff', eyebrow_color:'#ff7900', button_text:'Shop Now', button_link:'/shop', button_color:'#ff7900', button_text_color:'#ffffff', overlay:35 };
 export const defaultHeroSlider: HeroSlider = { autoplay:true, seconds:5, slides:[
   { ...newHeroSlide, id:'yacht', image:yacht.url, image_alt:'Motor boat cruising off the Dubai coast', eyebrow:'CAPTAIN MARINE', title:'Marine Equipment & Accessories', text:'Genuine parts and equipment for your next journey.' },
-  { ...newHeroSlide, id:'helm', image:helm.url, image_alt:'Boat helm and navigation equipment at a marina', eyebrow:'READY FOR EVERY JOURNEY', title:'Navigation & Onboard Essentials', text:'Equip your boat with trusted marine electronics and accessories.', button_text:'Explore Navigation', button_link:'/category/electronics-navigation' },
+  { ...newHeroSlide, id:'helm', image:helm.url, image_alt:'Boat helm and navigation equipment at a marina', eyebrow:'READY FOR EVERY JOURNEY', title:'Navigation & Onboard Essentials', text:'Equip your boat with trusted marine electronics and accessories.', button_text:'Explore Navigation', button_link:'/category/navigation' },
 ] };
