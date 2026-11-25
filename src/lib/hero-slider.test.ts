@@ -22,3 +22,15 @@ describe('homepage slider settings',()=>{
     for(const key of ['image','image_link','button_link'])expect(heroSliderSchema.safeParse({...defaultHeroSlider,slides:[{...first,[key]:'javascript:alert(1)'}]}).success).toBe(false);
   });
 });
+import { heroSliderMarkup as phoneMarkup } from './hero-slider-markup';
+import { heroSliderSchema as phoneSchema, defaultHeroSlider as phoneDefault } from './hero-slider';
+describe('phone hero image', () => {
+  it('serves the phone image only on screens up to 640px', () => {
+    const cfg = { ...phoneDefault, slides: [{ ...phoneDefault.slides[0]!, mobile_image: '/m.webp' }] };
+    expect(phoneMarkup(cfg)).toContain('<source media="(max-width:640px)" srcset="/m.webp"/>');
+  });
+  it('keeps older saved slides without a phone image valid', () => {
+    const { mobile_image: _m, ...old } = phoneDefault.slides[0]!;
+    expect(phoneSchema.parse({ ...phoneDefault, slides: [old] }).slides[0]!.mobile_image).toBe('');
+  });
+});
