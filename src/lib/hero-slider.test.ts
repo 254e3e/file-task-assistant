@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { defaultHeroSlider, heroSliderSchema } from './hero-slider';
-import { heroOverlay } from '../../public/hero-slider-config.js';
+import { heroImageLink, heroOverlay } from '../../public/hero-slider-config.js';
 describe('homepage slider settings',()=>{
+  it('makes the whole image use its destination without losing legacy button destinations',()=>{
+    expect(heroImageLink({image_link:'/categories',button_link:'/shop'})).toBe('/categories');
+    expect(heroImageLink({image_link:'',button_link:'/shop'})).toBe('/shop');
+    expect(heroImageLink({image_link:'',button_link:''})).toBe('');
+  });
   it('shows image-only slides without shading regardless of saved overlay',()=>{
     expect(heroOverlay({eyebrow:'',title:'',text:'',button_text:'',button_link:'/shop',overlay:65})).toBe(0);
     expect(heroOverlay({eyebrow:' ',title:' ',text:' ',button_text:' ',overlay:35})).toBe(0);

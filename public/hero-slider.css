@@ -1,4 +1,4 @@
-.cm-hero-slider { --hero-text:var(--primary-foreground); --hero-eyebrow:var(--primary); --hero-button:var(--primary); --hero-button-text:var(--primary-foreground); --hero-overlay:35%; position:relative; isolation:isolate; height:780px; min-height:780px; display:grid; align-items:center; overflow:hidden; background:var(--secondary); color:var(--hero-text); }
+.cm-hero-slider { position:relative; isolation:isolate; width:calc(100% - 64px); max-width:1440px; height:auto; min-height:0; aspect-ratio:2.7; max-height:520px; margin:20px auto 0; border-radius:16px; display:grid; align-items:center; overflow:hidden; background:var(--secondary); }
 .cm-hero-image, .cm-hero-shade, .cm-hero-image-link { position:absolute; inset:0; }
 .cm-hero-image { z-index:-3; }
 .cm-hero-image img { width:100%; height:100%; object-fit:cover; object-position:center 55%; position:absolute; inset:0; opacity:0; transition:opacity 500ms ease; }
@@ -13,15 +13,18 @@
 .cm-hero-slider .cm-hero-cta { pointer-events:auto; display:inline-flex; align-items:center; justify-content:center; gap:18px; min-height:48px; padding:12px 24px; border:1px solid var(--hero-button-text); border-radius:4px; background:var(--hero-button); color:var(--hero-button-text); font-weight:700; font-size:16px; max-width:100%; white-space:normal; text-decoration:none; }
 .cm-hero-slider .cm-hero-cta:hover { background:var(--hero-button); color:var(--hero-button-text); filter:brightness(.95); }
 .cm-hero-controls { position:absolute; inset:0; z-index:3; pointer-events:none; }
-.cm-hero-slider .cm-hero-arrow { position:absolute; top:50%; transform:translateY(-50%); width:36px; height:36px; padding:0; border-radius:50%; border:1px solid var(--primary); color:var(--primary); background:var(--background); pointer-events:auto; }
+.cm-hero-slider .cm-hero-arrow { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; padding:0; border-radius:50%; border:1px solid var(--border); color:var(--primary); background:var(--background); pointer-events:auto; transition:background-color 180ms ease,color 180ms ease; }
 .cm-hero-slider .cm-hero-arrow:hover { background:var(--primary); color:var(--primary-foreground); }
 .cm-hero-arrow.prev { inset-inline-start:20px; }
 .cm-hero-arrow.next { inset-inline-end:20px; }
-.cm-hero-dots { position:absolute; bottom:20px; inset-inline:0; display:flex; justify-content:center; align-items:center; gap:4px; pointer-events:none; }
+.cm-hero-dots { position:absolute; bottom:16px; left:50%; transform:translateX(-50%); display:flex; justify-content:center; align-items:center; gap:2px; padding:2px 6px; border:1px solid var(--border); border-radius:999px; background:var(--background); pointer-events:none; }
 .cm-hero-slider .cm-hero-dots button { border:0; background:transparent; width:32px; height:32px; padding:0; pointer-events:auto; }
-.cm-hero-dots button span { width:9px; height:9px; border:0; background:var(--border); border-radius:999px; }
+.cm-hero-dots button span { width:7px; height:7px; border:0; background:var(--border); border-radius:999px; transition:width 180ms ease,background-color 180ms ease; }
 .cm-hero-dots button[aria-pressed="true"] span { width:26px; background:var(--primary); }
-.cm-hero-slider a:focus-visible,.cm-hero-slider button:focus-visible { outline:3px solid var(--hero-text); outline-offset:3px; }
+.cm-hero-slider a:focus-visible,.cm-hero-slider button:focus-visible { outline:3px solid var(--primary); outline-offset:-4px; }
 @media (max-width:1024px) { .cm-hero-copy h1,.cm-hero-copy h2 { font-size:36px; } .cm-hero-copy { max-width:500px; } .cm-hero-content { padding-block:38px 74px; } }
 @media (max-width:640px) { .cm-hero-content { padding:32px 52px 74px; } .cm-hero-copy { max-width:100%; } .cm-hero-copy h1,.cm-hero-copy h2 { font-size:29px; } .cm-hero-copy p { font-size:16px; margin:14px 0 20px; } .cm-hero-image img { object-position:60% center; } .cm-hero-eyebrow { font-size:13px; } .cm-hero-arrow.prev { inset-inline-start:8px; } .cm-hero-arrow.next { inset-inline-end:8px; } }
 @media (prefers-reduced-motion:reduce) { .cm-hero-image img { transition:none; } }
+@media (max-width:1024px) { .cm-hero-slider { width:calc(100% - 40px); aspect-ratio:2.3; margin-top:16px; border-radius:12px; } }
+@media (max-width:640px) { .cm-hero-slider { width:calc(100% - 24px); aspect-ratio:1.55; margin-top:12px; border-radius:10px; } .cm-hero-slider .cm-hero-arrow { width:36px; height:36px; } .cm-hero-dots { bottom:10px; } }
+@media (prefers-reduced-motion:reduce) { .cm-hero-slider button, .cm-hero-dots button span { transition:none; } }

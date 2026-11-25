@@ -11,6 +11,7 @@ export function ResponsiveTables() {
     const root = document.querySelector('.admin-content');
     if (!root) return;
     let frame = 0;
+    let labelFrame = 0;
     const layout = () => {
       frame = 0;
       const phone = window.innerWidth < 768;
@@ -56,12 +57,15 @@ export function ResponsiveTables() {
       schedule();
     };
     labelTables();
-    const observer = new MutationObserver(labelTables);
+    const observer = new MutationObserver(records => {
+      const relevant = records.some(record => root.contains(record.target) || Array.from(record.addedNodes).some(node => node instanceof Element && (node.matches('[role="dialog"], [role="alertdialog"]') || node.querySelector('[role="dialog"], [role="alertdialog"]'))));
+      if (relevant && !labelFrame) labelFrame = requestAnimationFrame(() => { labelFrame = 0; labelTables(); });
+    });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     const resize = new ResizeObserver(schedule);
     resize.observe(root);
     window.addEventListener('resize', schedule);
-    return () => { observer.disconnect(); resize.disconnect(); window.removeEventListener('resize', schedule); if (frame) cancelAnimationFrame(frame); };
+    return () => { observer.disconnect(); resize.disconnect(); window.removeEventListener('resize', schedule); if (frame) cancelAnimationFrame(frame); if (labelFrame) cancelAnimationFrame(labelFrame); };
   }, []);
   return null;
 }

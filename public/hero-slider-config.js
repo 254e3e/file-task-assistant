@@ -4,3 +4,6 @@ export function hasHeroContent(slide) {
 export function heroOverlay(slide) {
   return hasHeroContent(slide) ? (slide.overlay ?? 35) : 0;
 }
+export function heroImageLink(slide) {
+  return slide?.image_link || slide?.button_link || '';
+}

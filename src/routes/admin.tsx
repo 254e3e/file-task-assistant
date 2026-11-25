@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useRouterState, useNavigate } from '@tanstack/react-router';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { memo, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import type { Session } from '@supabase/supabase-js';
@@ -183,13 +183,13 @@ function Gate() {
   return <Shell email={q.data.email} role={q.data.roles[0]} access={q.data.access} />;
 }
 
-function Nav({access}:{access:Access|null}) {
+const Nav = memo(function Nav({access}:{access:Access|null}) {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { setOpenMobile, state } = useSidebar();
   const [collapsedGroups, setCollapsedGroups] = useState<string[]>([]);
   const lo = useServerFn(listOrders);
-  const pending = useQuery({ queryKey: ['admin', 'orders', 'badge'], queryFn: () => lo({ data: { status: 'pending', q: '', page: 1 } }), refetchInterval: 60000, enabled:permits(access,'orders') });
-  const count = pending.data?.byStatus?.['pending'] ?? 0;
+  const pending = useQuery({ queryKey: ['admin', 'orders', 'badge'], queryFn: () => lo({ data: { status: 'pending', q: '', page: 1 } }), select: data => data.byStatus?.['pending'] ?? 0, refetchInterval: 60000, enabled:permits(access,'orders') });
+  const count = pending.data ?? 0;
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b px-4 py-4"><Brand /></SidebarHeader>
@@ -202,9 +202,9 @@ function Nav({access}:{access:Access|null}) {
                 const active = 'exact' in it ? path === it.to || path === it.to + '/' : path.startsWith(it.to);
                 return (
                   <SidebarMenuItem key={it.to}>
-                    <SidebarMenuButton asChild isActive={active} tooltip={it.title} className="h-10 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:shadow-admin">
+                    <SidebarMenuButton asChild isActive={active} tooltip={it.title} className="h-10">
                       <Link to={it.to} preload="intent" aria-current={active ? 'page' : undefined} onClick={() => setOpenMobile(false)}>
-                        <Tone tone={active ? '' : it.tone} className={active ? 'h-7 w-7 bg-primary-foreground/20' : 'h-7 w-7'}><it.icon className="h-4 w-4" /></Tone>
+                        <Tone tone={it.tone} className="h-7 w-7"><it.icon className="h-4 w-4" /></Tone>
                         <span className="font-medium">{it.title}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -218,14 +218,14 @@ function Nav({access}:{access:Access|null}) {
       </SidebarContent>
     </Sidebar>
   );
-}
+});
 
 function Shell({ email, role, access }: { email: string; role?: string | undefined; access:Access|null }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const notificationFn=useServerFn(getNotifications);
   const sessionLog=useServerFn(logSession);
-  const notices=useQuery({queryKey:['admin','notifications'],queryFn:()=>notificationFn(),refetchInterval:30000});
+  const notices=useQuery({queryKey:['admin','notifications'],queryFn:()=>notificationFn(),select:data=>data.unread??0,refetchInterval:30000});
   useEffect(()=>{if(!sessionStorage.getItem('cm-admin-login-logged')){sessionLog({data:'login'}).then(()=>sessionStorage.setItem('cm-admin-login-logged','1')).catch(()=>undefined);}},[]);
   const [search, setSearch] = useState('');
   const initials = (email[0] ?? 'A').toUpperCase();
@@ -242,7 +242,7 @@ function Shell({ email, role, access }: { email: string; role?: string | undefin
             </form>
             <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
               <Button variant="ghost" size="icon" asChild title="Open store"><a href="/" target="_blank" rel="noreferrer"><ExternalLink className="h-5 w-5" /></a></Button>
-              <Button variant="ghost" size="icon" asChild title="Pending orders"><Link to="/admin/notifications"><Bell className="h-5 w-5" />{(notices.data?.unread??0)>0&&<span className="text-xs text-primary">{notices.data?.unread}</span>}</Link></Button>
+              <Button variant="ghost" size="icon" asChild title="Pending orders"><Link to="/admin/notifications"><Bell className="h-5 w-5" />{(notices.data??0)>0&&<span className="text-xs text-primary">{notices.data}</span>}</Link></Button>
               <div className="flex shrink-0 items-center gap-2 rounded-xl border px-1 py-1 sm:px-2">
                 <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground sm:flex">{initials}</span>
                 <div className="hidden leading-tight xl:block"><p className="max-w-[160px] truncate text-sm font-semibold">{email}</p><p className="text-[11px] capitalize text-muted-foreground">{(role ?? 'admin').replace('_', ' ')}</p></div>
@@ -257,8 +257,8 @@ function Shell({ email, role, access }: { email: string; role?: string | undefin
   );
 }
 
-function AdminSection() {
+const AdminSection = memo(function AdminSection() {
   const path = useRouterState({ select: state => state.resolvedLocation?.pathname ?? state.location.pathname });
   const pending = useRouterState({ select: state => state.status === 'pending' });
   return <div className="admin-section" key={path} aria-busy={pending}><Outlet /></div>;
-}
+});
