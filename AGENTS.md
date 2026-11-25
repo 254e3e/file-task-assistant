@@ -71,3 +71,4 @@ use the editor.
 - The cPanel export registers uploaded catalog pictures in `storage_objects` and `build.mjs` copies them from `UPLOADS_SRC`, because the self-hosted file store only serves files that have both a row and a file; self-hosted privacy and framing text is patched in `build.mjs` to describe the own server only.
 
 - Homepage product/category autoplay uses a browser add-on and validated timing in the existing home_products setting; no new tables or self-host backend changes are needed.
+- Mobile Shop filters remain mounted inside ProductBrowser and slide off-canvas below 768px; this preserves filter state and brand-logo enhancement while desktop stays inline.
