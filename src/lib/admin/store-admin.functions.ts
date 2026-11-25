@@ -9,6 +9,7 @@ import { contactSettingsSchema } from '@/lib/business-contact';
 import { validateProductOptions, productCategories } from '@/lib/product-options';
 import { validateProductSeo } from '@/lib/product-seo';
 import { homeProductsSchema, homeBrandsSchema, homeCollectionsSchema } from '@/lib/home-products';
+import { heroSliderSchema } from '@/lib/hero-slider';
 
 type Ctx = { supabase: any; userId: string; claims: any };
 async function staff(context: Ctx, section: string) {
@@ -50,6 +51,7 @@ export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([re
   const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? (String(data.data['key']).startsWith('page_') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : 'settings') : data.kind);
   const cat = await loadCatalog();
   if(data.kind==='site_settings' && data.data['key']==='home_products') data.data['value']=homeProductsSchema.parse(data.data['value']);
+  if(data.kind==='site_settings' && data.data['key']==='hero_slider') data.data['value']=heroSliderSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='home_brands') data.data['value']=homeBrandsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='home_collections') data.data['value']=homeCollectionsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='contact') data.data['value']=contactSettingsSchema.parse(data.data['value']);

@@ -1,3 +1,4 @@
+- [ ] Replace homepage banner with generated-image slider and Hero Slider admin image/link/text/color controls; verify saved settings, navigation and phone/tablet/desktop.
 - [x] Add category directory banners and editable headings/descriptions; phone/tablet/desktop fit and temporary staff save/reload/public read-back verified, original category text restored; five category tests passed. Live cPanel not updated.
 - [x] Add phone Shop filter drawer with open/close controls; mobile category results, Escape/close/backdrop, no horizontal overflow and desktop sidebar verified; four category regression tests passed.
 - [x] Add homepage product/category autoplay with admin timing controls and clearer Shop brand logos; temporary staff save/reload, desktop/mobile motion, two mobile columns, reduced-motion pause and brand filtering verified; test settings restored.

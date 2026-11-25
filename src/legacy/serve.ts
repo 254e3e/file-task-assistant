@@ -7,10 +7,12 @@ import { applySeo } from '@/lib/seo';
 import { catalogWildcardMatch } from '@/lib/catalog-filter';
 import { resolveBusinessContact } from '@/lib/business-contact';
 import { crawlableCatalog } from '@/lib/crawlable-catalog';
+import { defaultHeroSlider, heroSliderSchema } from '@/lib/hero-slider';
+import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261125-autoplay";
+const ADDON_VERSION = "20261125-hero-slider";
 
 export async function servePage(pathname: string, search = new URLSearchParams()): Promise<Response> {
   const db = await loadCatalog();
@@ -31,6 +33,13 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     // Install before imported router scripts: these two documents use add-on forms.
     html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script></head>');
     const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
+    const hero = heroSliderSchema.safeParse(settings['hero_slider']);
+    const heroConfig = hero.success ? hero.data : defaultHeroSlider;
+    if(clean === '/') {
+      settings['hero_slider'] = heroConfig;
+      html = html.replace(/<section class="marine-hero"[^]*?<\/section>/, heroSliderMarkup(heroConfig));
+      html = html.replace('</head>', `<link rel="stylesheet" href="/hero-slider.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineHeroDefault=${JSON.stringify(heroConfig).replace(/</g,'\\u003c')};</script></head>`);
+    }
     const businessContact = resolveBusinessContact(settings['contact']);
     // Archived pages still contain retired addresses; serve the official email from settings.
     html = html.replace(/sales@genuine-marine\.com|captainmarinedmc@gmail\.com/g, escapeHtml(businessContact.email));
@@ -82,7 +91,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     if (clean === '/') html = html.replace('</head>', `<script type="module" src="/storefront-autoplay.js?v=${ADDON_VERSION}"></script></head>`);
     // Do not preload below-fold product tiles or the small header logo ahead of the main image.
     html = html.replace(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g,'');
-    const primary = prodSlug ? db.products.find(p=>p['slug']===prodSlug)?.['image_url'] : clean==='/'||clean==='/shop'?'/images/marine-yacht.webp':undefined;
+    const primary = prodSlug ? db.products.find(p=>p['slug']===prodSlug)?.['image_url'] : clean==='/'?heroConfig.slides.find(s=>s.enabled&&s.image)?.image:clean==='/shop'?'/images/marine-yacht.webp':undefined;
     if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}" fetchpriority="high"/></head>`);
     html = html.replace('</body>',crawlableCatalog(db,clean,search)+'</body>');
   }

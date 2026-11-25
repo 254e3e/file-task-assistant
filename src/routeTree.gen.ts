@@ -29,6 +29,7 @@ import { Route as AdminCommunicationRouteImport } from './routes/admin.communica
 import { Route as AdminCouponsRouteImport } from './routes/admin.coupons'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
 import { Route as AdminHeaderFooterRouteImport } from './routes/admin.header-footer'
+import { Route as AdminHeroSliderRouteImport } from './routes/admin.hero-slider'
 import { Route as AdminHomeProductsRouteImport } from './routes/admin.home-products'
 import { Route as AdminIncompleteOrdersRouteImport } from './routes/admin.incomplete-orders'
 import { Route as AdminInquiriesRouteImport } from './routes/admin.inquiries'
@@ -158,6 +159,11 @@ const AdminCustomersRoute = AdminCustomersRouteImport.update({
 const AdminHeaderFooterRoute = AdminHeaderFooterRouteImport.update({
   id: '/header-footer',
   path: '/header-footer',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHeroSliderRoute = AdminHeroSliderRouteImport.update({
+  id: '/hero-slider',
+  path: '/hero-slider',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminHomeProductsRoute = AdminHomeProductsRouteImport.update({
@@ -333,6 +339,7 @@ export interface FileRoutesByFullPath {
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/header-footer': typeof AdminHeaderFooterRoute
+  '/admin/hero-slider': typeof AdminHeroSliderRoute
   '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
@@ -384,6 +391,7 @@ export interface FileRoutesByTo {
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/header-footer': typeof AdminHeaderFooterRoute
+  '/admin/hero-slider': typeof AdminHeroSliderRoute
   '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
@@ -437,6 +445,7 @@ export interface FileRoutesById {
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/header-footer': typeof AdminHeaderFooterRoute
+  '/admin/hero-slider': typeof AdminHeroSliderRoute
   '/admin/home-products': typeof AdminHomeProductsRoute
   '/admin/incomplete-orders': typeof AdminIncompleteOrdersRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
@@ -491,6 +500,7 @@ export interface FileRouteTypes {
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/header-footer'
+    | '/admin/hero-slider'
     | '/admin/home-products'
     | '/admin/incomplete-orders'
     | '/admin/inquiries'
@@ -542,6 +552,7 @@ export interface FileRouteTypes {
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/header-footer'
+    | '/admin/hero-slider'
     | '/admin/home-products'
     | '/admin/incomplete-orders'
     | '/admin/inquiries'
@@ -594,6 +605,7 @@ export interface FileRouteTypes {
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/header-footer'
+    | '/admin/hero-slider'
     | '/admin/home-products'
     | '/admin/incomplete-orders'
     | '/admin/inquiries'
@@ -789,6 +801,13 @@ declare module '@tanstack/react-router' {
       path: '/header-footer'
       fullPath: '/admin/header-footer'
       preLoaderRoute: typeof AdminHeaderFooterRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/hero-slider': {
+      id: '/admin/hero-slider'
+      path: '/hero-slider'
+      fullPath: '/admin/hero-slider'
+      preLoaderRoute: typeof AdminHeroSliderRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/home-products': {
@@ -1015,6 +1034,7 @@ interface AdminRouteChildren {
   AdminCouponsRoute: typeof AdminCouponsRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminHeaderFooterRoute: typeof AdminHeaderFooterRoute
+  AdminHeroSliderRoute: typeof AdminHeroSliderRoute
   AdminHomeProductsRoute: typeof AdminHomeProductsRoute
   AdminIncompleteOrdersRoute: typeof AdminIncompleteOrdersRoute
   AdminInquiriesRoute: typeof AdminInquiriesRoute
@@ -1049,6 +1069,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCouponsRoute: AdminCouponsRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminHeaderFooterRoute: AdminHeaderFooterRoute,
+  AdminHeroSliderRoute: AdminHeroSliderRoute,
   AdminHomeProductsRoute: AdminHomeProductsRoute,
   AdminIncompleteOrdersRoute: AdminIncompleteOrdersRoute,
   AdminInquiriesRoute: AdminInquiriesRoute,
