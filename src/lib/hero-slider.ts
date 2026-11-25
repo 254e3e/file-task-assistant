@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import yacht from '@/assets/hero/yacht.webp.asset.json';
-import helm from '@/assets/hero/helm.webp.asset.json';
+import yacht from '@/assets/hero/yacht-premium.webp.asset.json';
+import helm from '@/assets/hero/helm-premium.webp.asset.json';
 
 const link = z.string().max(2000).refine(value => value === '' || (/^\/(?!\/)/.test(value) && !/[\\\s]/.test(value)) || /^https:\/\/[^\s\\]+$/i.test(value), 'Use a local page or secure HTTPS link.');
 const color = z.string().regex(/^#[0-9a-f]{6}$/i, 'Choose a valid color.');

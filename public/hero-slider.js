@@ -28,11 +28,12 @@ export function createHeroSlider(React, Button) {
       onMouseEnter:()=>setPaused(true), onMouseLeave:()=>setPaused(false), onFocus:()=>setPaused(true), onBlur:e=>{if(!e.currentTarget.contains(e.relatedTarget))setPaused(false);},
       onTouchStart:e=>{start.current=e.touches[0]?.clientX;}, onTouchEnd:e=>{const end=e.changedTouches[0]?.clientX;if(start.current!=null&&end!=null&&Math.abs(end-start.current)>45)next(end<start.current?1:-1);start.current=null;},
       },
+      h('div',{className:'cm-hero-frame'},
       h('div', {className:'cm-hero-image'}, slides.map((s,i)=>h('img',{key:s.id,src:s.image,alt:s.image_alt||'',width:1536,height:1024,loading:i===0?'eager':'lazy',fetchPriority:i===0?'high':'auto',className:i===current?'is-active':'', 'aria-hidden':i!==current}))),
       heroImageLink(slide) && h('a',{className:'cm-hero-image-link',href:heroImageLink(slide),'aria-label':slide.image_alt||'Explore slide'}),
       slides.length>1&&h('div',{className:'cm-hero-controls'},
         h(Button,{variant:'outline',size:'icon',className:'cm-hero-arrow prev',title:'Previous slide','aria-label':'Previous slide',onClick:()=>next(-1)},chevron('left')),
-        h('div',{className:'cm-hero-dots'},slides.map((s,i)=>h(Button,{key:s.id,variant:'ghost',size:'icon',title:`Slide ${i+1}`,'aria-label':`Go to slide ${i+1}`,'aria-pressed':i===current,onClick:()=>setIndex(i)},h('span',null)))),
-        h(Button,{variant:'outline',size:'icon',className:'cm-hero-arrow next',title:'Next slide','aria-label':'Next slide',onClick:()=>next(1)},chevron('right'))));
+        h(Button,{variant:'outline',size:'icon',className:'cm-hero-arrow next',title:'Next slide','aria-label':'Next slide',onClick:()=>next(1)},chevron('right')))),
+      slides.length>1&&h('div',{className:'cm-hero-dots'},slides.map((s,i)=>h(Button,{key:s.id,variant:'ghost',size:'icon',title:`Slide ${i+1}`,'aria-label':`Go to slide ${i+1}`,'aria-pressed':i===current,onClick:()=>setIndex(i)},h('span',null)))));
   };
 }
