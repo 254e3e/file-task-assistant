@@ -33,38 +33,49 @@ export const Route = createFileRoute('/admin')({
 });
 
 const groups = [
-  { label: 'Overview', items: [{ title: 'Dashboard', to: '/admin', icon: LayoutDashboard, tone: 'orange', exact: true }] },
-  { label: 'Store management', items: [
+  { label: 'Overview & reports', items: [
+    { title: 'Dashboard', to: '/admin', icon: LayoutDashboard, tone: 'orange', exact: true },
+    { title: 'Reports', to: '/admin/reports', icon: BarChart3, tone: 'green' },
+  ] },
+  { label: 'Orders & invoices', items: [
     { title: 'Orders', to: '/admin/orders', icon: ShoppingBag, tone: 'blue', badge: true },
     { title: 'Incomplete Orders', to: '/admin/incomplete-orders', icon: History, tone: 'orange' },
     { title: 'Invoices', to: '/admin/invoices', icon: FileText, tone: 'green' },
+    { title: 'Returns & Refunds', to: '/admin/returns', icon: History, tone: 'red' },
+  ] },
+  { label: 'Products & catalog', items: [
     { title: 'Products', to: '/admin/products', icon: Package, tone: 'yellow' },
     { title: 'Inventory', to: '/admin/inventory', icon: Package, tone: 'orange' },
     { title: 'Product Reviews', to: '/admin/reviews', icon: ShoppingBag, tone: 'yellow' },
-    { title: 'Returns & Refunds', to: '/admin/returns', icon: History, tone: 'red' },
     { title: 'Brands', to: '/admin/brands', icon: Package, tone: 'blue' },
     { title: 'Categories & Subcategories', to: '/admin/categories', icon: FolderTree, tone: 'green' },
     { title: 'Subcategories', to: '/admin/subcategories', icon: FolderTree, tone: 'yellow' },
+    { title: 'Media Library', to: '/admin/media', icon: Package, tone: 'yellow' },
+    { title: 'Product Backup & Restore', to: '/admin/backups', icon: Package, tone: 'orange' },
+  ] },
+  { label: 'Customers & inquiries', items: [
     { title: 'Customers', to: '/admin/customers', icon: Users, tone: 'blue' },
     { title: 'Blocked Customers', to: '/admin/blocked', icon: ShieldBan, tone: 'red' },
-  ] },
-  { label: 'Marketing & settings', items: [
-    { title: 'Newsletter Subscribers', to: '/admin/newsletter', icon: Users, tone: 'green' },
     { title: 'Customer Inquiries', to: '/admin/inquiries', icon: Bell, tone: 'blue' },
-    { title: 'Contact & Communication', to: '/admin/communication', icon: Settings, tone: 'green' },
-    { title: 'Media Library', to: '/admin/media', icon: Package, tone: 'yellow' },
-    { title: 'Tax / VAT', to: '/admin/tax', icon: TicketPercent, tone: 'orange' },
-    { title: 'SEO Management', to: '/admin/seo', icon: Search, tone: 'green' },
+  ] },
+  { label: 'Marketing & SEO', items: [
+    { title: 'Newsletter Subscribers', to: '/admin/newsletter', icon: Users, tone: 'green' },
     { title: 'Coupons', to: '/admin/coupons', icon: TicketPercent, tone: 'orange' },
-    { title: 'Shipping', to: '/admin/shipping', icon: Truck, tone: 'blue' },
+    { title: 'SEO Management', to: '/admin/seo', icon: Search, tone: 'green' },
+  ] },
+  { label: 'Website & homepage', items: [
     { title: 'Website Pages', to: '/admin/pages', icon: Settings, tone: 'green' },
     { title: 'Header & Footer', to: '/admin/header-footer', icon: Settings, tone: 'blue' },
     { title: 'Home Page Products', to: '/admin/home-products', icon: Package, tone: 'orange' },
     { title: 'Hero Slider', to: '/admin/hero-slider', icon: Package, tone: 'blue' },
-    { title: 'Store Settings', to: '/admin/settings', icon: Settings, tone: 'slate' },
-    { title: 'Reports', to: '/admin/reports', icon: BarChart3, tone: 'green' },
   ] },
-  { label: 'System', items: [{ title: 'Notifications', to: '/admin/notifications', icon: Bell, tone: 'yellow' }, { title: 'Admin Accounts', to: '/admin/accounts', icon: UserCog, tone: 'red' }, { title: 'Activity Logs', to: '/admin/activity', icon: History, tone: 'slate' }, { title: 'Product Backup & Restore', to: '/admin/backups', icon: Package, tone: 'orange' }] },
+  { label: 'Store configuration', items: [
+    { title: 'Store Settings', to: '/admin/settings', icon: Settings, tone: 'slate' },
+    { title: 'Contact & Communication', to: '/admin/communication', icon: Settings, tone: 'green' },
+    { title: 'Shipping', to: '/admin/shipping', icon: Truck, tone: 'blue' },
+    { title: 'Tax / VAT', to: '/admin/tax', icon: TicketPercent, tone: 'orange' },
+  ] },
+  { label: 'System & access', items: [{ title: 'Notifications', to: '/admin/notifications', icon: Bell, tone: 'yellow' }, { title: 'Admin Accounts', to: '/admin/accounts', icon: UserCog, tone: 'red' }, { title: 'Activity Logs', to: '/admin/activity', icon: History, tone: 'slate' }] },
 ] as const;
 
 function AdminRoot() {
@@ -186,7 +197,13 @@ function Gate() {
 const Nav = memo(function Nav({access}:{access:Access|null}) {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { setOpenMobile, state } = useSidebar();
-  const [collapsedGroups, setCollapsedGroups] = useState<string[]>([]);
+  const groupContainsPath = (g: typeof groups[number]) => g.items.some(it => 'exact' in it ? path === it.to || path === it.to + '/' : path === it.to || path.startsWith(it.to + '/'));
+  const [collapsedGroups, setCollapsedGroups] = useState<string[]>(() => groups.filter(g => !groupContainsPath(g)).map(g => g.label));
+  useEffect(() => {
+    const activeGroup = groups.find(groupContainsPath);
+    if (activeGroup) setCollapsedGroups(previous => previous.includes(activeGroup.label) ? previous.filter(label => label !== activeGroup.label) : previous);
+  }, [path]);
+  const visibleItem = (it: typeof groups[number]['items'][number]) => permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',invoices:'orders',subcategories:'categories','home-products':'settings','hero-slider':'settings','header-footer':'settings',inquiries:'messages',communication:'settings'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''));
   const lo = useServerFn(listOrders);
   const pending = useQuery({ queryKey: ['admin', 'orders', 'badge'], queryFn: () => lo({ data: { status: 'pending', q: '', page: 1 } }), select: data => data.byStatus?.['pending'] ?? 0, refetchInterval: 60000, enabled:permits(access,'orders') });
   const count = pending.data ?? 0;
@@ -194,11 +211,11 @@ const Nav = memo(function Nav({access}:{access:Access|null}) {
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b px-4 py-4"><Brand /></SidebarHeader>
       <SidebarContent>
-        {groups.map((g) => (
+        {groups.filter(g => g.items.some(visibleItem)).map((g) => (
           <SidebarGroup key={g.label}>
             <SidebarGroupLabel className="h-auto p-0"><Button type="button" variant="ghost" className="h-8 w-full justify-between px-2 text-[11px] font-semibold uppercase text-muted-foreground" aria-expanded={!collapsedGroups.includes(g.label)} aria-controls={'admin-group-' + g.label.replaceAll(' ', '-')} onClick={() => setCollapsedGroups(v => v.includes(g.label) ? v.filter(x => x !== g.label) : [...v, g.label])}>{g.label}<ChevronDown className={collapsedGroups.includes(g.label) ? 'h-3 w-3 -rotate-90' : 'h-3 w-3'} /></Button></SidebarGroupLabel>
             <div className="admin-nav-group-content" data-open={state === 'collapsed' || !collapsedGroups.includes(g.label)} inert={state !== 'collapsed' && collapsedGroups.includes(g.label) ? true : undefined} id={'admin-group-' + g.label.replaceAll(' ', '-')}><SidebarGroupContent className="overflow-hidden"><SidebarMenu>
-              {g.items.filter(it=>permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',invoices:'orders',subcategories:'categories','home-products':'settings','hero-slider':'settings','header-footer':'settings',inquiries:'messages',communication:'settings'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''))).map((it) => {
+              {g.items.filter(visibleItem).map((it) => {
                 const active = 'exact' in it ? path === it.to || path === it.to + '/' : path.startsWith(it.to);
                 return (
                   <SidebarMenuItem key={it.to}>
