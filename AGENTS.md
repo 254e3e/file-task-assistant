@@ -69,3 +69,5 @@ use the editor.
 
 - Original `/assets/*` paths listed in imported media are redirected in `src/server.ts` to their same-origin hosted copies; archived bundles still request them (price symbol font, page photos) and cross-origin fonts would fail.
 - The cPanel export registers uploaded catalog pictures in `storage_objects` and `build.mjs` copies them from `UPLOADS_SRC`, because the self-hosted file store only serves files that have both a row and a file; self-hosted privacy and framing text is patched in `build.mjs` to describe the own server only.
+
+- Homepage product/category autoplay uses a browser add-on and validated timing in the existing home_products setting; no new tables or self-host backend changes are needed.

@@ -1,6 +1,28 @@
 import { describe, it, expect } from 'vitest';
 import { homeProducts, homeBrands } from '../../public/storefront-selections.js';
 import { defaultHomeProducts, homeProductsSchema } from './home-products';
+import { autoplayConfig, nextSlidePosition } from '../../public/storefront-autoplay-config.js';
+describe('homepage autoplay timing',()=>{
+ it('preserves independently saved product and category timing',()=>{
+  const saved=homeProductsSchema.parse({...defaultHomeProducts,product_autoplay:{enabled:true,seconds:3},category_autoplay:{enabled:true,seconds:8}});
+  expect(autoplayConfig(saved.product_autoplay)).toEqual({enabled:true,seconds:3});
+  expect(autoplayConfig(saved.category_autoplay)).toEqual({enabled:true,seconds:8});
+ });
+ it('starts legacy settings at five seconds',()=>{
+  const saved=homeProductsSchema.parse({sections:defaultHomeProducts.sections});
+  expect(saved.product_autoplay).toEqual({enabled:true,seconds:5});
+  expect(saved.category_autoplay).toEqual({enabled:true,seconds:5});
+ });
+ it('can disable automatic slides',()=>{expect(autoplayConfig({enabled:false,seconds:3}).enabled).toBe(false);});
+ it('rejects timing outside one to sixty whole seconds',()=>{
+  for(const seconds of [0,61,1.5]) expect(homeProductsSchema.safeParse({...defaultHomeProducts,product_autoplay:{enabled:true,seconds}}).success).toBe(false);
+ });
+ it('advances one item and wraps at the end',()=>{
+  expect(nextSlidePosition(0,900,150)).toBe(150);
+  expect(nextSlidePosition(850,900,150)).toBe(900);
+  expect(nextSlidePosition(900,900,150)).toBe(0);
+ });
+});
 describe('homepage section products',()=>{
  const categories=[{id:'parent',parent_id:null},{id:'child',parent_id:'parent'},{id:'other',parent_id:null}];
  const products=[{id:'a',category_id:'child',featured:true,reviews:2},{id:'b',category_id:'other',featured:true,reviews:9},{id:'c',category_id:'parent',featured:false,reviews:5}];

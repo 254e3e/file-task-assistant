@@ -128,7 +128,24 @@
       });
     });
   }
-  function run() { mountMenuLogos(); if (active) mountPage(); else if (location.pathname === "/") { mountHome(); mountCollections(); } }
+  function mountFilterLogos() {
+    var labels = document.querySelectorAll('aside.shop-filters > label:has(input[type="checkbox"])');
+    if (!labels.length) return;
+    load().then(function (list) {
+      labels.forEach(function (label) {
+        if (!label.isConnected || label.querySelector('.cmb-filter-logo')) return;
+        var name = label.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
+        var brand = list.find(function (b) { return b.name === name; });
+        var input = label.querySelector('input');
+        if (!brand || !brand.logo || !input) return;
+        var img = document.createElement('img');
+        img.className = 'cmb-filter-logo'; img.src = brand.logo; img.alt = ''; img.width = 64; img.height = 40; img.decoding = 'async';
+        img.addEventListener('error', function () { img.hidden = true; });
+        input.insertAdjacentElement('afterend', img);
+      });
+    });
+  }
+  function run() { mountMenuLogos(); mountFilterLogos(); if (active) mountPage(); else if (location.pathname === "/") { mountHome(); mountCollections(); } }
   function start() {
     setTimeout(run, 400);
     var t;
