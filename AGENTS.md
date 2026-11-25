@@ -72,3 +72,4 @@ use the editor.
 
 - Homepage product/category autoplay uses a browser add-on and validated timing in the existing home_products setting; no new tables or self-host backend changes are needed.
 - Mobile Shop filters remain mounted inside ProductBrowser and slide off-canvas below 768px; this preserves filter state and brand-logo enhancement while desktop stays inline.
+- Category directory banners read optional `page_heading` and existing `description` from category JSON; the shared archived page wrapper scopes banners to directories so other shopping pages and both hosting versions remain unchanged.
