@@ -1,4 +1,4 @@
-- [ ] Add homepage product/category autoplay with admin timing controls and clearer Shop brand logos; verify saved settings and motion.
+- [x] Add homepage product/category autoplay with admin timing controls and clearer Shop brand logos; temporary staff save/reload, desktop/mobile motion, two mobile columns, reduced-motion pause and brand filtering verified; test settings restored.
 - [x] Import Captain Marine website and original storefront layout; homepage and admin sign-in render.
 - [x] Restore protected admin routes and Cloud schema/functions.
 - [x] Provision requested Dihan username-only administrator login and verify sign-in and persistent dashboard access.
