@@ -18,6 +18,17 @@
   function apply() {
     var strip = document.querySelector('.top-strip');
     var inner = strip && strip.querySelector('.top-inner');
+    var hero = document.querySelector('.cm-hero-slider');
+    var shipping = inner && inner.querySelector('.cm-tb-ship');
+    var mobileShipping = document.querySelector('.cm-mobile-hero-shipping');
+    if (hero && shipping && strip && !strip.hidden && strip.style.display !== 'none') {
+      if (!mobileShipping) {
+        mobileShipping = document.createElement('div');
+        mobileShipping.className = 'cm-mobile-hero-shipping';
+      }
+      if (mobileShipping.nextElementSibling !== hero) hero.before(mobileShipping);
+      if (mobileShipping.textContent !== shipping.textContent) mobileShipping.textContent = shipping.textContent;
+    } else if (mobileShipping) mobileShipping.remove();
     if (!inner || inner.querySelector('.cm-tb-wa')) return;
     var lang = inner.querySelector('.language');
     var items = [

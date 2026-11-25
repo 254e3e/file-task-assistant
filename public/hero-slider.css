@@ -31,7 +31,7 @@
 @media (max-width:640px) { .cm-hero-content { padding:32px 52px 74px; } .cm-hero-copy { max-width:100%; } .cm-hero-copy h1,.cm-hero-copy h2 { font-size:29px; } .cm-hero-copy p { font-size:16px; margin:14px 0 20px; } .cm-hero-eyebrow { font-size:13px; } .cm-hero-arrow.prev { inset-inline-start:8px; } .cm-hero-arrow.next { inset-inline-end:8px; } }
 @media (prefers-reduced-motion:reduce) { .cm-hero-image img { transition:none; } }
 @media (max-width:1024px) { .cm-hero-slider { width:calc(100% - 24px); margin-top:16px; } }
-@media (max-width:640px) { .cm-hero-slider { width:calc(100% - 12px); margin-top:12px; } .cm-hero-frame { padding:17px 3px; border-radius:10px; } .cm-hero-controls { inset:0 0 56px; height:auto; } .cm-hero-slider .cm-hero-arrow { width:36px; height:36px; border-radius:9px; } .cm-hero-slider .cm-hero-arrow svg { width:16px; height:16px; } .cm-hero-arrow.prev { inset-inline-start:7px; } .cm-hero-arrow.next { inset-inline-end:7px; }
+@media (max-width:640px) { .cm-hero-slider { width:calc(100% - 12px); margin-top:4px; } .cm-hero-frame { padding:17px 3px; border-radius:10px; } .cm-hero-controls { inset:0 0 56px; height:auto; } .cm-hero-slider .cm-hero-arrow { width:30px; height:30px; border-radius:8px; } .cm-hero-slider .cm-hero-arrow svg { width:14px; height:14px; } .cm-hero-arrow.prev { inset-inline-start:7px; } .cm-hero-arrow.next { inset-inline-end:7px; }
   .cm-hero-dots button span { width:9px; height:9px; border:2px solid var(--muted-foreground); background:transparent; }
   .cm-hero-dots button[aria-pressed="true"] span { width:28px; height:9px; border-color:var(--primary); background:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 12%,transparent); }
 }
