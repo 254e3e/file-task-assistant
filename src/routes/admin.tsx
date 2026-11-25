@@ -33,17 +33,17 @@ export const Route = createFileRoute('/admin')({
 });
 
 const groups = [
-  { label: 'Overview & reports', items: [
+  { label: 'Overview & reports', icon: LayoutDashboard, tone: 'orange', items: [
     { title: 'Dashboard', to: '/admin', icon: LayoutDashboard, tone: 'orange', exact: true },
     { title: 'Reports', to: '/admin/reports', icon: BarChart3, tone: 'green' },
   ] },
-  { label: 'Orders & invoices', items: [
+  { label: 'Orders & invoices', icon: ShoppingBag, tone: 'blue', items: [
     { title: 'Orders', to: '/admin/orders', icon: ShoppingBag, tone: 'blue', badge: true },
     { title: 'Incomplete Orders', to: '/admin/incomplete-orders', icon: History, tone: 'orange' },
     { title: 'Invoices', to: '/admin/invoices', icon: FileText, tone: 'green' },
     { title: 'Returns & Refunds', to: '/admin/returns', icon: History, tone: 'red' },
   ] },
-  { label: 'Products & catalog', items: [
+  { label: 'Products & catalog', icon: FolderTree, tone: 'green', items: [
     { title: 'Products', to: '/admin/products', icon: Package, tone: 'yellow' },
     { title: 'Inventory', to: '/admin/inventory', icon: Package, tone: 'orange' },
     { title: 'Product Reviews', to: '/admin/reviews', icon: ShoppingBag, tone: 'yellow' },
@@ -53,29 +53,29 @@ const groups = [
     { title: 'Media Library', to: '/admin/media', icon: Package, tone: 'yellow' },
     { title: 'Product Backup & Restore', to: '/admin/backups', icon: Package, tone: 'orange' },
   ] },
-  { label: 'Customers & inquiries', items: [
+  { label: 'Customers & inquiries', icon: Users, tone: 'blue', items: [
     { title: 'Customers', to: '/admin/customers', icon: Users, tone: 'blue' },
     { title: 'Blocked Customers', to: '/admin/blocked', icon: ShieldBan, tone: 'red' },
     { title: 'Customer Inquiries', to: '/admin/inquiries', icon: Bell, tone: 'blue' },
   ] },
-  { label: 'Marketing & SEO', items: [
+  { label: 'Marketing & SEO', icon: TicketPercent, tone: 'orange', items: [
     { title: 'Newsletter Subscribers', to: '/admin/newsletter', icon: Users, tone: 'green' },
     { title: 'Coupons', to: '/admin/coupons', icon: TicketPercent, tone: 'orange' },
     { title: 'SEO Management', to: '/admin/seo', icon: Search, tone: 'green' },
   ] },
-  { label: 'Website & homepage', items: [
+  { label: 'Website & homepage', icon: FileText, tone: 'green', items: [
     { title: 'Website Pages', to: '/admin/pages', icon: Settings, tone: 'green' },
     { title: 'Header & Footer', to: '/admin/header-footer', icon: Settings, tone: 'blue' },
     { title: 'Home Page Products', to: '/admin/home-products', icon: Package, tone: 'orange' },
     { title: 'Hero Slider', to: '/admin/hero-slider', icon: Package, tone: 'blue' },
   ] },
-  { label: 'Store configuration', items: [
+  { label: 'Store configuration', icon: Settings, tone: 'slate', items: [
     { title: 'Store Settings', to: '/admin/settings', icon: Settings, tone: 'slate' },
     { title: 'Contact & Communication', to: '/admin/communication', icon: Settings, tone: 'green' },
     { title: 'Shipping', to: '/admin/shipping', icon: Truck, tone: 'blue' },
     { title: 'Tax / VAT', to: '/admin/tax', icon: TicketPercent, tone: 'orange' },
   ] },
-  { label: 'System & access', items: [{ title: 'Notifications', to: '/admin/notifications', icon: Bell, tone: 'yellow' }, { title: 'Admin Accounts', to: '/admin/accounts', icon: UserCog, tone: 'red' }, { title: 'Activity Logs', to: '/admin/activity', icon: History, tone: 'slate' }] },
+  { label: 'System & access', icon: LockKeyhole, tone: 'red', items: [{ title: 'Notifications', to: '/admin/notifications', icon: Bell, tone: 'yellow' }, { title: 'Admin Accounts', to: '/admin/accounts', icon: UserCog, tone: 'red' }, { title: 'Activity Logs', to: '/admin/activity', icon: History, tone: 'slate' }] },
 ] as const;
 
 function AdminRoot() {
@@ -213,7 +213,7 @@ const Nav = memo(function Nav({access}:{access:Access|null}) {
       <SidebarContent>
         {groups.filter(g => g.items.some(visibleItem)).map((g) => (
           <SidebarGroup key={g.label}>
-            <SidebarGroupLabel className="h-auto p-0"><Button type="button" variant="ghost" className="h-8 w-full justify-between px-2 text-[11px] font-semibold uppercase text-muted-foreground" aria-expanded={!collapsedGroups.includes(g.label)} aria-controls={'admin-group-' + g.label.replaceAll(' ', '-')} onClick={() => setCollapsedGroups(v => v.includes(g.label) ? v.filter(x => x !== g.label) : [...v, g.label])}>{g.label}<ChevronDown className={collapsedGroups.includes(g.label) ? 'h-3 w-3 -rotate-90' : 'h-3 w-3'} /></Button></SidebarGroupLabel>
+            <SidebarGroupLabel className="h-auto p-0"><Button type="button" variant="ghost" className="admin-nav-group-toggle" data-current={groupContainsPath(g)} aria-expanded={!collapsedGroups.includes(g.label)} aria-controls={'admin-group-' + g.label.replaceAll(' ', '-')} onClick={() => setCollapsedGroups(v => v.includes(g.label) ? v.filter(x => x !== g.label) : [...v, g.label])}><Tone tone={g.tone} className="admin-nav-group-icon"><g.icon className="h-4 w-4" aria-hidden="true" /></Tone><span className="admin-nav-group-title">{g.label}</span><ChevronDown className={collapsedGroups.includes(g.label) ? 'admin-nav-group-chevron -rotate-90' : 'admin-nav-group-chevron'} aria-hidden="true" /></Button></SidebarGroupLabel>
             <div className="admin-nav-group-content" data-open={state === 'collapsed' || !collapsedGroups.includes(g.label)} inert={state !== 'collapsed' && collapsedGroups.includes(g.label) ? true : undefined} id={'admin-group-' + g.label.replaceAll(' ', '-')}><SidebarGroupContent className="overflow-hidden"><SidebarMenu>
               {g.items.filter(visibleItem).map((it) => {
                 const active = 'exact' in it ? path === it.to || path === it.to + '/' : path.startsWith(it.to);

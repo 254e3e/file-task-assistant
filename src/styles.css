@@ -396,6 +396,13 @@
   .admin-theme [data-sidebar="menu-button"][data-active="true"]:hover { background:var(--sidebar); }
 }
 .admin-theme [data-sidebar="group-label"] { letter-spacing: 0; }
+.admin-theme .admin-nav-group-toggle { width: 100%; min-height: 52px; height: auto; padding: 8px; gap: 10px; border: 1px solid var(--sidebar-border); border-radius: 8px; color: var(--sidebar-foreground); text-align: left; justify-content: flex-start; }
+.admin-theme .admin-nav-group-toggle[data-current="true"] { border-color: color-mix(in oklab, var(--primary) 45%, var(--sidebar-border)); }
+.admin-theme .admin-nav-group-toggle:hover, .admin-theme .admin-nav-group-toggle:focus-visible { border-color: var(--primary); }
+.admin-nav-group-icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; }
+.admin-nav-group-title { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.admin-nav-group-chevron { width: 14px; height: 14px; flex-shrink: 0; color: var(--muted-foreground); transition: transform var(--admin-motion-duration) var(--admin-motion-ease); }
+.admin-theme .admin-nav-group-toggle[aria-expanded="true"] { margin-bottom: 8px; }
 .admin-nav-group-content { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--admin-motion-duration) var(--admin-motion-ease); }
 .admin-nav-group-content[data-open="false"] { grid-template-rows: 0fr; }
 .admin-theme [role="tabpanel"][data-state="active"] { animation: admin-enter var(--admin-motion-duration) var(--admin-motion-ease) both; }
