@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { defaultHeroSlider, heroSliderSchema } from './hero-slider';
+import { heroOverlay } from '../../public/hero-slider-config.js';
 describe('homepage slider settings',()=>{
+  it('shows image-only slides without shading regardless of saved overlay',()=>{
+    expect(heroOverlay({eyebrow:'',title:'',text:'',button_text:'',button_link:'/shop',overlay:65})).toBe(0);
+    expect(heroOverlay({eyebrow:' ',title:' ',text:' ',button_text:' ',overlay:35})).toBe(0);
+    expect(heroOverlay({title:'Marine Equipment',overlay:65})).toBe(65);
+  });
   it('preserves independent image links, text colors and button colors',()=>{
     const first=defaultHeroSlider.slides[0];if(!first)throw new Error('Missing default slide');
     const slide={...first,image_link:'/categories',button_link:'/shop',text_color:'#123456',button_color:'#abcdef',button_text_color:'#ffffff'};

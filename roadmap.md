@@ -1,3 +1,4 @@
+- [ ] Adjust hero height to 780px, side arrows/category-style dots, unshaded image-only slides and homepage Featured Products/Top Categories autoplay; verify display and movement.
 - [x] Replace homepage banner with two generated-image slides and Hero Slider admin controls; temporary staff save/reload, text/colors/image/button links, autoplay, reduced-motion pause and phone/tablet/desktop fit verified; 16 tests passed. Existing imported hydration warning remains; live cPanel not updated.
 - [x] Add category directory banners and editable headings/descriptions; phone/tablet/desktop fit and temporary staff save/reload/public read-back verified, original category text restored; five category tests passed. Live cPanel not updated.
 - [x] Add phone Shop filter drawer with open/close controls; mobile category results, Escape/close/backdrop, no horizontal overflow and desktop sidebar verified; four category regression tests passed.

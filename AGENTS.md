@@ -70,7 +70,7 @@ use the editor.
 - Original `/assets/*` paths listed in imported media are redirected in `src/server.ts` to their same-origin hosted copies; archived bundles still request them (price symbol font, page photos) and cross-origin fonts would fail.
 - The cPanel export registers uploaded catalog pictures in `storage_objects` and `build.mjs` copies them from `UPLOADS_SRC`, because the self-hosted file store only serves files that have both a row and a file; self-hosted privacy and framing text is patched in `build.mjs` to describe the own server only.
 
-- Homepage product/category autoplay uses a browser add-on and validated timing in the existing home_products setting; no new tables or self-host backend changes are needed.
+- Homepage product/category autoplay covers featured tracks, home category strips and Top Categories sub-tracks through a browser add-on using existing home_products timing; current hover/focus-visible and pointer state pause movement without latching after clicks.
 - Mobile Shop filters remain mounted inside ProductBrowser and slide off-canvas below 768px; this preserves filter state and brand-logo enhancement while desktop stays inline.
 - Category directory banners read optional `page_heading` and existing `description` from category JSON; the shared archived page wrapper scopes banners to directories so other shopping pages and both hosting versions remain unchanged.
 - Homepage hero slides use `hero_slider` in existing site settings, validated through settings access; a React factory in the archived storefront renders slides while CSS custom properties carry administrator-selected colors. Generated defaults remain bundled asset pointers for both hosting versions.
