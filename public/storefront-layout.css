@@ -285,9 +285,9 @@ html:lang(ar-AE) .all-categories .cat-tile-count::after { content: "←"; }
   .home-category-slider .home-cat > span { max-width: 130px !important; }
 }
 @media (max-width: 640px) {
-  .home-category-slider .home-cats { gap: 12px !important; }
-  .home-category-slider .home-cat { flex: 0 0 calc((100% - 12px) / 2) !important; }
-  .home-category-slider .home-cat > span { width: 100% !important; max-width: 112px !important; height: auto !important; }
+  .home-category-slider .home-cats { gap: 8px !important; }
+  .home-category-slider .home-cat { flex: 0 0 calc((100% - 16px) / 3) !important; font-size: 13px !important; line-height: 1.25 !important; }
+  .home-category-slider .home-cat > span { width: 100% !important; max-width: 96px !important; height: auto !important; }
   .home-category-slider .home-cat { overflow-wrap: anywhere; }
 }
 
