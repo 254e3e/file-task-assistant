@@ -438,3 +438,17 @@ a.view-all:hover svg{transform:translateX(3px)}
 @media (max-width:640px) { .ref-footer .cm-badge-row { gap:6px; } .ref-footer .cm-badge-group:not([data-group="0"]) .cm-badge img { height:34px; max-width:52px; } }
 @media (min-width:1025px) { .ref-footer .cm-badge-row { flex-wrap:nowrap; } .ref-footer .cm-badge { flex:0 1 auto; min-width:0; } }
 @media (max-width:640px) { .home-product-section:first-of-type, main > .home-product-section { margin-top:6px !important; } .featured-slider-section { padding-top:10px !important; } .cm-hero-dots { margin-top:2px; } }
+/* Main Categories: card layout (reference design) */
+.home-category-strip { background:transparent !important; background-image:none !important; }
+.home-category-slider .home-cats { padding:10px 4px 14px !important; }
+.home-category-slider .home-cat { display:flex !important; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px; padding:16px 12px 16px !important; background:var(--card,#fff); border:1px solid color-mix(in srgb,var(--secondary,#0b2545) 9%,transparent); border-radius:22px; box-shadow:0 8px 22px -12px color-mix(in srgb,var(--secondary,#0b2545) 28%,transparent); color:var(--secondary,#0b2545) !important; font-weight:700; text-align:center; line-height:1.25; transition:transform .2s ease, box-shadow .2s ease; min-height:100%; }
+.home-category-slider .home-cat:hover { transform:translateY(-3px); box-shadow:0 14px 28px -14px color-mix(in srgb,var(--secondary,#0b2545) 38%,transparent); }
+.home-category-slider .home-cat::after { content:""; display:block; width:40px; height:3px; border-radius:3px; background:var(--primary,#ff7900); margin-top:2px; }
+.home-category-slider .home-category-arrow { width:44px !important; height:44px !important; border-radius:50% !important; background:var(--secondary,#0b2545) !important; color:#fff !important; border:0 !important; box-shadow:0 6px 16px -6px color-mix(in srgb,var(--secondary,#0b2545) 60%,transparent); }
+.home-category-slider .home-category-arrow:disabled { opacity:.35 !important; }
+@media (max-width:640px) {
+  .home-category-slider .home-cats { gap:12px !important; scroll-snap-type:x mandatory; overflow-x:auto !important; }
+  .home-category-slider .home-cat { flex:0 0 calc((100% - 24px) / 2.35) !important; scroll-snap-align:start; padding:12px 8px 12px !important; gap:10px; font-size:13.5px !important; border-radius:18px; overflow-wrap:normal; }
+  .home-category-slider .home-cat > span { max-width:120px !important; width:100% !important; }
+  .home-category-slider .home-category-arrow { width:32px !important; height:32px !important; }
+}
