@@ -12,7 +12,9 @@ import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261126-cat-cards2";
+const ADDON_VERSION = "20261126-perf-nav";
+
+export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
 export async function servePage(pathname: string, search = new URLSearchParams()): Promise<Response> {
   const db = await loadCatalog();
@@ -21,6 +23,9 @@ export async function servePage(pathname: string, search = new URLSearchParams()
   const isService = clean === "/service-warranty";
   const isBrands = clean === "/brands";
   const catSlug = clean.startsWith("/category/") ? clean.slice(10) : "";
+  // Old/alternate addresses still linked from saved pages (e.g. About Us) go to the real page instead of a 404.
+  const aliasTarget = PATH_ALIASES[clean];
+  if (aliasTarget && !db.categories.some((c: any) => `/category/${c.slug}` === clean)) return new Response(null, { status: 301, headers: { Location: aliasTarget + (search.toString() ? `?${search}` : '') } });
   const isExtraCategory = !!catSlug && !PAGES[clean] && db.categories.some((c: any) => c.slug === catSlug);
   const prodSlug = clean.startsWith("/product/") ? clean.slice(9) : "";
   if (prodSlug && !db.products.some(p=>p['slug']===prodSlug)) {
@@ -38,9 +43,11 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     // Any storefront document can navigate Home without a document reload.
     // Load the scoped slider styles and fallback settings before that navigation.
     settings['hero_slider'] = heroConfig;
-    html = html.replace('</head>', `<link rel="stylesheet" href="/hero-slider.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineHeroDefault=${JSON.stringify(heroConfig).replace(/</g,'\\u003c')};</script></head>`);
+    const variantMap = (settings['image_variants'] || {}) as Record<string, {url:string;width:number}[]>;
+    const heroSrcsets: Record<string,string> = Object.fromEntries(heroConfig.slides.filter(sl=>sl.image && Array.isArray(variantMap[sl.image]) && variantMap[sl.image]!.length).map(sl=>[sl.image,[...variantMap[sl.image]!].sort((a,b)=>a.width-b.width).map(v=>`${v.url} ${v.width}w`).join(', ')]));
+    html = html.replace('</head>', `<link rel="stylesheet" href="/hero-slider.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineHeroDefault=${JSON.stringify(heroConfig).replace(/</g,'\\u003c')};window.CaptainMarineHeroSrcsets=${JSON.stringify(heroSrcsets).replace(/</g,'\\u003c')};</script></head>`);
     if(clean === '/') {
-      html = html.replace(/<section class="marine-hero"[^]*?<\/section>/, heroSliderMarkup(heroConfig));
+      html = html.replace(/<section class="marine-hero"[^]*?<\/section>/, heroSliderMarkup(heroConfig, heroSrcsets));
     }
     const businessContact = resolveBusinessContact(settings['contact']);
     // Archived pages still contain retired addresses; serve the official email from settings.
@@ -78,6 +85,9 @@ export async function servePage(pathname: string, search = new URLSearchParams()
       .replace(/Discover Captain Marine UAE[^"]*/g, "Request service or submit a warranty claim for marine equipment from Captain Marine UAE.");
     if (isBrands) html = html.replace(/About Us \| Captain Marine UAE/g, "Our Brands | Captain Marine UAE")
       .replace(/Discover Captain Marine UAE[^"]*/g, "Browse every marine brand Captain Marine UAE supplies and shop products by brand.");
+    // These pages reuse the About Us document. Switch the address before the saved storefront
+    // router starts, so it never briefly shows its "Page not found" screen.
+    if (isQuote || isService || isBrands) html = html.replace(/<head([^>]*)>/, `<head$1><script>window.CaptainMarineHostedPath=${JSON.stringify(clean)};history.replaceState(history.state,"","/about-us"+location.search+location.hash);</script>`);
     const extras = (isQuote ? '<link rel="stylesheet" href="/quote.css"/><script src="/quote.js" defer></script>' : '') + (isService ? '<link rel="stylesheet" href="/quote.css"/><link rel="stylesheet" href="/service.css"/><script src="/service.js" defer></script>' : '') + '<script src="/storefront-coupon.js" defer></script>';
     html = html.replace("</head>", ('<link rel="stylesheet" href="/storefront-brands.css"/><script src="/storefront-brands.js" defer></script><link rel="stylesheet" href="/storefront-language.css"/><link rel="stylesheet" href="/storefront-search.css"/><link rel="stylesheet" href="/storefront-layout.css"/><script src="/storefront-topbar.js" defer></script><script src="/storefront-language.js" defer></script><script src="/storefront-search.js" defer></script>'+extras+'</head>').replace(/\.(css|js)"/g, `.$1?v=${ADDON_VERSION}"`));
     html = html.replace(/<img\b[^>]*>/g, tag => {
@@ -94,7 +104,8 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     // Do not preload below-fold product tiles or the small header logo ahead of the main image.
     html = html.replace(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g,'');
     const primary = prodSlug ? db.products.find(p=>p['slug']===prodSlug)?.['image_url'] : clean==='/'?heroConfig.slides.find(s=>s.enabled&&s.image)?.image:clean==='/shop'?'/images/marine-yacht.webp':undefined;
-    if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}" fetchpriority="high"/></head>`);
+    const primarySet = clean==='/' && primary ? heroSrcsets[primary] : '';
+    if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="(max-width:1280px) 100vw, 1240px"`:''} fetchpriority="high"/></head>`);
     html = html.replace('</body>',crawlableCatalog(db,clean,search)+'</body>');
   }
   if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-D13HCeFi.js', `/assets/product._slug-D13HCeFi.js?v=${ADDON_VERSION}`);

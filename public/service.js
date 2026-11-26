@@ -2,7 +2,7 @@
   var Q = "/service-warranty", HOST = "/about-us";
   var contacts = window.CaptainMarineBusinessContact || {};
   var EMAIL = contacts.email, WA = contacts.whatsappDigits;
-  var active = location.pathname.replace(/\/+$/, "") === Q;
+  var active = (window.CaptainMarineHostedPath || location.pathname).replace(/\/+$/, "") === Q;
   if (active) history.replaceState(history.state, "", HOST);
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href="' + Q + '"]');

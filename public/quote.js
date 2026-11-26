@@ -2,7 +2,7 @@
   var Q = "/get-a-quote", HOST = "/about-us";
   var contacts = window.CaptainMarineBusinessContact || {};
   var EMAIL = contacts.email, WA = contacts.whatsappDigits;
-  var active = location.pathname.replace(/\/+$/, "") === Q;
+  var active = (window.CaptainMarineHostedPath || location.pathname).replace(/\/+$/, "") === Q;
   if (active) history.replaceState(history.state, "", HOST);
 
   // Any link to the quote page does a full load so the page renders correctly.

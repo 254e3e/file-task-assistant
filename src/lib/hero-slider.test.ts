@@ -34,3 +34,14 @@ describe('phone hero image', () => {
     expect(phoneSchema.parse({ ...phoneDefault, slides: [old] }).slides[0]!.mobile_image).toBe('');
   });
 });
+
+describe('hero responsive images', () => {
+  it('adds the smaller WebP versions so phones do not download the full-size original', async () => {
+    const { heroSliderMarkup } = await import('./hero-slider-markup');
+    const { defaultHeroSlider } = await import('./hero-slider');
+    const first = defaultHeroSlider.slides.find(s => s.enabled && s.image)!;
+    const html = heroSliderMarkup(defaultHeroSlider, { [first.image]: '/a-320w.webp 320w, /a-800w.webp 800w' });
+    expect(html).toContain('srcset="/a-320w.webp 320w, /a-800w.webp 800w"');
+    expect(heroSliderMarkup(defaultHeroSlider)).not.toContain(' srcset=');
+  });
+});

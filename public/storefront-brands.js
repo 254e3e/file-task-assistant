@@ -1,7 +1,7 @@
 (function () {
   if (typeof document === "undefined") return;
   var P = "/brands", HOST = "/about-us", HOME_LIMIT = 10;
-  var active = location.pathname.replace(/\/+$/, "") === P;
+  var active = (window.CaptainMarineHostedPath || location.pathname).replace(/\/+$/, "") === P;
   if (active) history.replaceState(history.state, "", HOST);
 
   // exact viewport width (scrollbar excluded) so the slider can span it with a 5px gap

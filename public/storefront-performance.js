@@ -64,10 +64,10 @@
   };
   function enhance(image) {
     var path = image.getAttribute('src') || '', entry = images[path];
-    if (entry && image.dataset.cmSource !== path) {
+    if (entry && image.dataset.cmSource !== path && !(image.closest('.cm-hero-slider') && image.hasAttribute('srcset'))) {
       image.dataset.cmSource = path;
       image.srcset = (entry.thumb ? entry.thumb.url + ' ' + entry.thumb.width + 'w, ' : '') + entry.display.url + ' ' + entry.display.width + 'w';
-      image.sizes = image.closest('.brand, .footer-brand') ? '180px' : image.closest('.gallery-thumbnails') ? '80px' : image.closest('.gallery-main') ? '(max-width: 768px) 100vw, 50vw' : image.closest('.home-cat') ? '160px' : image.closest('.product-card, .category-card, .category-directory-item, .cmb-tile, .top-cat-card') ? '(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 300px' : '100vw';
+      image.sizes = image.closest('.cmb-filter-logo') || image.classList.contains('cmb-filter-logo') ? '64px' : image.closest('.sub-card') ? '(max-width: 640px) 48vw, 240px' : image.closest('.brand, .footer-brand') ? '180px' : image.closest('.gallery-thumbnails') ? '80px' : image.closest('.gallery-main') ? '(max-width: 768px) 100vw, 50vw' : image.closest('.home-cat') ? '160px' : image.closest('.product-card, .category-card, .category-directory-item, .cmb-tile, .top-cat-card') ? '(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 300px' : '100vw';
       if (!image.hasAttribute('width') && entry.display) { image.width = entry.display.width; image.height = entry.display.height; }
     }
     image.decoding = 'async';

@@ -1,4 +1,4 @@
-import { heroImageLink } from './hero-slider-config.js';
+import { heroImageLink, heroSrcSet, HERO_SIZES } from './hero-slider-config.js';
 export function createHeroSlider(React, Button) {
   const h = React.createElement;
   return function HeroSlider({ config }) {
@@ -46,7 +46,7 @@ export function createHeroSlider(React, Button) {
       onTouchStart:e=>{start.current=e.touches[0]?.clientX;}, onTouchEnd:e=>{const end=e.changedTouches[0]?.clientX;if(start.current!=null&&end!=null&&Math.abs(end-start.current)>45)next(end<start.current?1:-1);start.current=null;},
       },
       h('div',{className:'cm-hero-frame'},
-      h('div', {className:'cm-hero-image'}, h('span',{className:'cm-hero-backdrop'+(slide.mobile_image?' has-mobile':''),'aria-hidden':true,style:{backgroundImage:`url(${JSON.stringify(slide.image)})`}}), slides.map((s,i)=>h('picture',{key:s.id},s.mobile_image&&h('source',{media:'(max-width:640px)',srcSet:s.mobile_image}),h('img',{ref:node=>{images.current[i]=node;},src:s.image,alt:s.image_alt||'',decoding:'async',loading:i<2?'eager':'lazy',fetchPriority:i===0?'high':'auto',className:(i===current?'is-active':'')+(s.mobile_image?' has-mobile':''), 'aria-hidden':i!==current})))),
+      h('div', {className:'cm-hero-image'}, h('span',{className:'cm-hero-backdrop'+(slide.mobile_image?' has-mobile':''),'aria-hidden':true,style:{backgroundImage:`url(${JSON.stringify(slide.image)})`}}), slides.map((s,i)=>h('picture',{key:s.id},s.mobile_image&&h('source',{media:'(max-width:640px)',srcSet:s.mobile_image}),h('img',{ref:node=>{images.current[i]=node;},src:s.image,srcSet:heroSrcSet(s.image)||undefined,sizes:heroSrcSet(s.image)?HERO_SIZES:undefined,alt:s.image_alt||'',decoding:'async',loading:i<2?'eager':'lazy',fetchPriority:i===0?'high':'auto',className:(i===current?'is-active':'')+(s.mobile_image?' has-mobile':''), 'aria-hidden':i!==current})))),
       heroImageLink(slide) && h('a',{className:'cm-hero-image-link',href:heroImageLink(slide),'aria-label':slide.image_alt||'Explore slide'})),
       slides.length>1&&h('div',{className:'cm-hero-controls'},
         h(Button,{variant:'outline',size:'icon',className:'cm-hero-arrow prev',title:'Previous slide','aria-label':'Previous slide',onClick:()=>next(-1)},chevron('left')),
