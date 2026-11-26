@@ -1,0 +1,2 @@
+- About-Us-hosted pages (quote/service/brands) swap to `/about-us` in an inline head script before the saved router starts, avoiding a 404 flash; stale saved links use `PATH_ALIASES`.
+- Hero slides ship server-built srcsets from `image_variants` so the full-size original is never fetched first.
