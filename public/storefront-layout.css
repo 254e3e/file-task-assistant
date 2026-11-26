@@ -437,3 +437,4 @@ a.view-all:hover svg{transform:translateX(3px)}
 .ref-footer .cm-badge-group:not([data-group="0"]) .cm-badge img { height:38px; max-width:58px; }
 @media (max-width:640px) { .ref-footer .cm-badge-row { gap:6px; } .ref-footer .cm-badge-group:not([data-group="0"]) .cm-badge img { height:34px; max-width:52px; } }
 @media (min-width:1025px) { .ref-footer .cm-badge-row { flex-wrap:nowrap; } .ref-footer .cm-badge { flex:0 1 auto; min-width:0; } }
+@media (max-width:640px) { .home-product-section:first-of-type, main > .home-product-section { margin-top:6px !important; } .featured-slider-section { padding-top:10px !important; } .cm-hero-dots { margin-top:2px; } }
