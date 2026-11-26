@@ -4,7 +4,7 @@
 .top-strip.cm-topbar-ready .top-inner { gap: 16px; }
 .cm-mobile-hero-shipping { display:none; }
 @media (max-width:640px) {
-  .cm-mobile-hero-shipping { display:flex; align-items:center; justify-content:center; width:100%; min-height:30px; margin:0; padding:5px 8px; background:var(--secondary); color:var(--primary-foreground); font-size:10px; font-weight:700; line-height:1.4; text-align:center; text-transform:uppercase; letter-spacing:0; overflow-wrap:anywhere; border-bottom:2px solid var(--primary); }
+  .cm-mobile-hero-shipping { display:flex; align-items:center; justify-content:center; width:100%; min-height:38px; margin:0; padding:10px 10px 8px; background:var(--secondary); color:var(--primary-foreground); font-size:12.5px; font-weight:700; line-height:1.4; text-align:center; text-transform:uppercase; letter-spacing:0; overflow-wrap:anywhere; border-bottom:2px solid var(--primary); }
   .category-section.home-category-strip { padding-bottom:8px; }
 }
 /* Category directories share a full-width banner; cards stay unchanged. */
