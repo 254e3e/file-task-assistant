@@ -38,4 +38,4 @@
   .cm-hero-dots button span { width:9px; height:9px; border:2px solid var(--muted-foreground); background:transparent; }
   .cm-hero-dots button[aria-pressed="true"] span { width:28px; height:9px; border-color:var(--primary); background:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 12%,transparent); }
 }
-@media (prefers-reduced-motion:reduce) { .cm-hero-slider button, .cm-hero-slider .cm-hero-arrow svg, .cm-hero-dots button span { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .cm-hero-slider button, .cm-hero-slider .cm-hero-arrow svg, .cm-hero-dots button span { transition:none; } }@media (max-width:640px) { .cm-hero-slider { width:100%; margin-top:0; } .cm-hero-frame { padding:0; border-radius:0; border:0; box-shadow:none; } .cm-hero-image { height:auto; border-radius:0; } .cm-hero-backdrop { display:none !important; } .cm-hero-image img, .cm-hero-image img.has-mobile { align-self:center; width:100%; height:auto; aspect-ratio:auto; object-fit:contain; } .cm-hero-controls { inset:0; } }
