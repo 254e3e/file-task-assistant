@@ -452,3 +452,9 @@ a.view-all:hover svg{transform:translateX(3px)}
   .home-category-slider .home-cat > span { max-width:120px !important; width:100% !important; }
   .home-category-slider .home-category-arrow { width:32px !important; height:32px !important; }
 }
+/* Main Categories: shorter cards, phone shows 2 */
+.home-category-slider .home-cats { align-items:stretch !important; }
+.home-category-slider .home-cat { min-height:0 !important; height:auto !important; padding:14px 10px 12px !important; gap:8px !important; }
+@media (max-width:640px) {
+  .home-category-slider .home-cat { flex:0 0 calc((100% - 12px) / 2) !important; padding:12px 8px 10px !important; }
+}
