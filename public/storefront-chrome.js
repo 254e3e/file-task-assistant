@@ -31,4 +31,34 @@ if(saved){
  }
  let timer;const schedule=()=>{clearTimeout(timer);timer=setTimeout(apply,180);};
  new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});schedule();
+}{
+ const {footer:bf}=resolveChrome(saved||undefined);
+ const groups=bf.badges_show===false?[]:(bf.badge_groups||[]).map(g=>({title:String(g.title||''),items:(g.items||[]).filter(x=>x&&x.image&&safeChromeUrl(x.image)&&safeChromeUrl(x.url||''))})).filter(g=>g.title||g.items.length);
+ const signature=JSON.stringify(groups);
+ function renderBadges(){
+  const footer=document.querySelector('.ref-footer');if(!footer)return;
+  let box=footer.querySelector(':scope > .cm-footer-badges');
+  if(!groups.length){box?.remove();return;}
+  const bottom=footer.querySelector(':scope > .footer-bottom');
+  if(box&&box.dataset.sig===signature&&(!bottom||box.nextElementSibling===bottom))return;
+  if(!box){box=document.createElement('div');box.className='cm-footer-badges';}
+  box.dataset.sig=signature;box.replaceChildren();
+  const inner=document.createElement('div');inner.className='cm-footer-badges-inner store-container';
+  groups.forEach((g,gi)=>{
+   const col=document.createElement('section');col.className='cm-badge-group';col.dataset.group=String(gi);
+   if(g.title){const h=document.createElement('h3');h.textContent=g.title;col.append(h);}
+   const row=document.createElement('div');row.className='cm-badge-row';
+   g.items.forEach(x=>{
+    const img=document.createElement('img');img.src=x.image;img.alt=x.label||'';img.loading='lazy';img.decoding='async';
+    let el;
+    if(x.url){el=document.createElement('a');el.href=x.url;if(/^https:/i.test(x.url)){el.target='_blank';el.rel='noopener noreferrer';}el.setAttribute('aria-label',x.label||x.url);}
+    else{el=document.createElement('span');if(x.label)el.title=x.label;}
+    el.className='cm-badge';el.append(img);row.append(el);
+   });
+   col.append(row);inner.append(col);
+  });
+  box.append(inner);
+  if(bottom)footer.insertBefore(box,bottom);else footer.append(box);
+ }
+ let bt;new MutationObserver(()=>{clearTimeout(bt);bt=setTimeout(renderBadges,120);}).observe(document.documentElement,{childList:true,subtree:true});renderBadges();
 }

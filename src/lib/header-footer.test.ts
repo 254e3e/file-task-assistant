@@ -4,4 +4,8 @@ describe('header/footer settings',()=>{
  it('preserves unedited footer settings when the header changes',()=>{const v=resolveChrome({header:{...chromeDefaults.header,shipping:'Updated'}});expect(v.header.shipping).toBe('Updated');expect(v.footer.quick_links).toEqual(chromeDefaults.footer.quick_links);});
  it('rejects executable and cross-origin protocol-relative links',()=>{expect(safeChromeUrl('javascript:alert(1)')).toBe(false);expect(safeChromeUrl('//example.com')).toBe(false);expect(safeChromeUrl('/\\example.com')).toBe(false);});
  it('validates added footer links before saving',()=>{const v=resolveChrome();v.footer={...v.footer,quick_links:[{label:'Bad link',url:'javascript:alert(1)'}]};expect(validChrome(v)).toBe(false);expect(safeChromeUrl('/contact')).toBe(true);});
+});describe('footer icons',()=>{
+ it('defaults to Dive With Us, We Accept and Shipping & Delivery with five icons each',()=>{const g=resolveChrome().footer.badge_groups;expect(g.map(x=>x.title)).toEqual(['Dive With Us','We Accept','Shipping & Delivery']);expect(g.map(x=>x.items.length)).toEqual([5,5,5]);});
+ it('keeps saved headings and links when other footer text changes',()=>{const v=resolveChrome({footer:{...chromeDefaults.footer,badge_groups:[{title:'Follow us',items:[{label:'Instagram',image:'/footer-icons/instagram.svg',url:'https://instagram.com/x'}]}]}});expect(v.footer.badge_groups[0]?.title).toBe('Follow us');expect(validChrome(v)).toBe(true);});
+ it('rejects unsafe icon links',()=>{const v=resolveChrome();v.footer={...v.footer,badge_groups:[{title:'X',items:[{label:'Bad',image:'/a.svg',url:'javascript:alert(1)'}]}]};expect(validChrome(v)).toBe(false);});
 });
