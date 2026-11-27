@@ -458,3 +458,4 @@ a.view-all:hover svg{transform:translateX(3px)}
 @media (max-width:640px) {
   .home-category-slider .home-cat { flex:0 0 calc((100% - 12px) / 2) !important; padding:12px 8px 10px !important; }
 }
+.home-category-slider .home-category-arrow { align-self:center !important; margin-top:0 !important; margin-bottom:0 !important; }
