@@ -60,6 +60,20 @@ export async function afterInsert(conn, table, row) {
   }
   else if (table === 'newsletter_subscribers' || table === 'product_reviews') await submissionEmail(conn, table, row);
   else if (table === 'inventory_levels') await afterInventoryChange(conn, row);
+  else if (table === 'admin_activity' && String(row.action || '').startsWith('Admin access')) {
+    // cPanel copy of admin device/access security events: one JSON line per event in <app>/logs/admin-security.log
+    // (outside the public web folder), reviewable from cPanel File Manager. Written after commit only.
+    afterCommit(conn, async () => {
+      try {
+        const { appendFile, mkdir } = await import('node:fs/promises');
+        const { join, resolve } = await import('node:path');
+        const dir = process.env.SECURITY_LOG_DIR || resolve(process.env.UPLOADS_DIR || join(process.cwd(), 'uploads'), '..', 'logs');
+        await mkdir(dir, { recursive: true, mode: 0o700 });
+        const line = JSON.stringify({ at: new Date().toISOString(), action: row.action, target: row.target, by: row.actor_email || '', details: row.details || {} });
+        await appendFile(join(dir, 'admin-security.log'), line + '\n', { mode: 0o600 });
+      } catch (e) { console.error('[security-log] write failed', e?.code || e); }
+    });
+  }
 }
 
 export async function afterUpdate(conn, table, row) {
@@ -80,7 +94,7 @@ export async function beforeChange(conn, table, oldRow, newRow /* null for delet
   }
 }
 
-export const tablesWithInsertHooks = new Set(['checkout_orders', 'profiles', 'contact_messages', 'return_requests', 'inventory_levels', 'newsletter_subscribers', 'product_reviews']);
+export const tablesWithInsertHooks = new Set(['checkout_orders', 'profiles', 'contact_messages', 'return_requests', 'inventory_levels', 'newsletter_subscribers', 'product_reviews', 'admin_activity']);
 
 // Auth lifecycle (create_customer_profile + claim_customer_orders)
 export async function afterUserCreated(conn, user) {

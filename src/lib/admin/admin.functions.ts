@@ -27,6 +27,10 @@ export const getAdminMe = createServerFn({ method: 'POST' }).middleware([require
   if (await guard.deviceBlocked(guard.requestIp())) throw new Error('Too many failed attempts. This device is blocked from admin login for 24 hours.');
   const result = await context.supabase.from('admin_access').select('role,active,permissions').eq('user_id',context.userId).maybeSingle();
   const access=result.data;
+  // Before any device is approved, the first active staff member here becomes the first approved device; afterwards only approved devices pass.
+  const devices = await import('./device-access.server');
+  if (!result.error && access?.active) await devices.approveFirstDevice({ id: context.userId, email: String((context.claims as any)?.email ?? '') });
+  await devices.assertApprovedDevice();
   return { email: String((context.claims as any)?.email ?? ''), roles: access ? [access.role] : [], isStaff: Boolean(!result.error && access?.active), access };
 
 });

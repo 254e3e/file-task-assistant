@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminDeviceApproveRouteImport } from './routes/admin-device-approve'
 import { Route as AdminRecoveryRouteImport } from './routes/admin-recovery'
 import { Route as GetAQuoteRouteImport } from './routes/get-a-quote'
 import { Route as OrderEmailPreviewRouteImport } from './routes/order-email-preview'
@@ -28,6 +29,7 @@ import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminCommunicationRouteImport } from './routes/admin.communication'
 import { Route as AdminCouponsRouteImport } from './routes/admin.coupons'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
+import { Route as AdminDevicesRouteImport } from './routes/admin.devices'
 import { Route as AdminHeaderFooterRouteImport } from './routes/admin.header-footer'
 import { Route as AdminHeroSliderRouteImport } from './routes/admin.hero-slider'
 import { Route as AdminHomeProductsRouteImport } from './routes/admin.home-products'
@@ -74,6 +76,11 @@ const SplatRoute = SplatRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDeviceApproveRoute = AdminDeviceApproveRouteImport.update({
+  id: '/admin-device-approve',
+  path: '/admin-device-approve',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRecoveryRoute = AdminRecoveryRouteImport.update({
@@ -154,6 +161,11 @@ const AdminCouponsRoute = AdminCouponsRouteImport.update({
 const AdminCustomersRoute = AdminCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDevicesRoute = AdminDevicesRouteImport.update({
+  id: '/devices',
+  path: '/devices',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminHeaderFooterRoute = AdminHeaderFooterRouteImport.update({
@@ -323,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin-device-approve': typeof AdminDeviceApproveRoute
   '/admin-recovery': typeof AdminRecoveryRoute
   '/get-a-quote': typeof GetAQuoteRoute
   '/order-email-preview': typeof OrderEmailPreviewRoute
@@ -338,6 +351,7 @@ export interface FileRoutesByFullPath {
   '/admin/communication': typeof AdminCommunicationRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/devices': typeof AdminDevicesRoute
   '/admin/header-footer': typeof AdminHeaderFooterRoute
   '/admin/hero-slider': typeof AdminHeroSliderRoute
   '/admin/home-products': typeof AdminHomeProductsRoute
@@ -375,6 +389,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/admin-device-approve': typeof AdminDeviceApproveRoute
   '/admin-recovery': typeof AdminRecoveryRoute
   '/get-a-quote': typeof GetAQuoteRoute
   '/order-email-preview': typeof OrderEmailPreviewRoute
@@ -390,6 +405,7 @@ export interface FileRoutesByTo {
   '/admin/communication': typeof AdminCommunicationRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/devices': typeof AdminDevicesRoute
   '/admin/header-footer': typeof AdminHeaderFooterRoute
   '/admin/hero-slider': typeof AdminHeroSliderRoute
   '/admin/home-products': typeof AdminHomeProductsRoute
@@ -429,6 +445,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin-device-approve': typeof AdminDeviceApproveRoute
   '/admin-recovery': typeof AdminRecoveryRoute
   '/get-a-quote': typeof GetAQuoteRoute
   '/order-email-preview': typeof OrderEmailPreviewRoute
@@ -444,6 +461,7 @@ export interface FileRoutesById {
   '/admin/communication': typeof AdminCommunicationRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/devices': typeof AdminDevicesRoute
   '/admin/header-footer': typeof AdminHeaderFooterRoute
   '/admin/hero-slider': typeof AdminHeroSliderRoute
   '/admin/home-products': typeof AdminHomeProductsRoute
@@ -484,6 +502,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/admin'
+    | '/admin-device-approve'
     | '/admin-recovery'
     | '/get-a-quote'
     | '/order-email-preview'
@@ -499,6 +518,7 @@ export interface FileRouteTypes {
     | '/admin/communication'
     | '/admin/coupons'
     | '/admin/customers'
+    | '/admin/devices'
     | '/admin/header-footer'
     | '/admin/hero-slider'
     | '/admin/home-products'
@@ -536,6 +556,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$'
+    | '/admin-device-approve'
     | '/admin-recovery'
     | '/get-a-quote'
     | '/order-email-preview'
@@ -551,6 +572,7 @@ export interface FileRouteTypes {
     | '/admin/communication'
     | '/admin/coupons'
     | '/admin/customers'
+    | '/admin/devices'
     | '/admin/header-footer'
     | '/admin/hero-slider'
     | '/admin/home-products'
@@ -589,6 +611,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/admin'
+    | '/admin-device-approve'
     | '/admin-recovery'
     | '/get-a-quote'
     | '/order-email-preview'
@@ -604,6 +627,7 @@ export interface FileRouteTypes {
     | '/admin/communication'
     | '/admin/coupons'
     | '/admin/customers'
+    | '/admin/devices'
     | '/admin/header-footer'
     | '/admin/hero-slider'
     | '/admin/home-products'
@@ -643,6 +667,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AdminDeviceApproveRoute: typeof AdminDeviceApproveRoute
   AdminRecoveryRoute: typeof AdminRecoveryRoute
   GetAQuoteRoute: typeof GetAQuoteRoute
   OrderEmailPreviewRoute: typeof OrderEmailPreviewRoute
@@ -682,6 +707,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-device-approve': {
+      id: '/admin-device-approve'
+      path: '/admin-device-approve'
+      fullPath: '/admin-device-approve'
+      preLoaderRoute: typeof AdminDeviceApproveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-recovery': {
@@ -794,6 +826,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/admin/customers'
       preLoaderRoute: typeof AdminCustomersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/devices': {
+      id: '/admin/devices'
+      path: '/devices'
+      fullPath: '/admin/devices'
+      preLoaderRoute: typeof AdminDevicesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/header-footer': {
@@ -1033,6 +1072,7 @@ interface AdminRouteChildren {
   AdminCommunicationRoute: typeof AdminCommunicationRoute
   AdminCouponsRoute: typeof AdminCouponsRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
+  AdminDevicesRoute: typeof AdminDevicesRoute
   AdminHeaderFooterRoute: typeof AdminHeaderFooterRoute
   AdminHeroSliderRoute: typeof AdminHeroSliderRoute
   AdminHomeProductsRoute: typeof AdminHomeProductsRoute
@@ -1068,6 +1108,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCommunicationRoute: AdminCommunicationRoute,
   AdminCouponsRoute: AdminCouponsRoute,
   AdminCustomersRoute: AdminCustomersRoute,
+  AdminDevicesRoute: AdminDevicesRoute,
   AdminHeaderFooterRoute: AdminHeaderFooterRoute,
   AdminHeroSliderRoute: AdminHeroSliderRoute,
   AdminHomeProductsRoute: AdminHomeProductsRoute,
@@ -1099,6 +1140,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
   AdminRoute: AdminRouteWithChildren,
+  AdminDeviceApproveRoute: AdminDeviceApproveRoute,
   AdminRecoveryRoute: AdminRecoveryRoute,
   GetAQuoteRoute: GetAQuoteRoute,
   OrderEmailPreviewRoute: OrderEmailPreviewRoute,

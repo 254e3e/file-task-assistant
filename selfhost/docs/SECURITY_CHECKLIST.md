@@ -25,3 +25,8 @@
 - [ ] The old test order "TEST ORDER (Lovable check)" is included in your data; mark it Cancelled in Admin → Orders or delete it in phpMyAdmin.
 - [ ] Back up the database and `uploads/` regularly (cPanel → Backup).
 - [ ] Keep Node.js updated in cPanel and re-run NPM Install after updates.
+
+## Admin device approval
+- Only approved devices can open `/admin`; every other device sees "page not found" and appears in Admin > Device Access as a request (also emailed to the official company email with a review link).
+- Before any device is approved, the first admin who signs in becomes the first approved device. Do this right after installing.
+- Security events are also written, one line each, to `logs/admin-security.log` in the app folder (outside the public web folder). Open it from cPanel File Manager.
