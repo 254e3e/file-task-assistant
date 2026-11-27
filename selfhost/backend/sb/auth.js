@@ -143,7 +143,7 @@ export async function handleAuth(req, path, ctx) {
         const email = normEmail(body.email);
         const u = await findUser(conn, 'email', email);
         // The reason is written to the server log (cPanel > Setup Node.js App > log / stderr.log), never to the visitor.
-        const why = (reason) => console.warn(`[auth] sign-in refused for ${email}: ${reason}`);
+        const why = (reason) => console.warn(`[auth] sign-in refused: ${reason}`);
         if (!u) { why('no account with this email'); return json(400, { code: 'invalid_credentials', error: 'invalid_grant', error_description: 'Invalid login credentials', msg: 'Invalid login credentials' }); }
         const hash = String(u.encrypted_password || '').trim();
         const ok = /^\$2[abxy]\$\d\d\$/.test(hash) && await bcrypt.compare(String(body.password || ''), hash);

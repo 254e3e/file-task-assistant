@@ -197,7 +197,8 @@ export async function serveData(request: Request): Promise<Response> {
   }
   const DB = (await loadCatalog()) as unknown as Record<string, Record<string, unknown>[]>;
   const rows = DB[m[1] ?? ""] ?? [];
-  let result = queryRows(rows, url.searchParams);
+  // Exact stock counts stay private; the public catalog keeps only the in/low/out label.
+  let result = queryRows(rows, url.searchParams).map(row => { if (!('stock_quantity' in row)) return row; const { stock_quantity: _hidden, ...rest } = row; return rest; });
   const selection = url.searchParams.get('select');
   if (selection && selection !== '*' && /^[a-z_,]+$/.test(selection)) {
     const fields = selection.split(',');
