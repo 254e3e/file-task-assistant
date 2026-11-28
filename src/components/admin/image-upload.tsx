@@ -11,6 +11,7 @@ export function ImageUpload({ value, onChange }: { value: string; onChange: (url
   const up = useServerFn(uploadCatalogImage);
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState(false);
   const pick = async (f?: File) => {
     if (!f) return;
     if (f.size > 5 * 1024 * 1024) { toast.error('Image must be under 5 MB.'); return; }
@@ -19,7 +20,19 @@ export function ImageUpload({ value, onChange }: { value: string; onChange: (url
     catch (e) { toast.error(e instanceof Error ? e.message : 'Upload failed'); } finally { setBusy(false); if (ref.current) ref.current.value = ''; }
   };
   return (
-    <div className="flex items-center gap-3">
+    <div
+      className={`flex items-center gap-3 rounded-xl transition-colors ${over ? 'bg-primary/10 ring-2 ring-primary' : ''}`}
+      onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setOver(true); } }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
+      onDrop={(e) => {
+        if (!e.dataTransfer.files.length) return;
+        e.preventDefault(); setOver(false);
+        if (busy) return;
+        const f = Array.from(e.dataTransfer.files).find((x) => /^image\/(jpeg|png|webp|gif)$/.test(x.type));
+        if (!f) { toast.error('Please drop a JPG, PNG, WEBP or GIF image.'); return; }
+        void pick(f);
+      }}
+    >
       <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-secondary">
         {value ? <img src={value} alt="" className="h-full w-full object-contain" /> : <ImagePlus className="h-6 w-6 text-muted-foreground" />}
       </div>
@@ -28,7 +41,7 @@ export function ImageUpload({ value, onChange }: { value: string; onChange: (url
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => ref.current?.click()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}Upload</Button>
           {value && <Button type="button" variant="ghost" size="sm" onClick={() => onChange('')}><X className="h-4 w-4" />Remove</Button>}
         </div>
-        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="or paste image link" className="h-8 text-xs" />
+        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="drag an image here, or paste image link" className="h-8 text-xs" />
       </div>
       <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={(e) => pick(e.target.files?.[0])} />
     </div>
