@@ -78,9 +78,16 @@ async function emailOwner(request: Request, id: string, record: DeviceRecord) {
   } catch { return 'not_configured'; }
 }
 
+/** Lovable editor previews (not the published site) skip the device gate; sign-in still applies. */
+function isEditorPreview(request: Request) {
+  const host = (request.headers.get('x-forwarded-host') || new URL(request.url).host).toLowerCase().split(',')[0]!.trim();
+  return host.startsWith('id-preview--') || host.endsWith('.lovableproject.com') || host.startsWith('localhost');
+}
+
 export type GateResult = { allow: boolean; setCookie?: string };
 /** Decides whether this request may load an admin page, recording every refused attempt. */
 export async function gateAdminPage(request: Request): Promise<GateResult> {
+  if (isEditorPreview(request)) return { allow: true };
   const d = requestDetails(request);
   const [found, bootstrapped, ipBlocked] = await Promise.all([cookieDevice(request), isBootstrapped(), ipIsBlocked(d.ip)]);
   const decision = gateDecision({ device: found?.record ?? null, ipBlocked, bootstrapped });
@@ -117,6 +124,7 @@ export async function assertApprovedDevice() {
   let p = checked.get(request);
   if (!p) {
     p = (async () => {
+      if (isEditorPreview(request)) return true;
       const [found, bootstrapped, ipBlocked] = await Promise.all([cookieDevice(request), isBootstrapped(), ipIsBlocked(requestDetails(request).ip)]);
       return gateDecision({ device: found?.record ?? null, ipBlocked, bootstrapped }) === 'allow';
     })();
