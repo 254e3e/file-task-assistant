@@ -2,3 +2,5 @@
 - Device records live in `catalog_items(kind='admin_devices')` (ids: random device id, `ip:<address>` blocks, `_state` once a device is approved), with an httpOnly secret cookie whose hash is stored; this works on both hosting versions without new tables.
 - Until the first device is approved the page stays open and the first staff sign-in becomes that device, and the official email gets a signed one-time review link per new request; both prevent locking the owner out.
 - cPanel copies `Admin access…` activity rows to `<app>/logs/admin-security.log` from `selfhost/backend/sb/hooks.js`.
+- First-device bootstrap approval requires an active super admin, so limited staff cannot claim the first approved device.
+- Catalog writes (save, import, backup restore) drop request keys starting with `_` and `stock_quantity`; the trash marker is carried over only from the stored row.

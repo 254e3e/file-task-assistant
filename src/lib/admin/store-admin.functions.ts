@@ -27,6 +27,8 @@ const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'
 
 function normalise(k: string, raw: Record<string, any>) {
   const d = { ...raw };
+  // Internal markers (e.g. _deleted) and computed stock counts are server-owned, never accepted from a request.
+  if (k !== 'site_settings') for (const key of Object.keys(d)) if (key.startsWith('_') || key === 'stock_quantity') delete d[key];
   if (k === 'site_settings') { if (!d['key']) throw new Error('Setting key missing.'); if (String(d['key']).startsWith('page_')) { const page = String(d['key']).slice(5) as PageKey; if (!websitePages[page]) throw new Error('Unknown page.'); const edits = validatePageEdits(d['value']); for (const f of websitePages[page].fields) { const value = edits.values[f.id]; if (value !== undefined && (f.type === 'image' || f.type === 'link') && !safePageUrl(value, f.type === 'image')) throw new Error('Use a secure website link.'); } } return { id: String(d['key']), data: { key: d['key'], value: d['value'], updated_at: new Date().toISOString() } }; }
   if (!String(d['name'] ?? '').trim()) throw new Error('Name is required.');
   d['name'] = String(d['name']).trim().slice(0, 200);
@@ -70,6 +72,7 @@ export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([re
   }
   if (data.kind === 'categories' && row.data['parent_id'] === row.id) throw new Error('A category cannot be its own parent.');
   if (data.kind === 'categories' && row.data['parent_id'] && !cat.categories.some(c => c['id'] === row.data['parent_id'])) throw new Error('Choose an existing parent category.');
+  if (data.kind !== 'site_settings') { const stored = await db.from('catalog_items').select('data').eq('kind', data.kind).eq('id', row.id).maybeSingle(); if (stored.data?.data?._deleted) row.data['_deleted'] = true; }
   const res = await db.from('catalog_items').upsert({ kind: data.kind, id: row.id, data: row.data, updated_at: new Date().toISOString() });
   if (res.error) throw new Error(res.error.message);
   invalidateCatalog();
@@ -98,6 +101,9 @@ export const importProducts = createServerFn({ method: 'POST' }).middleware([req
   const cat = await loadCatalog();
   const bySku = new Map(cat.products.filter((p) => p['sku']).map((p) => [String(p['sku']), p]));
   const rows = data.rows.map((r) => { const ex = r['sku'] ? bySku.get(String(r['sku'])) : undefined; const row=normalise('products', { ...(ex ?? {}), ...r, id: ex?.['id'] ?? r['id'] }); Object.assign(row.data,validateProductOptions(row.data,cat.categories as {id:string}[],cat.products as {id:string}[]));return row; });
+  const stored = await db.from('catalog_items').select('id,data').eq('kind', 'products').in('id', rows.map((r) => r.id));
+  const trashed = new Set((stored.data ?? []).filter((x: any) => x.data?._deleted).map((x: any) => String(x.id)));
+  for (const r of rows) if (trashed.has(r.id)) r.data['_deleted'] = true;
   const res = await db.from('catalog_items').upsert(rows.map((r) => ({ kind: 'products', id: r.id, data: r.data, updated_at: new Date().toISOString() })));
   if (res.error) throw new Error(res.error.message);
   invalidateCatalog();

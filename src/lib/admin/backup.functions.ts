@@ -63,7 +63,7 @@ export const restoreBackupRows = createServerFn({ method: 'POST' }).middleware([
   const now = new Date().toISOString();
   const out = data.rows.map(r => {
     const d: Record<string, any> = { ...r };
-    delete d['_deleted']; delete d['stock_quantity'];
+    for (const key of Object.keys(d)) if (key.startsWith('_') || key === 'stock_quantity') delete d[key];
     for (const f of ['image_url', 'logo_url', 'icon_url']) if (!safeLink(d[f])) d[f] = '';
     if (data.kind === 'products') {
       if (!d['category_id']) throw new Error(`Product "${d['name']}" has no category.`);
