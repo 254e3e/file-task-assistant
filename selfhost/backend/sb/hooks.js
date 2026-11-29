@@ -69,7 +69,7 @@ export async function afterInsert(conn, table, row) {
         const { join, resolve } = await import('node:path');
         const dir = process.env.SECURITY_LOG_DIR || resolve(process.env.UPLOADS_DIR || join(process.cwd(), 'uploads'), '..', 'logs');
         await mkdir(dir, { recursive: true, mode: 0o700 });
-        const line = JSON.stringify({ at: new Date().toISOString(), action: row.action, target: row.target, by: row.actor_email || '', details: row.details || {} });
+        const line = JSON.stringify({ at: new Date().toISOString(), action: row.action, target: row.target, by: row.actor || '', details: row.details || {} });
         await appendFile(join(dir, 'admin-security.log'), line + '\n', { mode: 0o600 });
       } catch (e) { console.error('[security-log] write failed', e?.code || e); }
     });
