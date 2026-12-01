@@ -43,6 +43,13 @@
       "when": 1795794412192,
       "tag": "0005_allow_admin_device_records",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796131280296,
+      "tag": "0006_enable_pg_net",
+      "breakpoints": true
     }
   ]
 }
