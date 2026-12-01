@@ -1,0 +1,19 @@
+.detail-rating.cm-demo-on>:not(.cm-demo-rating){display:none}
+.cm-demo-rating{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:#555}
+.cm-demo-stars{display:inline-flex;gap:2px;vertical-align:middle}
+.cm-demo-box>.review-summary,.cm-demo-box>p{display:none}
+.cm-demo-reviews{display:grid;gap:12px;margin-bottom:20px;max-width:100%}
+.cm-demo-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cm-demo-head strong{font-size:28px;line-height:1}
+.cm-demo-note{margin:0;font-size:13px;color:#777;font-style:italic}
+.cm-demo-item{border:1px solid #eee;border-radius:12px;padding:14px 16px;background:#fff;min-width:0}
+.cm-demo-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cm-demo-badge{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#f97316;background:#fff3e8;border-radius:999px;padding:3px 8px}
+.cm-demo-item h4{margin:8px 0 4px;font-size:15px}
+.cm-demo-item p{margin:0 0 8px;font-size:14px;line-height:1.55;color:#444;overflow-wrap:anywhere}
+.cm-demo-who{font-size:13px;color:#888}
+@media(min-width:768px){.cm-demo-reviews{grid-template-columns:repeat(2,minmax(0,1fr))}.cm-demo-head,.cm-demo-note{grid-column:1/-1}}
+/* Product descriptions: readable on every screen without sideways scrolling. */
+.product-page .detail-tab-text{max-width:100%;overflow-wrap:anywhere;min-width:0}
+.product-page .detail-tab-text img,.product-page .detail-tab-text table{max-width:100%;height:auto}
+.product-page .detail-tab-text table{display:block;overflow-x:auto}
