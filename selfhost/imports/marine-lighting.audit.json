@@ -1,0 +1,1947 @@
+{
+  "source_url": "https://ocean-mania.com/marine-lighting/",
+  "products": [
+    {
+      "id": "p-om-38082",
+      "source_id": 38082,
+      "sku": "09020517",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 1835.0,
+      "sale_price": 1743.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 864,
+      "description_words": 477,
+      "source_short_description_empty": false,
+      "variations": []
+    },
+    {
+      "id": "p-om-38025",
+      "source_id": 38025,
+      "sku": "2LT 980573-021",
+      "category_ids": [
+        "sub-flood-work-lights"
+      ],
+      "regular_price": 845.0,
+      "sale_price": 802.75,
+      "gallery_images": 4,
+      "variation_count": 0,
+      "source_words": 818,
+      "description_words": 365,
+      "source_short_description_empty": false,
+      "variations": []
+    },
+    {
+      "id": "p-om-37926",
+      "source_id": 37926,
+      "sku": "09.01.0194",
+      "category_ids": [
+        "sub-searchlights"
+      ],
+      "regular_price": 4895.0,
+      "sale_price": 4650.25,
+      "gallery_images": 3,
+      "variation_count": 0,
+      "source_words": 805,
+      "description_words": 386,
+      "source_short_description_empty": false,
+      "variations": []
+    },
+    {
+      "id": "p-om-37915",
+      "source_id": 37915,
+      "sku": "09.05.0667",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 480.0,
+      "sale_price": 456.0,
+      "gallery_images": 3,
+      "variation_count": 0,
+      "source_words": 793,
+      "description_words": 435,
+      "source_short_description_empty": false,
+      "variations": []
+    },
+    {
+      "id": "p-om-36953",
+      "source_id": 36953,
+      "sku": "YCD-66100",
+      "category_ids": [
+        "sub-industrial-commercial-lighting"
+      ],
+      "regular_price": 145.0,
+      "sale_price": 137.75,
+      "gallery_images": 5,
+      "variation_count": 0,
+      "source_words": 809,
+      "description_words": 443,
+      "source_short_description_empty": false,
+      "variations": []
+    },
+    {
+      "id": "p-om-36948",
+      "source_id": 36948,
+      "sku": "MZDT01",
+      "category_ids": [
+        "sub-flashlights"
+      ],
+      "regular_price": 35.0,
+      "sale_price": 33.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 763,
+      "description_words": 416,
+      "source_short_description_empty": false,
+      "variations": []
+    },
+    {
+      "id": "p-om-36939",
+      "source_id": 36939,
+      "sku": "MZFUFL-100W-GN",
+      "category_ids": [
+        "sub-fishing-lights"
+      ],
+      "regular_price": 185.0,
+      "sale_price": 175.75,
+      "gallery_images": 5,
+      "variation_count": 0,
+      "source_words": 888,
+      "description_words": 483,
+      "source_short_description_empty": false,
+      "variations": []
+    },
+    {
+      "id": "p-om-36143",
+      "source_id": 36143,
+      "sku": "101511",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 1285.0,
+      "sale_price": 1220.75,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 806,
+      "description_words": 446,
+      "source_short_description_empty": false,
+      "variations": []
+    },
+    {
+      "id": "p-om-31005",
+      "source_id": 31005,
+      "sku": "01167-WH",
+      "category_ids": [
+        "sub-lighting-accessories-components"
+      ],
+      "regular_price": 15.0,
+      "sale_price": 14.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 745,
+      "description_words": 400,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-31000",
+      "source_id": 31000,
+      "sku": "01174-CWH",
+      "category_ids": [
+        "sub-lighting-accessories-components"
+      ],
+      "regular_price": 15.0,
+      "sale_price": 14.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 775,
+      "description_words": 395,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30994",
+      "source_id": 30994,
+      "sku": "BULB-111",
+      "category_ids": [
+        "sub-lighting-accessories-components"
+      ],
+      "regular_price": 10.0,
+      "sale_price": 9.5,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 696,
+      "description_words": 381,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30986",
+      "source_id": 30986,
+      "sku": "BULB-112-12V",
+      "category_ids": [
+        "sub-lighting-accessories-components"
+      ],
+      "regular_price": 12.0,
+      "sale_price": 11.4,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 660,
+      "description_words": 341,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30981",
+      "source_id": 30981,
+      "sku": "BULB-101",
+      "category_ids": [
+        "sub-lighting-accessories-components"
+      ],
+      "regular_price": 10.0,
+      "sale_price": 9.5,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 876,
+      "description_words": 490,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30962",
+      "source_id": 30962,
+      "sku": "MZRCS-01 & MZRCS-02 & MZRCS-03",
+      "category_ids": [
+        "sub-flood-work-lights"
+      ],
+      "regular_price": 165.0,
+      "sale_price": 156.75,
+      "gallery_images": 12,
+      "variation_count": 3,
+      "source_words": 832,
+      "description_words": 464,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZRCS-01",
+          "regular_price": 165.0,
+          "sale_price": 156.75
+        },
+        {
+          "sku": "MZRCS-02",
+          "regular_price": 165.0,
+          "sale_price": 156.75
+        },
+        {
+          "sku": "MZRCS-03",
+          "regular_price": 165.0,
+          "sale_price": 156.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30953",
+      "source_id": 30953,
+      "sku": "J-2299LED-WH & J-2299LED-BK",
+      "category_ids": [
+        "sub-flood-work-lights"
+      ],
+      "regular_price": 275.0,
+      "sale_price": 261.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 635,
+      "description_words": 337,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "J-2299LED-WH",
+          "regular_price": 275.0,
+          "sale_price": 261.25
+        },
+        {
+          "sku": "J-2299LED-BK",
+          "regular_price": 275.0,
+          "sale_price": 261.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30943",
+      "source_id": 30943,
+      "sku": "01619-WH & 01619-BK",
+      "category_ids": [
+        "sub-flood-work-lights"
+      ],
+      "regular_price": 275.0,
+      "sale_price": 261.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 634,
+      "description_words": 312,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "01619-WH",
+          "regular_price": 275.0,
+          "sale_price": 261.25
+        },
+        {
+          "sku": "01619-BK",
+          "regular_price": 275.0,
+          "sale_price": 261.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30938",
+      "source_id": 30938,
+      "sku": "LEDWL-S-03",
+      "category_ids": [
+        "sub-flood-work-lights"
+      ],
+      "regular_price": 90.0,
+      "sale_price": 85.5,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 617,
+      "description_words": 295,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30932",
+      "source_id": 30932,
+      "sku": "LEDWL-S-02",
+      "category_ids": [
+        "sub-flood-work-lights"
+      ],
+      "regular_price": 75.0,
+      "sale_price": 71.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 633,
+      "description_words": 315,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30925",
+      "source_id": 30925,
+      "sku": "LEDWL-R-02",
+      "category_ids": [
+        "sub-flood-work-lights"
+      ],
+      "regular_price": 75.0,
+      "sale_price": 71.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 682,
+      "description_words": 381,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30921",
+      "source_id": 30921,
+      "sku": "LEDWL-S-01",
+      "category_ids": [
+        "sub-flood-work-lights"
+      ],
+      "regular_price": 75.0,
+      "sale_price": 71.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 654,
+      "description_words": 333,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30916",
+      "source_id": 30916,
+      "sku": "LEDWL-R-01",
+      "category_ids": [
+        "sub-flood-work-lights"
+      ],
+      "regular_price": 75.0,
+      "sale_price": 71.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 748,
+      "description_words": 412,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30911",
+      "source_id": 30911,
+      "sku": "00802",
+      "category_ids": [
+        "sub-flood-work-lights"
+      ],
+      "regular_price": 70.0,
+      "sale_price": 66.5,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 714,
+      "description_words": 365,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30896",
+      "source_id": 30896,
+      "sku": "MZHSL2W & MZHSL2B",
+      "category_ids": [
+        "sub-searchlights"
+      ],
+      "regular_price": 635.0,
+      "sale_price": 603.25,
+      "gallery_images": 9,
+      "variation_count": 2,
+      "source_words": 552,
+      "description_words": 254,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZHSL2W",
+          "regular_price": 635.0,
+          "sale_price": 603.25
+        },
+        {
+          "sku": "MZHSL2B",
+          "regular_price": 635.0,
+          "sale_price": 603.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30884",
+      "source_id": 30884,
+      "sku": "MZMUL-120WB & MZMUL-120GB",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 945.0,
+      "sale_price": 897.75,
+      "gallery_images": 4,
+      "variation_count": 2,
+      "source_words": 513,
+      "description_words": 284,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMUL-120WB",
+          "regular_price": 945.0,
+          "sale_price": 897.75
+        },
+        {
+          "sku": "MZMUL-120GB",
+          "regular_price": 945.0,
+          "sale_price": 897.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30878",
+      "source_id": 30878,
+      "sku": "MZMUL-60WB",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 485.0,
+      "sale_price": 460.75,
+      "gallery_images": 3,
+      "variation_count": 0,
+      "source_words": 754,
+      "description_words": 407,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30868",
+      "source_id": 30868,
+      "sku": "",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 245.0,
+      "sale_price": 232.75,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 747,
+      "description_words": 412,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00399-9RGBW",
+          "regular_price": 245.0,
+          "sale_price": 232.75
+        },
+        {
+          "sku": "00399-9SSRGBW",
+          "regular_price": 285.0,
+          "sale_price": 270.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30861",
+      "source_id": 30861,
+      "sku": "00399-12WH & 00399-12BU",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 245.0,
+      "sale_price": 232.75,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 659,
+      "description_words": 360,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00399-12WH",
+          "regular_price": 245.0,
+          "sale_price": 232.75
+        },
+        {
+          "sku": "00399-12BU",
+          "regular_price": 245.0,
+          "sale_price": 232.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30852",
+      "source_id": 30852,
+      "sku": "00398-9RGBW & 00398-9SSRGBW",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 235.0,
+      "sale_price": 223.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 714,
+      "description_words": 393,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00398-9RGBW",
+          "regular_price": 235.0,
+          "sale_price": 223.25
+        },
+        {
+          "sku": "00398-9SSRGBW",
+          "regular_price": 235.0,
+          "sale_price": 223.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30845",
+      "source_id": 30845,
+      "sku": "00398-6WH & 00398-6BU",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 165.0,
+      "sale_price": 156.75,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 718,
+      "description_words": 386,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00398-6WH",
+          "regular_price": 165.0,
+          "sale_price": 156.75
+        },
+        {
+          "sku": "00398-6BU",
+          "regular_price": 165.0,
+          "sale_price": 156.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30838",
+      "source_id": 30838,
+      "sku": "00299-9WH & 00299-9BU",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 385.0,
+      "sale_price": 365.75,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 676,
+      "description_words": 374,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00299-9WH",
+          "regular_price": 385.0,
+          "sale_price": 365.75
+        },
+        {
+          "sku": "00299-9BU",
+          "regular_price": 385.0,
+          "sale_price": 365.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30825",
+      "source_id": 30825,
+      "sku": "00298-6WH & 00298-6BU & 00298-10WH & 00298-10BU",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 1.0,
+      "sale_price": 0.95,
+      "gallery_images": 3,
+      "variation_count": 4,
+      "source_words": 729,
+      "description_words": 388,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00298-6WH",
+          "regular_price": 1.0,
+          "sale_price": 0.95
+        },
+        {
+          "sku": "00298-6BU",
+          "regular_price": 1.0,
+          "sale_price": 0.95
+        },
+        {
+          "sku": "00298-10WH",
+          "regular_price": 1.0,
+          "sale_price": 0.95
+        },
+        {
+          "sku": "00298-10BU",
+          "regular_price": 1.0,
+          "sale_price": 0.95
+        }
+      ]
+    },
+    {
+      "id": "p-om-30818",
+      "source_id": 30818,
+      "sku": "00297-WH & 00297-BU",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 85.0,
+      "sale_price": 80.75,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 644,
+      "description_words": 335,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00297-WH",
+          "regular_price": 85.0,
+          "sale_price": 80.75
+        },
+        {
+          "sku": "00297-BU",
+          "regular_price": 85.0,
+          "sale_price": 80.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30812",
+      "source_id": 30812,
+      "sku": "01614-WH",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 145.0,
+      "sale_price": 137.75,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 612,
+      "description_words": 304,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30803",
+      "source_id": 30803,
+      "sku": "00751-03WH & 00751-03BU",
+      "category_ids": [
+        "sub-courtesy-accent"
+      ],
+      "regular_price": 38.0,
+      "sale_price": 36.1,
+      "gallery_images": 4,
+      "variation_count": 2,
+      "source_words": 663,
+      "description_words": 323,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00751-03WH",
+          "regular_price": 38.0,
+          "sale_price": 36.1
+        },
+        {
+          "sku": "00751-03BU",
+          "regular_price": 38.0,
+          "sale_price": 36.1
+        }
+      ]
+    },
+    {
+      "id": "p-om-30794",
+      "source_id": 30794,
+      "sku": "00751-02WH & 00751-02BU",
+      "category_ids": [
+        "sub-courtesy-accent"
+      ],
+      "regular_price": 38.0,
+      "sale_price": 36.1,
+      "gallery_images": 4,
+      "variation_count": 2,
+      "source_words": 738,
+      "description_words": 411,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00751-02WH",
+          "regular_price": 38.0,
+          "sale_price": 36.1
+        },
+        {
+          "sku": "00751-02BU",
+          "regular_price": 38.0,
+          "sale_price": 36.1
+        }
+      ]
+    },
+    {
+      "id": "p-om-30785",
+      "source_id": 30785,
+      "sku": "00750-03WH & 00750-03BU",
+      "category_ids": [
+        "sub-courtesy-accent"
+      ],
+      "regular_price": 38.0,
+      "sale_price": 36.1,
+      "gallery_images": 4,
+      "variation_count": 2,
+      "source_words": 652,
+      "description_words": 350,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00750-03WH",
+          "regular_price": 38.0,
+          "sale_price": 36.1
+        },
+        {
+          "sku": "00750-03BU",
+          "regular_price": 38.0,
+          "sale_price": 36.1
+        }
+      ]
+    },
+    {
+      "id": "p-om-30776",
+      "source_id": 30776,
+      "sku": "00750-02WH & 00750-02BU",
+      "category_ids": [
+        "sub-courtesy-accent"
+      ],
+      "regular_price": 38.0,
+      "sale_price": 36.1,
+      "gallery_images": 4,
+      "variation_count": 2,
+      "source_words": 733,
+      "description_words": 372,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00750-02WH",
+          "regular_price": 38.0,
+          "sale_price": 36.1
+        },
+        {
+          "sku": "00750-02BU",
+          "regular_price": 38.0,
+          "sale_price": 36.1
+        }
+      ]
+    },
+    {
+      "id": "p-om-30769",
+      "source_id": 30769,
+      "sku": "00316-WH & 00316-BU",
+      "category_ids": [
+        "sub-underwater-lights"
+      ],
+      "regular_price": 78.0,
+      "sale_price": 74.1,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 717,
+      "description_words": 398,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00316-WH",
+          "regular_price": 78.0,
+          "sale_price": 74.1
+        },
+        {
+          "sku": "00316-BU",
+          "regular_price": 78.0,
+          "sale_price": 74.1
+        }
+      ]
+    },
+    {
+      "id": "p-om-30762",
+      "source_id": 30762,
+      "sku": "",
+      "category_ids": [
+        "sub-courtesy-accent"
+      ],
+      "regular_price": 35.0,
+      "sale_price": 33.25,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 635,
+      "description_words": 335,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00282-WH",
+          "regular_price": 35.0,
+          "sale_price": 33.25
+        },
+        {
+          "sku": "00282-BU",
+          "regular_price": 35.0,
+          "sale_price": 33.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30756",
+      "source_id": 30756,
+      "sku": "00281-WH & 00281-BU",
+      "category_ids": [
+        "sub-courtesy-accent"
+      ],
+      "regular_price": 45.0,
+      "sale_price": 42.75,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 580,
+      "description_words": 314,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00281-WH",
+          "regular_price": 45.0,
+          "sale_price": 42.75
+        },
+        {
+          "sku": "00281-BU",
+          "regular_price": 45.0,
+          "sale_price": 42.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30752",
+      "source_id": 30752,
+      "sku": "00189-WH",
+      "category_ids": [
+        "sub-courtesy-accent"
+      ],
+      "regular_price": 40.0,
+      "sale_price": 38.0,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 610,
+      "description_words": 297,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30745",
+      "source_id": 30745,
+      "sku": "00181-WH & 00181-BU",
+      "category_ids": [
+        "sub-courtesy-accent"
+      ],
+      "regular_price": 45.0,
+      "sale_price": 42.75,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 778,
+      "description_words": 391,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00181-WH",
+          "regular_price": 45.0,
+          "sale_price": 42.75
+        },
+        {
+          "sku": "00181-BU",
+          "regular_price": 45.0,
+          "sale_price": 42.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30738",
+      "source_id": 30738,
+      "sku": "00162-WH & 00162-BU",
+      "category_ids": [
+        "sub-courtesy-accent"
+      ],
+      "regular_price": 25.0,
+      "sale_price": 23.75,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 704,
+      "description_words": 341,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00162-WH",
+          "regular_price": 25.0,
+          "sale_price": 23.75
+        },
+        {
+          "sku": "00162-BU",
+          "regular_price": 25.0,
+          "sale_price": 23.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30722",
+      "source_id": 30722,
+      "sku": "01183-WH & 01183-RGBW30",
+      "category_ids": [
+        "sub-strip-lights"
+      ],
+      "regular_price": 105.0,
+      "sale_price": 99.75,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 783,
+      "description_words": 394,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "01183-WH",
+          "regular_price": 105.0,
+          "sale_price": 99.75
+        },
+        {
+          "sku": "01183-RGBW30",
+          "regular_price": 145.0,
+          "sale_price": 137.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30705",
+      "source_id": 30705,
+      "sku": "01180-WH & 01180-RGBW & 01180-RGBW30",
+      "category_ids": [
+        "sub-strip-lights"
+      ],
+      "regular_price": 45.0,
+      "sale_price": 42.75,
+      "gallery_images": 2,
+      "variation_count": 3,
+      "source_words": 714,
+      "description_words": 387,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "01180-WH",
+          "regular_price": 45.0,
+          "sale_price": 42.75
+        },
+        {
+          "sku": "01180-RGBW",
+          "regular_price": 60.0,
+          "sale_price": 57.0
+        },
+        {
+          "sku": "01180-RGBW30",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30698",
+      "source_id": 30698,
+      "sku": "00493-WH & 00493-BU",
+      "category_ids": [
+        "sub-strip-lights"
+      ],
+      "regular_price": 40.0,
+      "sale_price": 38.0,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 675,
+      "description_words": 309,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00493-WH",
+          "regular_price": 40.0,
+          "sale_price": 38.0
+        },
+        {
+          "sku": "00493-BU",
+          "regular_price": 40.0,
+          "sale_price": 38.0
+        }
+      ]
+    },
+    {
+      "id": "p-om-30693",
+      "source_id": 30693,
+      "sku": "J-2708LED",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 115.0,
+      "sale_price": 109.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 643,
+      "description_words": 357,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30686",
+      "source_id": 30686,
+      "sku": "J-2509 & J-2510",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 45.0,
+      "sale_price": 42.75,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 654,
+      "description_words": 330,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "J-2510",
+          "regular_price": 45.0,
+          "sale_price": 42.75
+        },
+        {
+          "sku": "J-2509",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30675",
+      "source_id": 30675,
+      "sku": "MZMILP-03 & MZMILT-03 & MZMILS-03",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 95.0,
+      "sale_price": 90.25,
+      "gallery_images": 4,
+      "variation_count": 3,
+      "source_words": 661,
+      "description_words": 311,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMILP-03",
+          "regular_price": 95.0,
+          "sale_price": 90.25
+        },
+        {
+          "sku": "MZMILT-03",
+          "regular_price": 110.0,
+          "sale_price": 104.5
+        },
+        {
+          "sku": "MZMILS-03",
+          "regular_price": 115.0,
+          "sale_price": 109.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30663",
+      "source_id": 30663,
+      "sku": "MZMILP-02 & MZMILT-02 & MZMILS-02",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 65.0,
+      "sale_price": 61.75,
+      "gallery_images": 4,
+      "variation_count": 3,
+      "source_words": 733,
+      "description_words": 362,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMILP-02",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        },
+        {
+          "sku": "MZMILT-02",
+          "regular_price": 95.0,
+          "sale_price": 90.25
+        },
+        {
+          "sku": "MZMILS-02",
+          "regular_price": 85.0,
+          "sale_price": 80.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30646",
+      "source_id": 30646,
+      "sku": "MZMILP-01 & MZMILT-01 & MZMILT-01B & MZMILS-01",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 75.0,
+      "sale_price": 71.25,
+      "gallery_images": 4,
+      "variation_count": 4,
+      "source_words": 655,
+      "description_words": 366,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMILP-01",
+          "regular_price": 75.0,
+          "sale_price": 71.25
+        },
+        {
+          "sku": "MZMILT-01",
+          "regular_price": 85.0,
+          "sale_price": 80.75
+        },
+        {
+          "sku": "MZMILT-01B",
+          "regular_price": 95.0,
+          "sale_price": 90.25
+        },
+        {
+          "sku": "MZMILS-01",
+          "regular_price": 85.0,
+          "sale_price": 80.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30640",
+      "source_id": 30640,
+      "sku": "MZMIL-02",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 30.0,
+      "sale_price": 28.5,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 639,
+      "description_words": 310,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30635",
+      "source_id": 30635,
+      "sku": "MZMIL-01",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 35.0,
+      "sale_price": 33.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 658,
+      "description_words": 343,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30623",
+      "source_id": 30623,
+      "sku": "00700-WH & 00701-WH & 00702-WH",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 55.0,
+      "sale_price": 52.25,
+      "gallery_images": 2,
+      "variation_count": 3,
+      "source_words": 650,
+      "description_words": 356,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00701-WH",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        },
+        {
+          "sku": "00700-WH",
+          "regular_price": 60.0,
+          "sale_price": 57.0
+        },
+        {
+          "sku": "00702-WH",
+          "regular_price": 68.0,
+          "sale_price": 64.6
+        }
+      ]
+    },
+    {
+      "id": "p-om-30618",
+      "source_id": 30618,
+      "sku": "00558-SSBU",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 55.0,
+      "sale_price": 52.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 688,
+      "description_words": 377,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30610",
+      "source_id": 30610,
+      "sku": "00558-WH & 00558-SSWH",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 55.0,
+      "sale_price": 52.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 575,
+      "description_words": 319,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00558-WH",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        },
+        {
+          "sku": "00558-SSWH",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30602",
+      "source_id": 30602,
+      "sku": "00158-WH",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 40.0,
+      "sale_price": 38.0,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 726,
+      "description_words": 388,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30597",
+      "source_id": 30597,
+      "sku": "00158-SSWH",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 40.0,
+      "sale_price": 38.0,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 698,
+      "description_words": 344,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30591",
+      "source_id": 30591,
+      "sku": "00158-SRGBW",
+      "category_ids": [
+        "sub-interior-exterior-lights"
+      ],
+      "regular_price": 55.0,
+      "sale_price": 52.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 716,
+      "description_words": 400,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30579",
+      "source_id": 30579,
+      "sku": "J-689WH & J-689GY",
+      "category_ids": [
+        "sub-dome-lights"
+      ],
+      "regular_price": 115.0,
+      "sale_price": 109.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 656,
+      "description_words": 347,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "J-689WH",
+          "regular_price": 115.0,
+          "sale_price": 109.25
+        },
+        {
+          "sku": "J-689GY",
+          "regular_price": 115.0,
+          "sale_price": 109.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30574",
+      "source_id": 30574,
+      "sku": "00551-SLD",
+      "category_ids": [
+        "sub-dome-lights"
+      ],
+      "regular_price": 70.0,
+      "sale_price": 66.5,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 575,
+      "description_words": 277,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30568",
+      "source_id": 30568,
+      "sku": "00541-SLD",
+      "category_ids": [
+        "sub-dome-lights"
+      ],
+      "regular_price": 55.0,
+      "sale_price": 52.25,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 750,
+      "description_words": 376,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30563",
+      "source_id": 30563,
+      "sku": "00166-WH",
+      "category_ids": [
+        "sub-dome-lights"
+      ],
+      "regular_price": 58.0,
+      "sale_price": 55.1,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 643,
+      "description_words": 353,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30558",
+      "source_id": 30558,
+      "sku": "00165-WH",
+      "category_ids": [
+        "sub-dome-lights"
+      ],
+      "regular_price": 50.0,
+      "sale_price": 47.5,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 724,
+      "description_words": 395,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30551",
+      "source_id": 30551,
+      "sku": "00159-SSWH & 00159-SSBU",
+      "category_ids": [
+        "sub-courtesy-accent"
+      ],
+      "regular_price": 35.0,
+      "sale_price": 33.25,
+      "gallery_images": 2,
+      "variation_count": 2,
+      "source_words": 656,
+      "description_words": 345,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00159-SSWH",
+          "regular_price": 35.0,
+          "sale_price": 33.25
+        },
+        {
+          "sku": "00159-SSBU",
+          "regular_price": 35.0,
+          "sale_price": 33.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30546",
+      "source_id": 30546,
+      "sku": "00146-LD",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 50.0,
+      "sale_price": 47.5,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 781,
+      "description_words": 434,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30541",
+      "source_id": 30541,
+      "sku": "00144-LD",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 45.0,
+      "sale_price": 42.75,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 585,
+      "description_words": 275,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30535",
+      "source_id": 30535,
+      "sku": "00155",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 65.0,
+      "sale_price": 61.75,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 765,
+      "description_words": 427,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30528",
+      "source_id": 30528,
+      "sku": "00154-LD",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 65.0,
+      "sale_price": 61.75,
+      "gallery_images": 2,
+      "variation_count": 0,
+      "source_words": 743,
+      "description_words": 371,
+      "source_short_description_empty": true,
+      "variations": []
+    },
+    {
+      "id": "p-om-30521",
+      "source_id": 30521,
+      "sku": "MZMNL4-01W & MZMNL4-01B",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 65.0,
+      "sale_price": 61.75,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 738,
+      "description_words": 396,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMNL4-01W",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        },
+        {
+          "sku": "MZMNL4-01B",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30512",
+      "source_id": 30512,
+      "sku": "MZMNL3-01W & MZMNL3-01B",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 65.0,
+      "sale_price": 61.75,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 730,
+      "description_words": 396,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMNL3-01W",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        },
+        {
+          "sku": "MZMNL3-01B",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30504",
+      "source_id": 30504,
+      "sku": "MZMNL2-04W & MZMNL2-04B",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 55.0,
+      "sale_price": 52.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 794,
+      "description_words": 390,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMNL2-04W",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        },
+        {
+          "sku": "MZMNL2-04B",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30496",
+      "source_id": 30496,
+      "sku": "MZMNL2-03W & MZMNL2-03B",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 55.0,
+      "sale_price": 52.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 678,
+      "description_words": 335,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMNL2-03W",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        },
+        {
+          "sku": "MZMNL2-03B",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30487",
+      "source_id": 30487,
+      "sku": "MZMNL2-01W & MZMNL2-01B",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 55.0,
+      "sale_price": 52.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 739,
+      "description_words": 394,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMNL2-01W",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        },
+        {
+          "sku": "MZMNL2-01B",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30479",
+      "source_id": 30479,
+      "sku": "MZMNL2-02W & MZMNL2-02B",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 55.0,
+      "sale_price": 52.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 510,
+      "description_words": 265,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMNL2-02W",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        },
+        {
+          "sku": "MZMNL2-02B",
+          "regular_price": 55.0,
+          "sale_price": 52.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30469",
+      "source_id": 30469,
+      "sku": "MZMNL1-04W & MZMNL1-04B",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 65.0,
+      "sale_price": 61.75,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 610,
+      "description_words": 335,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMNL1-04W",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        },
+        {
+          "sku": "MZMNL1-04B",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30460",
+      "source_id": 30460,
+      "sku": "MZMNL1-03W & MZMNL1-03B",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 65.0,
+      "sale_price": 61.75,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 643,
+      "description_words": 343,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMNL1-03W",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        },
+        {
+          "sku": "MZMNL1-03B",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30452",
+      "source_id": 30452,
+      "sku": "MZMNL1-01W & MZMNL1-01B",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 65.0,
+      "sale_price": 61.75,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 598,
+      "description_words": 319,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMNL1-01W",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        },
+        {
+          "sku": "MZMNL1-01B",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30444",
+      "source_id": 30444,
+      "sku": "MZMNL1-02W & MZMNL1-02B",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 65.0,
+      "sale_price": 61.75,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 721,
+      "description_words": 396,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "MZMNL1-02W",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        },
+        {
+          "sku": "MZMNL1-02B",
+          "regular_price": 65.0,
+          "sale_price": 61.75
+        }
+      ]
+    },
+    {
+      "id": "p-om-30431",
+      "source_id": 30431,
+      "sku": "00127 & 00127-LD",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 95.0,
+      "sale_price": 90.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 581,
+      "description_words": 285,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00127",
+          "regular_price": 95.0,
+          "sale_price": 90.25
+        },
+        {
+          "sku": "00127-LD",
+          "regular_price": 95.0,
+          "sale_price": 90.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30424",
+      "source_id": 30424,
+      "sku": "00106 & 00106-LD",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 35.0,
+      "sale_price": 33.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 700,
+      "description_words": 365,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00106",
+          "regular_price": 35.0,
+          "sale_price": 33.25
+        },
+        {
+          "sku": "00106-LD",
+          "regular_price": 35.0,
+          "sale_price": 33.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30415",
+      "source_id": 30415,
+      "sku": "00120-WH & 00120-BK",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 35.0,
+      "sale_price": 33.25,
+      "gallery_images": 4,
+      "variation_count": 2,
+      "source_words": 623,
+      "description_words": 334,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00120-WH",
+          "regular_price": 35.0,
+          "sale_price": 33.25
+        },
+        {
+          "sku": "00120-BK",
+          "regular_price": 35.0,
+          "sale_price": 33.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30403",
+      "source_id": 30403,
+      "sku": "01126-LD & 01126-LLD",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 75.0,
+      "sale_price": 71.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 837,
+      "description_words": 458,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "01126-LD",
+          "regular_price": 75.0,
+          "sale_price": 71.25
+        },
+        {
+          "sku": "01126-LLD",
+          "regular_price": 110.0,
+          "sale_price": 104.5
+        }
+      ]
+    },
+    {
+      "id": "p-om-30393",
+      "source_id": 30393,
+      "sku": "00101-LD & 00102-LD",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 135.0,
+      "sale_price": 128.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 706,
+      "description_words": 380,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00101-LD",
+          "regular_price": 135.0,
+          "sale_price": 128.25
+        },
+        {
+          "sku": "00102-LD",
+          "regular_price": 155.0,
+          "sale_price": 147.25
+        }
+      ]
+    },
+    {
+      "id": "p-om-30366",
+      "source_id": 30366,
+      "sku": "00101 & 00102",
+      "category_ids": [
+        "sub-navigation-safety-lights"
+      ],
+      "regular_price": 115.0,
+      "sale_price": 109.25,
+      "gallery_images": 3,
+      "variation_count": 2,
+      "source_words": 777,
+      "description_words": 410,
+      "source_short_description_empty": true,
+      "variations": [
+        {
+          "sku": "00101",
+          "regular_price": 115.0,
+          "sale_price": 109.25
+        },
+        {
+          "sku": "00102",
+          "regular_price": 135.0,
+          "sale_price": 128.25
+        }
+      ]
+    }
+  ],
+  "new_brand_ids": [
+    "brand-lopolight",
+    "brand-hella-marine",
+    "brand-dhr",
+    "brand-casolux",
+    "brand-lumitec"
+  ],
+  "unique_original_images": 238,
+  "source_variations": 105
+}
