@@ -20,7 +20,7 @@
   function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function build(name){
     var h=hash(name),n=3+(h%2),list=[],used={};
-    for(var i=0;list.length<n&&i<20;i++){var t=(h>>>(i*3)|0)%TEXTS.length;t=(t+i)%TEXTS.length;if(used[t])continue;used[t]=1;list.push({r:TEXTS[t][0],title:TEXTS[t][1],text:TEXTS[t][2].replace('{p}',short(name)),who:NAMES[(h+i*5)%NAMES.length]});}
+    for(var i=0;list.length<n&&i<20;i++){var t=((h>>>(i*3))>>>0)%TEXTS.length;t=(t+i)%TEXTS.length;if(used[t])continue;used[t]=1;list.push({r:TEXTS[t][0],title:TEXTS[t][1],text:TEXTS[t][2].replace('{p}',short(name)),who:NAMES[(h+i*5)%NAMES.length]});}
     var avg=list.reduce(function(a,b){return a+b.r;},0)/list.length;
     return {list:list,avg:avg};
   }

@@ -12,7 +12,7 @@ import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261201-reviews";
+const ADDON_VERSION = "20261203-variations";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -75,6 +75,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-management.css?v=${ADDON_VERSION}"/><script src="/storefront-management.js?v=${ADDON_VERSION}"></script></head>`);
     html = html.replace('</head>', `<script src="/storefront-consent.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-demo-reviews.css?v=${ADDON_VERSION}"/><script src="/storefront-demo-reviews.js?v=${ADDON_VERSION}" defer></script></head>`);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-variations.css?v=${ADDON_VERSION}"/><script src="/storefront-variations.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<script type="module" src="/storefront-chrome.js?v=${ADDON_VERSION}"></script></head>`);
     html = html.replace('<script type="module" async="" src="/assets/index-XCDTPWL2.js">', '<script>if(window.$_TSR?.router){for(const m of window.$_TSR.router.matches||[]){if(m.l?.categories)m.l.categories=window.CaptainMarineCatalog.categories;if(m.l?.settings)m.l.settings=window.CaptainMarineCatalog.settings;}}</script><script type="module" async="" src="/assets/index-XCDTPWL2.js">');
     const notice = setting<{ enabled?: boolean; text?: string }>(db, 'announcement');

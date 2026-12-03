@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
+import { validateVariations } from '@/lib/product-variations';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
 import { validatePageEdits, safePageUrl, websitePages, type PageKey } from '@/lib/page-content';
@@ -60,6 +61,7 @@ export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([re
   if(data.kind==='site_settings' && data.data['key']==='shipping') { const existing=cat.site_settings.find(r=>r['key']==='shipping')?.['value']??{};data.data['value']={...data.data['value'],vat_rate:existing.vat_rate??5,tax_enabled:existing.tax_enabled!==false,tax_inclusive:existing.tax_inclusive===true}; }
   if(data.kind==='site_settings' && data.data['key']==='seo') throw new Error('Use SEO Management to validate SEO settings.');
   const row = normalise(data.kind, data.data);
+  if(data.kind==='products') row.data['variations']=validateVariations(row.data['variations']??[]);
   if(data.kind==='products') Object.assign(row.data,validateProductOptions(row.data,cat.categories as {id:string}[],cat.products as {id:string}[]));
   if (data.kind === 'products') {
     const previous = cat.products.find(p => p['id'] === row.id);

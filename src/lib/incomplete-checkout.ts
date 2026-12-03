@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { taxTotals } from './tax';
 import { calculateOrder } from './checkout';
+import { resolveCartLine } from './product-variations';
 import type { Catalog } from './catalog-store';
 
 const text = (max: number) => z.string().trim().max(max).transform(s => s.replace(/[\u0000-\u001f<>]/g, ''));
@@ -17,9 +18,10 @@ export type IncompleteSnapshot = z.infer<typeof incompleteSnapshotSchema>;
 export function priceSnapshot(input: IncompleteSnapshot, catalog: Pick<Catalog,'products'|'site_settings'>) {
   const products = new Map(catalog.products.map(p => [p['id'], p]));
   const items = input.items.map(line => {
-    const product = products.get(line.id);
-    if (!product) throw new Error('A selected product is unavailable.');
-    return { id: line.id, name: String(product['name']), qty: line.qty, price: Number(product['price']), image: product['image_url'], variation: line.variation ?? '' };
+    const resolved = resolveCartLine(products, line.id);
+    if (!resolved) throw new Error('A selected product is unavailable.');
+    const label = resolved.variation ? resolved.name.slice(String(resolved.product['name']).length + 3) : '';
+    return { id: line.id, name: resolved.name, qty: line.qty, price: resolved.price, image: resolved.product['image_url'], variation: label || (line.variation ?? '') };
   });
   const config = catalog.site_settings.find(s => s['key']==='shipping')?.['value'];
   const subtotal = Math.round(items.reduce((sum,line) => sum+line.price*line.qty,0)*100)/100;
@@ -29,7 +31,7 @@ export function priceSnapshot(input: IncompleteSnapshot, catalog: Pick<Catalog,'
 }
 
 export function preserveVariations(order: ReturnType<typeof calculateOrder>, snapshot: IncompleteSnapshot) {
-  return { ...order, items: order.items.map((line,index) => ({ ...line, variation: snapshot.items[index]?.variation ?? '' })) };
+  return { ...order, items: order.items.map((line,index) => ({ ...line, variation: (line as { variation?: string }).variation || (snapshot.items[index]?.variation ?? '') })) };
 }
 
 export async function checkoutTokenHash(token: string) {

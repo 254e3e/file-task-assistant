@@ -55,6 +55,7 @@ import { Route as AdminTaxRouteImport } from './routes/admin.tax'
 import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
 import { Route as ApiCouponRouteImport } from './routes/api/coupon'
 import { Route as ApiCustomerRouteImport } from './routes/api/customer'
+import { Route as ApiProductVariationsRouteImport } from './routes/api/product-variations'
 import { Route as ImagesSplatRouteImport } from './routes/images.$'
 import { Route as LocalSbSplatRouteImport } from './routes/local-sb/$'
 import { Route as MediaSplatRouteImport } from './routes/media.$'
@@ -293,6 +294,11 @@ const ApiCustomerRoute = ApiCustomerRouteImport.update({
   path: '/api/customer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProductVariationsRoute = ApiProductVariationsRouteImport.update({
+  id: '/api/product-variations',
+  path: '/api/product-variations',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ImagesSplatRoute = ImagesSplatRouteImport.update({
   id: '/images/$',
   path: '/images/$',
@@ -377,6 +383,7 @@ export interface FileRoutesByFullPath {
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
+  '/api/product-variations': typeof ApiProductVariationsRoute
   '/images/$': typeof ImagesSplatRoute
   '/local-sb/$': typeof LocalSbSplatRoute
   '/media/$': typeof MediaSplatRoute
@@ -431,6 +438,7 @@ export interface FileRoutesByTo {
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
+  '/api/product-variations': typeof ApiProductVariationsRoute
   '/images/$': typeof ImagesSplatRoute
   '/local-sb/$': typeof LocalSbSplatRoute
   '/media/$': typeof MediaSplatRoute
@@ -487,6 +495,7 @@ export interface FileRoutesById {
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
+  '/api/product-variations': typeof ApiProductVariationsRoute
   '/images/$': typeof ImagesSplatRoute
   '/local-sb/$': typeof LocalSbSplatRoute
   '/media/$': typeof MediaSplatRoute
@@ -544,6 +553,7 @@ export interface FileRouteTypes {
     | '/api/checkout'
     | '/api/coupon'
     | '/api/customer'
+    | '/api/product-variations'
     | '/images/$'
     | '/local-sb/$'
     | '/media/$'
@@ -598,6 +608,7 @@ export interface FileRouteTypes {
     | '/api/checkout'
     | '/api/coupon'
     | '/api/customer'
+    | '/api/product-variations'
     | '/images/$'
     | '/local-sb/$'
     | '/media/$'
@@ -653,6 +664,7 @@ export interface FileRouteTypes {
     | '/api/checkout'
     | '/api/coupon'
     | '/api/customer'
+    | '/api/product-variations'
     | '/images/$'
     | '/local-sb/$'
     | '/media/$'
@@ -677,6 +689,7 @@ export interface RootRouteChildren {
   ApiCheckoutRoute: typeof ApiCheckoutRoute
   ApiCouponRoute: typeof ApiCouponRoute
   ApiCustomerRoute: typeof ApiCustomerRoute
+  ApiProductVariationsRoute: typeof ApiProductVariationsRoute
   ImagesSplatRoute: typeof ImagesSplatRoute
   LocalSbSplatRoute: typeof LocalSbSplatRoute
   MediaSplatRoute: typeof MediaSplatRoute
@@ -1010,6 +1023,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCustomerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/product-variations': {
+      id: '/api/product-variations'
+      path: '/api/product-variations'
+      fullPath: '/api/product-variations'
+      preLoaderRoute: typeof ApiProductVariationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/images/$': {
       id: '/images/$'
       path: '/images/$'
@@ -1150,6 +1170,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCheckoutRoute: ApiCheckoutRoute,
   ApiCouponRoute: ApiCouponRoute,
   ApiCustomerRoute: ApiCustomerRoute,
+  ApiProductVariationsRoute: ApiProductVariationsRoute,
   ImagesSplatRoute: ImagesSplatRoute,
   LocalSbSplatRoute: LocalSbSplatRoute,
   MediaSplatRoute: MediaSplatRoute,

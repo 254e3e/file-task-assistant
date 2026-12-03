@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { Search, Download, Eye, Star, Plus, Pencil, Trash2, RotateCcw, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save } from 'lucide-react';
+import { Search, Download, Eye, Star, Plus, Pencil, Trash2, RotateCcw, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save, Layers } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { saveCatalogItem } from '@/lib/admin/store-admin.functions';
@@ -24,6 +24,8 @@ import { ProductSeo } from '@/components/admin/product-seo';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { changeProductTrash, listProductTrash } from '@/lib/admin/product-trash.functions';
+import { ProductVariations } from '@/components/admin/product-variations';
+import { productVariations } from '@/lib/product-variations';
 
 export const Route = createFileRoute('/admin/products')({
   validateSearch: z.object({ stock: z.string().optional() }),
@@ -110,7 +112,7 @@ function Products() {
 }
 
 function ProductDialog({ value, products, cats, path, brands, onClose, onSaved }: { value: Partial<CatProduct>; products:CatProduct[]; cats: CatCategory[]; path: (id: string) => string; brands: string[]; onClose: () => void; onSaved: () => void }) {
-  const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:value['setup_category_ids']??[],setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0 });
+  const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:value['setup_category_ids']??[],setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,variations:productVariations(value) });
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveCatalogItem);
   const set = (k: string, v: unknown) => setF((x) => ({ ...x, [k]: v }));
@@ -120,7 +122,7 @@ function ProductDialog({ value, products, cats, path, brands, onClose, onSaved }
     catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   };
   const [activeSection, setActiveSection] = useState('basics');
-  const sections = [{id:'basics',title:'Product basics',icon:Package},{id:'pricing',title:'Pricing & stock',icon:Tag},{id:'images',title:'Product images',icon:ImageIcon},{id:'setup',title:'Anchor Setup',icon:Anchor},{id:'details',title:'Descriptions & reviews',icon:FileText},{id:'seo',title:'Search & visibility',icon:Settings2}];
+  const sections = [{id:'basics',title:'Product basics',icon:Package},{id:'pricing',title:'Pricing & stock',icon:Tag},{id:'variations',title:'Variations',icon:Layers},{id:'images',title:'Product images',icon:ImageIcon},{id:'setup',title:'Anchor Setup',icon:Anchor},{id:'details',title:'Descriptions & reviews',icon:FileText},{id:'seo',title:'Search & visibility',icon:Settings2}];
   const goTo = (id:string) => { setActiveSection(id); const section=document.getElementById('product-editor-'+id); const container=section?.parentElement; if(!section||!container)return; container.scrollTop+=section.getBoundingClientRect().top-container.getBoundingClientRect().top-24; };
   const options = [...cats].sort((a, b) => path(a.id).localeCompare(path(b.id)));
   return (
@@ -140,6 +142,9 @@ function ProductDialog({ value, products, cats, path, brands, onClose, onSaved }
           <Field label="Stock"><Select value={f['stock'] ?? 'in'} onValueChange={(v) => set('stock', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="in">In stock</SelectItem><SelectItem value="low">Low stock</SelectItem><SelectItem value="out">Out of stock</SelectItem></SelectContent></Select></Field>
           <Field label="Unit" hint="e.g. per meter, per piece"><Input value={f['unit'] ?? ''} onChange={(e) => set('unit', e.target.value)} /></Field>
           <Field label="Badge" hint="e.g. New, Hot, Sale"><Input value={f['badge'] ?? ''} onChange={(e) => set('badge', e.target.value)} /></Field>
+          </EditorSection>
+          <EditorSection id="variations" title="Variations" icon={Layers}>
+          <ProductVariations value={f['variations']} onChange={v=>set('variations',v)} />
           </EditorSection>
           <EditorSection id="images" title="Product images" icon={ImageIcon}>
           <Field label="Main image" className="sm:col-span-2"><ImageUpload value={f['image_url'] ?? ''} onChange={(v) => set('image_url', v)} /></Field>
