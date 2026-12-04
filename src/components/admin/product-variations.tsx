@@ -38,6 +38,8 @@ export function ProductVariations({ value, onChange, globals, mainImage }: { val
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [bulk, setBulk] = useState('regular');
   const [bulkValue, setBulkValue] = useState('');
+  const [customName, setCustomName] = useState('');
+  const [customValues, setCustomValues] = useState('');
   const setAttrs = (next: ProductAttribute[]) => onChange({ product_attributes: next, default_attributes: defaults.filter(d => next.some(a => a.name === d.name && a.values.includes(d.value))) });
   const patchAttr = (i: number, p: Partial<ProductAttribute>) => setAttrs(attrs.map((a, j) => (j === i ? { ...a, ...p } : a)));
   const setRows = (next: VariationRow[]) => onChange({ variations: next });
@@ -48,6 +50,13 @@ export function ProductVariations({ value, onChange, globals, mainImage }: { val
   const addGlobal = () => {
     const g = globals.find(x => x.id === pick); if (!g) return;
     setAttrs([...attrs, { id: g.id, name: g.name, values: [], variation: true }]); setPick('');
+  };
+  const addCustom = () => {
+    const name = customName.trim(); if (!name) { toast.error('Enter an attribute name, for example Size.'); return; }
+    if (attrs.some(a => a.name.toLowerCase() === name.toLowerCase())) { toast.error(`"${name}" is already added.`); return; }
+    const g = findAttribute(globals, name);
+    const values = [...new Set(customValues.split(/[|,]/).map(v => v.trim()).filter(Boolean))];
+    setAttrs([...attrs, { id: g?.id ?? '', name: g?.name ?? name, values, variation: true }]); setCustomName(''); setCustomValues('');
   };
   const toggleValue = (i: number, v: string) => { const a = attrs[i]; if (!a) return; patchAttr(i, { values: a.values.includes(v) ? a.values.filter(x => x !== v) : [...a.values, v] }); };
   const addCustomValue = (i: number, key: string) => {
@@ -102,7 +111,12 @@ export function ProductVariations({ value, onChange, globals, mainImage }: { val
             <p className="flex items-center gap-2 text-sm font-semibold"><Settings2 className="h-4 w-4 text-primary" />Attributes</p>
             <a href="/admin/attributes" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">Manage attributes<ExternalLink className="h-3.5 w-3.5" /></a>
           </div>
-          {!globals.length && <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">No global attributes yet. Create them (for example Color or Engine Power) on the Attributes &amp; Variations page, then reopen this product.</p>}
+          {!globals.length && <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">No global attributes yet. Add one for this product below, or create reusable ones on the Attributes &amp; Variations page.</p>}
+          <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto]">
+            <Input aria-label="New attribute name" placeholder="New attribute, e.g. Size" value={customName} onChange={e => setCustomName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } }} />
+            <Input aria-label="New attribute values" placeholder="Values, e.g. Small | Medium | Large" value={customValues} onChange={e => setCustomValues(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } }} />
+            <Button type="button" variant="outline" onClick={addCustom}><Plus className="h-4 w-4" />Add custom attribute</Button>
+          </div>
           <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
             <Select value={pick} onValueChange={setPick}><SelectTrigger aria-label="Choose a global attribute"><SelectValue placeholder={available.length ? 'Choose an attribute to add' : 'All attributes added'} /></SelectTrigger><SelectContent>{available.map(g => <SelectItem key={g.id} value={g.id}>{g.name} ({g.terms.length} values)</SelectItem>)}</SelectContent></Select>
             <Button type="button" variant="outline" disabled={!pick} onClick={addGlobal}><Plus className="h-4 w-4" />Add attribute</Button>
