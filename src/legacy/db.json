@@ -16,7 +16,7 @@
       "slug": "navigation",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 4,
+      "sort_order": 3,
       "image_url": "/media/electronics-navigation.webp",
       "description": ""
     },
@@ -36,7 +36,7 @@
       "slug": "pumps-and-thrusters",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 7,
+      "sort_order": 8,
       "image_url": "/media/pumps-sanitation.webp",
       "description": ""
     },
@@ -46,7 +46,7 @@
       "slug": "lighting",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 2,
+      "sort_order": 4,
       "image_url": "/media/lighting.webp",
       "description": ""
     },
@@ -56,7 +56,7 @@
       "slug": "safety-equipment",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 11,
+      "sort_order": 10,
       "image_url": "/media/safety-mooring.webp",
       "description": ""
     },
@@ -66,7 +66,7 @@
       "slug": "electrical",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 3,
+      "sort_order": 2,
       "image_url": "/media/electrical.webp",
       "description": ""
     },
@@ -76,7 +76,7 @@
       "slug": "fittings-and-hardware",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 6,
+      "sort_order": 7,
       "image_url": "/media/hardware.webp",
       "description": ""
     },
@@ -106,7 +106,7 @@
       "slug": "seating-pedestals",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 16,
+      "sort_order": 14,
       "image_url": "/media/seating-pedestals-main-fitw.webp",
       "description": ""
     },
@@ -138,7 +138,8 @@
       "show_on_home": false,
       "sort_order": 26,
       "image_url": "/media/pumps-plumbing-sanitation.webp",
-      "description": ""
+      "description": "",
+      "_deleted": true
     },
     {
       "id": "sub-windlasses",
@@ -148,7 +149,8 @@
       "show_on_home": false,
       "sort_order": 27,
       "image_url": "/media/windlasses-anchoring.webp",
-      "description": ""
+      "description": "",
+      "_deleted": true
     },
     {
       "id": "sub-hatches",
@@ -156,7 +158,7 @@
       "slug": "hatches-ventilation",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 17,
+      "sort_order": 15,
       "image_url": "/media/hatches-ventilation-v2-fitw.webp",
       "description": ""
     },
@@ -166,7 +168,7 @@
       "slug": "boat-building",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 10,
+      "sort_order": 16,
       "image_url": "/media/boat-building.webp",
       "description": ""
     },
@@ -178,7 +180,8 @@
       "show_on_home": false,
       "sort_order": 22,
       "image_url": "/media/marine-safety-mooring.webp",
-      "description": ""
+      "description": "",
+      "_deleted": true
     },
     {
       "id": "sub-boat-care",
@@ -186,7 +189,7 @@
       "slug": "boat-care",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 8,
+      "sort_order": 12,
       "image_url": "/media/boat-care.webp",
       "description": ""
     },
@@ -196,7 +199,7 @@
       "slug": "control-steering",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 5,
+      "sort_order": 6,
       "image_url": "/media/control-steering-systems-fitw.webp",
       "description": ""
     },
@@ -208,7 +211,8 @@
       "show_on_home": false,
       "sort_order": 25,
       "image_url": "/media/marine-electrical-systems.webp",
-      "description": ""
+      "description": "",
+      "_deleted": true
     },
     {
       "id": "sub-hardware",
@@ -218,7 +222,8 @@
       "show_on_home": false,
       "sort_order": 26,
       "image_url": "/media/hardware-accessories.webp",
-      "description": ""
+      "description": "",
+      "_deleted": true
     },
     {
       "id": "sub-engines",
@@ -236,7 +241,7 @@
       "slug": "courtesy-accent-lights",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 29,
+      "sort_order": 8,
       "image_url": "/media/courtesy-accent-lights.jpg?v=2",
       "description": ""
     },
@@ -246,7 +251,7 @@
       "slug": "dome-lights",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 30,
+      "sort_order": 5,
       "image_url": "/media/dome-lights.jpg?v=2",
       "description": ""
     },
@@ -256,7 +261,7 @@
       "slug": "fishing-lights",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 31,
+      "sort_order": 10,
       "image_url": "/media/fishing-lights.jpg?v=2",
       "description": ""
     },
@@ -266,7 +271,7 @@
       "slug": "flood-work-lights",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 32,
+      "sort_order": 2,
       "image_url": "/media/flood-work-lights.jpg?v=2",
       "description": ""
     },
@@ -276,7 +281,7 @@
       "slug": "industrial-commercial-lighting",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 33,
+      "sort_order": 11,
       "image_url": "/media/industrial-commercial-lighting.jpg?v=2",
       "description": ""
     },
@@ -286,7 +291,7 @@
       "slug": "interior-exterior-lights",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 34,
+      "sort_order": 6,
       "image_url": "/media/interior-exterior-lights.jpg?v=2",
       "description": ""
     },
@@ -296,7 +301,7 @@
       "slug": "lighting-accessories-components",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 35,
+      "sort_order": 12,
       "image_url": "/media/lighting-accessories-components.jpg?v=2",
       "description": ""
     },
@@ -306,7 +311,7 @@
       "slug": "navigation-safety-lights",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 36,
+      "sort_order": 1,
       "image_url": "/media/navigation-safety-lights.jpg?v=2",
       "description": ""
     },
@@ -316,7 +321,7 @@
       "slug": "searchlights",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 37,
+      "sort_order": 3,
       "image_url": "/media/searchlights.jpg?v=2",
       "description": ""
     },
@@ -326,7 +331,7 @@
       "slug": "strip-lights",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 38,
+      "sort_order": 7,
       "image_url": "/media/strip-lights.jpg?v=2",
       "description": ""
     },
@@ -336,7 +341,7 @@
       "slug": "underwater-lights",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 39,
+      "sort_order": 4,
       "image_url": "/media/underwater-lights.jpg?v=2",
       "description": ""
     },
@@ -346,7 +351,7 @@
       "slug": "flashlights",
       "parent_id": "cat-light",
       "show_on_home": false,
-      "sort_order": 40,
+      "sort_order": 9,
       "image_url": "/media/flashlights.jpg?v=1",
       "description": ""
     },
@@ -356,7 +361,7 @@
       "slug": "battery-chargers-solar",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 41,
+      "sort_order": 2,
       "image_url": "/media/battery-chargers-solar.jpg?v=1",
       "description": ""
     },
@@ -366,7 +371,7 @@
       "slug": "battery-switches-distribution",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 42,
+      "sort_order": 6,
       "image_url": "/media/battery-switches-distribution.jpg?v=1",
       "description": ""
     },
@@ -376,7 +381,7 @@
       "slug": "cable-accessories",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 43,
+      "sort_order": 11,
       "image_url": "/media/cable-accessories.jpg?v=1",
       "description": ""
     },
@@ -386,7 +391,7 @@
       "slug": "circuit-protection-panels",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 44,
+      "sort_order": 7,
       "image_url": "/media/circuit-protection-panels.jpg?v=1",
       "description": ""
     },
@@ -396,7 +401,7 @@
       "slug": "digital-switching",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 45,
+      "sort_order": 12,
       "image_url": "/media/digital-switching.jpg?v=1",
       "description": ""
     },
@@ -406,7 +411,7 @@
       "slug": "distribution-components",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 46,
+      "sort_order": 8,
       "image_url": "/media/distribution-components.jpg?v=1",
       "description": ""
     },
@@ -416,7 +421,7 @@
       "slug": "electrical-cables",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 47,
+      "sort_order": 10,
       "image_url": "/media/electrical-cables.jpg?v=1",
       "description": ""
     },
@@ -426,7 +431,7 @@
       "slug": "inverters-converters",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 48,
+      "sort_order": 3,
       "image_url": "/media/inverters-converters.jpg?v=1",
       "description": ""
     },
@@ -436,7 +441,7 @@
       "slug": "isolators",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 49,
+      "sort_order": 4,
       "image_url": "/media/isolators.jpg?v=1",
       "description": ""
     },
@@ -446,7 +451,7 @@
       "slug": "marine-batteries",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 50,
+      "sort_order": 1,
       "image_url": "/media/marine-batteries.jpg?v=1",
       "description": ""
     },
@@ -456,7 +461,7 @@
       "slug": "marine-horns",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 51,
+      "sort_order": 13,
       "image_url": "/media/marine-horns.jpg?v=1",
       "description": ""
     },
@@ -466,7 +471,7 @@
       "slug": "power-generation",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 52,
+      "sort_order": 5,
       "image_url": "/media/power-generation.jpg?v=1",
       "description": ""
     },
@@ -476,7 +481,7 @@
       "slug": "shore-power",
       "parent_id": "cat-elec",
       "show_on_home": false,
-      "sort_order": 53,
+      "sort_order": 9,
       "image_url": "/media/shore-power.jpg?v=1",
       "description": ""
     },
@@ -486,7 +491,7 @@
       "slug": "autopilots",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 60,
+      "sort_order": 3,
       "image_url": "/media/autopilots.jpg?v=1",
       "description": ""
     },
@@ -496,7 +501,7 @@
       "slug": "binoculars",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 61,
+      "sort_order": 11,
       "image_url": "/media/binoculars.jpg?v=1",
       "description": ""
     },
@@ -506,7 +511,7 @@
       "slug": "cameras-monitoring",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 62,
+      "sort_order": 9,
       "image_url": "/media/cameras-monitoring.jpg?v=1",
       "description": ""
     },
@@ -516,7 +521,7 @@
       "slug": "chartplotters-fishfinders",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 63,
+      "sort_order": 1,
       "image_url": "/media/chartplotters-fishfinders.jpg?v=1",
       "description": ""
     },
@@ -526,7 +531,7 @@
       "slug": "compasses",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 64,
+      "sort_order": 10,
       "image_url": "/media/compasses.jpg?v=1",
       "description": ""
     },
@@ -536,7 +541,7 @@
       "slug": "radar-systems",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 65,
+      "sort_order": 4,
       "image_url": "/media/radar-systems.jpg?v=1",
       "description": ""
     },
@@ -546,7 +551,7 @@
       "slug": "satellite-communication",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 66,
+      "sort_order": 6,
       "image_url": "/media/satellite-communication.jpg?v=1",
       "description": ""
     },
@@ -556,7 +561,7 @@
       "slug": "transducers",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 67,
+      "sort_order": 2,
       "image_url": "/media/transducers.jpg?v=1",
       "description": ""
     },
@@ -566,7 +571,7 @@
       "slug": "vhf-marine-radios",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 68,
+      "sort_order": 5,
       "image_url": "/media/vhf-marine-radios.jpg?v=1",
       "description": ""
     },
@@ -576,7 +581,7 @@
       "slug": "ais-systems",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 69,
+      "sort_order": 7,
       "image_url": "/media/ais-systems.jpg?v=1",
       "description": ""
     },
@@ -586,7 +591,7 @@
       "slug": "antennas-mounts",
       "parent_id": "cat-nav",
       "show_on_home": false,
-      "sort_order": 70,
+      "sort_order": 8,
       "image_url": "/media/antennas-mounts.jpg?v=1",
       "description": ""
     },
@@ -596,7 +601,7 @@
       "slug": "bow-thrusters",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 80,
+      "sort_order": 13,
       "image_url": "/media/bow-thrusters.jpg?v=1",
       "description": ""
     },
@@ -606,7 +611,7 @@
       "slug": "control-cables",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 81,
+      "sort_order": 7,
       "image_url": "/media/control-cables.jpg?v=1",
       "description": ""
     },
@@ -616,7 +621,7 @@
       "slug": "control-levers",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 82,
+      "sort_order": 10,
       "image_url": "/media/control-levers.jpg?v=1",
       "description": ""
     },
@@ -626,7 +631,7 @@
       "slug": "electronic-steering-accessories",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 83,
+      "sort_order": 6,
       "image_url": "/media/electronic-steering-accessories.jpg?v=1",
       "description": ""
     },
@@ -636,7 +641,7 @@
       "slug": "electronic-steering-systems",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 84,
+      "sort_order": 5,
       "image_url": "/media/electronic-steering-systems.jpg?v=1",
       "description": ""
     },
@@ -646,7 +651,7 @@
       "slug": "hydraulic-steering-accessories",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 85,
+      "sort_order": 2,
       "image_url": "/media/hydraulic-steering-accessories.jpg?v=1",
       "description": ""
     },
@@ -656,7 +661,7 @@
       "slug": "hydraulic-steering-cylinders",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 86,
+      "sort_order": 3,
       "image_url": "/media/hydraulic-steering-cylinders.jpg?v=1",
       "description": ""
     },
@@ -666,7 +671,7 @@
       "slug": "hydraulic-steering-helms",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 87,
+      "sort_order": 4,
       "image_url": "/media/hydraulic-steering-helms.jpg?v=1",
       "description": ""
     },
@@ -676,7 +681,7 @@
       "slug": "hydraulic-steering-kits",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 88,
+      "sort_order": 1,
       "image_url": "/media/hydraulic-steering-kits.jpg?v=1",
       "description": ""
     },
@@ -686,7 +691,7 @@
       "slug": "jack-plates",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 89,
+      "sort_order": 14,
       "image_url": "/media/jack-plates.jpg?v=1",
       "description": ""
     },
@@ -696,7 +701,7 @@
       "slug": "motor-flushers",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 90,
+      "sort_order": 17,
       "image_url": "/media/motor-flushers.jpg?v=1",
       "description": ""
     },
@@ -706,7 +711,7 @@
       "slug": "rigging-hose-fittings",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 91,
+      "sort_order": 16,
       "image_url": "/media/rigging-hose-fittings.jpg?v=1",
       "description": ""
     },
@@ -716,7 +721,7 @@
       "slug": "rudders",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 92,
+      "sort_order": 11,
       "image_url": "/media/rudders.jpg?v=1",
       "description": ""
     },
@@ -726,7 +731,7 @@
       "slug": "stabilizers",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 93,
+      "sort_order": 15,
       "image_url": "/media/stabilizers.jpg?v=1",
       "description": ""
     },
@@ -736,7 +741,7 @@
       "slug": "steering-cables",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 94,
+      "sort_order": 8,
       "image_url": "/media/steering-cables.jpg?v=1",
       "description": ""
     },
@@ -746,7 +751,7 @@
       "slug": "steering-wheels",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 95,
+      "sort_order": 9,
       "image_url": "/media/steering-wheels.jpg?v=1",
       "description": ""
     },
@@ -756,7 +761,7 @@
       "slug": "trim-tab-systems",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 96,
+      "sort_order": 12,
       "image_url": "/media/trim-tab-systems.jpg?v=1",
       "description": ""
     },
@@ -766,7 +771,7 @@
       "slug": "wiper-system",
       "parent_id": "sub-control-steering",
       "show_on_home": false,
-      "sort_order": 97,
+      "sort_order": 18,
       "image_url": "/media/wiper-system.jpg?v=1",
       "description": ""
     },
@@ -776,7 +781,7 @@
       "slug": "bollards",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 100,
+      "sort_order": 6,
       "image_url": "/media/bollards.jpg?v=1",
       "description": ""
     },
@@ -786,7 +791,7 @@
       "slug": "cleats",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 101,
+      "sort_order": 5,
       "image_url": "/media/cleats.jpg?v=1",
       "description": ""
     },
@@ -796,7 +801,7 @@
       "slug": "d-shackles",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 102,
+      "sort_order": 3,
       "image_url": "/media/d-shackles.jpg?v=1",
       "description": ""
     },
@@ -806,7 +811,7 @@
       "slug": "door-keepers",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 103,
+      "sort_order": 11,
       "image_url": "/media/door-keepers.jpg?v=1",
       "description": ""
     },
@@ -816,7 +821,7 @@
       "slug": "gas-springs",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 104,
+      "sort_order": 8,
       "image_url": "/media/gas-springs.jpg?v=1",
       "description": ""
     },
@@ -826,7 +831,7 @@
       "slug": "general-marine-hardware",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 105,
+      "sort_order": 16,
       "image_url": "/media/general-marine-hardware.jpg?v=1",
       "description": ""
     },
@@ -836,7 +841,7 @@
       "slug": "handles",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 106,
+      "sort_order": 10,
       "image_url": "/media/handles.jpg?v=1",
       "description": ""
     },
@@ -846,7 +851,7 @@
       "slug": "hinges",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 107,
+      "sort_order": 7,
       "image_url": "/media/hinges.jpg?v=1",
       "description": ""
     },
@@ -856,7 +861,7 @@
       "slug": "ladders",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 108,
+      "sort_order": 13,
       "image_url": "/media/ladders.jpg?v=1",
       "description": ""
     },
@@ -866,7 +871,7 @@
       "slug": "locks-latches",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 109,
+      "sort_order": 9,
       "image_url": "/media/locks-latches.jpg?v=1",
       "description": ""
     },
@@ -876,7 +881,7 @@
       "slug": "marine-bolts-nuts-screws",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 110,
+      "sort_order": 1,
       "image_url": "/media/marine-bolts-nuts-screws.jpg?v=1",
       "description": ""
     },
@@ -886,7 +891,7 @@
       "slug": "marine-cup-can-holders",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 111,
+      "sort_order": 14,
       "image_url": "/media/marine-cup-can-holders.jpg?v=1",
       "description": ""
     },
@@ -896,7 +901,7 @@
       "slug": "marine-decor-showpieces",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 112,
+      "sort_order": 17,
       "image_url": "/media/marine-decor-showpieces.jpg?v=1",
       "description": ""
     },
@@ -906,7 +911,7 @@
       "slug": "rail-canopy-fittings",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 113,
+      "sort_order": 12,
       "image_url": "/media/rail-canopy-fittings.jpg?v=1",
       "description": ""
     },
@@ -916,7 +921,7 @@
       "slug": "rod-holders",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 114,
+      "sort_order": 15,
       "image_url": "/media/rod-holders.jpg?v=1",
       "description": ""
     },
@@ -926,7 +931,7 @@
       "slug": "snap-hooks",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 115,
+      "sort_order": 4,
       "image_url": "/media/snap-hooks.jpg?v=1",
       "description": ""
     },
@@ -936,7 +941,7 @@
       "slug": "u-bolts",
       "parent_id": "cat-fit",
       "show_on_home": false,
-      "sort_order": 116,
+      "sort_order": 2,
       "image_url": "/media/u-bolts.jpg?v=1",
       "description": ""
     },
@@ -946,7 +951,7 @@
       "slug": "drain-plugs-fittings",
       "parent_id": "cat-power",
       "show_on_home": false,
-      "sort_order": 120,
+      "sort_order": 10,
       "image_url": "/media/drain-plugs-fittings.jpg?v=1",
       "description": ""
     },
@@ -956,7 +961,7 @@
       "slug": "marine-clamps",
       "parent_id": "cat-power",
       "show_on_home": false,
-      "sort_order": 121,
+      "sort_order": 5,
       "image_url": "/media/marine-clamps.jpg?v=1",
       "description": ""
     },
@@ -966,7 +971,7 @@
       "slug": "marine-hoses",
       "parent_id": "cat-power",
       "show_on_home": false,
-      "sort_order": 122,
+      "sort_order": 4,
       "image_url": "/media/marine-hoses.jpg?v=1",
       "description": ""
     },
@@ -976,7 +981,7 @@
       "slug": "marine-pumps",
       "parent_id": "cat-power",
       "show_on_home": false,
-      "sort_order": 123,
+      "sort_order": 3,
       "image_url": "/media/marine-pumps.jpg?v=1",
       "description": ""
     },
@@ -986,7 +991,7 @@
       "slug": "quick-coupling-system",
       "parent_id": "cat-power",
       "show_on_home": false,
-      "sort_order": 124,
+      "sort_order": 9,
       "image_url": "/media/quick-coupling-system.jpg?v=1",
       "description": ""
     },
@@ -996,7 +1001,7 @@
       "slug": "scoops-strainers",
       "parent_id": "cat-power",
       "show_on_home": false,
-      "sort_order": 125,
+      "sort_order": 6,
       "image_url": "/media/scoops-strainers.jpg?v=1",
       "description": ""
     },
@@ -1006,7 +1011,7 @@
       "slug": "tanks-accessories",
       "parent_id": "cat-power",
       "show_on_home": false,
-      "sort_order": 126,
+      "sort_order": 2,
       "image_url": "/media/tanks-accessories.jpg?v=1",
       "description": ""
     },
@@ -1016,7 +1021,7 @@
       "slug": "thru-hull-fittings",
       "parent_id": "cat-power",
       "show_on_home": false,
-      "sort_order": 127,
+      "sort_order": 7,
       "image_url": "/media/thru-hull-fittings.jpg?v=1",
       "description": ""
     },
@@ -1026,7 +1031,7 @@
       "slug": "toilets-sanitation-accessories",
       "parent_id": "cat-power",
       "show_on_home": false,
-      "sort_order": 128,
+      "sort_order": 1,
       "image_url": "/media/toilets-sanitation-accessories.jpg?v=1",
       "description": ""
     },
@@ -1036,7 +1041,7 @@
       "slug": "valves-fittings",
       "parent_id": "cat-power",
       "show_on_home": false,
-      "sort_order": 129,
+      "sort_order": 8,
       "image_url": "/media/valves-fittings.jpg?v=1",
       "description": ""
     },
@@ -1046,7 +1051,7 @@
       "slug": "bilge-cleaner",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 140,
+      "sort_order": 5,
       "image_url": "/media/bilge-cleaner.jpg?v=1",
       "description": ""
     },
@@ -1056,7 +1061,7 @@
       "slug": "boat-soap",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 141,
+      "sort_order": 1,
       "image_url": "/media/boat-soap.jpg?v=1",
       "description": ""
     },
@@ -1066,7 +1071,7 @@
       "slug": "boat-wash-wax",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 142,
+      "sort_order": 2,
       "image_url": "/media/boat-wash-wax.jpg?v=1",
       "description": ""
     },
@@ -1076,7 +1081,7 @@
       "slug": "brushes-handles",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 143,
+      "sort_order": 10,
       "image_url": "/media/brushes-handles.jpg?v=1",
       "description": ""
     },
@@ -1086,7 +1091,7 @@
       "slug": "deck-hull-cleaners",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 144,
+      "sort_order": 3,
       "image_url": "/media/deck-hull-cleaners.jpg?v=1",
       "description": ""
     },
@@ -1096,7 +1101,7 @@
       "slug": "engine-flush-descalers",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 145,
+      "sort_order": 4,
       "image_url": "/media/engine-flush-descalers.jpg?v=1",
       "description": ""
     },
@@ -1106,7 +1111,7 @@
       "slug": "general-cleaning",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 146,
+      "sort_order": 9,
       "image_url": "/media/general-cleaning.jpg?v=1",
       "description": ""
     },
@@ -1116,7 +1121,7 @@
       "slug": "metal-surface-polishes",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 147,
+      "sort_order": 7,
       "image_url": "/media/metal-surface-polishes.jpg?v=1",
       "description": ""
     },
@@ -1126,7 +1131,7 @@
       "slug": "mops-towels",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 148,
+      "sort_order": 12,
       "image_url": "/media/mops-towels.jpg?v=1",
       "description": ""
     },
@@ -1136,7 +1141,7 @@
       "slug": "scrubbers",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 149,
+      "sort_order": 11,
       "image_url": "/media/scrubbers.jpg?v=1",
       "description": ""
     },
@@ -1146,7 +1151,7 @@
       "slug": "stain-removers-cleaners",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 150,
+      "sort_order": 6,
       "image_url": "/media/stain-removers-cleaners.jpg?v=1",
       "description": ""
     },
@@ -1156,7 +1161,7 @@
       "slug": "teak-wood-care",
       "parent_id": "sub-boat-care",
       "show_on_home": false,
-      "sort_order": 151,
+      "sort_order": 8,
       "image_url": "/media/teak-wood-care.jpg?v=1",
       "description": ""
     },
@@ -1166,7 +1171,7 @@
       "slug": "anchor-bow-rollers",
       "parent_id": "cat-anchor",
       "show_on_home": false,
-      "sort_order": 160,
+      "sort_order": 4,
       "image_url": "/media/anchor-bow-rollers.jpg?v=1",
       "description": ""
     },
@@ -1176,7 +1181,7 @@
       "slug": "anchors",
       "parent_id": "cat-anchor",
       "show_on_home": false,
-      "sort_order": 161,
+      "sort_order": 3,
       "image_url": "/media/anchors.jpg?v=1",
       "description": ""
     },
@@ -1186,7 +1191,7 @@
       "slug": "chains",
       "parent_id": "cat-anchor",
       "show_on_home": false,
-      "sort_order": 162,
+      "sort_order": 5,
       "image_url": "/media/chains.jpg?v=1",
       "description": ""
     },
@@ -1196,7 +1201,7 @@
       "slug": "windlass-accessories",
       "parent_id": "cat-anchor",
       "show_on_home": false,
-      "sort_order": 163,
+      "sort_order": 2,
       "image_url": "/media/windlass-accessories.jpg?v=1",
       "description": ""
     },
@@ -1206,7 +1211,7 @@
       "slug": "windlasses",
       "parent_id": "cat-anchor",
       "show_on_home": false,
-      "sort_order": 164,
+      "sort_order": 1,
       "image_url": "/media/windlasses.jpg?v=1",
       "description": ""
     },
@@ -1216,7 +1221,7 @@
       "slug": "adhesives-sealants",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 170,
+      "sort_order": 6,
       "image_url": "/media/adhesives-sealants.jpg?v=1",
       "description": ""
     },
@@ -1226,7 +1231,7 @@
       "slug": "boat-polish-pad",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 171,
+      "sort_order": 11,
       "image_url": "/media/boat-polish-pad.jpg?v=1",
       "description": ""
     },
@@ -1236,7 +1241,7 @@
       "slug": "epoxy-systems-resins",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 172,
+      "sort_order": 2,
       "image_url": "/media/epoxy-systems-resins.jpg?v=1",
       "description": ""
     },
@@ -1246,7 +1251,7 @@
       "slug": "fiberglass",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 173,
+      "sort_order": 3,
       "image_url": "/media/fiberglass.jpg?v=1",
       "description": ""
     },
@@ -1256,7 +1261,7 @@
       "slug": "painting-tools-equipment",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 174,
+      "sort_order": 9,
       "image_url": "/media/painting-tools-equipment.jpg?v=1",
       "description": ""
     },
@@ -1266,7 +1271,7 @@
       "slug": "fillers-putties",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 175,
+      "sort_order": 5,
       "image_url": "/media/fillers-putties.jpg?v=1",
       "description": ""
     },
@@ -1276,7 +1281,7 @@
       "slug": "gelcoat",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 176,
+      "sort_order": 4,
       "image_url": "/media/gelcoat.jpg?v=1",
       "description": ""
     },
@@ -1286,7 +1291,7 @@
       "slug": "marine-paints-coatings",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 177,
+      "sort_order": 1,
       "image_url": "/media/marine-paints-coatings.jpg?v=1",
       "description": ""
     },
@@ -1296,7 +1301,7 @@
       "slug": "marine-protective-wraps-tapes",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 178,
+      "sort_order": 8,
       "image_url": "/media/marine-protective-wraps-tapes.jpg?v=1",
       "description": ""
     },
@@ -1306,7 +1311,7 @@
       "slug": "propeller-coatings",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 179,
+      "sort_order": 7,
       "image_url": "/media/propeller-coatings.jpg?v=1",
       "description": ""
     },
@@ -1316,7 +1321,7 @@
       "slug": "sandpaper",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 180,
+      "sort_order": 10,
       "image_url": "/media/sandpaper.jpg?v=1",
       "description": ""
     },
@@ -1326,7 +1331,7 @@
       "slug": "sound-insulation",
       "parent_id": "sub-boat-building",
       "show_on_home": false,
-      "sort_order": 181,
+      "sort_order": 12,
       "image_url": "/media/sound-insulation.jpg?v=1",
       "description": ""
     },
@@ -1336,7 +1341,7 @@
       "slug": "clothing-accessories",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 190,
+      "sort_order": 13,
       "image_url": "/media/clothing-accessories.jpg?v=1",
       "description": ""
     },
@@ -1346,7 +1351,7 @@
       "slug": "emergency-communication-devices",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 191,
+      "sort_order": 15,
       "image_url": "/media/emergency-communication-devices.jpg?v=1",
       "description": ""
     },
@@ -1356,7 +1361,7 @@
       "slug": "emergency-flares-signaling",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 192,
+      "sort_order": 7,
       "image_url": "/media/emergency-flares-signaling.jpg?v=1",
       "description": ""
     },
@@ -1366,7 +1371,7 @@
       "slug": "fenders-mooring-buoys",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 193,
+      "sort_order": 4,
       "image_url": "/media/fenders-mooring-buoys.jpg?v=1",
       "description": ""
     },
@@ -1376,7 +1381,7 @@
       "slug": "fire-fighting-equipment",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 194,
+      "sort_order": 6,
       "image_url": "/media/fire-fighting-equipment.jpg?v=1",
       "description": ""
     },
@@ -1386,7 +1391,7 @@
       "slug": "first-aid-kit",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 195,
+      "sort_order": 10,
       "image_url": "/media/first-aid-kit.jpg?v=1",
       "description": ""
     },
@@ -1396,7 +1401,7 @@
       "slug": "flags",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 196,
+      "sort_order": 12,
       "image_url": "/media/flags.jpg?v=1",
       "description": ""
     },
@@ -1406,7 +1411,7 @@
       "slug": "life-jackets",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 197,
+      "sort_order": 1,
       "image_url": "/media/life-jackets.jpg?v=1",
       "description": ""
     },
@@ -1416,7 +1421,7 @@
       "slug": "life-rafts",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 198,
+      "sort_order": 2,
       "image_url": "/media/life-rafts.jpg?v=1",
       "description": ""
     },
@@ -1426,7 +1431,7 @@
       "slug": "lifebuoy-ring-accessories",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 199,
+      "sort_order": 3,
       "image_url": "/media/lifebuoy-ring-accessories.jpg?v=1",
       "description": ""
     },
@@ -1436,7 +1441,7 @@
       "slug": "radar-reflectors",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 200,
+      "sort_order": 9,
       "image_url": "/media/radar-reflectors.jpg?v=1",
       "description": ""
     },
@@ -1446,7 +1451,7 @@
       "slug": "ropes",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 201,
+      "sort_order": 5,
       "image_url": "/media/ropes.jpg?v=1",
       "description": ""
     },
@@ -1456,7 +1461,7 @@
       "slug": "safety-accessories",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 202,
+      "sort_order": 14,
       "image_url": "/media/safety-accessories.jpg?v=1",
       "description": ""
     },
@@ -1466,7 +1471,7 @@
       "slug": "safety-detection-emergency-lighting",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 203,
+      "sort_order": 8,
       "image_url": "/media/safety-detection-emergency-lighting.jpg?v=1",
       "description": ""
     },
@@ -1476,7 +1481,7 @@
       "slug": "safety-signs-symbols",
       "parent_id": "cat-safety",
       "show_on_home": false,
-      "sort_order": 204,
+      "sort_order": 11,
       "image_url": "/media/safety-signs-symbols.jpg?v=1",
       "description": ""
     },
@@ -1486,7 +1491,7 @@
       "slug": "electric-propulsion",
       "parent_id": "cat-engine",
       "show_on_home": false,
-      "sort_order": 210,
+      "sort_order": 6,
       "image_url": "/media/electric-propulsion.jpg?v=1",
       "description": ""
     },
@@ -1496,7 +1501,7 @@
       "slug": "engine-spare-parts-accessories",
       "parent_id": "cat-engine",
       "show_on_home": false,
-      "sort_order": 211,
+      "sort_order": 8,
       "image_url": "/media/engine-spare-parts-accessories.jpg?v=1",
       "description": ""
     },
@@ -1506,7 +1511,7 @@
       "slug": "fuel-accessories",
       "parent_id": "cat-engine",
       "show_on_home": false,
-      "sort_order": 212,
+      "sort_order": 7,
       "image_url": "/media/fuel-accessories.jpg?v=1",
       "description": ""
     },
@@ -1516,7 +1521,7 @@
       "slug": "inboard-engines",
       "parent_id": "cat-engine",
       "show_on_home": false,
-      "sort_order": 213,
+      "sort_order": 2,
       "image_url": "/media/inboard-engines.jpg?v=1",
       "description": ""
     },
@@ -1526,7 +1531,7 @@
       "slug": "outboard-engines",
       "parent_id": "cat-engine",
       "show_on_home": false,
-      "sort_order": 214,
+      "sort_order": 1,
       "image_url": "/media/outboard-engines.jpg?v=1",
       "description": ""
     },
@@ -1536,7 +1541,7 @@
       "slug": "propellers",
       "parent_id": "cat-engine",
       "show_on_home": false,
-      "sort_order": 215,
+      "sort_order": 5,
       "image_url": "/media/propellers.jpg?v=1",
       "description": ""
     },
@@ -1546,7 +1551,7 @@
       "slug": "trolling-motors",
       "parent_id": "cat-engine",
       "show_on_home": false,
-      "sort_order": 216,
+      "sort_order": 3,
       "image_url": "/media/trolling-motors.jpg?v=1",
       "description": ""
     },
@@ -1556,7 +1561,7 @@
       "slug": "waterjets",
       "parent_id": "cat-engine",
       "show_on_home": false,
-      "sort_order": 217,
+      "sort_order": 4,
       "image_url": "/media/waterjets.jpg?v=1",
       "description": ""
     },
@@ -1566,7 +1571,7 @@
       "slug": "marine-amplifiers",
       "parent_id": "sub-audio",
       "show_on_home": false,
-      "sort_order": 218,
+      "sort_order": 4,
       "image_url": "/media/marine-amplifiers-fit.webp",
       "description": ""
     },
@@ -1576,7 +1581,7 @@
       "slug": "marine-audio-accessories",
       "parent_id": "sub-audio",
       "show_on_home": false,
-      "sort_order": 219,
+      "sort_order": 5,
       "image_url": "/media/marine-audio-accessories-fit.webp",
       "description": ""
     },
@@ -1586,7 +1591,7 @@
       "slug": "marine-speakers",
       "parent_id": "sub-audio",
       "show_on_home": false,
-      "sort_order": 220,
+      "sort_order": 1,
       "image_url": "/media/marine-speakers-fit.webp",
       "description": ""
     },
@@ -1596,7 +1601,7 @@
       "slug": "marine-stereos",
       "parent_id": "sub-audio",
       "show_on_home": false,
-      "sort_order": 221,
+      "sort_order": 3,
       "image_url": "/media/marine-stereos-fit.webp",
       "description": ""
     },
@@ -1606,7 +1611,7 @@
       "slug": "marine-subwoofers",
       "parent_id": "sub-audio",
       "show_on_home": false,
-      "sort_order": 222,
+      "sort_order": 2,
       "image_url": "/media/marine-subwoofers-fit.webp",
       "description": ""
     },
@@ -1616,7 +1621,7 @@
       "slug": "trailer-accessories",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 14,
+      "sort_order": 11,
       "image_url": "/media/trailer-accessories-clean.webp",
       "description": ""
     },
@@ -1626,7 +1631,7 @@
       "slug": "ball-mount-kits",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 223,
+      "sort_order": 13,
       "image_url": "/media/ball-mount-kits-fit.webp",
       "description": ""
     },
@@ -1636,7 +1641,7 @@
       "slug": "bow-guards",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 224,
+      "sort_order": 9,
       "image_url": "/media/bow-guards-fit.webp",
       "description": ""
     },
@@ -1646,7 +1651,7 @@
       "slug": "bow-rollers",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 225,
+      "sort_order": 10,
       "image_url": "/media/bow-rollers-fit.webp",
       "description": ""
     },
@@ -1656,7 +1661,7 @@
       "slug": "couplers",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 226,
+      "sort_order": 4,
       "image_url": "/media/couplers-fit.webp",
       "description": ""
     },
@@ -1666,7 +1671,7 @@
       "slug": "keel-rollers",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 227,
+      "sort_order": 11,
       "image_url": "/media/keel-rollers-fit.webp",
       "description": ""
     },
@@ -1676,7 +1681,7 @@
       "slug": "tiller-ropes",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 228,
+      "sort_order": 14,
       "image_url": "/media/tiller-ropes-fit.webp",
       "description": ""
     },
@@ -1686,7 +1691,7 @@
       "slug": "trailer-balls",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 229,
+      "sort_order": 5,
       "image_url": "/media/trailer-balls-fit.webp",
       "description": ""
     },
@@ -1696,7 +1701,7 @@
       "slug": "trailer-hub",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 230,
+      "sort_order": 8,
       "image_url": "/media/trailer-hub-fit.webp",
       "description": ""
     },
@@ -1706,7 +1711,7 @@
       "slug": "trailer-jacks",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 231,
+      "sort_order": 1,
       "image_url": "/media/trailer-jacks-fit.webp",
       "description": ""
     },
@@ -1716,7 +1721,7 @@
       "slug": "trailer-light",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 232,
+      "sort_order": 6,
       "image_url": "/media/trailer-light-fit.webp",
       "description": ""
     },
@@ -1726,7 +1731,7 @@
       "slug": "trailer-sockets",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 233,
+      "sort_order": 7,
       "image_url": "/media/trailer-sockets-fit.webp",
       "description": ""
     },
@@ -1736,7 +1741,7 @@
       "slug": "trailer-winches",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 234,
+      "sort_order": 2,
       "image_url": "/media/trailer-winches-fit.webp",
       "description": ""
     },
@@ -1746,7 +1751,7 @@
       "slug": "winch-strap-belts",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 235,
+      "sort_order": 3,
       "image_url": "/media/winch-strap-belts-fit.webp",
       "description": ""
     },
@@ -1756,7 +1761,7 @@
       "slug": "wobble-rollers",
       "parent_id": "sub-trailer",
       "show_on_home": false,
-      "sort_order": 236,
+      "sort_order": 12,
       "image_url": "/media/wobble-rollers-fit.webp",
       "description": ""
     },
@@ -1766,7 +1771,7 @@
       "slug": "galley-equipment",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 15,
+      "sort_order": 13,
       "image_url": "/media/galley-equipment-fitw.webp",
       "description": ""
     },
@@ -1776,7 +1781,7 @@
       "slug": "cool-boxes",
       "parent_id": "sub-galley",
       "show_on_home": false,
-      "sort_order": 237,
+      "sort_order": 3,
       "image_url": "/media/cool-boxes-fit.webp",
       "description": ""
     },
@@ -1786,7 +1791,7 @@
       "slug": "ice-makers",
       "parent_id": "sub-galley",
       "show_on_home": false,
-      "sort_order": 238,
+      "sort_order": 2,
       "image_url": "/media/ice-makers-fit.webp",
       "description": ""
     },
@@ -1796,7 +1801,7 @@
       "slug": "oven-cookers-grills",
       "parent_id": "sub-galley",
       "show_on_home": false,
-      "sort_order": 239,
+      "sort_order": 5,
       "image_url": "/media/oven-cookers-grills-fit.webp",
       "description": ""
     },
@@ -1806,7 +1811,7 @@
       "slug": "refrigerators",
       "parent_id": "sub-galley",
       "show_on_home": false,
-      "sort_order": 240,
+      "sort_order": 1,
       "image_url": "/media/refrigerators-fit.webp",
       "description": ""
     },
@@ -1816,7 +1821,7 @@
       "slug": "sinks-basins",
       "parent_id": "sub-galley",
       "show_on_home": false,
-      "sort_order": 241,
+      "sort_order": 6,
       "image_url": "/media/sinks-basins-fit.webp",
       "description": ""
     },
@@ -1826,7 +1831,7 @@
       "slug": "taps-accessories",
       "parent_id": "sub-galley",
       "show_on_home": false,
-      "sort_order": 242,
+      "sort_order": 7,
       "image_url": "/media/taps-accessories-fit.webp",
       "description": ""
     },
@@ -1836,7 +1841,7 @@
       "slug": "water-heaters",
       "parent_id": "sub-galley",
       "show_on_home": false,
-      "sort_order": 243,
+      "sort_order": 4,
       "image_url": "/media/water-heaters-fit.webp",
       "description": ""
     },
@@ -1846,7 +1851,7 @@
       "slug": "seating-accessories",
       "parent_id": "sub-seating",
       "show_on_home": false,
-      "sort_order": 244,
+      "sort_order": 3,
       "image_url": "/media/seating-accessories-fit.webp",
       "description": ""
     },
@@ -1856,7 +1861,7 @@
       "slug": "seating-footrests",
       "parent_id": "sub-seating",
       "show_on_home": false,
-      "sort_order": 245,
+      "sort_order": 4,
       "image_url": "/media/seating-footrests-fit.webp",
       "description": ""
     },
@@ -1866,7 +1871,7 @@
       "slug": "pedestals-columns",
       "parent_id": "sub-seating",
       "show_on_home": false,
-      "sort_order": 246,
+      "sort_order": 2,
       "image_url": "/media/pedestals-columns-fit.webp",
       "description": ""
     },
@@ -1876,7 +1881,7 @@
       "slug": "boat-seats",
       "parent_id": "sub-seating",
       "show_on_home": false,
-      "sort_order": 247,
+      "sort_order": 1,
       "image_url": "/media/boat-seats-fit.webp",
       "description": ""
     },
@@ -1886,7 +1891,7 @@
       "slug": "blowers-ventilators",
       "parent_id": "sub-hatches",
       "show_on_home": false,
-      "sort_order": 248,
+      "sort_order": 1,
       "image_url": "/media/blowers-ventilators-v2-fit.webp",
       "description": ""
     },
@@ -1896,7 +1901,7 @@
       "slug": "clear-view-screens",
       "parent_id": "sub-hatches",
       "show_on_home": false,
-      "sort_order": 249,
+      "sort_order": 7,
       "image_url": "/media/clear-view-screens-v2-fit.webp",
       "description": ""
     },
@@ -1906,7 +1911,7 @@
       "slug": "boat-fans",
       "parent_id": "sub-hatches",
       "show_on_home": false,
-      "sort_order": 250,
+      "sort_order": 2,
       "image_url": "/media/boat-fans-v2-fit.webp",
       "description": ""
     },
@@ -1916,7 +1921,7 @@
       "slug": "hatches",
       "parent_id": "sub-hatches",
       "show_on_home": false,
-      "sort_order": 251,
+      "sort_order": 4,
       "image_url": "/media/hatches-v2-fit.webp",
       "description": ""
     },
@@ -1926,7 +1931,7 @@
       "slug": "portholes",
       "parent_id": "sub-hatches",
       "show_on_home": false,
-      "sort_order": 252,
+      "sort_order": 5,
       "image_url": "/media/portholes-v2-fit.webp",
       "description": ""
     },
@@ -1936,7 +1941,7 @@
       "slug": "vents",
       "parent_id": "sub-hatches",
       "show_on_home": false,
-      "sort_order": 253,
+      "sort_order": 6,
       "image_url": "/media/vents-v2-fit.webp",
       "description": ""
     },
@@ -1946,7 +1951,7 @@
       "slug": "windows-sunroofs",
       "parent_id": "sub-hatches",
       "show_on_home": false,
-      "sort_order": 254,
+      "sort_order": 3,
       "image_url": "/media/windows-sunroofs-v2-fit.webp",
       "description": ""
     },
@@ -1956,7 +1961,7 @@
       "slug": "water-sports-equipment",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 18,
+      "sort_order": 17,
       "image_url": "/media/water-sports-equipment-v2-fitw.webp",
       "description": ""
     },
@@ -1966,7 +1971,7 @@
       "slug": "all-inflatable-boats",
       "parent_id": "sub-water-sports",
       "show_on_home": false,
-      "sort_order": 255,
+      "sort_order": 3,
       "image_url": "/media/all-inflatable-boats-v2-fit.webp",
       "description": ""
     },
@@ -1976,7 +1981,7 @@
       "slug": "inflatable-accessories",
       "parent_id": "sub-water-sports",
       "show_on_home": false,
-      "sort_order": 256,
+      "sort_order": 4,
       "image_url": "/media/inflatable-accessories-v2-fit.webp",
       "description": ""
     },
@@ -1986,7 +1991,7 @@
       "slug": "kayak-accessories",
       "parent_id": "sub-water-sports",
       "show_on_home": false,
-      "sort_order": 257,
+      "sort_order": 2,
       "image_url": "/media/kayak-accessories-v2-fit.webp",
       "description": ""
     },
@@ -1996,7 +2001,7 @@
       "slug": "kayaks",
       "parent_id": "sub-water-sports",
       "show_on_home": false,
-      "sort_order": 258,
+      "sort_order": 1,
       "image_url": "/media/kayaks-v2-fit.webp",
       "description": ""
     },
@@ -2006,7 +2011,7 @@
       "slug": "marine-ac-accessories-components",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 19,
+      "sort_order": 18,
       "image_url": "/media/marine-ac-accessories-components-v2-fitw.webp",
       "description": ""
     },
@@ -2016,7 +2021,7 @@
       "slug": "air-handlers",
       "parent_id": "sub-marine-ac",
       "show_on_home": false,
-      "sort_order": 259,
+      "sort_order": 3,
       "image_url": "/media/air-handlers-v2-fit.webp",
       "description": ""
     },
@@ -2026,7 +2031,7 @@
       "slug": "chiller-accessories",
       "parent_id": "sub-marine-ac",
       "show_on_home": false,
-      "sort_order": 260,
+      "sort_order": 6,
       "image_url": "/media/chiller-accessories-v2-fit.webp",
       "description": ""
     },
@@ -2036,7 +2041,7 @@
       "slug": "chillers",
       "parent_id": "sub-marine-ac",
       "show_on_home": false,
-      "sort_order": 261,
+      "sort_order": 2,
       "image_url": "/media/chillers-v2-fit.webp",
       "description": ""
     },
@@ -2046,7 +2051,7 @@
       "slug": "fresh-air-makers",
       "parent_id": "sub-marine-ac",
       "show_on_home": false,
-      "sort_order": 262,
+      "sort_order": 4,
       "image_url": "/media/fresh-air-makers-v2-fit.webp",
       "description": ""
     },
@@ -2056,7 +2061,7 @@
       "slug": "self-contained-acs",
       "parent_id": "sub-marine-ac",
       "show_on_home": false,
-      "sort_order": 263,
+      "sort_order": 1,
       "image_url": "/media/self-contained-acs-v2-fit.webp",
       "description": ""
     },
@@ -2066,7 +2071,7 @@
       "slug": "marine-lubricants-oils",
       "parent_id": null,
       "show_on_home": true,
-      "sort_order": 20,
+      "sort_order": 19,
       "image_url": "/media/marine-lubricants-oils-v2-fitw.webp",
       "description": ""
     },
@@ -2076,7 +2081,7 @@
       "slug": "engine-oils",
       "parent_id": "sub-lubricants",
       "show_on_home": false,
-      "sort_order": 264,
+      "sort_order": 1,
       "image_url": "/media/engine-oils-v2-fit.webp",
       "description": ""
     },
@@ -2086,7 +2091,7 @@
       "slug": "gear-oils",
       "parent_id": "sub-lubricants",
       "show_on_home": false,
-      "sort_order": 265,
+      "sort_order": 2,
       "image_url": "/media/gear-oils-v2-fit.webp",
       "description": ""
     },
@@ -2096,7 +2101,7 @@
       "slug": "general-lubricants",
       "parent_id": "sub-lubricants",
       "show_on_home": false,
-      "sort_order": 266,
+      "sort_order": 7,
       "image_url": "/media/general-lubricants-v2-fit.webp",
       "description": ""
     },
@@ -2106,7 +2111,7 @@
       "slug": "greases",
       "parent_id": "sub-lubricants",
       "show_on_home": false,
-      "sort_order": 267,
+      "sort_order": 6,
       "image_url": "/media/greases-v2-fit.webp",
       "description": ""
     },
@@ -2116,7 +2121,7 @@
       "slug": "hydraulic-oils",
       "parent_id": "sub-lubricants",
       "show_on_home": false,
-      "sort_order": 268,
+      "sort_order": 3,
       "image_url": "/media/hydraulic-oils-v2-fit.webp",
       "description": ""
     },
@@ -2126,7 +2131,7 @@
       "slug": "marine-coolants-antifreeze",
       "parent_id": "sub-lubricants",
       "show_on_home": false,
-      "sort_order": 269,
+      "sort_order": 5,
       "image_url": "/media/marine-coolants-antifreeze-v2-fit.webp",
       "description": ""
     },
@@ -2136,9 +2141,69 @@
       "slug": "transmission-fluids",
       "parent_id": "sub-lubricants",
       "show_on_home": false,
-      "sort_order": 270,
+      "sort_order": 4,
       "image_url": "/media/transmission-fluids-v2-fit.webp",
       "description": ""
+    },
+    {
+      "id": "sub-elec-power-sockets-charging-ports",
+      "name": "Power Sockets & Charging Ports",
+      "slug": "power-sockets-charging-ports",
+      "parent_id": "cat-elec",
+      "show_on_home": false,
+      "image_url": "/uploads/ocean-mania-electrical/38320-0.jpg",
+      "description": "",
+      "sort_order": 14
+    },
+    {
+      "id": "sub-nav-gauges-sensors",
+      "name": "Gauges & Sensors",
+      "slug": "gauges-sensors",
+      "parent_id": "cat-nav",
+      "show_on_home": false,
+      "image_url": "/uploads/ocean-mania-navigation/33023-0.jpg",
+      "description": "",
+      "sort_order": 12
+    },
+    {
+      "id": "sub-nav-electronics-accessories",
+      "name": "Electronics Accessories",
+      "slug": "electronics-accessories",
+      "parent_id": "cat-nav",
+      "show_on_home": false,
+      "image_url": "/uploads/ocean-mania-navigation/37793-0.jpg",
+      "description": "",
+      "sort_order": 13
+    },
+    {
+      "id": "sub-pl-showers-accessories",
+      "name": "Showers & Accessories",
+      "slug": "showers-accessories",
+      "parent_id": "cat-power",
+      "show_on_home": false,
+      "image_url": "/uploads/ocean-mania-pumps/36184-0.jpg",
+      "description": "",
+      "sort_order": 11
+    },
+    {
+      "id": "sub-pl-pump-switches-accessories",
+      "name": "Pump Switches & Accessories",
+      "slug": "pump-switches-accessories",
+      "parent_id": "cat-power",
+      "show_on_home": false,
+      "image_url": "/uploads/ocean-mania-pumps/38361-0.jpg",
+      "description": "",
+      "sort_order": 12
+    },
+    {
+      "id": "sub-marine-ac-ac-accessories",
+      "name": "AC Accessories",
+      "slug": "ac-accessories",
+      "parent_id": "sub-marine-ac",
+      "show_on_home": false,
+      "image_url": "/media/marine-ac-accessories-components-v2-fitw.webp",
+      "description": "",
+      "sort_order": 5
     }
   ],
   "brands": [
@@ -3674,7 +3739,7 @@
         "address": "Al Jaddaf Marine Area, Dubai, United Arab Emirates",
         "whatsapp": "+971 50 123 4567",
         "email": "sales@genuine-marine.com",
-        "hours": "Sat – Thu: 8:00 AM – 7:00 PM\nFriday: Closed",
+        "hours": "Sat \u2013 Thu: 8:00 AM \u2013 7:00 PM\nFriday: Closed",
         "phone": "+971 4 123 4567",
         "team": "[{\"id\": \"t1\", \"name\": \"Ahmed Hassan\", \"role\": \"Sales Manager\", \"phone\": \"+971 50 111 2233\", \"email\": \"ahmed@genuine-marine.com\", \"photo\": \"\"}, {\"id\": \"t2\", \"name\": \"Rahim Uddin\", \"role\": \"Marine Equipment Specialist\", \"phone\": \"+971 55 222 3344\", \"email\": \"rahim@genuine-marine.com\", \"photo\": \"\"}, {\"id\": \"t3\", \"name\": \"Sara Khan\", \"role\": \"Customer Support\", \"phone\": \"+971 52 333 4455\", \"email\": \"support@genuine-marine.com\", \"photo\": \"\"}, {\"id\": \"t4\", \"name\": \"Omar Farooq\", \"role\": \"Technical Advisor\", \"phone\": \"+971 56 444 5566\", \"email\": \"omar@genuine-marine.com\", \"photo\": \"\"}]"
       },
@@ -3734,7 +3799,7 @@
         },
         {
           "title": "Boat Care & Cleaning",
-          "text": "Bring Back the Shine – Premium Boat Cleaners",
+          "text": "Bring Back the Shine \u2013 Premium Boat Cleaners",
           "image": "/media/collection-boat-care.jpg",
           "category": "boat-care",
           "button": "View The Collection"
