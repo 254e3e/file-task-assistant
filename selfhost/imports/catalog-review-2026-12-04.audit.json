@@ -1,0 +1,623 @@
+{
+  "date": "2026-12-04",
+  "source": "https://ocean-mania.com/categories/",
+  "scope": "19 existing main categories; Fishing Equipment remains excluded as in previous scope",
+  "counts": {
+    "products": 678,
+    "variable_products": 214,
+    "simple_products": 464,
+    "options": 697,
+    "main_categories": 19,
+    "subcategories": 191,
+    "images": 1597
+  },
+  "changes": {
+    "product_category_lists": 34,
+    "subcategory_order_updates": 174,
+    "removed_empty_nonreference_subcategory": "sub-marine-ac-ac-accessories",
+    "normalized_legacy_variation_products": [
+      "p-om-32827",
+      "p-om-36508",
+      "p-om-36630"
+    ],
+    "full_option_labels_corrected": [
+      "p-om-36617",
+      "p-om-37379"
+    ],
+    "full_option_labels_corrected_count": 10
+  },
+  "checks": {
+    "missing_products_in_scope": 0,
+    "title_differences": 0,
+    "regular_price_differences": 0,
+    "five_percent_sale_price_differences": 0,
+    "variation_price_sku_stock_differences": 0,
+    "empty_descriptions": 0,
+    "empty_short_descriptions": 0,
+    "images_decoded": 1597,
+    "images_matching_source_hash": 1535,
+    "remaining_source_images": "Compared by resized pixel data where available; several source URLs time out. All own images decode after retry. Extra imported variation images retained.",
+    "descriptions": "Existing concise summaries retained, checked for empty fields and quantitative claims against source; not replaced with long source copy.",
+    "mobile_desktop": "19 orders and 34 assignments asserted; Electrical and Pump Switches pages opened; 1,200 lbs winch selected and AED 102.60 read back through cart.",
+    "tests_passed": 26
+  },
+  "limitations": [
+    "Source has two zero-price products; values retained rather than invented.",
+    "Existing archived storefront React hydration warnings remain.",
+    "Changes apply to Lovable preview/Cloud; live cPanel not deployed."
+  ],
+  "reference_orders": {
+    "cat-engine": [
+      "sub-ep-electric-propulsion",
+      "sub-ep-engine-spare-parts-accessories",
+      "sub-ep-fuel-accessories",
+      "sub-ep-inboard-engines",
+      "sub-ep-outboard-engines",
+      "sub-ep-propellers",
+      "sub-ep-trolling-motors",
+      "sub-ep-waterjets"
+    ],
+    "cat-light": [
+      "sub-courtesy-accent",
+      "sub-dome-lights",
+      "sub-fishing-lights",
+      "sub-flashlights",
+      "sub-flood-work-lights",
+      "sub-industrial-commercial-lighting",
+      "sub-interior-exterior-lights",
+      "sub-lighting-accessories-components",
+      "sub-navigation-safety-lights",
+      "sub-searchlights",
+      "sub-strip-lights",
+      "sub-underwater-lights"
+    ],
+    "cat-nav": [
+      "sub-nav-gauges-sensors",
+      "sub-nav-electronics-accessories",
+      "sub-nav-ais-systems",
+      "sub-nav-antennas-mounts",
+      "sub-nav-autopilots",
+      "sub-nav-binoculars",
+      "sub-nav-cameras-monitoring",
+      "sub-nav-chartplotters-fishfinders",
+      "sub-nav-compasses",
+      "sub-nav-radar-systems",
+      "sub-nav-satellite-communication",
+      "sub-nav-transducers",
+      "sub-nav-vhf-marine-radios"
+    ],
+    "sub-audio": [
+      "sub-audio-amplifiers",
+      "sub-audio-audio-accessories",
+      "sub-audio-speakers",
+      "sub-audio-stereos",
+      "sub-audio-subwoofers"
+    ],
+    "sub-control-steering": [
+      "sub-cs-bow-thrusters",
+      "sub-cs-control-cables",
+      "sub-cs-control-levers",
+      "sub-cs-electronic-steering-accessories",
+      "sub-cs-electronic-steering-systems",
+      "sub-cs-hydraulic-steering-accessories",
+      "sub-cs-hydraulic-steering-cylinders",
+      "sub-cs-hydraulic-steering-helms",
+      "sub-cs-hydraulic-steering-kits",
+      "sub-cs-jack-plates",
+      "sub-cs-motor-flushers",
+      "sub-cs-rigging-hose-fittings",
+      "sub-cs-rudders",
+      "sub-cs-stabilizers",
+      "sub-cs-steering-cables",
+      "sub-cs-steering-wheels",
+      "sub-cs-trim-tab-systems",
+      "sub-cs-wiper-system"
+    ],
+    "cat-fit": [
+      "sub-hw-bollards",
+      "sub-hw-cleats",
+      "sub-hw-d-shackles",
+      "sub-hw-door-keepers",
+      "sub-hw-gas-springs",
+      "sub-hw-general-marine-hardware",
+      "sub-hw-handles",
+      "sub-hw-hinges",
+      "sub-hw-ladders",
+      "sub-hw-locks-latches",
+      "sub-hw-marine-bolts-nuts-screws",
+      "sub-hw-marine-cup-can-holders",
+      "sub-hw-marine-decor-showpieces",
+      "sub-hw-rail-canopy-fittings",
+      "sub-hw-rod-holders",
+      "sub-hw-snap-hooks",
+      "sub-hw-u-bolts"
+    ],
+    "cat-power": [
+      "sub-pl-showers-accessories",
+      "sub-pl-pump-switches-accessories",
+      "sub-pl-drain-plugs-fittings",
+      "sub-pl-marine-clamps",
+      "sub-pl-marine-hoses",
+      "sub-pl-marine-pumps",
+      "sub-pl-quick-coupling-system",
+      "sub-pl-scoops-strainers",
+      "sub-pl-tanks-accessories",
+      "sub-pl-thru-hull-fittings",
+      "sub-pl-toilets-sanitation-accessories",
+      "sub-pl-valves-fittings"
+    ],
+    "cat-elec": [
+      "sub-elec-power-sockets-charging-ports",
+      "sub-elec-battery-chargers-solar",
+      "sub-elec-battery-switches-distribution",
+      "sub-elec-cable-accessories",
+      "sub-elec-circuit-protection-panels",
+      "sub-elec-digital-switching",
+      "sub-elec-distribution-components",
+      "sub-elec-electrical-cables",
+      "sub-elec-inverters-converters",
+      "sub-elec-isolators",
+      "sub-elec-marine-batteries",
+      "sub-elec-marine-horns",
+      "sub-elec-power-generation",
+      "sub-elec-shore-power"
+    ],
+    "cat-safety": [
+      "sub-sm-clothing-accessories",
+      "sub-sm-emergency-communication-devices",
+      "sub-sm-emergency-flares-signaling",
+      "sub-sm-fenders-mooring-buoys",
+      "sub-sm-fire-fighting-equipment",
+      "sub-sm-first-aid-kit",
+      "sub-sm-flags",
+      "sub-sm-life-jackets",
+      "sub-sm-life-rafts",
+      "sub-sm-lifebuoy-ring-accessories",
+      "sub-sm-radar-reflectors",
+      "sub-sm-ropes",
+      "sub-sm-safety-accessories",
+      "sub-sm-safety-detection-emergency-lighting",
+      "sub-sm-safety-signs-symbols"
+    ],
+    "cat-anchor": [
+      "sub-an-anchor-bow-rollers",
+      "sub-an-anchors",
+      "sub-an-chains",
+      "sub-an-windlass-accessories",
+      "sub-an-windlasses"
+    ],
+    "sub-boat-care": [
+      "sub-bc-bilge-cleaner",
+      "sub-bc-boat-soap",
+      "sub-bc-boat-wash-wax",
+      "sub-bc-brushes-handles",
+      "sub-bc-deck-hull-cleaners",
+      "sub-bc-engine-flush-descalers",
+      "sub-bc-general-cleaning",
+      "sub-bc-metal-surface-polishes",
+      "sub-bc-mops-towels",
+      "sub-bc-scrubbers",
+      "sub-bc-stain-removers-cleaners",
+      "sub-bc-teak-wood-care"
+    ],
+    "sub-trailer": [
+      "sub-trailer-ball-mount-kits",
+      "sub-trailer-bow-guards",
+      "sub-trailer-bow-rollers",
+      "sub-trailer-couplers",
+      "sub-trailer-keel-rollers",
+      "sub-trailer-tiller-ropes",
+      "sub-trailer-trailer-balls",
+      "sub-trailer-trailer-hub",
+      "sub-trailer-trailer-jacks",
+      "sub-trailer-trailer-light",
+      "sub-trailer-trailer-sockets",
+      "sub-trailer-trailer-winches",
+      "sub-trailer-winch-strap-belts",
+      "sub-trailer-wobble-rollers"
+    ],
+    "sub-seating": [
+      "sub-seating-seating-accessories",
+      "sub-seating-seating-footrests",
+      "sub-seating-pedestals-columns",
+      "sub-seating-boat-seats"
+    ],
+    "sub-galley": [
+      "sub-galley-cool-boxes",
+      "sub-galley-ice-makers",
+      "sub-galley-oven-cookers-grills",
+      "sub-galley-refrigerators",
+      "sub-galley-sinks-basins",
+      "sub-galley-taps-accessories",
+      "sub-galley-water-heaters"
+    ],
+    "sub-boat-building": [
+      "sub-bb-adhesives-sealants",
+      "sub-bb-boat-polish-pad",
+      "sub-bb-epoxy-systems-resins",
+      "sub-bb-fiberglass",
+      "sub-bb-painting-tools-equipment",
+      "sub-bb-fillers-putties",
+      "sub-bb-gelcoat",
+      "sub-bb-marine-paints-coatings",
+      "sub-bb-marine-protective-wraps-tapes",
+      "sub-bb-propeller-coatings",
+      "sub-bb-sandpaper",
+      "sub-bb-sound-insulation"
+    ],
+    "sub-hatches": [
+      "sub-hatches-blowers-ventilators",
+      "sub-hatches-clear-view-screens",
+      "sub-hatches-boat-fans",
+      "sub-hatches-hatches",
+      "sub-hatches-portholes",
+      "sub-hatches-vents",
+      "sub-hatches-windows-sunroofs"
+    ],
+    "sub-lubricants": [
+      "sub-lubricants-engine-oils",
+      "sub-lubricants-gear-oils",
+      "sub-lubricants-general-lubricants",
+      "sub-lubricants-greases",
+      "sub-lubricants-hydraulic-oils",
+      "sub-lubricants-marine-coolants-antifreeze",
+      "sub-lubricants-transmission-fluids"
+    ],
+    "sub-water-sports": [
+      "sub-water-sports-all-inflatable-boats",
+      "sub-water-sports-inflatable-accessories",
+      "sub-water-sports-kayak-accessories",
+      "sub-water-sports-kayaks"
+    ],
+    "sub-marine-ac": [
+      "sub-marine-ac-air-handlers",
+      "sub-marine-ac-chiller-accessories",
+      "sub-marine-ac-chillers",
+      "sub-marine-ac-fresh-air-makers",
+      "sub-marine-ac-self-contained-acs"
+    ]
+  },
+  "corrected_membership": [
+    {
+      "id": "p-om-31122",
+      "name": "AAA Bilge Pump Switch",
+      "expected": [
+        "sub-pl-pump-switches-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-31128",
+      "name": "AAA Bilge Pump Switch",
+      "expected": [
+        "sub-pl-pump-switches-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-31133",
+      "name": "AAA Bilge Pump Switch",
+      "expected": [
+        "sub-pl-pump-switches-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-31146",
+      "name": "AAA Dual USB Charging Port with Protective Cap",
+      "expected": [
+        "sub-elec-power-sockets-charging-ports"
+      ],
+      "actual": [
+        "sub-electrical"
+      ]
+    },
+    {
+      "id": "p-om-31152",
+      "name": "AAA Dual USB Charging Port with Protective Cap",
+      "expected": [
+        "sub-elec-power-sockets-charging-ports"
+      ],
+      "actual": [
+        "sub-electrical"
+      ]
+    },
+    {
+      "id": "p-om-31225",
+      "name": "AAA Cigarette Lighter",
+      "expected": [
+        "sub-elec-power-sockets-charging-ports"
+      ],
+      "actual": [
+        "sub-electrical"
+      ]
+    },
+    {
+      "id": "p-om-31230",
+      "name": "AAA Cigarette Socket With USB Port",
+      "expected": [
+        "sub-elec-power-sockets-charging-ports"
+      ],
+      "actual": [
+        "sub-electrical"
+      ]
+    },
+    {
+      "id": "p-om-31235",
+      "name": "AAA Cigarette Plug",
+      "expected": [
+        "sub-elec-power-sockets-charging-ports"
+      ],
+      "actual": [
+        "sub-electrical"
+      ]
+    },
+    {
+      "id": "p-om-32185",
+      "name": "RULE Bilge Control Switch – Automatic & Manual Bilge Pump Switch Panel (12V & 24V)",
+      "expected": [
+        "sub-pl-pump-switches-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-32198",
+      "name": "RULE Automatic Float Switch – Bilge Pump Switch For Boats",
+      "expected": [
+        "sub-pl-pump-switches-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-32203",
+      "name": "RULE Super Switch Float Switch – Automatic Bilge Pump Float Switch for Boats",
+      "expected": [
+        "sub-pl-pump-switches-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-32209",
+      "name": "RULE Plus Heavy Duty Float Switch – Automatic Bilge Pump Switch For Boats",
+      "expected": [
+        "sub-pl-pump-switches-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-32221",
+      "name": "RULE 800 GPH Shower Drain Box – Multi-Port Inlet Boat Shower Sump Pump System",
+      "expected": [
+        "sub-pl-showers-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-32228",
+      "name": "RULE 1100 GPH Shower Drain Box – Multi-Port Inlet Boat Shower Sump Pump System",
+      "expected": [
+        "sub-pl-showers-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-32624",
+      "name": "MAZUZEE Pressure Switch For FLO Pump | 12V & 24V Automatic Water Pump Switch",
+      "expected": [
+        "sub-pl-pump-switches-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-33023",
+      "name": "MAZUZEE Fuel Gauge – Boat Fuel Level Gauge",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33033",
+      "name": "MAZUZEE Water Gauge – Marine Water Level Gauge",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33074",
+      "name": "MAZUZEE Volt Gauge 8V–16V – Marine Battery Voltage Meter",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33083",
+      "name": "MAZUZEE Volt Gauge 18V–32V – Marine Battery Voltage Meter",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33129",
+      "name": "MAZUZEE Oil Temperature Gauge – Marine Engine Oil Temp Gauge",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33137",
+      "name": "MAZUZEE Marine Water Temperature Gauge – Engine Coolant Temp Meter",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33147",
+      "name": "MAZUZEE Marine Oil Pressure Gauge | Oil Pressure Meter For Boats",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33156",
+      "name": "MAZUZEE Rudder Angle Gauge | Boat Rudder Angle Indicator",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33165",
+      "name": "MAZUZEE 65 MPH Marine Speedometer Gauge – Dual Scale MPH/km/h",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33174",
+      "name": "MAZUZEE Marine RPM Meter Tachometer Gauge With Digital Hour Meter",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33190",
+      "name": "MAZUZEE Rudder Angle Sensor – Single Station Marine Steering Sensor",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33196",
+      "name": "MAZUZEE Marine Pitot Kit Sensor For Speedometers",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33202",
+      "name": "MAZUZEE Tank Sensor 7″–52″ | Fuel & Water Tank Level Sending Unit",
+      "expected": [
+        "sub-nav-gauges-sensors"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-33684",
+      "name": "M-FLEX Hydraulic Oil For Boat Steering Systems – 1L",
+      "expected": [
+        "sub-lubricants-hydraulic-oils",
+        "sub-cs-hydraulic-steering-accessories"
+      ],
+      "actual": [
+        "sub-cs-hydraulic-steering-accessories"
+      ]
+    },
+    {
+      "id": "p-om-36184",
+      "name": "Osculati Classic Evo Deck Shower Box For Boats",
+      "expected": [
+        "sub-pl-showers-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-37793",
+      "name": "Ancor NMEA 2000 Dual Device Starter Kit",
+      "expected": [
+        "sub-nav-electronics-accessories"
+      ],
+      "actual": [
+        "cat-nav"
+      ]
+    },
+    {
+      "id": "p-om-37878",
+      "name": "BG-One Smart Bilge Pump Switch With Oil & Fuel Detector – 12/24V DC",
+      "expected": [
+        "sub-pl-pump-switches-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    },
+    {
+      "id": "p-om-38320",
+      "name": "Scanstrut ROKK Flip Pro Multi USB-C Charger & Power Socket – 12V",
+      "expected": [
+        "sub-elec-power-sockets-charging-ports"
+      ],
+      "actual": [
+        "sub-electrical"
+      ]
+    },
+    {
+      "id": "p-om-38361",
+      "name": "SEAFLO Bilge Pump Float Switch – 12V/24V/32V DC",
+      "expected": [
+        "sub-pl-pump-switches-accessories"
+      ],
+      "actual": [
+        "sub-pumps-plumbing"
+      ]
+    }
+  ]
+}

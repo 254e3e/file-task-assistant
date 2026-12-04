@@ -1,6 +1,13 @@
 import { expect, it } from 'vitest';
 import { productCategories, reviewTotals, validateProductOptions } from './product-options';
 it('retains multiple main and subcategory assignments without duplicates', () => expect(productCategories({category_id:'main',category_ids:['main','sub','other']})).toEqual(['main','sub','other']));
+it('keeps one hydraulic oil product in both source subcategories', () => {
+  expect(productCategories({category_id:'sub-cs-hydraulic-steering-accessories',category_ids:['sub-cs-hydraulic-steering-accessories','sub-lubricants-hydraulic-oils']})).toEqual(['sub-cs-hydraulic-steering-accessories','sub-lubricants-hydraulic-oils']);
+});
+it('uses the corrected pump-switch assignment instead of the retired catch-all', () => {
+  const result = validateProductOptions({id:'p-om-31122',category_id:'sub-pl-pump-switches-accessories',category_ids:['sub-pl-pump-switches-accessories']},[{id:'sub-pl-pump-switches-accessories'}],[]);
+  expect(result.category_ids).toEqual(['sub-pl-pump-switches-accessories']);
+});
 it('adds approved customer reviews to existing review totals', () => expect(reviewTotals(10,4,[{rating:5},{rating:1}])).toEqual({reviews:12,rating:46/12}));
 it('does not add nonexistent customer reviews', () => expect(reviewTotals(0,0,[])).toEqual({reviews:0,rating:0}));
 it('validates selected setup products and categories', () => {
