@@ -71,6 +71,10 @@
       image.sizes = image.closest('.cmb-filter-logo') || image.classList.contains('cmb-filter-logo') ? '64px' : image.closest('.sub-card') ? '(max-width: 640px) 48vw, 240px' : image.closest('.brand, .footer-brand') ? '180px' : image.closest('.gallery-thumbnails') ? '80px' : image.closest('.gallery-main') ? '(max-width: 768px) 100vw, 50vw' : image.closest('.home-cat') ? '160px' : image.closest('.product-card, .category-card, .category-directory-item, .cmb-tile, .top-cat-card') ? '(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 300px' : '100vw';
       if (!image.hasAttribute('width') && entry.display) { image.width = entry.display.width; image.height = entry.display.height; }
     }
+    else if (!entry && /^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(path) && !image.hasAttribute('srcset') && !image.closest('.gallery-main')) {
+      image.srcset = path + '?w=200 200w, ' + path + '?w=400 400w, ' + path + '?w=700 700w';
+      image.sizes = image.closest('.gallery-thumbnails, .cmb-filter-logo') ? '80px' : image.closest('.product-card, .category-card, .cmb-tile, .top-cat-card, .sub-card') ? '(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 300px' : '(max-width: 768px) 100vw, 700px';
+    }
     image.decoding = 'async';
     if (image.closest('.gallery-main, .hero, .shop-banner') || image.getAttribute('fetchpriority') === 'high') { image.loading = 'eager'; }
     else if (!image.hasAttribute('loading') && !image.closest('header, .ref-header')) image.loading = 'lazy';
