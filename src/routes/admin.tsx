@@ -45,6 +45,7 @@ const groups = [
   ] },
   { label: 'Products & catalog', icon: FolderTree, tone: 'green', items: [
     { title: 'Products', to: '/admin/products', icon: Package, tone: 'yellow' },
+    { title: 'Attributes & Variations', to: '/admin/attributes', icon: Package, tone: 'blue' },
     { title: 'Inventory', to: '/admin/inventory', icon: Package, tone: 'orange' },
     { title: 'Product Reviews', to: '/admin/reviews', icon: ShoppingBag, tone: 'yellow' },
     { title: 'Brands', to: '/admin/brands', icon: Package, tone: 'blue' },
@@ -203,7 +204,7 @@ const Nav = memo(function Nav({access}:{access:Access|null}) {
     const activeGroup = groups.find(groupContainsPath);
     if (activeGroup) setCollapsedGroups(previous => previous.includes(activeGroup.label) ? previous.filter(label => label !== activeGroup.label) : previous);
   }, [path]);
-  const visibleItem = (it: typeof groups[number]['items'][number]) => permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',invoices:'orders',subcategories:'categories','home-products':'settings','hero-slider':'settings','header-footer':'settings',inquiries:'messages',communication:'settings',devices:'accounts'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''));
+  const visibleItem = (it: typeof groups[number]['items'][number]) => permits(access, it.to === '/admin' ? 'dashboard' : ({'incomplete-orders':'incomplete',attributes:'products',invoices:'orders',subcategories:'categories','home-products':'settings','hero-slider':'settings','header-footer':'settings',inquiries:'messages',communication:'settings',devices:'accounts'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''));
   const lo = useServerFn(listOrders);
   const pending = useQuery({ queryKey: ['admin', 'orders', 'badge'], queryFn: () => lo({ data: { status: 'pending', q: '', page: 1 } }), select: data => data.byStatus?.['pending'] ?? 0, refetchInterval: 60000, enabled:permits(access,'orders') });
   const count = pending.data ?? 0;

@@ -1,5 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
-import { validateVariations } from '@/lib/product-variations';
+import { validateVariations, validateVariableSettings, storedVariations } from '@/lib/product-variations';
+import { sanitizeProductContent } from '@/lib/product-content';
+import { attributesSchema, ATTRIBUTES_SETTING } from '@/lib/product-attributes';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
 import { validatePageEdits, safePageUrl, websitePages, type PageKey } from '@/lib/page-content';
@@ -37,6 +39,7 @@ function normalise(k: string, raw: Record<string, any>) {
   if (!d['id']) d['id'] = `${k === 'products' ? 'p' : k === 'categories' ? 'cat' : 'brand'}-${slugify(d['name']).slice(0, 40)}-${crypto.randomUUID().slice(0, 6)}`;
   if (k === 'products') {
     Object.assign(d, validateProductSeo(d));
+    sanitizeProductContent(d);
     d['price'] = Number(d['price']); if (!(d['price'] >= 0)) throw new Error('Price must be a number.');
     d['old_price'] = d['old_price'] === '' || d['old_price'] == null ? null : Number(d['old_price']);
     if (!['in', 'low', 'out'].includes(d['stock'])) d['stock'] = 'in';
@@ -51,17 +54,26 @@ function normalise(k: string, raw: Record<string, any>) {
 }
 
 export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ kind, data: z.record(z.string(), z.any()) }).parse(i)).handler(async ({ data, context }) => {
-  const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? (String(data.data['key']).startsWith('page_') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : 'settings') : data.kind);
+  const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? (String(data.data['key']).startsWith('page_') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : String(data.data['key']) === ATTRIBUTES_SETTING ? 'products' : 'settings') : data.kind);
   const cat = await loadCatalog();
   if(data.kind==='site_settings' && data.data['key']==='home_products') data.data['value']=homeProductsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='hero_slider') data.data['value']=heroSliderSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='home_brands') data.data['value']=homeBrandsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='home_collections') data.data['value']=homeCollectionsSchema.parse(data.data['value']);
+  if(data.kind==='site_settings' && data.data['key']===ATTRIBUTES_SETTING) data.data['value']=attributesSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='contact') data.data['value']=contactSettingsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='shipping') { const existing=cat.site_settings.find(r=>r['key']==='shipping')?.['value']??{};data.data['value']={...data.data['value'],vat_rate:existing.vat_rate??5,tax_enabled:existing.tax_enabled!==false,tax_inclusive:existing.tax_inclusive===true}; }
   if(data.kind==='site_settings' && data.data['key']==='seo') throw new Error('Use SEO Management to validate SEO settings.');
   const row = normalise(data.kind, data.data);
-  if(data.kind==='products') row.data['variations']=validateVariations(row.data['variations']??[]);
+  if(data.kind==='products') {
+    Object.assign(row.data, validateVariableSettings(row.data));
+    row.data['variations']=validateVariations(row.data['variations']??[]);
+    // A variation SKU may not newly copy another product's SKU; SKUs this product already had stay allowed.
+    const before = new Set([String(cat.products.find(p => p['id'] === row.id)?.['sku'] ?? ''), ...storedVariations(cat.products.find(p => p['id'] === row.id)).map(v => v.sku)].map(x => x.toLowerCase()).filter(Boolean));
+    const others = new Map<string, string>();
+    for (const p of cat.products) if (p['id'] !== row.id) for (const sku of [String(p['sku'] ?? ''), ...storedVariations(p).map(v => v.sku)]) if (sku) others.set(sku.toLowerCase(), String(p['name']));
+    for (const v of row.data['variations'] as { sku: string }[]) { const k = v.sku.toLowerCase(); if (k && !before.has(k) && others.has(k)) throw new Error(`The SKU "${v.sku}" is already used by ${others.get(k)}.`); }
+  }
   if(data.kind==='products') Object.assign(row.data,validateProductOptions(row.data,cat.categories as {id:string}[],cat.products as {id:string}[]));
   if (data.kind === 'products') {
     const previous = cat.products.find(p => p['id'] === row.id);
@@ -102,7 +114,7 @@ export const importProducts = createServerFn({ method: 'POST' }).middleware([req
   const { db, email } = await staff(context as Ctx, 'products');
   const cat = await loadCatalog();
   const bySku = new Map(cat.products.filter((p) => p['sku']).map((p) => [String(p['sku']), p]));
-  const rows = data.rows.map((r) => { const ex = r['sku'] ? bySku.get(String(r['sku'])) : undefined; const row=normalise('products', { ...(ex ?? {}), ...r, id: ex?.['id'] ?? r['id'] }); Object.assign(row.data,validateProductOptions(row.data,cat.categories as {id:string}[],cat.products as {id:string}[]));return row; });
+  const rows = data.rows.map((r) => { const ex = r['sku'] ? bySku.get(String(r['sku'])) : undefined; const merged: Record<string, any> = { ...(ex ?? {}), ...r, id: ex?.['id'] ?? r['id'] }; if ('specifications' in r && !('spec_rows' in r)) delete merged['spec_rows']; const row=normalise('products', merged); Object.assign(row.data,validateProductOptions(row.data,cat.categories as {id:string}[],cat.products as {id:string}[]));return row; });
   const stored = await db.from('catalog_items').select('id,data').eq('kind', 'products').in('id', rows.map((r) => r.id));
   const trashed = new Set((stored.data ?? []).filter((x: any) => x.data?._deleted).map((x: any) => String(x.id)));
   for (const r of rows) if (trashed.has(r.id)) r.data['_deleted'] = true;

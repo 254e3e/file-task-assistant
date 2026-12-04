@@ -55,6 +55,7 @@ export const Route = createFileRoute('/api/checkout')({
       if (result.error) throw result.error;
       if (coupon && order.discount) await supabaseAdmin.from('coupons').update({ used_count: (coupon as any).used_count + 1 }).eq('id', (coupon as any).id);
       await supabaseAdmin.from('order_status_history').insert({ order_id: result.data.id, status: result.data.status, note: 'Order placed by customer' });
+      await (await import('@/lib/variation-stock.server')).reduceVariationStock(supabaseAdmin, await loadCatalog(), order.items as any);
       await sendTelegramOrderNotification({ ...order, order_number: result.data.order_number, created_at: result.data.created_at, status: result.data.status });
       if (account) {
         const address = order.billing;

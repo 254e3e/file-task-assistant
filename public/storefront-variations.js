@@ -1,37 +1,68 @@
-/* Product variations on the saved storefront: option buttons, per-option price/SKU, required selection and cart lines "<product>::<variation>". */
+/* Product variations on the saved storefront: attribute buttons, swatches or dropdowns, per-variation price/SKU/stock/image,
+   only valid combinations, required selection and cart lines "<product>::<variation>" (priced again on the server). */
 (function () {
   if (window.__cmVariations) return; window.__cmVariations = true;
   var store = null, fmt = function (n) { return '\u20C3 ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  var variableSlugs = null, current = null, selected = {}, cache = {};
+  var variableSlugs = null, current = null, selected = {}, cache = {}, imageDismissed = false;
+  var STOCK = { in: 'In Stock', low: 'Low Stock', out: 'Out of Stock' };
   function cartApi() { return store || (store = import('/assets/category-tree-B1Sz1nV8.js').then(function (m) { return m.s; })); }
   function slugOf(path) { var m = /^\/product\/([^/?#]+)/.exec(path || ''); return m ? decodeURIComponent(m[1]) : ''; }
   function loadSlugs() { if (!variableSlugs) variableSlugs = fetch('/api/product-variations').then(function (r) { return r.json(); }).then(function (d) { return new Set(d.slugs || []); }).catch(function () { return new Set(); }); return variableSlugs; }
   function loadProduct(slug) { if (!cache[slug]) cache[slug] = fetch('/api/product-variations?slug=' + encodeURIComponent(slug)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { cache[slug] = null; return null; }); return cache[slug]; }
-  function attrs(p) { var out = []; p.variations.forEach(function (v) { v.attributes.forEach(function (a) { var e = out.find(function (x) { return x.name === a.name; }); if (!e) out.push(e = { name: a.name, values: [] }); if (e.values.indexOf(a.value) < 0) e.values.push(a.value); }); }); return out; }
+  function attrs(p) {
+    if (p.attributes && p.attributes.length) return p.attributes;
+    var out = []; p.variations.forEach(function (v) { v.attributes.forEach(function (a) { var e = out.find(function (x) { return x.name === a.name; }); if (!e) out.push(e = { name: a.name, display: 'buttons', values: [] }); if (!e.values.some(function (x) { return x.value === a.value; })) e.values.push({ value: a.value, color: '' }); }); }); return out;
+  }
   function matches(v, sel) { return Object.keys(sel).every(function (k) { return v.attributes.some(function (a) { return a.name === k && a.value === sel[k]; }); }); }
-  function chosen() { if (!current) return null; var names = attrs(current); if (names.some(function (a) { return !selected[a.name]; })) return null; return current.variations.find(function (v) { return matches(v, selected); }) || null; }
+  function complete() { return current && attrs(current).every(function (a) { return selected[a.name]; }); }
+  function chosen() { if (!complete()) return null; return current.variations.find(function (v) { return matches(v, selected) && v.attributes.length === Object.keys(selected).length; }) || current.variations.find(function (v) { return matches(v, selected); }) || null; }
+  function possible(trial) { return current.variations.some(function (v) { return v.stock !== 'out' && matches(v, trial); }); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function choose(name, val) { if (val === '' || selected[name] === val) delete selected[name]; else selected[name] = val; imageDismissed = false; render(); }
+  function showImage(info, v) {
+    var media = document.querySelector('main.product-page .gallery-main .detail-media'); if (!media) return;
+    var mine = media.querySelector('.cm-var-image');
+    var src = v && v.image_url && !imageDismissed ? v.image_url : '';
+    if (!src) { if (mine) mine.remove(); return; }
+    if (!mine) { mine = el('img', 'cm-var-image'); mine.addEventListener('click', function () { var base = media.querySelector('img.zoomable'); if (base) base.click(); }); media.appendChild(mine); }
+    if (mine.getAttribute('src') !== src) { mine.src = src; mine.alt = (current ? current.name + ' – ' : '') + v.attributes.map(function (a) { return a.value; }).join(', '); }
+  }
   function render() {
     var info = document.querySelector('main.product-page .detail-info'); if (!info || !current) return;
     var box = info.querySelector('.cm-variations'); var qty = info.querySelector('.qty-row'); if (!qty) return;
     if (!box) { box = el('div', 'cm-variations'); qty.parentNode.insertBefore(box, qty); }
     box.textContent = '';
-    attrs(current).forEach(function (a) {
-      var group = el('div', 'cm-var-group'); group.setAttribute('role', 'radiogroup'); group.setAttribute('aria-label', a.name);
+    var list = attrs(current);
+    list.forEach(function (a) {
+      var group = el('div', 'cm-var-group cm-var-type-' + (a.display || 'buttons'));
       var label = el('p', 'cm-var-label'); label.appendChild(el('span', '', a.name + ': ')); label.appendChild(el('strong', '', selected[a.name] || 'Choose an option')); group.appendChild(label);
+      if (a.display === 'dropdown') {
+        var sel = el('select', 'cm-var-select'); sel.setAttribute('aria-label', a.name);
+        var first = el('option', '', 'Choose ' + a.name.toLowerCase()); first.value = ''; sel.appendChild(first);
+        a.values.forEach(function (x) { var trial = Object.assign({}, selected); trial[a.name] = x.value; var o = el('option', '', x.value + (possible(trial) ? '' : ' (unavailable)')); o.value = x.value; o.disabled = !possible(trial); if (selected[a.name] === x.value) o.selected = true; sel.appendChild(o); });
+        sel.addEventListener('change', function () { choose(a.name, sel.value); });
+        group.appendChild(sel); box.appendChild(group); return;
+      }
+      group.setAttribute('role', 'radiogroup'); group.setAttribute('aria-label', a.name);
       var row = el('div', 'cm-var-options');
-      a.values.forEach(function (val) {
-        var trial = Object.assign({}, selected); trial[a.name] = val;
-        var possible = current.variations.some(function (v) { return v.stock !== 'out' && matches(v, trial); });
-        var b = el('button', 'cm-var-option' + (selected[a.name] === val ? ' is-selected' : ''), val);
-        b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', selected[a.name] === val ? 'true' : 'false'); b.disabled = !possible;
-        b.addEventListener('click', function () { if (selected[a.name] === val) delete selected[a.name]; else selected[a.name] = val; render(); });
+      a.values.forEach(function (x) {
+        var trial = Object.assign({}, selected); trial[a.name] = x.value;
+        var on = selected[a.name] === x.value;
+        var b = el('button', 'cm-var-option' + (on ? ' is-selected' : '') + (a.display === 'swatch' ? ' cm-var-swatch' : ''));
+        if (a.display === 'swatch') { var dot = el('span', 'cm-var-dot'); dot.style.background = x.color || '#e2e8f0'; dot.setAttribute('aria-hidden', 'true'); b.appendChild(dot); b.appendChild(el('span', 'cm-var-swatch-name', x.value)); }
+        else b.textContent = x.value;
+        b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.setAttribute('aria-label', a.name + ': ' + x.value); b.title = x.value; b.disabled = !possible(trial);
+        b.addEventListener('click', function () { choose(a.name, x.value); });
         row.appendChild(b);
       });
       group.appendChild(row); box.appendChild(group);
     });
-    var v = chosen(), price = info.querySelector('.detail-price');
-    var msg = el('p', 'cm-var-hint'); msg.setAttribute('aria-live', 'polite'); msg.textContent = v ? '' : 'Please select ' + attrs(current).map(function (a) { return a.name.toLowerCase(); }).join(' and ') + ' to see the price and add to cart.'; box.appendChild(msg);
+    var v = chosen(), unavailable = complete() && (!v || v.stock === 'out');
+    if (Object.keys(selected).length) { var reset = el('button', 'cm-var-clear', 'Clear selection'); reset.type = 'button'; reset.addEventListener('click', function () { selected = {}; render(); }); box.appendChild(reset); }
+    var msg = el('p', 'cm-var-hint' + (unavailable ? ' is-error' : '')); msg.setAttribute('aria-live', 'polite');
+    msg.textContent = !current.variations.length ? 'This product is currently unavailable.' : unavailable ? (v ? 'This option is out of stock. Please choose another option.' : 'This combination is not available. Please choose different options.') : v ? '' : 'Please select ' + list.filter(function (a) { return !selected[a.name]; }).map(function (a) { return a.name.toLowerCase(); }).join(' and ') + ' to see the price and add to cart.';
+    box.appendChild(msg);
+    var price = info.querySelector('.detail-price');
     if (price) {
       var mine = price.querySelector('.cm-var-price');
       if (v) {
@@ -40,17 +71,19 @@
         mine.textContent = '';
         mine.appendChild(el('strong', '', fmt(v.price)));
         if (v.regular_price > v.price) mine.appendChild(el('s', '', fmt(v.regular_price)));
-        var pill = price.querySelector('.stock-pill'); if (pill) pill.dataset.cmVarStock = v.stock;
+        var stock = el('span', 'cm-var-stock stock stock-pill ' + v.stock, STOCK[v.stock] || ''); mine.appendChild(stock);
       } else { price.classList.remove('cm-var-active'); if (mine) mine.remove(); }
     }
     var skuSpan = Array.prototype.find.call(info.querySelectorAll('.detail-rating span'), function (s) { return /^SKU:/.test(s.textContent || '') || s.classList.contains('cm-var-sku-host'); });
+    var skuMine = info.querySelector('.cm-var-sku');
     if (skuSpan) {
       skuSpan.classList.add('cm-var-sku-host');
-      var skuMine = info.querySelector('.cm-var-sku');
       if (v && v.sku) { skuSpan.classList.add('cm-var-hidden'); if (!skuMine) { skuMine = el('span', 'cm-var-sku'); skuSpan.parentNode.insertBefore(skuMine, skuSpan.nextSibling); } skuMine.textContent = 'SKU: ' + v.sku; }
       else { skuSpan.classList.remove('cm-var-hidden'); if (skuMine) skuMine.remove(); }
-    }
-    var btn = info.querySelector('.detail-cart'); if (btn) btn.classList.toggle('cm-var-needs-choice', !v);
+    } else if (v && v.sku) { var rating = info.querySelector('.detail-rating'); if (rating) { if (!skuMine) { skuMine = el('span', 'cm-var-sku'); rating.appendChild(skuMine); } skuMine.textContent = 'SKU: ' + v.sku; } }
+    else if (skuMine) skuMine.remove();
+    showImage(info, v);
+    var btn = info.querySelector('.detail-cart'); if (btn) btn.classList.toggle('cm-var-needs-choice', !v || v.stock === 'out');
   }
   function sync() {
     var slug = slugOf(location.pathname), info = document.querySelector('main.product-page .detail-info');
@@ -60,24 +93,33 @@
     loadProduct(slug).then(function (p) {
       sync.loading = null;
       if (slugOf(location.pathname) !== slug) return;
-      current = p && p.variations && p.variations.length ? p : null; selected = {};
-      document.querySelectorAll('.cm-variations,.cm-var-price,.cm-var-sku').forEach(function (n) { n.remove(); });
+      current = p && (p.variable || (p.variations && p.variations.length)) ? p : null; selected = {}; imageDismissed = false;
+      document.querySelectorAll('.cm-variations,.cm-var-price,.cm-var-sku,.cm-var-image').forEach(function (n) { n.remove(); });
       document.querySelectorAll('.cm-var-active').forEach(function (n) { n.classList.remove('cm-var-active'); });
-      if (current) { var a = attrs(current); a.forEach(function (x) { if (x.values.length === 1) selected[x.name] = x.values[0]; }); render(); }
+      if (current) {
+        var a = attrs(current);
+        var defaults = {}; (current.default_attributes || []).forEach(function (d) { if (a.some(function (x) { return x.name === d.name; })) defaults[d.name] = d.value; });
+        if (Object.keys(defaults).length && possible(defaults)) selected = defaults;
+        a.forEach(function (x) { if (!selected[x.name] && x.values.length === 1) selected[x.name] = x.values[0].value; });
+        render();
+      }
     });
   }
   document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest && e.target.closest('button'); if (!btn) return;
+    var t = e.target;
+    if (t && t.closest && current && t.closest('main.product-page .gallery-thumbs, main.product-page .gallery-main button:not(.gallery-zoom), main.product-page [class*="thumb"]')) { imageDismissed = true; var img = document.querySelector('.cm-var-image'); if (img) img.remove(); }
+    var btn = t && t.closest && t.closest('button'); if (!btn) return;
     if (btn.classList.contains('detail-cart') && current && btn.closest('main.product-page')) {
       e.preventDefault(); e.stopImmediatePropagation();
-      var v = chosen();
-      if (!v) { var box = document.querySelector('.cm-variations'); if (box) { box.classList.remove('cm-var-shake'); void box.offsetWidth; box.classList.add('cm-var-shake'); var h = box.querySelector('.cm-var-hint'); if (h) h.textContent = 'Please choose an option before adding this product to your cart.'; box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
-      if (v.stock === 'out') return;
+      var v = chosen(), box = document.querySelector('.cm-variations');
+      var warn = function (text) { if (!box) return; box.classList.remove('cm-var-shake'); void box.offsetWidth; box.classList.add('cm-var-shake'); var h = box.querySelector('.cm-var-hint'); if (h) { h.textContent = text; h.classList.add('is-error'); } box.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+      if (!v) { var missing = attrs(current).filter(function (a) { return !selected[a.name]; }).map(function (a) { return a.name.toLowerCase(); }); warn(missing.length ? 'Please choose ' + missing.join(' and ') + ' before adding this product to your cart.' : 'This combination is not available. Please choose different options.'); return; }
+      if (v.stock === 'out') { warn('This option is out of stock. Please choose another option.'); return; }
       var qtyText = btn.closest('.qty-row') && btn.closest('.qty-row').querySelector('.qty span');
       var qty = Math.max(1, Math.min(999, parseInt(qtyText && qtyText.textContent, 10) || 1));
       var label = v.attributes.map(function (a) { return a.name + ': ' + a.value; }).join(', ');
-      var p = current;
-      cartApi().then(function (cart) { cart.add({ id: p.id + '::' + v.id, product_id: p.id, variation_id: v.id, variation: label, sku: v.sku, name: p.name + ' – ' + label, price: Number(v.price), old_price: v.regular_price > v.price ? v.regular_price : null, image: p.image_url, image_url: p.image_url, slug: p.slug }, qty); });
+      var p = current, image = v.image_url || p.image_url;
+      cartApi().then(function (cart) { cart.add({ id: p.id + '::' + v.id, product_id: p.id, variation_id: v.id, variation: label, sku: v.sku, name: p.name + ' – ' + label, price: Number(v.price), old_price: v.regular_price > v.price ? v.regular_price : null, image: image, image_url: image, slug: p.slug }, qty); });
       return;
     }
     if (/Add to Cart/i.test(btn.textContent || '') && !btn.classList.contains('detail-cart')) {

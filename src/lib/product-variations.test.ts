@@ -39,3 +39,33 @@ describe('product variations', () => {
   it('refuses two variations with the same options', () => { expect(() => validateVariations([{ id: 'a', regular_price: 10, price: 9.5, attributes: [{ name: 'Size', value: 'S' }] }, { id: 'b', regular_price: 12, price: 11.4, attributes: [{ name: 'size', value: 's' }] }])).toThrow(/same options/); });
   it('refuses a sale price above the regular price', () => { expect(() => validateVariations([{ id: 'a', regular_price: 10, price: 11, attributes: [{ name: 'Size', value: 'S' }] }])).toThrow(/higher/); });
 });
+
+import { combinations, mergeCombinations, publicVariations, productVariations as sold } from './product-variations';
+describe('variable product system', () => {
+  const engine = { id: 'p-eng', name: 'Marine Engine', slug: 'engine', price: 100, stock: 'in', image_url: '/main.jpg', product_type: 'variable', variations: [
+    { id: 'a', sku: 'E50B', regular_price: 1000, price: 900, attributes: [{ name: 'Power', value: '50 HP' }, { name: 'Color', value: 'Black' }], image_url: '/black.jpg', enabled: true, manage_stock: true, stock_qty: 2 },
+    { id: 'b', sku: 'E50W', regular_price: 1000, price: '', attributes: [{ name: 'Power', value: '50 HP' }, { name: 'Color', value: 'White' }], enabled: false },
+    { id: 'c', sku: 'E100B', regular_price: 2000, price: 2000, attributes: [{ name: 'Power', value: '100 HP' }, { name: 'Color', value: 'Black' }], manage_stock: true, stock_qty: 0 },
+  ] };
+  const db2 = { products: [engine, { ...engine, id: 'p-simple2', product_type: 'simple', price: 75 }], site_settings: [] } as any;
+  const buy = (items: { id: string; qty: number }[]) => calculateOrder(checkoutSchema.parse({ submission_id: '00000000-0000-4000-8000-000000000002', billing: { first_name: 'T', last_name: 'C', country: 'United Arab Emirates', address: 'Street 1', city: 'Dubai', phone: '501234567', email: 't@example.com' }, shipping_method: 'pickup', payment_method: 'cod', items }), db2);
+  it('generates every combination of the chosen values in order', () => {
+    expect(combinations([{ name: 'Engine Power', values: ['50 HP', '100 HP'] }, { name: 'Color', values: ['Black', 'White'] }]).map(c => c.map(a => a.value).join(' – '))).toEqual(['50 HP – Black', '50 HP – White', '100 HP – Black', '100 HP – White']);
+  });
+  it('regenerating keeps existing variations and only adds missing combinations', () => {
+    const existing = [{ id: 'keep', attributes: [{ name: 'Color', value: 'Black' }], price: 5 }];
+    const r = mergeCombinations(existing, combinations([{ name: 'Color', values: ['Black', 'White'] }]), attributes => ({ id: 'new', attributes, price: 0 }));
+    expect(r.rows.map(v => v.id)).toEqual(['keep', 'new']); expect(r.rows[0]?.price).toBe(5); expect(r.added).toBe(1);
+  });
+  it('uses the variation sale price and the variation image on the order line', () => { expect(buy([{ id: 'p-eng::a', qty: 1 }]).items[0]).toMatchObject({ price: 900, image: '/black.jpg', sku: 'E50B' }); });
+  it('rejects a disabled variation', () => { expect(() => buy([{ id: 'p-eng::b', qty: 1 }])).toThrow(/unavailable/); });
+  it('rejects a tracked variation with zero stock', () => { expect(() => buy([{ id: 'p-eng::c', qty: 1 }])).toThrow(/unavailable/); });
+  it('rejects more than the tracked quantity, also across repeated cart lines', () => { expect(() => buy([{ id: 'p-eng::a', qty: 2 }, { id: 'p-eng::a', qty: 1 }])).toThrow(/Only 2/); });
+  it('an empty sale price sells at the regular price', () => { expect(validateVariations([{ id: 'x', regular_price: 120, price: '', attributes: [{ name: 'Size', value: 'L' }] }])[0]?.price).toBe(120); });
+  it('refuses two variations with the same SKU', () => { expect(() => validateVariations([{ id: 'a', sku: 'S1', regular_price: 1, attributes: [{ name: 'Size', value: 'S' }] }, { id: 'b', sku: 's1', regular_price: 1, attributes: [{ name: 'Size', value: 'M' }] }])).toThrow(/SKU/); });
+  it('a product switched to simple keeps its variations stored but sells at its own price', () => { expect(sold(db2.products[1])).toEqual([]); expect(buy([{ id: 'p-simple2', qty: 1 }]).subtotal).toBe(75); });
+  it('public data hides disabled variations and exact stock counts', () => {
+    const pub = publicVariations(engine);
+    expect(pub.map(v => v.id)).toEqual(['a', 'c']); expect(pub[1]?.stock).toBe('out'); expect(JSON.stringify(pub)).not.toContain('stock_qty');
+  });
+});

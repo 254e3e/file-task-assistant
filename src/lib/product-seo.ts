@@ -14,7 +14,7 @@ export function validateProductSeo(raw: Record<string, unknown>) {
   const result = productSeoSchema.parse(raw);
   return { ...result, related_keywords: [...new Set(result.related_keywords)], search_keywords: [...new Set(result.search_keywords)] };
 }
-export function plainText(value: unknown) { return String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+export function plainText(value: unknown) { return String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }
 export function productMetadata(product: Record<string, any>) {
   return {
     title: product['seo_title'] || `${product['name']} | Captain Marine UAE`,

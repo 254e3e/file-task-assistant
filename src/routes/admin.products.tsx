@@ -10,7 +10,6 @@ import { saveCatalogItem } from '@/lib/admin/store-admin.functions';
 import { Field } from '@/components/admin/kit';
 import { ImageUpload } from '@/components/admin/image-upload';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import type { CatProduct, CatCategory } from '@/lib/admin/admin.functions';
 import { getCatalog } from '@/lib/admin/admin.functions';
@@ -24,8 +23,12 @@ import { ProductSeo } from '@/components/admin/product-seo';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { changeProductTrash, listProductTrash } from '@/lib/admin/product-trash.functions';
-import { ProductVariations } from '@/components/admin/product-variations';
-import { productVariations } from '@/lib/product-variations';
+import { ProductVariations, attributesFromVariations, type VariableForm } from '@/components/admin/product-variations';
+import { storedVariations, productType } from '@/lib/product-variations';
+import { RichTextEditor } from '@/components/admin/rich-text-editor';
+import { ProductSpecsEditor } from '@/components/admin/product-specs-editor';
+import { productSpecRows } from '@/lib/product-specs';
+import { ATTRIBUTES_SETTING, globalAttributes, type GlobalAttribute } from '@/lib/product-attributes';
 
 export const Route = createFileRoute('/admin/products')({
   validateSearch: z.object({ stock: z.string().optional() }),
@@ -106,23 +109,25 @@ function Products() {
         <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground"><span>Showing {rows.length} of {list.length}</span><div className="flex items-center gap-2"><Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button><span>Page {page} of {pages}</span><Button size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button></div></div>
       </Panel>
       <Dialog open={!!pending} onOpenChange={open => { if (!open && !busy) setPending(null); }}><DialogContent><DialogHeader><DialogTitle>{pending?.action === 'permanent' ? 'Permanently delete' : pending?.action === 'restore' ? 'Restore' : 'Move to Trash'} {pending?.ids.length ?? 0} products?</DialogTitle></DialogHeader><p className="text-sm text-muted-foreground">{pending?.action === 'permanent' ? 'This cannot be undone. Type DELETE to confirm. Orders and stock history stay unchanged.' : pending?.action === 'restore' ? 'Products return to their original brand, category and subcategory.' : 'Products will be hidden from the store and can be restored from Trash.'}</p>{pending?.action === 'permanent' && <Input aria-label="Type DELETE to confirm" value={confirmation} onChange={e => setConfirmation(e.target.value)} />}<DialogFooter><Button variant="outline" disabled={busy} onClick={() => setPending(null)}>Cancel</Button><Button variant={pending?.action === 'restore' ? 'default' : 'destructive'} disabled={busy || (pending?.action === 'permanent' && confirmation !== 'DELETE')} onClick={execute}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Confirm</Button></DialogFooter></DialogContent></Dialog>
-      {edit && <ProductDialog value={edit} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); refresh(); }} />}
+      {edit && <ProductDialog value={edit} globals={globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING])} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); refresh(); }} />}
     </div>
   );
 }
 
-function ProductDialog({ value, products, cats, path, brands, onClose, onSaved }: { value: Partial<CatProduct>; products:CatProduct[]; cats: CatCategory[]; path: (id: string) => string; brands: string[]; onClose: () => void; onSaved: () => void }) {
-  const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:value['setup_category_ids']??[],setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,variations:productVariations(value) });
+function ProductDialog({ value, globals, products, cats, path, brands, onClose, onSaved }: { value: Partial<CatProduct>; globals: GlobalAttribute[]; products:CatProduct[]; cats: CatCategory[]; path: (id: string) => string; brands: string[]; onClose: () => void; onSaved: () => void }) {
+  const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:value['setup_category_ids']??[],setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,...initialVariable(value,globals),spec_rows:productSpecRows(value) });
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveCatalogItem);
   const set = (k: string, v: unknown) => setF((x) => ({ ...x, [k]: v }));
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true);
+    const variable = f['product_type'] === 'variable';
+    if (variable && !(f['variations'] as unknown[]).length) { setBusy(false); toast.error('Generate at least one variation, or switch the product type to Simple product.'); goTo('variations'); return; }
     try { await save({ data: { kind: 'products', data: { ...f,category_id:f['category_ids'][0],gallery_urls:f['gallery_urls'].filter(Boolean) } } }); toast.success('Product saved — the website shows it now'); onSaved(); }
     catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   };
   const [activeSection, setActiveSection] = useState('basics');
-  const sections = [{id:'basics',title:'Product basics',icon:Package},{id:'pricing',title:'Pricing & stock',icon:Tag},{id:'variations',title:'Variations',icon:Layers},{id:'images',title:'Product images',icon:ImageIcon},{id:'setup',title:'Anchor Setup',icon:Anchor},{id:'details',title:'Descriptions & reviews',icon:FileText},{id:'seo',title:'Search & visibility',icon:Settings2}];
+  const sections = [{id:'basics',title:'Product basics',icon:Package},{id:'pricing',title:'Pricing & stock',icon:Tag},{id:'variations',title:'Product type & variations',icon:Layers},{id:'images',title:'Product images',icon:ImageIcon},{id:'setup',title:'Anchor Setup',icon:Anchor},{id:'details',title:'Descriptions, specifications & reviews',icon:FileText},{id:'seo',title:'Search & visibility',icon:Settings2}];
   const goTo = (id:string) => { setActiveSection(id); const section=document.getElementById('product-editor-'+id); const container=section?.parentElement; if(!section||!container)return; container.scrollTop+=section.getBoundingClientRect().top-container.getBoundingClientRect().top-24; };
   const options = [...cats].sort((a, b) => path(a.id).localeCompare(path(b.id)));
   return (
@@ -136,15 +141,15 @@ function ProductDialog({ value, products, cats, path, brands, onClose, onSaved }
           <Field label="Brand"><Select value={f['brand'] || '__none'} onValueChange={(v) => set('brand', v === '__none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Choose brand" /></SelectTrigger><SelectContent><SelectItem value="__none">No brand</SelectItem>{[...new Set([...brands, ...(f['brand'] ? [String(f['brand'])] : [])])].map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent></Select></Field>
           </EditorSection>
           <EditorSection id="pricing" title="Pricing & stock" icon={Tag}>
-          <Field label="Price (AED)"><Input aria-label="Price (AED)" required type="number" min="0" step="0.01" value={f['price'] ?? ''} onChange={(e) => set('price', e.target.value)} /></Field>
+          <Field label="Price (AED)" {...(f['product_type']==='variable' ? { hint: 'Shown on shop listings; customers pay the price of the variation they choose' } : {})}><Input aria-label="Price (AED)" required type="number" min="0" step="0.01" value={f['price'] ?? ''} onChange={(e) => set('price', e.target.value)} /></Field>
           <Field label="Old price (AED)" hint="Shown crossed out — leave empty for no sale"><Input type="number" min="0" step="0.01" value={f['old_price'] ?? ''} onChange={(e) => set('old_price', e.target.value)} /></Field>
           <Field label="SKU"><Input value={f['sku'] ?? ''} onChange={(e) => set('sku', e.target.value)} /></Field>
           <Field label="Stock"><Select value={f['stock'] ?? 'in'} onValueChange={(v) => set('stock', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="in">In stock</SelectItem><SelectItem value="low">Low stock</SelectItem><SelectItem value="out">Out of stock</SelectItem></SelectContent></Select></Field>
           <Field label="Unit" hint="e.g. per meter, per piece"><Input value={f['unit'] ?? ''} onChange={(e) => set('unit', e.target.value)} /></Field>
           <Field label="Badge" hint="e.g. New, Hot, Sale"><Input value={f['badge'] ?? ''} onChange={(e) => set('badge', e.target.value)} /></Field>
           </EditorSection>
-          <EditorSection id="variations" title="Variations" icon={Layers}>
-          <ProductVariations value={f['variations']} onChange={v=>set('variations',v)} />
+          <EditorSection id="variations" title="Product type & variations" icon={Layers}>
+          <ProductVariations value={f as VariableForm} onChange={p=>setF(x=>({...x,...p}))} globals={globals} mainImage={String(f['image_url']??'')} />
           </EditorSection>
           <EditorSection id="images" title="Product images" icon={ImageIcon}>
           <Field label="Main image" className="sm:col-span-2"><ImageUpload value={f['image_url'] ?? ''} onChange={(v) => set('image_url', v)} /></Field>
@@ -154,12 +159,12 @@ function ProductDialog({ value, products, cats, path, brands, onClose, onSaved }
           <ProductSelections enhanced label="Anchor Setup categories" options={options.map(c=>({id:c.id,name:path(c.id)}))} value={f['setup_category_ids']} onChange={v=>set('setup_category_ids',v)}/>
           <ProductSelections enhanced label="Anchor Setup products" options={products.filter(p=>p.id!==value.id).map(p=>({id:p.id,name:p.name,sku:p.sku,image:p.image_url}))} value={f['setup_product_ids']} onChange={v=>set('setup_product_ids',v)}/>
           </EditorSection>
-          <EditorSection id="details" title="Descriptions & reviews" icon={FileText}>
+          <EditorSection id="details" title="Descriptions, specifications & reviews" icon={FileText}>
           <Field label="Existing review count"><Input aria-label="Existing review count" type="number" min="0" step="1" value={f['manual_review_count']} onChange={e=>set('manual_review_count',e.target.value)}/></Field>
           <Field label="Existing average rating (0–5)"><Input aria-label="Existing average rating" type="number" min="0" max="5" step="0.1" value={f['manual_rating']} onChange={e=>set('manual_rating',e.target.value)}/></Field>
-          <Field label="Short description" className="sm:col-span-2"><Textarea rows={2} value={f['short_description'] ?? ''} onChange={(e) => set('short_description', e.target.value)} /></Field>
-          <Field label="Full description" className="sm:col-span-2"><Textarea rows={4} value={f['description'] ?? ''} onChange={(e) => set('description', e.target.value)} /></Field>
-          <Field label="Specifications" className="sm:col-span-2"><Textarea rows={3} value={f['specifications'] ?? ''} onChange={(e) => set('specifications', e.target.value)} /></Field>
+          <div className="min-w-0 space-y-1.5 text-sm sm:col-span-2"><p className="font-medium">Short description</p><RichTextEditor label="Short description" minHeight={120} value={f['short_description'] ?? ''} onChange={(v) => set('short_description', v)} /></div>
+          <div className="min-w-0 space-y-1.5 text-sm sm:col-span-2"><p className="font-medium">Full description</p><RichTextEditor label="Full description" minHeight={240} value={f['description'] ?? ''} onChange={(v) => set('description', v)} /></div>
+          <ProductSpecsEditor value={f['spec_rows']} onChange={(v) => set('spec_rows', v)} />
           </EditorSection>
           <EditorSection id="seo" title="Search & visibility" icon={Settings2}>
           <Field label="SEO-Friendly URL / Slug" hint="Changing an existing link creates a redirect from its old address"><Input aria-label="SEO-Friendly URL / Slug" value={f['slug'] ?? ''} onChange={(e) => set('slug', e.target.value)} /></Field>
@@ -170,6 +175,18 @@ function ProductDialog({ value, products, cats, path, brands, onClose, onSaved }
       </DialogContent>
     </Dialog>
   );
+}
+
+function initialVariable(value: Partial<CatProduct>, globals: GlobalAttribute[]): VariableForm {
+  const rows = storedVariations(value);
+  const saved = Array.isArray(value['product_attributes']) ? value['product_attributes'] as VariableForm['product_attributes'] : null;
+  return {
+    product_type: productType(value),
+    product_attributes: saved ?? attributesFromVariations(rows, globals),
+    default_attributes: Array.isArray(value['default_attributes']) ? value['default_attributes'] : [],
+    // An empty sale price means "sell at the regular price", as in WooCommerce.
+    variations: rows.map(v => ({ ...v, price: v.price >= v.regular_price ? '' : v.price })),
+  };
 }
 
 function EditorSection({id,title,icon:Icon,children}:{id:string;title:string;icon:typeof Package;children:ReactNode}){

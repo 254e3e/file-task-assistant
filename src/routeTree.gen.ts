@@ -22,6 +22,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAccountsRouteImport } from './routes/admin.accounts'
 import { Route as AdminActivityRouteImport } from './routes/admin.activity'
+import { Route as AdminAttributesRouteImport } from './routes/admin.attributes'
 import { Route as AdminBackupsRouteImport } from './routes/admin.backups'
 import { Route as AdminBlockedRouteImport } from './routes/admin.blocked'
 import { Route as AdminBrandsRouteImport } from './routes/admin.brands'
@@ -127,6 +128,11 @@ const AdminAccountsRoute = AdminAccountsRouteImport.update({
 const AdminActivityRoute = AdminActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAttributesRoute = AdminAttributesRouteImport.update({
+  id: '/attributes',
+  path: '/attributes',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminBackupsRoute = AdminBackupsRouteImport.update({
@@ -350,6 +356,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/attributes': typeof AdminAttributesRoute
   '/admin/backups': typeof AdminBackupsRoute
   '/admin/blocked': typeof AdminBlockedRoute
   '/admin/brands': typeof AdminBrandsRoute
@@ -405,6 +412,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/attributes': typeof AdminAttributesRoute
   '/admin/backups': typeof AdminBackupsRoute
   '/admin/blocked': typeof AdminBlockedRoute
   '/admin/brands': typeof AdminBrandsRoute
@@ -462,6 +470,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/attributes': typeof AdminAttributesRoute
   '/admin/backups': typeof AdminBackupsRoute
   '/admin/blocked': typeof AdminBlockedRoute
   '/admin/brands': typeof AdminBrandsRoute
@@ -520,6 +529,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
+    | '/admin/attributes'
     | '/admin/backups'
     | '/admin/blocked'
     | '/admin/brands'
@@ -575,6 +585,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
+    | '/admin/attributes'
     | '/admin/backups'
     | '/admin/blocked'
     | '/admin/brands'
@@ -631,6 +642,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
+    | '/admin/attributes'
     | '/admin/backups'
     | '/admin/blocked'
     | '/admin/brands'
@@ -790,6 +802,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/admin/activity'
       preLoaderRoute: typeof AdminActivityRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/attributes': {
+      id: '/admin/attributes'
+      path: '/attributes'
+      fullPath: '/admin/attributes'
+      preLoaderRoute: typeof AdminAttributesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/backups': {
@@ -1085,6 +1104,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminAccountsRoute: typeof AdminAccountsRoute
   AdminActivityRoute: typeof AdminActivityRoute
+  AdminAttributesRoute: typeof AdminAttributesRoute
   AdminBackupsRoute: typeof AdminBackupsRoute
   AdminBlockedRoute: typeof AdminBlockedRoute
   AdminBrandsRoute: typeof AdminBrandsRoute
@@ -1121,6 +1141,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAccountsRoute: AdminAccountsRoute,
   AdminActivityRoute: AdminActivityRoute,
+  AdminAttributesRoute: AdminAttributesRoute,
   AdminBackupsRoute: AdminBackupsRoute,
   AdminBlockedRoute: AdminBlockedRoute,
   AdminBrandsRoute: AdminBrandsRoute,

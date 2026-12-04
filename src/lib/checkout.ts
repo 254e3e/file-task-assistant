@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import bundled from '@/legacy/db.json';
 import { taxTotals } from './tax';
-import { resolveCartLine } from './product-variations';
+import { resolveCartLine, variationStock } from './product-variations';
 import type { Catalog } from '@/lib/catalog-store';
 
 export type Coupon = { code: string; kind: string; value: number; min_order: number; starts_at: string | null; expires_at: string | null; max_uses: number | null; used_count: number; active: boolean };
@@ -34,13 +34,17 @@ export const checkoutSchema = z.object({
 });
 export function calculateOrder(input: z.infer<typeof checkoutSchema>, db: Pick<Catalog, 'products' | 'site_settings'> = bundled as any, coupon?: Coupon | null) {
   const products = new Map(db.products.map((product: any) => [product.id, product]));
+  const perVariation = new Map<string, number>();
+  for (const line of input.items) perVariation.set(line.id, (perVariation.get(line.id) ?? 0) + line.qty);
   const items = input.items.map(line => {
     const resolved = resolveCartLine(products as Map<string, any>, line.id);
     if (resolved && 'needsOption' in resolved) throw new Error(`Please choose an option for ${resolved.name} on its product page.`);
     const product = resolved?.product as any;
-    if (!resolved || !product || product.stock === 'out' || resolved.variation?.stock === 'out' || (product.stock_quantity != null && product.stock_quantity < line.qty)) throw new Error('A selected product is unavailable.');
+    const v = resolved?.variation;
+    if (!resolved || !product || product.stock === 'out' || (v && variationStock(v) === 'out') || (product.stock_quantity != null && product.stock_quantity < line.qty)) throw new Error('A selected product is unavailable.');
+    if (v?.manage_stock && v.stock_qty != null && v.stock_qty < (perVariation.get(line.id) ?? line.qty)) throw new Error(`Only ${v.stock_qty} of ${resolved.name} ${v.stock_qty === 1 ? 'is' : 'are'} available.`);
     // The order line keeps the parent product id so stock and history stay linked; the chosen option travels with it.
-    return { id: product.id, name: resolved.name, qty: line.qty, price: resolved.price, image: product.image_url,
+    return { id: product.id, name: resolved.name, qty: line.qty, price: resolved.price, image: resolved.image || product.image_url,
       ...(resolved.variation ? { variation_id: resolved.variation.id, variation: resolved.name.slice(String(product.name).length + 3), sku: resolved.sku } : {}) };
   });
   const config = db.site_settings.find((setting: any) => setting.key === 'shipping')?.['value'] as Record<string, unknown> | undefined;

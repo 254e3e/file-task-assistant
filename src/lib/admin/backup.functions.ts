@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
+import { sanitizeProductContent } from '@/lib/product-content';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
 import { authorize } from './access';
@@ -72,6 +73,7 @@ export const restoreBackupRows = createServerFn({ method: 'POST' }).middleware([
       if (!['in', 'low', 'out'].includes(d['stock'])) d['stock'] = 'in';
       for (const f of ['gallery_urls', 'video_urls', 'setup_category_ids', 'setup_product_ids', 'category_ids']) if (!Array.isArray(d[f])) d[f] = f === 'category_ids' ? [d['category_id']] : [];
       d['gallery_urls'] = d['gallery_urls'].filter((u: unknown) => typeof u === 'string' && u && safeLink(u)).slice(0, 30);
+      sanitizeProductContent(d);
     }
     if (data.kind === 'brands') d['sort_order'] = Number(d['sort_order'] ?? 0);
     return { kind: data.kind, id: d['id'], data: d, updated_at: now };
