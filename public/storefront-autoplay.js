@@ -48,10 +48,31 @@ function scan() {
     restart();
   });
 }
+// Every other slider with arrow controls (related products, rails on product/category pages) advances by pressing its own Next arrow.
+const rails = new Map();
+function scanRails() {
+  for (const [root, t] of rails) if (!root.isConnected) { clearInterval(t); rails.delete(root); }
+  document.querySelectorAll('.slider-controls').forEach(controls => {
+    const root = controls.closest('section') || controls.parentElement?.parentElement;
+    if (!root || rails.has(root) || root.querySelector('.featured-track, .home-cats, .sub-track, .cm-hero-slider')) return;
+    let touching = false;
+    root.addEventListener('pointerdown', () => { touching = true; });
+    window.addEventListener('pointerup', () => { touching = false; });
+    rails.set(root, setInterval(() => {
+      const buttons = [...controls.querySelectorAll('button')];
+      const prev = buttons[0], next = buttons[buttons.length - 1];
+      const b = root.getBoundingClientRect();
+      if (!next || prev === next || reducedMotion.matches || document.hidden || touching || root.matches(':hover') || root.querySelector(':focus-visible') || b.bottom < 0 || b.top > innerHeight) return;
+      if (!next.disabled) next.click();
+      else for (let i = 0; i < 60 && prev && !prev.disabled; i++) prev.click();
+    }, 4500));
+  });
+}
 let pending = false;
 new MutationObserver(() => {
   if (pending) return;
   pending = true;
-  requestAnimationFrame(() => { pending = false; scan(); });
+  requestAnimationFrame(() => { pending = false; scan(); scanRails(); });
 }).observe(document.body, { childList: true, subtree: true });
 scan();
+scanRails();

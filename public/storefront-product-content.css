@@ -50,3 +50,11 @@
   .cm-spec-table tbody th{font-size:13px;color:#475569;font-weight:600}
   .cm-spec-table tbody td:not(.cm-spec-no){font-size:15px;color:#0f172a;font-weight:500}
 }
+/* Larger, airier description text (requested): readable paragraphs with balanced spacing on every product. */
+.reference-product .detail-tab-text .cm-rich,.cm-rich{font-size:17px;line-height:1.85;max-width:72ch;color:#1e293b}
+.cm-rich p{margin:0 0 1.15em;text-wrap:pretty}
+.cm-rich h3{font-size:1.2em;margin:1.6em 0 .6em}
+.cm-rich li{margin:.45em 0}
+.reference-product .detail-intro.cm-rich,.detail-intro.cm-rich{font-size:16.5px;line-height:1.8;color:#334155;max-width:62ch}
+.cm-spec-table,.product-page .detail-tab-text .cm-spec-table{font-size:15.5px}
+@media (max-width:640px){.reference-product .detail-tab-text .cm-rich,.cm-rich{font-size:16px;line-height:1.8}.reference-product .detail-intro.cm-rich,.detail-intro.cm-rich{font-size:15.5px}}

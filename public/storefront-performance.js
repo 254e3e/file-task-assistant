@@ -123,4 +123,19 @@
   window.addEventListener('pagehide', function () { count = 1; settled(); });
   window.addEventListener('pageshow', function () { count = 1; settled(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();// Splits a long one-paragraph product description into readable paragraphs of about three sentences.
+(function () {
+  function split(root) {
+    root.querySelectorAll('.detail-tab-text .cm-rich').forEach(function (rich) {
+      rich.querySelectorAll(':scope > p').forEach(function (p) {
+        if (p.dataset.cmSplit || p.children.length || p.textContent.length < 420) return;
+        var parts = p.textContent.match(/[^.!?]+[.!?]+(\s+|$)|[^.!?]+$/g) || [];
+        if (parts.length < 4) return;
+        var groups = []; for (var i = 0; i < parts.length; i += 3) groups.push(parts.slice(i, i + 3).join('').trim());
+        groups.forEach(function (text, i) { var n = i ? document.createElement('p') : p; n.textContent = text; n.dataset.cmSplit = '1'; if (i) p.parentNode.insertBefore(n, groups.__last ? groups.__last.nextSibling : p.nextSibling); groups.__last = n; });
+      });
+    });
+  }
+  var queued = false;
+  new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; split(document); }); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
