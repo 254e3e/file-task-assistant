@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { Search, Download, Eye, Star, Plus, Pencil, Trash2, RotateCcw, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save, Layers } from 'lucide-react';
+import { Search, Download, Eye, Star, Plus, Pencil, Trash2, RotateCcw, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save, Layers, ArrowLeft } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { saveCatalogItem } from '@/lib/admin/store-admin.functions';
@@ -31,7 +31,7 @@ import { productSpecRows } from '@/lib/product-specs';
 import { ATTRIBUTES_SETTING, globalAttributes, type GlobalAttribute } from '@/lib/product-attributes';
 
 export const Route = createFileRoute('/admin/products')({
-  validateSearch: z.object({ stock: z.string().optional() }),
+  validateSearch: z.object({ stock: z.string().optional(), edit: z.string().optional() }),
   head: () => ({ meta: [{ title: 'Products | Captain Marine Admin' }, { name: 'description', content: 'Store product catalog.' }, { property: 'og:title', content: 'Products | Captain Marine Admin' }, { property: 'og:description', content: 'Store product catalog.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
   component: Products,
 });
@@ -57,7 +57,9 @@ function Products() {
   const path = (id: string) => { const out: string[] = []; let c = byId.get(id); while (c) { out.unshift(c.name); c = c.parent_id ? byId.get(c.parent_id) : undefined; } return out.join(' › '); };
   const under = (id: string, root: string): boolean => { let c = byId.get(id); while (c) { if (c.id === root) return true; c = c.parent_id ? byId.get(c.parent_id) : undefined; } return false; };
   const list = source.filter((p) => (!term || `${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(term.toLowerCase())) && (cat === 'all' || productCategories(p).some(id=>under(id, cat))) && (stock === 'all' || (stock === 'low' ? p.stock !== 'in' : p.stock === stock)));
-  const [edit, setEdit] = useState<Partial<CatProduct> | null>(null);
+  const navigate = Route.useNavigate();
+  const setEdit = (p: Partial<CatProduct> | null) => { void navigate({ to: '.', search: prev => ({ ...prev, edit: p ? (p.id ?? 'new') : undefined }) }); window.scrollTo({ top: 0 }); };
+  const edit: Partial<CatProduct> | null = !s.edit ? null : s.edit === 'new' ? { stock: 'in', featured: false, price: 0 } : (q.data?.products.find(p => p.id === s.edit) ?? null);
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] });
   const toggle = (id: string, checked: boolean) => setSelected(previous => { const next = new Set(previous); if (checked) next.add(id); else next.delete(id); return next; });
@@ -76,6 +78,11 @@ function Products() {
     finally { setBusy(false); await refresh(); }
   };
   const rows = list.slice((page - 1) * PAGE, page * PAGE); const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  if (s.edit) {
+    if (q.isLoading) return <TableSkeleton />;
+    if (!edit) return <Panel><Empty title="Product not found" /><div className="mt-4 text-center"><Button variant="outline" onClick={() => setEdit(null)}><ArrowLeft className="h-4 w-4" />Back to products</Button></div></Panel>;
+    return <ProductEditor key={s.edit} value={edit} globals={globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING])} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={() => { refresh(); setEdit(null); }} />;
+  }
   return (
     <div>
       <PageHeader title="Product Catalog" subtitle={`${q.data?.products.length ?? 0} products in your store`} crumbs={[{ label: 'Products' }]} actions={<><Button onClick={() => setEdit({ stock: 'in', featured: false, price: 0 })}><Plus className="h-4 w-4" />Add product</Button><Button variant="outline" onClick={() => downloadCsv('products.csv', list.map((p) => ({ name: p.name, sku: p.sku, category_id: p.category_id, image_url: p.image_url, brand: p.brand, category: path(p.category_id), price: p.price, old_price: p.old_price ?? '', stock: p.stock, featured: p.featured })))}><Download className="h-4 w-4" />Export CSV</Button></>} />
@@ -109,12 +116,11 @@ function Products() {
         <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground"><span>Showing {rows.length} of {list.length}</span><div className="flex items-center gap-2"><Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button><span>Page {page} of {pages}</span><Button size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button></div></div>
       </Panel>
       <Dialog open={!!pending} onOpenChange={open => { if (!open && !busy) setPending(null); }}><DialogContent><DialogHeader><DialogTitle>{pending?.action === 'permanent' ? 'Permanently delete' : pending?.action === 'restore' ? 'Restore' : 'Move to Trash'} {pending?.ids.length ?? 0} products?</DialogTitle></DialogHeader><p className="text-sm text-muted-foreground">{pending?.action === 'permanent' ? 'This cannot be undone. Type DELETE to confirm. Orders and stock history stay unchanged.' : pending?.action === 'restore' ? 'Products return to their original brand, category and subcategory.' : 'Products will be hidden from the store and can be restored from Trash.'}</p>{pending?.action === 'permanent' && <Input aria-label="Type DELETE to confirm" value={confirmation} onChange={e => setConfirmation(e.target.value)} />}<DialogFooter><Button variant="outline" disabled={busy} onClick={() => setPending(null)}>Cancel</Button><Button variant={pending?.action === 'restore' ? 'default' : 'destructive'} disabled={busy || (pending?.action === 'permanent' && confirmation !== 'DELETE')} onClick={execute}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Confirm</Button></DialogFooter></DialogContent></Dialog>
-      {edit && <ProductDialog value={edit} globals={globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING])} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); refresh(); }} />}
     </div>
   );
 }
 
-function ProductDialog({ value, globals, products, cats, path, brands, onClose, onSaved }: { value: Partial<CatProduct>; globals: GlobalAttribute[]; products:CatProduct[]; cats: CatCategory[]; path: (id: string) => string; brands: string[]; onClose: () => void; onSaved: () => void }) {
+function ProductEditor({ value, globals, products, cats, path, brands, onClose, onSaved }: { value: Partial<CatProduct>; globals: GlobalAttribute[]; products:CatProduct[]; cats: CatCategory[]; path: (id: string) => string; brands: string[]; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:value['setup_category_ids']??[],setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,...initialVariable(value,globals),spec_rows:productSpecRows(value) });
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveCatalogItem);
@@ -128,13 +134,19 @@ function ProductDialog({ value, globals, products, cats, path, brands, onClose, 
   };
   const [activeSection, setActiveSection] = useState('basics');
   const sections = [{id:'basics',title:'Product basics',icon:Package},{id:'pricing',title:'Pricing & stock',icon:Tag},{id:'variations',title:'Product type & variations',icon:Layers},{id:'images',title:'Product images',icon:ImageIcon},{id:'setup',title:'Anchor Setup',icon:Anchor},{id:'details',title:'Descriptions, specifications & reviews',icon:FileText},{id:'seo',title:'Search & visibility',icon:Settings2}];
-  const goTo = (id:string) => { setActiveSection(id); const section=document.getElementById('product-editor-'+id); const container=section?.parentElement; if(!section||!container)return; container.scrollTop+=section.getBoundingClientRect().top-container.getBoundingClientRect().top-24; };
+  const goTo = (id:string) => { setActiveSection(id); const section=document.getElementById('product-editor-'+id); if(!section)return; window.scrollTo({ top: window.scrollY+section.getBoundingClientRect().top-90, behavior:'smooth' }); };
+  useEffect(() => { const onScroll = () => { const near = sections.filter(sec => { const el = document.getElementById('product-editor-'+sec.id); return el && el.getBoundingClientRect().top <= 140; }).at(-1); if (near) setActiveSection(near.id); }; window.addEventListener('scroll', onScroll, { passive: true }); return () => window.removeEventListener('scroll', onScroll); }, []);
   const options = [...cats].sort((a, b) => path(a.id).localeCompare(path(b.id)));
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent aria-describedby={undefined} className="admin-theme product-editor-dialog flex h-[92dvh] max-h-[960px] w-[calc(100%-24px)] max-w-6xl flex-col gap-0 overflow-clip p-0 sm:rounded-lg">
-        <DialogHeader className="shrink-0 border-b bg-card px-5 py-5 text-left sm:px-7"><div className="flex items-center gap-3 pr-6"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Package className="h-6 w-6" /></span><div className="min-w-0"><p className="mb-1 text-xs font-medium uppercase text-muted-foreground">Product catalog</p><DialogTitle className="text-xl">{value.id ? 'Edit product' : 'Add product'}</DialogTitle></div></div></DialogHeader>
-        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col"><div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[220px_minmax(0,1fr)] lg:grid-rows-1"><nav aria-label="Product form sections" className="flex min-w-0 shrink-0 gap-1 overflow-x-auto border-b bg-secondary/40 p-3 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r lg:p-4">{sections.map(sec=><Button key={sec.id} type="button" variant={activeSection===sec.id?'secondary':'ghost'} className="h-auto min-h-10 shrink-0 justify-start gap-3 whitespace-nowrap px-3 py-3 lg:whitespace-normal lg:text-left" aria-current={activeSection===sec.id?'location':undefined} onClick={()=>goTo(sec.id)}><sec.icon className={activeSection===sec.id?'h-4 w-4 shrink-0 text-primary':'h-4 w-4 shrink-0 text-muted-foreground'} /><span>{sec.title}</span></Button>)}</nav><div className="min-h-0 min-w-0 space-y-9 overflow-y-auto px-5 py-6 sm:px-7" onScroll={e=>{const root=e.currentTarget;const near=sections.filter(sec=>{const el=document.getElementById('product-editor-'+sec.id);return el&&el.getBoundingClientRect().top<=root.getBoundingClientRect().top+100;}).at(-1);if(near)setActiveSection(near.id);}}>
+    <form onSubmit={submit} className="admin-theme mx-auto max-w-7xl pb-28">
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <Button type="button" variant="outline" size="icon" aria-label="Back to products" onClick={onClose}><ArrowLeft className="h-4 w-4" /></Button>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Package className="h-6 w-6" /></span>
+        <div className="min-w-0 flex-1"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Products › {value.id ? 'Edit' : 'New'}</p><h1 className="truncate text-2xl font-bold">{value.id ? (f['name'] || 'Edit product') : 'Add new product'}</h1></div>
+      </div>
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <nav aria-label="Product form sections" className="flex min-w-0 gap-1 overflow-x-auto rounded-xl border bg-card p-2 lg:sticky lg:top-4 lg:flex-col lg:self-start lg:overflow-visible lg:p-3">{sections.map((sec,i)=><Button key={sec.id} type="button" variant={activeSection===sec.id?'secondary':'ghost'} className="h-auto min-h-10 shrink-0 justify-start gap-3 whitespace-nowrap px-3 py-2.5 lg:whitespace-normal lg:text-left" aria-current={activeSection===sec.id?'location':undefined} onClick={()=>goTo(sec.id)}><span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${activeSection===sec.id?'bg-primary text-primary-foreground':'bg-secondary text-muted-foreground'}`}>{i+1}</span><span>{sec.title}</span></Button>)}</nav>
+        <div className="min-w-0 space-y-6">
           <EditorSection id="basics" title="Product basics" icon={Package}>
           <Field label="Product name" className="sm:col-span-2"><Input aria-label="Product name" className="h-12 text-base" required value={f['name'] ?? ''} onChange={(e) => set('name', e.target.value)} /></Field>
           <ProductSelections label="Main categories & subcategories" options={options.map(c=>({id:c.id,name:path(c.id)}))} value={f['category_ids']} onChange={v=>{set('category_ids',v);set('category_id',v[0]??'');}}/>
@@ -170,10 +182,11 @@ function ProductDialog({ value, globals, products, cats, path, brands, onClose, 
           <Field label="SEO-Friendly URL / Slug" hint="Changing an existing link creates a redirect from its old address"><Input aria-label="SEO-Friendly URL / Slug" value={f['slug'] ?? ''} onChange={(e) => set('slug', e.target.value)} /></Field>
           <label className="flex items-center gap-3 self-end pb-2 text-sm font-medium"><Switch checked={!!f['featured']} onCheckedChange={(v) => set('featured', v)} />Featured on home page</label>
           <ProductSeo value={f} set={set} category={f['category_id'] ? path(f['category_id']) : ''} />
-          </EditorSection></div></div><DialogFooter className="shrink-0 flex-row items-center justify-between gap-3 border-t bg-card px-5 py-4 sm:justify-between sm:px-7"><span className="hidden min-w-0 truncate text-sm text-muted-foreground sm:block">{f['name'] || 'New product'}</span><div className="flex w-full justify-end gap-2 sm:w-auto"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save product</Button></div></DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </EditorSection>
+        </div>
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 shadow-lg backdrop-blur"><div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3"><span className="hidden min-w-0 truncate text-sm text-muted-foreground sm:block">{f['name'] || 'New product'}</span><div className="flex w-full justify-end gap-2 sm:w-auto"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save product</Button></div></div></div>
+    </form>
   );
 }
 
@@ -190,5 +203,5 @@ function initialVariable(value: Partial<CatProduct>, globals: GlobalAttribute[])
 }
 
 function EditorSection({id,title,icon:Icon,children}:{id:string;title:string;icon:typeof Package;children:ReactNode}){
- return <section id={'product-editor-'+id} className="min-w-0 scroll-mt-6"><div className="mb-5 flex items-center gap-3 border-b pb-3"><Icon className="h-5 w-5 shrink-0 text-primary"/><h2 className="text-base font-semibold">{title}</h2></div><div className="grid min-w-0 gap-5 sm:grid-cols-2">{children}</div></section>;
+ return <section id={'product-editor-'+id} className="min-w-0 scroll-mt-24 rounded-xl border bg-card p-5 shadow-sm sm:p-6"><div className="mb-5 flex items-center gap-3 border-b pb-4"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10"><Icon className="h-5 w-5 text-primary"/></span><h2 className="text-lg font-semibold">{title}</h2></div><div className="grid min-w-0 gap-5 sm:grid-cols-2">{children}</div></section>;
 }

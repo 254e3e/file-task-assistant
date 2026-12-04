@@ -35,11 +35,8 @@ export function ProductVariations({ value, onChange, globals, mainImage }: { val
   const { product_type, product_attributes: attrs, default_attributes: defaults, variations: rows } = value;
   const [pick, setPick] = useState('');
   const [open, setOpen] = useState<Set<string>>(new Set());
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [bulk, setBulk] = useState('regular');
+    const [bulk, setBulk] = useState('regular');
   const [bulkValue, setBulkValue] = useState('');
-  const [customName, setCustomName] = useState('');
-  const [customValues, setCustomValues] = useState('');
   const setAttrs = (next: ProductAttribute[]) => onChange({ product_attributes: next, default_attributes: defaults.filter(d => next.some(a => a.name === d.name && a.values.includes(d.value))) });
   const patchAttr = (i: number, p: Partial<ProductAttribute>) => setAttrs(attrs.map((a, j) => (j === i ? { ...a, ...p } : a)));
   const setRows = (next: VariationRow[]) => onChange({ variations: next });
@@ -51,18 +48,7 @@ export function ProductVariations({ value, onChange, globals, mainImage }: { val
     const g = globals.find(x => x.id === pick); if (!g) return;
     setAttrs([...attrs, { id: g.id, name: g.name, values: [], variation: true }]); setPick('');
   };
-  const addCustom = () => {
-    const name = customName.trim(); if (!name) { toast.error('Enter an attribute name, for example Size.'); return; }
-    if (attrs.some(a => a.name.toLowerCase() === name.toLowerCase())) { toast.error(`"${name}" is already added.`); return; }
-    const g = findAttribute(globals, name);
-    const values = [...new Set(customValues.split(/[|,]/).map(v => v.trim()).filter(Boolean))];
-    setAttrs([...attrs, { id: g?.id ?? '', name: g?.name ?? name, values, variation: true }]); setCustomName(''); setCustomValues('');
-  };
   const toggleValue = (i: number, v: string) => { const a = attrs[i]; if (!a) return; patchAttr(i, { values: a.values.includes(v) ? a.values.filter(x => x !== v) : [...a.values, v] }); };
-  const addCustomValue = (i: number, key: string) => {
-    const a = attrs[i]; const text = (drafts[key] ?? '').trim(); if (!a || !text) return;
-    patchAttr(i, { values: [...new Set([...a.values, ...text.split('|').map(s => s.trim()).filter(Boolean)])] }); setDrafts(d => ({ ...d, [key]: '' }));
-  };
   const generate = () => {
     const used = attrs.filter(a => a.variation && a.values.length);
     if (!used.length) { toast.error('Choose at least one attribute value marked "Used for variations".'); return; }
@@ -111,12 +97,7 @@ export function ProductVariations({ value, onChange, globals, mainImage }: { val
             <p className="flex items-center gap-2 text-sm font-semibold"><Settings2 className="h-4 w-4 text-primary" />Attributes</p>
             <a href="/admin/attributes" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">Manage attributes<ExternalLink className="h-3.5 w-3.5" /></a>
           </div>
-          {!globals.length && <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">No global attributes yet. Add one for this product below, or create reusable ones on the Attributes &amp; Variations page.</p>}
-          <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto]">
-            <Input aria-label="New attribute name" placeholder="New attribute, e.g. Size" value={customName} onChange={e => setCustomName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } }} />
-            <Input aria-label="New attribute values" placeholder="Values, e.g. Small | Medium | Large" value={customValues} onChange={e => setCustomValues(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } }} />
-            <Button type="button" variant="outline" onClick={addCustom}><Plus className="h-4 w-4" />Add custom attribute</Button>
-          </div>
+          {!globals.length && <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">No attributes yet. Create them (for example Size or Engine Power) with their values on the Attributes &amp; Variations page — they appear here automatically.</p>}
           <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
             <Select value={pick} onValueChange={setPick}><SelectTrigger aria-label="Choose a global attribute"><SelectValue placeholder={available.length ? 'Choose an attribute to add' : 'All attributes added'} /></SelectTrigger><SelectContent>{available.map(g => <SelectItem key={g.id} value={g.id}>{g.name} ({g.terms.length} values)</SelectItem>)}</SelectContent></Select>
             <Button type="button" variant="outline" disabled={!pick} onClick={addGlobal}><Plus className="h-4 w-4" />Add attribute</Button>
@@ -128,7 +109,7 @@ export function ProductVariations({ value, onChange, globals, mainImage }: { val
             return (
               <div key={key} className="min-w-0 space-y-3 rounded-lg border bg-card p-3">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-                  <div className="min-w-0"><p className="truncate font-semibold">{a.name}</p>{!g && <p className="text-xs text-muted-foreground">Saved on this product only — not in the global attribute list.</p>}</div>
+                  <div className="min-w-0"><p className="truncate font-semibold">{a.name}</p>{!g && <p className="text-xs text-muted-foreground">Older attribute saved on this product only. Create it on the Attributes & Variations page to add more values.</p>}</div>
                   <Button type="button" size="icon" variant="ghost" aria-label={`Remove attribute ${a.name}`} onClick={() => setAttrs(attrs.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
                 </div>
                 <div className="flex flex-wrap gap-2" role="group" aria-label={`${a.name} values`}>
@@ -138,7 +119,6 @@ export function ProductVariations({ value, onChange, globals, mainImage }: { val
                     </button>); })}
                   {!options.length && <span className="text-sm text-muted-foreground">This attribute has no values yet.</span>}
                 </div>
-                {!g && <div className="flex gap-2"><Input aria-label={`Add values to ${a.name}`} placeholder="Add a value (use | for several)" value={drafts[key] ?? ''} onChange={e => setDrafts(d => ({ ...d, [key]: e.target.value }))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomValue(i, key); } }} /><Button type="button" variant="outline" onClick={() => addCustomValue(i, key)}>Add</Button></div>}
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                   <Button type="button" size="sm" variant="ghost" className="h-8 px-2" onClick={() => patchAttr(i, { values: options })}>Select all</Button>
                   <Button type="button" size="sm" variant="ghost" className="h-8 px-2" onClick={() => patchAttr(i, { values: [] })}>Select none</Button>
