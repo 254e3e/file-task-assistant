@@ -47,7 +47,11 @@ export function homeProducts(products, categories, section, tab) {
   };
   let list = products.filter(p => !selected.size || [p.category_id, ...(p.category_ids || [])].some(matches));
   const source = section.tabs ? tab : section.source;
-  if (source === 'featured') list = list.filter(p => p.featured);
+  if (source === 'featured') {
+    const featured = list.filter(p => p.featured);
+    // No product marked Featured yet: show the chosen categories' best-rated products so the slider never disappears.
+    list = featured.length ? featured : [...list].sort((a,b) => (b.reviews || 0) - (a.reviews || 0));
+  }
   if (source === 'offers') list = list.filter(p => p.old_price);
   if (source === 'best') list = [...list].sort((a,b) => (b.reviews || 0) - (a.reviews || 0));
   if (source === 'new') list = [...list].sort((a,b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
