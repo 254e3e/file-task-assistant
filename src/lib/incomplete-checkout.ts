@@ -21,7 +21,7 @@ export function priceSnapshot(input: IncompleteSnapshot, catalog: Pick<Catalog,'
     const resolved = resolveCartLine(products, line.id);
     if (!resolved) throw new Error('A selected product is unavailable.');
     const label = resolved.variation ? resolved.name.slice(String(resolved.product['name']).length + 3) : '';
-    return { id: line.id, name: resolved.name, qty: line.qty, price: resolved.price, image: resolved.product['image_url'], variation: label || (line.variation ?? '') };
+    return { id: line.id, name: resolved.name, qty: line.qty, price: resolved.price, image: resolved.image || resolved.product['image_url'], variation: label || (line.variation ?? '') };
   });
   const config = catalog.site_settings.find(s => s['key']==='shipping')?.['value'];
   const subtotal = Math.round(items.reduce((sum,line) => sum+line.price*line.qty,0)*100)/100;

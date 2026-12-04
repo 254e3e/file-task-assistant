@@ -8,14 +8,15 @@
     if (!initialProduct || location.pathname !== '/product/' + initialProduct.slug) return;
     var title = initialProduct.seo_title || initialProduct.name + ' | Captain Marine UAE';
     if (document.title !== title) document.title = title;
-    var description = initialProduct.meta_description || initialProduct.short_description || '';
+    var description = String(initialProduct.meta_description || initialProduct.short_description || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
     ['description', 'og:description', 'twitter:description'].forEach(function (name) {
       var attribute = name.indexOf('og:') === 0 ? 'property' : 'name';
       var element = document.head.querySelector('meta[' + attribute + '="' + name + '"]');
       if (element && description && element.content !== description) element.content = description;
     });
     var og = document.head.querySelector('meta[property="og:title"]'); if (og && og.content !== title) og.content = title;
-    if (initialProduct.seo_description) {
+    // A formatted short description stays as written; the SEO text only fills an empty intro.
+    if (initialProduct.seo_description && !String(initialProduct.short_description || '').trim()) {
       var intro = document.querySelector('.detail-intro');
       if (intro && intro.textContent !== initialProduct.seo_description) intro.textContent = initialProduct.seo_description;
     }
