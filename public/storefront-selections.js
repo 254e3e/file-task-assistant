@@ -69,4 +69,4 @@ export function homeBrands(brands, config = {}) {
     .slice(0, HOME_BRAND_LIMIT);
 }
 
-export const HOME_BRAND_LIMIT = 20;
+export const HOME_BRAND_LIMIT = 24;

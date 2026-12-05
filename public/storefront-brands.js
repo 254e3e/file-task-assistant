@@ -42,15 +42,35 @@
   function tile(b) {
     return '<a class="cmb-tile" href="/shop?brand=' + encodeURIComponent(b.name) + '" aria-label="' + esc(b.name) + '">' +
       '<span class="cmb-logo">' + (b.logo ? '<img src="' + esc(b.logo) + '" alt="' + esc(b.name) + '" loading="lazy" decoding="async"/>' : '<b>' + esc(b.name) + '</b>') + '</span>' +
-      '<span class="cmb-name">' + esc(b.name) + '</span>' +
       (b.count ? '<span class="cmb-count">' + b.count + (b.count === 1 ? " product" : " products") + '</span>' : '') + '</a>';
   }
+  // Logos often carry big transparent margins; trim them so every logo fills its box equally.
+  function trimLogo(img) {
+    function run() {
+      if (img.dataset.trimmed || !img.naturalWidth) return; img.dataset.trimmed = '1';
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight, c = document.createElement('canvas');
+        c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        var d = x.getImageData(0, 0, w, h).data, l = w, t = h, r = -1, bt = -1;
+        for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+          var k = (yy * w + xx) * 4;
+          if (d[k + 3] > 24 && !(d[k] > 245 && d[k + 1] > 245 && d[k + 2] > 245)) { if (xx < l) l = xx; if (xx > r) r = xx; if (yy < t) t = yy; if (yy > bt) bt = yy; }
+        }
+        if (r < 0 || (r - l + 1) * (bt - t + 1) > w * h * 0.9) return;
+        var o = document.createElement('canvas'); o.width = r - l + 1; o.height = bt - t + 1;
+        o.getContext('2d').drawImage(c, l, t, o.width, o.height, 0, 0, o.width, o.height);
+        img.src = o.toDataURL('image/png');
+      } catch (e) {}
+    }
+    if (img.complete) run(); else img.addEventListener('load', run, { once: true });
+  }
+  function trimAll(root) { root.querySelectorAll('.cmb-logo img').forEach(trimLogo); }
   var arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4M8 12h8"/></svg>';
 
   function mountHome() {
     var sec = document.querySelector("section.brand-heading");
     if (!sec || sec.querySelector(".cmb-root")) return;
-    Promise.all([load(),fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_brands").then(r=>r.json()).catch(()=>[]),import('/storefront-selections.js?v=20261205-brands20')]).then(function (res) {
+    Promise.all([load(),fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_brands").then(r=>r.json()).catch(()=>[]),import('/storefront-selections.js?v=20261205-brands24')]).then(function (res) {
       var cfg=res[1]?.[0]?.value||{},list=res[2].homeBrands(res[0],cfg);
       if (!sec.isConnected || sec.querySelector(".cmb-root")) return;
       sec.classList.add("cmb-ready");
@@ -58,6 +78,7 @@
         '<div class="cmb-root cmb-home"><div class="cmb-head"><h2>Shop By Brand</h2><i aria-hidden="true"></i><p>Top marine brands we supply worldwide.</p></div>' +
         '<div class="cmb-grid">' + list.map(tile).join("") + '</div>' +
         '<div class="cmb-more"><a class="cmb-btn" href="' + P + '">View All Brands ' + arrow + '</a></div></div>');
+      trimAll(sec);
       mountCollections();
     });
   }
@@ -71,6 +92,7 @@
     load().then(function (list) {
       var g = document.querySelector("#cmb-page .cmb-grid");
       if (g) g.innerHTML = list.length ? list.map(tile).join("") : '<p class="muted">No brands yet.</p>';
+      if (g) trimAll(g);
     });
   }
 
