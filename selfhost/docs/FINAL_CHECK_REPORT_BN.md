@@ -9,7 +9,7 @@
 - পরে **সব ৪৫টি পণ্য সরানো অবস্থায়** একই ডাউনলোড করা ZIP থেকে সফলভাবে ফিরেছে।
 - সব পণ্যের ID, category, SKU ও price সরাসরি মিলেছে। ৪৫টি stock row-এর quantity ১৭ ও threshold ২—ব্যাকআপের পরীক্ষার মান—সঠিকভাবে ফিরেছে।
 - ১৫৬টি category/subcategory অপরিবর্তিত; পরীক্ষার অর্ডার ও ব্যবহারকারী অক্ষত। Shop-এ দেখা ২৪টির ২৪টি product image লোড হয়েছে।
-- নতুন নিরাপত্তা: category অনুপস্থিত থাকলে Replace থামে; ছবি upload ব্যর্থ হলে product write শুরু হয় না; খালি backup দিয়ে Replace বন্ধ; পণ্য উপস্থিতি ও stock save-এর পর পুরোনো বাড়তি পণ্য সর��ন�� হয়।
+- নতুন নিরাপত্তা: category অনুপস্থিত থাকলে Replace থামে; ছবি upload ব্যর্থ হলে product write শুরু হয় না; খালি backup দিয়ে Replace বন্ধ; পণ্য উপস্থিতি ও stock save-এর পর পুরোনো বাড়তি পণ্য সরানো হয়।
 - বড় catalog-এর inventory export-এ paging যোগ হয়েছে; ১০০১ পণ্যের stock পরীক্ষায় শেষ stock-ও অন্তর্ভুক্ত।
 - স্থায়ী ডাটাবেস DELETE নয়: bundled পুরোনো পণ্য ফিরে আসা ও পুরোনো order reference নষ্ট হওয়া এড়াতে অতিরিক্ত পণ্য soft-remove হয়।
 
@@ -38,7 +38,7 @@ Service/Warranty ও PDF-সহ Quote-এর UI-তে সফল জমার �
 - ব্যাকআপ, checkout, invoice, contact settings ও inquiries-এর ৪৪টি focused test সফল।
 - cPanel order/invoice/inquiry/other-submission mail-এর ১৮টি test সফল। স্বাধীন admin/customer delivery, duplicate receipt এবং rollback-এর পরে mail না পাঠানোও অন্তর্ভুক্ত।
 - অ্যাপের সর্বশেষ পরীক্ষায় build OK। Node-target প্যাকেজ তৈরি ও ZIP integrity পরীক্ষা করা হয়েছে।
-- cPanel প্যাকেজে React-imported asset pointer-ও স্থানীয় CDN-এ রূপান্তর করা হয়েছে, যাতে admin logo পুরোনো হোস্টের পথ না ধরে।
+- cPanel প্যাকেজে React-imported asset pointer-ও ���্���ানীয় CDN-এ রূপান্তর করা হয়েছে, যাতে admin logo পুরোনো হোস্টের পথ না ধরে।
 
 ## যা এখনও মালিকের হোস্টিংয়ে পরীক্ষা করতে হবে
 এই পরিবেশে cPanel প্রবেশাধিকার বা বাস্তব SMTP credentials নেই; Lovable preview-তেও কোনো sender setup নেই। **info@captainmarineuae.com বা গ্রাহকের আসল Inbox-এ একটি বাস্তব test email পাঠানো/পৌঁছানো যাচাই করা যায়নি।** স্থানীয় SMTP accepted-কে বাস্তব delivery হিসেবে বলা হচ্ছে না।

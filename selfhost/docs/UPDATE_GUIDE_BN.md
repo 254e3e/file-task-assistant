@@ -79,7 +79,7 @@ ADMIN_PASSWORD="নতুন শক্ত পাসওয়ার্ড"
 | `TELEGRAM_CHAT_ID` | আগে আপনার বটে **START** চাপুন। তারপর **@userinfobot**-এ যেকোনো মেসেজ দিন → যে `Id` নম্বর দেয় সেটাই। গ্রুপে চাইলে বটকে গ্রুপে যোগ করুন, গ্রুপের আইডি `-100` দিয়ে শুরু হয় |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | শুধু পাসওয়ার্ড রিসেটের সময়; ধাপ ৭-এর পর মুছে দেবেন |
 
-নিয়ম: `=` এর দুই পাশে ফাঁকা নয়। পাসওয়ার্ডে `#` বা ফাঁকা থাকলে পুরোটা `"..."` এর ভেতরে লিখুন। **Save Changes**।
+নিয়ম: `=` এর দুই পাশে ফাঁকা নয়। পাসওয়ার্ডে `#` বা ফাঁকা থাকলে পুরোটা `"..."` এ��� ভেতরে লিখুন। **Save Changes**।
 
 > cPanel → Setup Node.js App → অ্যাপ → **Environment variables**-এ কিছু থাকলে সেগুলো `.env`-এর চেয়ে অগ্রাধিকার পায়। সেখানে পুরোনো/ভুল মান থাকলে মুছে দিন (বা সেখানেও ঠিক মান দিন)।
 
@@ -122,6 +122,6 @@ ADMIN_PASSWORD="নতুন শক্ত পাসওয়ার্ড"
 | `No .env file found` | `.env` ফাইলের নাম ভুল (যেমন `.env.txt`) বা অন্য ফোল্ডারে |
 | `Missing settings in .env: ...` | ওই ঘরগুলো পূরণ করে Restart |
 | `Cannot connect` (check-এ) | DB_NAME/DB_USER/DB_PASSWORD ভুল, বা ইউজারকে ডাটাবেসে ALL PRIVILEGES দেওয়া নেই |
-| চেকআউটে এখনও "Invalid checkout origin" | `server.js` নতুনটা ক��না, `SITE_URL` ঠিক ডোমেইন কিনা দেখুন → Restart। ব্রাউজারে Ctrl+F5 |
+| চেকআউটে এখনও "Invalid checkout origin" | `server.js` নতুনটা কিনা, `SITE_URL` ঠিক ডোমেইন কিনা দেখুন → Restart। ব্রাউজারে Ctrl+F5 |
 | Email FAILED ... 535 | SMTP_USER পুরো ইমেইল ঠিকানা, SMTP_PASSWORD মেইলবক্সের পাসওয়ার্ড কিনা দেখুন; 465 না চললে `SMTP_PORT=587` |
 | Telegram FAILED: chat not found | বটে START চাপুন, Chat ID আবার নিন |
