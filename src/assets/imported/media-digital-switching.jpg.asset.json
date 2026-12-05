@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "08402c71-f5ab-4deb-a727-a6608ab2a2cf",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/08402c71-f5ab-4deb-a727-a6608ab2a2cf/media-digital-switching.jpg",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/08402c71-f5ab-4deb-a727-a6608ab2a2cf/media-digital-switching.jpg",
-  "original_filename": "media-digital-switching.jpg",
-  "size": 86463,
   "content_type": "image/jpeg",
-  "created_at": "2026-11-17T14:52:10Z"
+  "created_at": "2026-11-17T14:52:10Z",
+  "original_filename": "media-digital-switching.jpg",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/08402c71-f5ab-4deb-a727-a6608ab2a2cf/media-digital-switching.jpg",
+  "size": 86463,
+  "url": "/__l5e/assets-v1/08402c71-f5ab-4deb-a727-a6608ab2a2cf/media-digital-switching.jpg",
+  "version": 1
 }

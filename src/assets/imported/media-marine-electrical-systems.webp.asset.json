@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "7dff54c1-6e31-4c86-8259-2ff33e6de690",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/7dff54c1-6e31-4c86-8259-2ff33e6de690/media-marine-electrical-systems.webp",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/7dff54c1-6e31-4c86-8259-2ff33e6de690/media-marine-electrical-systems.webp",
-  "original_filename": "media-marine-electrical-systems.webp",
-  "size": 92868,
   "content_type": "image/webp",
-  "created_at": "2026-11-17T14:53:59Z"
+  "created_at": "2026-11-17T14:53:59Z",
+  "original_filename": "media-marine-electrical-systems.webp",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/7dff54c1-6e31-4c86-8259-2ff33e6de690/media-marine-electrical-systems.webp",
+  "size": 92868,
+  "url": "/__l5e/assets-v1/7dff54c1-6e31-4c86-8259-2ff33e6de690/media-marine-electrical-systems.webp",
+  "version": 1
 }

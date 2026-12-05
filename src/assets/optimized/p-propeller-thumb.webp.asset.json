@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "fe0dbd70-5493-4131-a9d8-4980418a256c",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/fe0dbd70-5493-4131-a9d8-4980418a256c/p-propeller-thumb.webp",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/fe0dbd70-5493-4131-a9d8-4980418a256c/p-propeller-thumb.webp",
-  "original_filename": "p-propeller-thumb.webp",
-  "size": 4240,
   "content_type": "image/webp",
-  "created_at": "2026-11-17T14:58:56Z"
+  "created_at": "2026-11-17T14:58:56Z",
+  "original_filename": "p-propeller-thumb.webp",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/fe0dbd70-5493-4131-a9d8-4980418a256c/p-propeller-thumb.webp",
+  "size": 4240,
+  "url": "/__l5e/assets-v1/fe0dbd70-5493-4131-a9d8-4980418a256c/p-propeller-thumb.webp",
+  "version": 1
 }

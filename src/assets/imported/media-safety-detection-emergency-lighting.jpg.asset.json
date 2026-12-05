@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "92591a19-936c-42df-ac46-f360ebd6a673",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/92591a19-936c-42df-ac46-f360ebd6a673/media-safety-detection-emergency-lighting.jpg",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/92591a19-936c-42df-ac46-f360ebd6a673/media-safety-detection-emergency-lighting.jpg",
-  "original_filename": "media-safety-detection-emergency-lighting.jpg",
-  "size": 85591,
   "content_type": "image/jpeg",
-  "created_at": "2026-11-17T14:54:25Z"
+  "created_at": "2026-11-17T14:54:25Z",
+  "original_filename": "media-safety-detection-emergency-lighting.jpg",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/92591a19-936c-42df-ac46-f360ebd6a673/media-safety-detection-emergency-lighting.jpg",
+  "size": 85591,
+  "url": "/__l5e/assets-v1/92591a19-936c-42df-ac46-f360ebd6a673/media-safety-detection-emergency-lighting.jpg",
+  "version": 1
 }

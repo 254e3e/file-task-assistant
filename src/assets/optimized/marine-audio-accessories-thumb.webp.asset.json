@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "21b1a9c2-60c0-44f8-9559-12715e458b09",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/21b1a9c2-60c0-44f8-9559-12715e458b09/marine-audio-accessories-thumb.webp",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/21b1a9c2-60c0-44f8-9559-12715e458b09/marine-audio-accessories-thumb.webp",
-  "original_filename": "marine-audio-accessories-thumb.webp",
-  "size": 10026,
   "content_type": "image/webp",
-  "created_at": "2026-11-23T14:54:34Z"
+  "created_at": "2026-11-23T14:54:34Z",
+  "original_filename": "marine-audio-accessories-thumb.webp",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/21b1a9c2-60c0-44f8-9559-12715e458b09/marine-audio-accessories-thumb.webp",
+  "size": 10026,
+  "url": "/__l5e/assets-v1/21b1a9c2-60c0-44f8-9559-12715e458b09/marine-audio-accessories-thumb.webp",
+  "version": 1
 }

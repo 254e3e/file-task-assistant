@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "12347938-4358-49dd-839e-cd93a7bd4a37",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/12347938-4358-49dd-839e-cd93a7bd4a37/brand-kenyon-logo.png",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/12347938-4358-49dd-839e-cd93a7bd4a37/brand-kenyon-logo.png",
-  "original_filename": "brand-kenyon-logo.png",
-  "size": 38384,
   "content_type": "image/png",
-  "created_at": "2026-12-03T06:02:49Z"
+  "created_at": "2026-12-03T06:02:49Z",
+  "original_filename": "brand-kenyon-logo.png",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/12347938-4358-49dd-839e-cd93a7bd4a37/brand-kenyon-logo.png",
+  "size": 38384,
+  "url": "/__l5e/assets-v1/12347938-4358-49dd-839e-cd93a7bd4a37/brand-kenyon-logo.png",
+  "version": 1
 }

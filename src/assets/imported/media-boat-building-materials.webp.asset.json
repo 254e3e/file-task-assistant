@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "3d5c41c1-1068-4212-ad54-a422156bf330",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/3d5c41c1-1068-4212-ad54-a422156bf330/media-boat-building-materials.webp",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/3d5c41c1-1068-4212-ad54-a422156bf330/media-boat-building-materials.webp",
-  "original_filename": "media-boat-building-materials.webp",
-  "size": 153096,
   "content_type": "image/webp",
-  "created_at": "2026-11-17T14:51:07Z"
+  "created_at": "2026-11-17T14:51:07Z",
+  "original_filename": "media-boat-building-materials.webp",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/3d5c41c1-1068-4212-ad54-a422156bf330/media-boat-building-materials.webp",
+  "size": 153096,
+  "url": "/__l5e/assets-v1/3d5c41c1-1068-4212-ad54-a422156bf330/media-boat-building-materials.webp",
+  "version": 1
 }

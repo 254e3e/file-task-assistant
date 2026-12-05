@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "992b0183-65b6-42a2-ab50-eef639357131",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/992b0183-65b6-42a2-ab50-eef639357131/media-mops-towels.jpg",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/992b0183-65b6-42a2-ab50-eef639357131/media-mops-towels.jpg",
-  "original_filename": "media-mops-towels.jpg",
-  "size": 109474,
   "content_type": "image/jpeg",
-  "created_at": "2026-11-17T14:54:09Z"
+  "created_at": "2026-11-17T14:54:09Z",
+  "original_filename": "media-mops-towels.jpg",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/992b0183-65b6-42a2-ab50-eef639357131/media-mops-towels.jpg",
+  "size": 109474,
+  "url": "/__l5e/assets-v1/992b0183-65b6-42a2-ab50-eef639357131/media-mops-towels.jpg",
+  "version": 1
 }

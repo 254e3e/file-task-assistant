@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "c5bf65ab-7226-44d3-a8fb-18bb36a697e7",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/c5bf65ab-7226-44d3-a8fb-18bb36a697e7/marine-lighting-028.jpg",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/c5bf65ab-7226-44d3-a8fb-18bb36a697e7/marine-lighting-028.jpg",
-  "original_filename": "marine-lighting-028.jpg",
-  "size": 171862,
   "content_type": "image/jpeg",
-  "created_at": "2026-12-01T10:49:49Z"
+  "created_at": "2026-12-01T10:49:49Z",
+  "original_filename": "marine-lighting-028.jpg",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/c5bf65ab-7226-44d3-a8fb-18bb36a697e7/marine-lighting-028.jpg",
+  "size": 171862,
+  "url": "/__l5e/assets-v1/c5bf65ab-7226-44d3-a8fb-18bb36a697e7/marine-lighting-028.jpg",
+  "version": 1
 }

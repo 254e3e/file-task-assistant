@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "d42fd28d-4779-48b5-a303-15a48062836e",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/d42fd28d-4779-48b5-a303-15a48062836e/media-bilge-cleaner.jpg",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/d42fd28d-4779-48b5-a303-15a48062836e/media-bilge-cleaner.jpg",
-  "original_filename": "media-bilge-cleaner.jpg",
-  "size": 108792,
   "content_type": "image/jpeg",
-  "created_at": "2026-11-17T14:51:05Z"
+  "created_at": "2026-11-17T14:51:05Z",
+  "original_filename": "media-bilge-cleaner.jpg",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/d42fd28d-4779-48b5-a303-15a48062836e/media-bilge-cleaner.jpg",
+  "size": 108792,
+  "url": "/__l5e/assets-v1/d42fd28d-4779-48b5-a303-15a48062836e/media-bilge-cleaner.jpg",
+  "version": 1
 }

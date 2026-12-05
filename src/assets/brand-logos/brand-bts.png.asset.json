@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "dde2663b-5420-429f-8cd5-fc0618e791af",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/dde2663b-5420-429f-8cd5-fc0618e791af/brand-bts-logo.png",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/dde2663b-5420-429f-8cd5-fc0618e791af/brand-bts-logo.png",
-  "original_filename": "brand-bts-logo.png",
-  "size": 193415,
   "content_type": "image/png",
-  "created_at": "2026-12-03T06:02:44Z"
+  "created_at": "2026-12-03T06:02:44Z",
+  "original_filename": "brand-bts-logo.png",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/dde2663b-5420-429f-8cd5-fc0618e791af/brand-bts-logo.png",
+  "size": 193415,
+  "url": "/__l5e/assets-v1/dde2663b-5420-429f-8cd5-fc0618e791af/brand-bts-logo.png",
+  "version": 1
 }

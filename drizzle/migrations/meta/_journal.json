@@ -1,55 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1794926807717,
-      "tag": "0000_captain_marine_store",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1794926895978,
-      "tag": "0001_captain_order_inventory_functions",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1795357465441,
-      "tag": "0002_allow_invoice_records",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1795360262810,
-      "tag": "0003_allow_inquiry_status_records",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1795762180854,
-      "tag": "0004_migration",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1795794412192,
-      "tag": "0005_allow_admin_device_records",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1796131280296,
-      "tag": "0006_enable_pg_net",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }

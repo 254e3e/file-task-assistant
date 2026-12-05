@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "189e24c6-bb69-49a7-bed5-65abe66ef576",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/189e24c6-bb69-49a7-bed5-65abe66ef576/brand-multisteer-logo.png",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/189e24c6-bb69-49a7-bed5-65abe66ef576/brand-multisteer-logo.png",
-  "original_filename": "brand-multisteer-logo.png",
-  "size": 94144,
   "content_type": "image/png",
-  "created_at": "2026-12-03T06:02:52Z"
+  "created_at": "2026-12-03T06:02:52Z",
+  "original_filename": "brand-multisteer-logo.png",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/189e24c6-bb69-49a7-bed5-65abe66ef576/brand-multisteer-logo.png",
+  "size": 94144,
+  "url": "/__l5e/assets-v1/189e24c6-bb69-49a7-bed5-65abe66ef576/brand-multisteer-logo.png",
+  "version": 1
 }

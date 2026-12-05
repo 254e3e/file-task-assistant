@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "fb30aa19-9f81-480d-8b76-b895b02df3fd",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/fb30aa19-9f81-480d-8b76-b895b02df3fd/brand-orpine-logo.png",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/fb30aa19-9f81-480d-8b76-b895b02df3fd/brand-orpine-logo.png",
-  "original_filename": "brand-orpine-logo.png",
-  "size": 97564,
   "content_type": "image/png",
-  "created_at": "2026-12-03T06:02:54Z"
+  "created_at": "2026-12-03T06:02:54Z",
+  "original_filename": "brand-orpine-logo.png",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/fb30aa19-9f81-480d-8b76-b895b02df3fd/brand-orpine-logo.png",
+  "size": 97564,
+  "url": "/__l5e/assets-v1/fb30aa19-9f81-480d-8b76-b895b02df3fd/brand-orpine-logo.png",
+  "version": 1
 }

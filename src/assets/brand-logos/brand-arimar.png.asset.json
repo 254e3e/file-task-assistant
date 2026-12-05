@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "f8631d67-0dad-4005-98e1-5b5b4fe73fe1",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/f8631d67-0dad-4005-98e1-5b5b4fe73fe1/brand-arimar-logo.png",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/f8631d67-0dad-4005-98e1-5b5b4fe73fe1/brand-arimar-logo.png",
-  "original_filename": "brand-arimar-logo.png",
-  "size": 113968,
   "content_type": "image/png",
-  "created_at": "2026-12-03T06:02:41Z"
+  "created_at": "2026-12-03T06:02:41Z",
+  "original_filename": "brand-arimar-logo.png",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/f8631d67-0dad-4005-98e1-5b5b4fe73fe1/brand-arimar-logo.png",
+  "size": 113968,
+  "url": "/__l5e/assets-v1/f8631d67-0dad-4005-98e1-5b5b4fe73fe1/brand-arimar-logo.png",
+  "version": 1
 }

@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "5233a30f-7f16-4e39-97a7-5e777bedbfaf",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/5233a30f-7f16-4e39-97a7-5e777bedbfaf/marine-speakers-display.webp",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/5233a30f-7f16-4e39-97a7-5e777bedbfaf/marine-speakers-display.webp",
-  "original_filename": "marine-speakers-display.webp",
-  "size": 45142,
   "content_type": "image/webp",
-  "created_at": "2026-11-23T14:54:22Z"
+  "created_at": "2026-11-23T14:54:22Z",
+  "original_filename": "marine-speakers-display.webp",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/5233a30f-7f16-4e39-97a7-5e777bedbfaf/marine-speakers-display.webp",
+  "size": 45142,
+  "url": "/__l5e/assets-v1/5233a30f-7f16-4e39-97a7-5e777bedbfaf/marine-speakers-display.webp",
+  "version": 1
 }

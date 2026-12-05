@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "7605b8cc-a57a-4407-80be-c775027e0191",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/7605b8cc-a57a-4407-80be-c775027e0191/engines-propulsion-studio-display.webp",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/7605b8cc-a57a-4407-80be-c775027e0191/engines-propulsion-studio-display.webp",
-  "original_filename": "engines-propulsion-studio-display.webp",
-  "size": 52030,
   "content_type": "image/webp",
-  "created_at": "2026-11-21T15:10:46Z"
+  "created_at": "2026-11-21T15:10:46Z",
+  "original_filename": "engines-propulsion-studio-display.webp",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/7605b8cc-a57a-4407-80be-c775027e0191/engines-propulsion-studio-display.webp",
+  "size": 52030,
+  "url": "/__l5e/assets-v1/7605b8cc-a57a-4407-80be-c775027e0191/engines-propulsion-studio-display.webp",
+  "version": 1
 }

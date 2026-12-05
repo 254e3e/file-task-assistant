@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "f4401b32-347c-4b3b-9d60-b9b5e6c25265",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/f4401b32-347c-4b3b-9d60-b9b5e6c25265/lighting-studio-display.webp",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/f4401b32-347c-4b3b-9d60-b9b5e6c25265/lighting-studio-display.webp",
-  "original_filename": "lighting-studio-display.webp",
-  "size": 80094,
   "content_type": "image/webp",
-  "created_at": "2026-11-21T15:10:53Z"
+  "created_at": "2026-11-21T15:10:53Z",
+  "original_filename": "lighting-studio-display.webp",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/f4401b32-347c-4b3b-9d60-b9b5e6c25265/lighting-studio-display.webp",
+  "size": 80094,
+  "url": "/__l5e/assets-v1/f4401b32-347c-4b3b-9d60-b9b5e6c25265/lighting-studio-display.webp",
+  "version": 1
 }

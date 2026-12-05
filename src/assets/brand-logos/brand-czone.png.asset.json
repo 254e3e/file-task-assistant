@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "888db8cc-70f2-4e18-91c4-1fcba2adeffd",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/888db8cc-70f2-4e18-91c4-1fcba2adeffd/brand-czone-logo.png",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/888db8cc-70f2-4e18-91c4-1fcba2adeffd/brand-czone-logo.png",
-  "original_filename": "brand-czone-logo.png",
-  "size": 116610,
   "content_type": "image/png",
-  "created_at": "2026-12-03T06:02:45Z"
+  "created_at": "2026-12-03T06:02:45Z",
+  "original_filename": "brand-czone-logo.png",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/888db8cc-70f2-4e18-91c4-1fcba2adeffd/brand-czone-logo.png",
+  "size": 116610,
+  "url": "/__l5e/assets-v1/888db8cc-70f2-4e18-91c4-1fcba2adeffd/brand-czone-logo.png",
+  "version": 1
 }

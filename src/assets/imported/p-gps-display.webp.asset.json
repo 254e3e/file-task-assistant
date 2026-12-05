@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "3384f56b-b5fe-4619-8f1b-799463d2b1e5",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/3384f56b-b5fe-4619-8f1b-799463d2b1e5/p-gps-display.webp",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/3384f56b-b5fe-4619-8f1b-799463d2b1e5/p-gps-display.webp",
-  "original_filename": "p-gps-display.webp",
-  "size": 32256,
   "content_type": "image/webp",
-  "created_at": "2026-11-17T14:58:56Z"
+  "created_at": "2026-11-17T14:58:56Z",
+  "original_filename": "p-gps-display.webp",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/3384f56b-b5fe-4619-8f1b-799463d2b1e5/p-gps-display.webp",
+  "size": 32256,
+  "url": "/__l5e/assets-v1/3384f56b-b5fe-4619-8f1b-799463d2b1e5/p-gps-display.webp",
+  "version": 1
 }

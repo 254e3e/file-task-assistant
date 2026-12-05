@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "a2287df4-c24d-4b80-b4aa-d96423dc16c9",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/a2287df4-c24d-4b80-b4aa-d96423dc16c9/brand-propspeed-logo.png",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/a2287df4-c24d-4b80-b4aa-d96423dc16c9/brand-propspeed-logo.png",
-  "original_filename": "brand-propspeed-logo.png",
-  "size": 61214,
   "content_type": "image/png",
-  "created_at": "2026-12-03T06:02:56Z"
+  "created_at": "2026-12-03T06:02:56Z",
+  "original_filename": "brand-propspeed-logo.png",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/a2287df4-c24d-4b80-b4aa-d96423dc16c9/brand-propspeed-logo.png",
+  "size": 61214,
+  "url": "/__l5e/assets-v1/a2287df4-c24d-4b80-b4aa-d96423dc16c9/brand-propspeed-logo.png",
+  "version": 1
 }

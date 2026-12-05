@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "c6dd1058-39ff-42cd-b816-0005b20c7024",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/c6dd1058-39ff-42cd-b816-0005b20c7024/pumps-sanitation-reference-display.webp",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/c6dd1058-39ff-42cd-b816-0005b20c7024/pumps-sanitation-reference-display.webp",
-  "original_filename": "pumps-sanitation-reference-display.webp",
-  "size": 78720,
   "content_type": "image/webp",
-  "created_at": "2026-11-21T15:24:47Z"
+  "created_at": "2026-11-21T15:24:47Z",
+  "original_filename": "pumps-sanitation-reference-display.webp",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/c6dd1058-39ff-42cd-b816-0005b20c7024/pumps-sanitation-reference-display.webp",
+  "size": 78720,
+  "url": "/__l5e/assets-v1/c6dd1058-39ff-42cd-b816-0005b20c7024/pumps-sanitation-reference-display.webp",
+  "version": 1
 }

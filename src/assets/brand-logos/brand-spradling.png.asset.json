@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "18387ef2-1306-404a-a9fe-fc25ef4ab655",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/18387ef2-1306-404a-a9fe-fc25ef4ab655/brand-spradling-logo.png",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/18387ef2-1306-404a-a9fe-fc25ef4ab655/brand-spradling-logo.png",
-  "original_filename": "brand-spradling-logo.png",
-  "size": 92607,
   "content_type": "image/png",
-  "created_at": "2026-12-03T06:03:01Z"
+  "created_at": "2026-12-03T06:03:01Z",
+  "original_filename": "brand-spradling-logo.png",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/18387ef2-1306-404a-a9fe-fc25ef4ab655/brand-spradling-logo.png",
+  "size": 92607,
+  "url": "/__l5e/assets-v1/18387ef2-1306-404a-a9fe-fc25ef4ab655/brand-spradling-logo.png",
+  "version": 1
 }

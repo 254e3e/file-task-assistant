@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "405d7f28-98e1-401b-9796-b3509d17cfc8",
-  "project_id": "4ac382fc-b25e-4b40-b518-f3fab1ca3358",
-  "url": "/__l5e/assets-v1/405d7f28-98e1-401b-9796-b3509d17cfc8/media-flood-work-lights.jpg",
-  "r2_key": "a/v1/4ac382fc-b25e-4b40-b518-f3fab1ca3358/405d7f28-98e1-401b-9796-b3509d17cfc8/media-flood-work-lights.jpg",
-  "original_filename": "media-flood-work-lights.jpg",
-  "size": 73985,
   "content_type": "image/jpeg",
-  "created_at": "2026-11-17T14:53:02Z"
+  "created_at": "2026-11-17T14:53:02Z",
+  "original_filename": "media-flood-work-lights.jpg",
+  "project_id": "142a5684-5ab4-4313-b06d-017b00005d92",
+  "r2_key": "a/v1/142a5684-5ab4-4313-b06d-017b00005d92/405d7f28-98e1-401b-9796-b3509d17cfc8/media-flood-work-lights.jpg",
+  "size": 73985,
+  "url": "/__l5e/assets-v1/405d7f28-98e1-401b-9796-b3509d17cfc8/media-flood-work-lights.jpg",
+  "version": 1
 }
