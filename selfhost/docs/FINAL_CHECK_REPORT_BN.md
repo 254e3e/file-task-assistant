@@ -38,7 +38,7 @@ Service/Warranty ও PDF-সহ Quote-এর UI-তে সফল জমার �
 - ব্যাকআপ, checkout, invoice, contact settings ও inquiries-এর ৪৪টি focused test সফল।
 - cPanel order/invoice/inquiry/other-submission mail-এর ১৮টি test সফল। স্বাধীন admin/customer delivery, duplicate receipt এবং rollback-এর পরে mail না পাঠানোও অন্তর্ভুক্ত।
 - অ্যাপের সর্বশেষ পরীক্ষায় build OK। Node-target প্যাকেজ তৈরি ও ZIP integrity পরীক্ষা করা হয়েছে।
-- cPanel প্যাকেজে React-imported asset pointer-ও ���্���ানীয় CDN-এ রূপান্তর করা হয়েছে, যাতে admin logo পুরোনো হোস্টের পথ না ধরে।
+- cPanel প্যাকেজে React-imported asset pointer-ও স্থানীয় CDN-এ রূপান্তর করা হয়েছে, যাতে admin logo পুরোনো হোস্টের পথ না ধরে।
 
 ## যা এখনও মালিকের হোস্টিংয়ে পরীক্ষা করতে হবে
 এই পরিবেশে cPanel প্রবেশাধিকার বা বাস্তব SMTP credentials নেই; Lovable preview-তেও কোনো sender setup নেই। **info@captainmarineuae.com বা গ্রাহকের আসল Inbox-এ একটি বাস্তব test email পাঠানো/পৌঁছানো যাচাই করা যায়নি।** স্থানীয় SMTP accepted-কে বাস্তব delivery হিসেবে বলা হচ্ছে না।
