@@ -53,7 +53,7 @@
 5. **ছবি কোথায় থাকে:** অ্যাডমিন থেকে আপলোড করা প্রোডাক্টের ছবি `captainmarine-app/uploads/` ফোল্ডারে জমা হয়। পরে সাইট আপডেট করলে এই ফোল্ডার আর `.env` মুছবেন না।
 6. **.env বানানো:** File Manager-এ `.env.example` ফাইলে রাইট-ক্লিক → **Copy** → নাম দিন `.env`।
    (লুকানো ফাইল না দেখালে ডান উপরে **Settings → Show Hidden Files** টিক দিন।)
-   তারপর `.env`-এ রাইট-ক্লিক → **Edit** করে মানগুলো বসান:
+   তারপর `.env`-এ ��াইট-ক্লিক → **Edit** করে মানগুলো বসান:
 
    | ঘর | কী লিখবেন |
    |---|---|
@@ -75,7 +75,7 @@
 
 1. cPanel → **Software** অংশে **Setup Node.js App** → **Create Application**।
 2. ঘরগুলো পূরণ করুন:
-   - **Node.js version**: `20.x` ব��� `22.x` (সবচেয়ে নতুনটা)
+   - **Node.js version**: `20.x` বা `22.x` (সবচেয়ে নতুনটা)
    - **Application mode**: `Production`
    - **Application root**: `captainmarine-app`
    - **Application URL**: `captainmarineuae.com` (পাশের ঘর ফাঁকা)

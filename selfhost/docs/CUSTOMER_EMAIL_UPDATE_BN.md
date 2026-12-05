@@ -14,7 +14,7 @@
 - উৎসের `selfhost/backend/sb/order-mail.test.js`, `AGENTS.md`, `roadmap.md` — পরীক্ষা ও কাজের নিয়ম।
 - নতুন নির্দেশনা এবং পরীক্ষার রিপোর্ট।
 
-**ওয়েবসাইট, চেকআউট, অ্যাডমিন ডিজাইন এবং ডাটাবেস স্কিমা বদলায়নি। কোনো SQL import বা migration লাগবে না।**
+**ওয়েবসাইট, চেকআউট, অ্যাডমিন ডিজাইন এবং ডাটাবেস স্কিমা ��দলায়নি। কোনো SQL import বা migration লাগবে না।**
 
 ## সবচেয়ে সহজ আপডেট
 1. cPanel → Setup Node.js App → **Stop**। অ্যাপ ফোল্ডার ও ডাটাবেসের ব্যাকআপ নিন।
@@ -28,7 +28,7 @@ ORDER_CONTACT_EMAIL=info@captainmarineuae.com
 # ORDER_CONTACT_PHONE=আপনার-আসল-যোগাযোগ-নম্বর
 ```
 
-`ORDER_ADMIN_EMAIL` না দিলে `SMTP_USER`-এ অ্যাডমিন অর্ডার যায়। গ্রাহকের প্রাপক সবসময় checkout-এর billing email। `ORDER_CONTACT_EMAIL` না দ��লে `SMTP_USER` যোগাযোগ ঠিকানা হিসেবে থাকে; ওয়েব ঠিকানা `SITE_URL` থেকে আসে।
+`ORDER_ADMIN_EMAIL` না দিলে `SMTP_USER`-এ অ্যাডমিন অর্ডার যায়। গ্রাহকের প্রাপক সবসময় checkout-এর billing email। `ORDER_CONTACT_EMAIL` না দিলে `SMTP_USER` যোগাযোগ ঠিকানা হিসেবে থাকে; ওয়েব ঠিকানা `SITE_URL` থেকে আসে।
 
 5. Setup Node.js App → **Restart**। কোনো NPM Install বা ডাটাবেস import এই ছোট আপডেটের জন্য লাগবে না।
 6. একটি নতুন অর্ডার করুন। গ্রাহক ও অ্যাডমিন দুই ইনবক্স এবং Spam দেখুন; cPanel → **Track Delivery**-তে দুই ঠিকানা আলাদা করে খুঁজুন।
