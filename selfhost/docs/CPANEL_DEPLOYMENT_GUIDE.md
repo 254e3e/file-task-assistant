@@ -59,7 +59,7 @@
    |---|---|
    | `SITE_URL` | `https://captainmarineuae.com` |
    | `DB_HOST` | `localhost` |
-   | `DB_NAME` | PHASE A-র পুরো ডাটাবেস নাম |
+   | `DB_NAME` | PHASE A-র পুরো ডাটাব��স নাম |
    | `DB_USER` | PHASE A-র পুরো ইউজারনেম |
    | `DB_PASSWORD` | PHASE A-র পাসওয়ার্ড |
    | `JWT_SECRET` | ফাঁকা রাখলেও চলবে — অ্যাপ নিজেই তৈরি করে `.runtime-secrets` ফাইলে রাখে |
