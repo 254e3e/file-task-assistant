@@ -75,7 +75,7 @@
 
 1. cPanel → **Software** অংশে **Setup Node.js App** → **Create Application**।
 2. ঘরগুলো পূরণ করুন:
-   - **Node.js version**: `20.x` বা `22.x` (সবচেয়ে নতুনটা)
+   - **Node.js version**: `20.x` ব��� `22.x` (সবচেয়ে নতুনটা)
    - **Application mode**: `Production`
    - **Application root**: `captainmarine-app`
    - **Application URL**: `captainmarineuae.com` (পাশের ঘর ফাঁকা)

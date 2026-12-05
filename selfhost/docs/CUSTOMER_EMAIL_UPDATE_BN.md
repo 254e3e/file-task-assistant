@@ -28,7 +28,7 @@ ORDER_CONTACT_EMAIL=info@captainmarineuae.com
 # ORDER_CONTACT_PHONE=আপনার-আসল-যোগাযোগ-নম্বর
 ```
 
-`ORDER_ADMIN_EMAIL` না দিলে `SMTP_USER`-এ অ্যাডমিন অর্ডার যায়। গ্রাহকের প্রাপক সবসময় checkout-এর billing email। `ORDER_CONTACT_EMAIL` না দিলে `SMTP_USER` যোগাযোগ ঠিকানা হিসেবে থাকে; ওয়েব ঠিকানা `SITE_URL` থেকে আসে।
+`ORDER_ADMIN_EMAIL` না দিলে `SMTP_USER`-এ অ্যাডমিন অর্ডার যায়। গ্রাহকের প্রাপক সবসময় checkout-এর billing email। `ORDER_CONTACT_EMAIL` না দ��লে `SMTP_USER` যোগাযোগ ঠিকানা হিসেবে থাকে; ওয়েব ঠিকানা `SITE_URL` থেকে আসে।
 
 5. Setup Node.js App → **Restart**। কোনো NPM Install বা ডাটাবেস import এই ছোট আপডেটের জন্য লাগবে না।
 6. একটি নতুন অর্ডার করুন। গ্রাহক ও অ্যাডমিন দুই ইনবক্স এবং Spam দেখুন; cPanel → **Track Delivery**-তে দুই ঠিকানা আলাদা করে খুঁজুন।
