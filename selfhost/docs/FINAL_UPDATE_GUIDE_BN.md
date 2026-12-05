@@ -4,7 +4,7 @@
 1. আগে phpMyAdmin থেকে বর্তমান ডাটাবেস Export এবং অ্যাপ ফোল্ডারের ZIP ব্যাকআপ নিন।
 2. Setup Node.js App থেকে অ্যাপ Stop করুন।
 3. নতুন ZIP খুলে `captain-marine-cpanel/app/`-এর ভেতরের ফাইল ব্যবহার করুন। `server/`, `public/`, `sb/`, `tools/` এবং অ্যাপের চালানোর ফাইল নতুন কপি দিয়ে বদলান।
-4. **বর্তমান `.env`, `.runtime-secrets`, পুরো `uploads/` এবং তার লুকানো `.order-mail/` ফোল্ডার রাখুন।** অর্ডার ও invoice-এর duplicate protection সেখানেই থাকে; অন্য লুকান�� ফোল্ডার থাকলেও রাখুন। নতুন ZIP-এর খালি uploads দিয়ে পুরোনোটি বদলাবেন না। অ্যাকাউন্ট, SMTP ও ডাটাবেস সেটিংস পাল্টাবেন না।
+4. **বর্তমান `.env`, `.runtime-secrets`, পুরো `uploads/` এবং তার লুকানো `.order-mail/` ফোল্ডার রাখুন।** অর্ডার ও invoice-এর duplicate protection সেখানেই থাকে; অন্য লুকানো ফোল্ডার থাকলেও রাখুন। নতুন ZIP-এর খালি uploads দিয়ে পুরোনোটি বদলাবেন না। অ্যাকাউন্ট, SMTP ও ডাটাবেস সেটিংস পাল্টাবেন না।
 5. `server/node_modules/` নতুন প্যাকেজের সঙ্গে রাখুন। Setup Node.js App → Run NPM Install → Restart করুন।
 6. **চালু সাইটে schema.sql বা data.sql Import করবেন না; create-admin চালাবেন না।** বর্তমান পণ্য, অর্ডার, ব্যবহারকারী ও অনুমতি আগের ডাটাবেসেই থাকবে। পুরোনো গাইডের পাসওয়ার্ড রিসেটের ধাপ এই আপডেটের জন্য নয়।
 7. ব্রাউজার রিফ্রেশ করে Admin, Shop, Cart এবং Checkout খুলুন।
