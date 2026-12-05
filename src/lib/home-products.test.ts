@@ -57,5 +57,5 @@ test('homepage shows at most 20 brands, in display order', () => {
   const list = Array.from({ length: 25 }, (_, i) => ({ id: 'b' + i, show_on_home: true, sort_order: 25 - i }));
   const shown = homeBrands(list, {});
   expect(shown).toHaveLength(20);
-  expect(shown[0].id).toBe('b24');
+  expect(shown[0]?.id).toBe('b24');
 });
