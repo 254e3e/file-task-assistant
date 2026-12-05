@@ -135,7 +135,7 @@
 | অ্যাডমিন লগইন হয় না | `create-admin` দিয়ে নতুন পাসওয়ার্ড দিন → `check` চালান → **Restart**। লগে `[auth] sign-in refused ...` লাইনে কারণ লেখা থাকে। |
 | "Invalid checkout origin" | নতুন প্যাকেজের `server.js` বসান, `SITE_URL`-এ `https://` সহ ঠিক ডোমেইন দিন → **Restart**। |
 | Forgot password কাজ করে না | `SMTP_*` সেটিংস দিন। |
-| `Out of memory: Cannot allocate Wasm memory` (test-email/test-telegram বা লগে) | হোস্টিং-এর মেমরি সীমার কারণে। নতুন প্যাকেজে (১.২.০) এটা ঠিক করা আছে — `tools/env.mjs` আর `tools/safe-fetch.mjs` নতুনটা বসিয়ে **Restart** দিন। |
+| `Out of memory: Cannot allocate Wasm memory` (test-email/test-telegram ব��� লগে) | হোস্টিং-এর মেমরি সীমার কারণে। নতুন প্যাকেজে (১.২.০) এটা ঠিক করা আছে — `tools/env.mjs` আর `tools/safe-fetch.mjs` নতুনটা বসিয়ে **Restart** দিন। |
 | টেলিগ্রাম আসে না | `TELEGRAM_BOT_TOKEN` ও `TELEGRAM_CHAT_ID` ঠিক কিনা, বটকে চ্যাটে একবার মেসেজ দিয়েছেন কিনা দেখুন। |
 | আপলোড করা ছবি দেখায় না | `uploads` ফোল্ডারের পারমিশন 755 রাখুন। |
 

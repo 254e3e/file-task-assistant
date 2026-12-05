@@ -9,7 +9,7 @@
 - পরে **সব ৪৫টি পণ্য সরানো অবস্থায়** একই ডাউনলোড করা ZIP থেকে সফলভাবে ফিরেছে।
 - সব পণ্যের ID, category, SKU ও price সরাসরি মিলেছে। ৪৫টি stock row-এর quantity ১৭ ও threshold ২—ব্যাকআপের পরীক্ষার মান—সঠিকভাবে ফিরেছে।
 - ১৫৬টি category/subcategory অপরিবর্তিত; পরীক্ষার অর্ডার ও ব্যবহারকারী অক্ষত। Shop-এ দেখা ২৪টির ২৪টি product image লোড হয়েছে।
-- নতুন নিরাপত্তা: category অনুপস্থিত থাকলে Replace থামে; ছবি upload ব্যর্থ হলে product write শুরু হয় না; খালি backup দিয়ে Replace বন্ধ; পণ্য উপস্থিতি ও stock save-এর পর পুরোনো বাড়তি পণ্য সরানো হয়।
+- নতুন নিরাপত্তা: category অনুপস্থিত থাকলে Replace থামে; ছবি upload ব্যর্থ হলে product write শুরু হয় না; খালি backup দিয়ে Replace বন্ধ; পণ্য উপস্থিতি ও stock save-এর পর পুরোনো বাড়তি পণ্য সর��ন�� হয়।
 - বড় catalog-এর inventory export-এ paging যোগ হয়েছে; ১০০১ পণ্যের stock পরীক্ষায় শেষ stock-ও অন্তর্ভুক্ত।
 - স্থায়ী ডাটাবেস DELETE নয়: bundled পুরোনো পণ্য ফিরে আসা ও পুরোনো order reference নষ্ট হওয়া এড়াতে অতিরিক্ত পণ্য soft-remove হয়।
 

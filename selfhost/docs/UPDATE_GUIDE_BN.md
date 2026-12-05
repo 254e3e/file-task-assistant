@@ -22,7 +22,7 @@
 1. cPanel → **phpMyAdmin** → বাম পাশে আপনার ডাটাবেস → উপরে **Export** → **Go**। ফাইলটা কম্পিউটারে রাখুন।
 2. cPanel → **File Manager** → হোম ফোল্ডারে `captainmarine-app`-এ রাইট-ক্লিক → **Compress** → **Zip Archive** → **Compress File(s)**। তৈরি হওয়া `captainmarine-app.zip` রাইট-ক্লিক → **Download**।
 
-## ধাপ ২ — অ��যাপ বন্ধ
+## ধাপ ২ — অ্যাপ বন্ধ
 cPanel → **Setup Node.js App** → আপনার অ্যাপের পাশে **Stop** (■)।
 
 ## ধাপ ৩ — পুরোনো ফাইল সরানো
@@ -122,6 +122,6 @@ ADMIN_PASSWORD="নতুন শক্ত পাসওয়ার্ড"
 | `No .env file found` | `.env` ফাইলের নাম ভুল (যেমন `.env.txt`) বা অন্য ফোল্ডারে |
 | `Missing settings in .env: ...` | ওই ঘরগুলো পূরণ করে Restart |
 | `Cannot connect` (check-এ) | DB_NAME/DB_USER/DB_PASSWORD ভুল, বা ইউজারকে ডাটাবেসে ALL PRIVILEGES দেওয়া নেই |
-| চেকআউটে এখনও "Invalid checkout origin" | `server.js` নতুনটা কিনা, `SITE_URL` ঠিক ডোমেইন কিনা দেখুন → Restart। ব্রাউজারে Ctrl+F5 |
+| চেকআউটে এখনও "Invalid checkout origin" | `server.js` নতুনটা ক��না, `SITE_URL` ঠিক ডোমেইন কিনা দেখুন → Restart। ব্রাউজারে Ctrl+F5 |
 | Email FAILED ... 535 | SMTP_USER পুরো ইমেইল ঠিকানা, SMTP_PASSWORD মেইলবক্সের পাসওয়ার্ড কিনা দেখুন; 465 না চললে `SMTP_PORT=587` |
 | Telegram FAILED: chat not found | বটে START চাপুন, Chat ID আবার নিন |
