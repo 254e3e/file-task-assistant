@@ -106,7 +106,7 @@
    SMTP দিলে নতুন কাস্টমারকে ইমেইল কনফার্ম করতে হবে। কনফার্মেশন বাদ দিতে `AUTH_AUTOCONFIRM=true`।
    SMTP না দিলে: কাস্টমার রেজিস্টার করেই লগইন করতে পারবে, কিন্তু "Forgot password" কাজ করবে না।
 5. **টেলিগ্রাম অর্ডার অ্যালার্ট:** Telegram-এ **@BotFather** → আপনার বট (@captainmarineuaebot) → **API Token** কপি করে `TELEGRAM_BOT_TOKEN`-এ দিন। যে চ্যাটে অ্যালার্ট যাবে তার নম্বর `TELEGRAM_CHAT_ID`-এ দিন।
-6. `.env` বদলালে প্রতিবার **Setup Node.js App ��� Restart** চাপুন।
+6. `.env` বদলালে প্রতিবার **Setup Node.js App → Restart** চাপুন।
 
 ---
 
