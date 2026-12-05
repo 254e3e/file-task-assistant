@@ -50,7 +50,7 @@
   function mountHome() {
     var sec = document.querySelector("section.brand-heading");
     if (!sec || sec.querySelector(".cmb-root")) return;
-    Promise.all([load(),fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_brands").then(r=>r.json()).catch(()=>[]),import('/storefront-selections.js?v=20261124-brands')]).then(function (res) {
+    Promise.all([load(),fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_brands").then(r=>r.json()).catch(()=>[]),import('/storefront-selections.js?v=20261205-brands20')]).then(function (res) {
       var cfg=res[1]?.[0]?.value||{},list=res[2].homeBrands(res[0],cfg);
       if (!sec.isConnected || sec.querySelector(".cmb-root")) return;
       sec.classList.add("cmb-ready");

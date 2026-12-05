@@ -65,5 +65,8 @@ export function brandOnHome(brand, config = {}) {
 
 export function homeBrands(brands, config = {}) {
   return brands.filter(brand => brandOnHome(brand, config))
-    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+    .slice(0, HOME_BRAND_LIMIT);
 }
+
+export const HOME_BRAND_LIMIT = 20;
