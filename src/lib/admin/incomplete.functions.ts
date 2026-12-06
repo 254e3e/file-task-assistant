@@ -50,8 +50,10 @@ export const convertIncompleteOrder=createServerFn({method:'POST'}).middleware([
  const hit=(blocks.data??[]).find(b=>isBlockActive(b)&&((b.kind==='phone'&&b.value===normalizePhone(order.billing.phone))||(b.kind==='email'&&b.value===normalizeEmail(order.billing.email))));
  if(hit)throw new Error(blockedCheckoutMessage(hit.public_reason));
  const result=await db.rpc('convert_incomplete_checkout',{_id:data.id,_order:order,_actor:context.userId,_email:String(context.claims.email??'')});
- if(result.error)throw new Error('Could not convert incomplete order.');
+ if(result.error)throw new Error(/insufficient stock/i.test(result.error.message??'')?'Not enough stock for one of the items. Adjust the quantity using Edit, or add stock first.':'Could not convert incomplete order.');
  const converted=result.data as unknown as {order:{id:string;order_number:string;created_at:string;status:string};created:boolean};
+ // Same as a customer checkout: tracked option (variation) quantities drop when the order is created.
+ if(converted.created)await (await import('@/lib/variation-stock.server')).reduceVariationStock(db,await loadCatalog(),order.items as any);
  if(converted.created)await sendTelegramOrderNotification({...order,...converted.order});
  return {id:converted.order.id,created:converted.created};
 });
