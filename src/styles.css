@@ -458,3 +458,48 @@
 .admin-rich-content th { background: var(--secondary); font-weight: 600; text-align: left; }
 .admin-rich-content .selectedCell { background: color-mix(in oklab, var(--primary) 12%, transparent); }
 .admin-rich-content p.is-editor-empty:first-child::before { content: "Start writing…"; color: var(--muted-foreground); float: left; height: 0; pointer-events: none; }
+
+/* Admin sidebar: soft navy-tinted rail, card-style group headers, guided child list and an orange active pill. */
+.admin-theme [data-sidebar="sidebar"] {
+  background:
+    radial-gradient(120% 40% at 0% 0%, color-mix(in oklab, var(--primary) 10%, transparent) 0%, transparent 60%),
+    linear-gradient(180deg, oklch(0.995 0.003 250) 0%, oklch(0.972 0.012 252) 100%);
+}
+.admin-theme [data-sidebar="header"] { background: transparent; }
+.admin-theme [data-sidebar="group"] { padding-top: 6px; padding-bottom: 6px; }
+.admin-theme .admin-nav-group-toggle {
+  min-height: 50px; border-radius: 14px; border-color: color-mix(in oklab, var(--sidebar-border) 70%, transparent);
+  background: oklch(1 0 0 / 0.85); box-shadow: 0 1px 2px oklch(0.24 0.06 255 / 0.05);
+}
+.admin-theme .admin-nav-group-toggle:hover { background: oklch(1 0 0); box-shadow: 0 6px 16px -10px oklch(0.24 0.06 255 / 0.35); border-color: color-mix(in oklab, var(--primary) 55%, var(--sidebar-border)); }
+.admin-theme .admin-nav-group-toggle[data-current="true"] {
+  background: linear-gradient(100deg, color-mix(in oklab, var(--primary) 12%, white) 0%, oklch(1 0 0) 70%);
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--sidebar-border));
+}
+.admin-theme .admin-nav-group-toggle[data-current="true"] .admin-nav-group-title { color: oklch(0.24 0.06 255); font-weight: 700; }
+.admin-nav-group-icon { border-radius: 10px; }
+.admin-nav-group-title { font-size: 12.5px; text-transform: none; }
+.admin-theme .admin-nav-group-toggle[aria-expanded="true"] .admin-nav-group-chevron { color: var(--primary); }
+/* Child links hang off a thin guide line under their group (not in collapsed icon mode). */
+.admin-theme .group[data-collapsible=""] .admin-nav-group-content [data-sidebar="menu"],
+.admin-theme [data-mobile="true"] .admin-nav-group-content [data-sidebar="menu"] {
+  margin-left: 18px; padding-left: 10px; border-left: 2px solid color-mix(in oklab, var(--sidebar-border) 80%, transparent); gap: 3px;
+}
+.admin-theme [data-sidebar="menu-button"] { border-radius: 12px; background: transparent; }
+.admin-theme [data-sidebar="menu-button"]::before { display: none; }
+.admin-theme [data-sidebar="menu-button"] > div,
+.admin-theme [data-sidebar="menu-button"] > span:first-child { border-radius: 9px; transition: background-color var(--admin-motion-duration) var(--admin-motion-ease), color var(--admin-motion-duration) var(--admin-motion-ease), transform var(--admin-motion-duration) var(--admin-motion-ease); }
+.admin-theme [data-sidebar="menu-button"][data-active="true"] {
+  background: linear-gradient(100deg, var(--primary) 0%, color-mix(in oklab, var(--primary) 78%, oklch(0.85 0.15 75)) 100%);
+  color: var(--primary-foreground); font-weight: 600;
+  box-shadow: 0 8px 18px -10px color-mix(in oklab, var(--primary) 85%, transparent), inset 0 1px 0 oklch(1 0 0 / 0.25);
+}
+.admin-theme [data-sidebar="menu-button"][data-active="true"] > span:first-child { background: oklch(1 0 0 / 0.22); color: var(--primary-foreground); }
+@media (hover: hover) {
+  .admin-theme [data-sidebar="menu-button"]:hover:not([data-active="true"]) { background: oklch(1 0 0); color: var(--sidebar-foreground); box-shadow: 0 4px 14px -10px oklch(0.24 0.06 255 / 0.4); }
+  .admin-theme [data-sidebar="menu-button"]:hover:not([data-active="true"]) > span:first-child { transform: scale(1.08) rotate(-4deg); }
+  .admin-theme [data-sidebar="menu-button"][data-active="true"]:hover { background: linear-gradient(100deg, var(--primary) 0%, color-mix(in oklab, var(--primary) 78%, oklch(0.85 0.15 75)) 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-theme [data-sidebar="menu-button"]:hover > span:first-child { transform: none !important; }
+}

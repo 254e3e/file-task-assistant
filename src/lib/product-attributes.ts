@@ -4,11 +4,12 @@ import { z } from 'zod';
 export const ATTRIBUTES_SETTING = 'product_attributes';
 export type AttributeDisplay = 'buttons' | 'dropdown' | 'swatch';
 export type AttributeTerm = { id: string; name: string; color: string };
-export type GlobalAttribute = { id: string; name: string; display: AttributeDisplay; terms: AttributeTerm[] };
+/** `label` is the optional name customers see (falls back to `name`); `description` is an admin-only note. */
+export type GlobalAttribute = { id: string; name: string; label?: string; description?: string; display: AttributeDisplay; terms: AttributeTerm[] };
 
 const id = z.string().trim().min(1).max(60).regex(/^[\w-]+$/);
 const term = z.object({ id, name: z.string().trim().min(1, 'Every value needs a name.').max(120), color: z.string().trim().regex(/^(#[0-9a-fA-F]{6})?$/, 'Use a colour like #1e3a8a.').default('') });
-const attribute = z.object({ id, name: z.string().trim().min(1, 'Every attribute needs a name.').max(80), display: z.enum(['buttons', 'dropdown', 'swatch']).default('buttons'), terms: z.array(term).max(500) });
+const attribute = z.object({ id, name: z.string().trim().min(1, 'Every attribute needs a name.').max(80), label: z.string().trim().max(80).default(''), description: z.string().trim().max(300).default(''), display: z.enum(['buttons', 'dropdown', 'swatch']).default('buttons'), terms: z.array(term).max(500) });
 export const attributesSchema = z.object({ attributes: z.array(attribute).max(300) }).superRefine((v, ctx) => {
   const names = new Set<string>(), ids = new Set<string>();
   for (const a of v.attributes) {
@@ -28,3 +29,37 @@ export function globalAttributes(value: unknown): GlobalAttribute[] {
 }
 
 export const findAttribute = (list: GlobalAttribute[], name: string) => list.find(a => a.name.toLowerCase() === name.trim().toLowerCase());
+
+/** Name customers see on the product page. */
+export const attributeLabel = (a: Pick<GlobalAttribute, 'name' | 'label'>) => (a.label ?? '').trim() || a.name;
+
+/** Colour-like attribute names get colour swatches; everything else gets buttons. Only a suggestion — admins may change it. */
+export function suggestDisplay(name: string): AttributeDisplay {
+  return /\b(colou?rs?|shades?|finish(es)?)\b/i.test(name.trim()) ? 'swatch' : 'buttons';
+}
+
+/**
+ * Splits typed values into separate values. Commas, new lines and "|" all separate values,
+ * except when the text contains "|": then only "|" separates, so values like "1,200 lbs" stay whole.
+ * Blank entries and repeated names (ignoring case) are dropped.
+ */
+export function splitValues(text: string): string[] {
+  const parts = text.includes('|') ? text.split(/[|\n]/) : text.split(/[,\n]/);
+  const seen = new Set<string>(), out: string[] = [];
+  for (const raw of parts) { const v = raw.trim().replace(/\s+/g, ' '); const k = v.toLowerCase(); if (v && !seen.has(k)) { seen.add(k); out.push(v); } }
+  return out;
+}
+
+const COLOURS: Record<string, string> = {
+  black: '#111111', white: '#ffffff', silver: '#c0c0c0', grey: '#808080', gray: '#808080', red: '#dc2626', blue: '#2563eb', navy: '#1e3a8a', 'navy blue': '#1e3a8a',
+  green: '#16a34a', yellow: '#facc15', orange: '#f97316', brown: '#8b5a2b', beige: '#e8dcc4', gold: '#d4af37', pink: '#ec4899', purple: '#7c3aed', teal: '#0d9488',
+  chrome: '#dbe2e9', 'stainless steel': '#b4bcc2', bronze: '#a97142', copper: '#b87333', clear: '#f1f5f9', transparent: '#f1f5f9', ivory: '#fffff0', cream: '#fffdd0',
+  'light blue': '#93c5fd', 'dark blue': '#1e3a8a', 'sky blue': '#38bdf8', 'dark grey': '#4b5563', 'dark gray': '#4b5563', 'light grey': '#d1d5db', 'light gray': '#d1d5db', 'dark green': '#166534', maroon: '#7f1d1d',
+};
+/** Best-guess swatch colour for a colour name, e.g. "Navy Blue" -> #1e3a8a; empty when unknown. */
+export function guessColor(name: string): string {
+  const k = name.trim().toLowerCase();
+  if (COLOURS[k]) return COLOURS[k];
+  const last = k.split(/\s+/).at(-1) ?? '';
+  return COLOURS[last] ?? '';
+}

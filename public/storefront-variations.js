@@ -35,15 +35,15 @@
     var list = attrs(current);
     list.forEach(function (a) {
       var group = el('div', 'cm-var-group cm-var-type-' + (a.display || 'buttons'));
-      var label = el('p', 'cm-var-label'); label.appendChild(el('span', '', a.name + ': ')); label.appendChild(el('strong', '', selected[a.name] || 'Choose an option')); group.appendChild(label);
+      var label = el('p', 'cm-var-label'); label.appendChild(el('span', '', (a.label || a.name) + ': ')); label.appendChild(el('strong', '', selected[a.name] || 'Choose an option')); group.appendChild(label);
       if (a.display === 'dropdown') {
-        var sel = el('select', 'cm-var-select'); sel.setAttribute('aria-label', a.name);
-        var first = el('option', '', 'Choose ' + a.name.toLowerCase()); first.value = ''; sel.appendChild(first);
+        var sel = el('select', 'cm-var-select'); sel.setAttribute('aria-label', a.label || a.name);
+        var first = el('option', '', 'Choose ' + (a.label || a.name).toLowerCase()); first.value = ''; sel.appendChild(first);
         a.values.forEach(function (x) { var trial = Object.assign({}, selected); trial[a.name] = x.value; var o = el('option', '', x.value + (possible(trial) ? '' : ' (unavailable)')); o.value = x.value; o.disabled = !possible(trial); if (selected[a.name] === x.value) o.selected = true; sel.appendChild(o); });
         sel.addEventListener('change', function () { choose(a.name, sel.value); });
         group.appendChild(sel); box.appendChild(group); return;
       }
-      group.setAttribute('role', 'radiogroup'); group.setAttribute('aria-label', a.name);
+      group.setAttribute('role', 'radiogroup'); group.setAttribute('aria-label', a.label || a.name);
       var row = el('div', 'cm-var-options');
       a.values.forEach(function (x) {
         var trial = Object.assign({}, selected); trial[a.name] = x.value;
@@ -51,7 +51,7 @@
         var b = el('button', 'cm-var-option' + (on ? ' is-selected' : '') + (a.display === 'swatch' ? ' cm-var-swatch' : ''));
         if (a.display === 'swatch') { var dot = el('span', 'cm-var-dot'); dot.style.background = x.color || '#e2e8f0'; dot.setAttribute('aria-hidden', 'true'); b.appendChild(dot); b.appendChild(el('span', 'cm-var-swatch-name', x.value)); }
         else b.textContent = x.value;
-        b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.setAttribute('aria-label', a.name + ': ' + x.value); b.title = x.value; b.disabled = !possible(trial);
+        b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.setAttribute('aria-label', (a.label || a.name) + ': ' + x.value); b.title = x.value; b.disabled = !possible(trial);
         b.addEventListener('click', function () { choose(a.name, x.value); });
         row.appendChild(b);
       });
@@ -60,7 +60,7 @@
     var v = chosen(), unavailable = complete() && (!v || v.stock === 'out');
     if (Object.keys(selected).length) { var reset = el('button', 'cm-var-clear', 'Clear selection'); reset.type = 'button'; reset.addEventListener('click', function () { selected = {}; render(); }); box.appendChild(reset); }
     var msg = el('p', 'cm-var-hint' + (unavailable ? ' is-error' : '')); msg.setAttribute('aria-live', 'polite');
-    msg.textContent = !current.variations.length ? 'This product is currently unavailable.' : unavailable ? (v ? 'This option is out of stock. Please choose another option.' : 'This combination is not available. Please choose different options.') : v ? '' : 'Please select ' + list.filter(function (a) { return !selected[a.name]; }).map(function (a) { return a.name.toLowerCase(); }).join(' and ') + ' to see the price and add to cart.';
+    msg.textContent = !current.variations.length ? 'This product is currently unavailable.' : unavailable ? (v ? 'This option is out of stock. Please choose another option.' : 'This combination is not available. Please choose different options.') : v ? '' : 'Please select ' + list.filter(function (a) { return !selected[a.name]; }).map(function (a) { return (a.label || a.name).toLowerCase(); }).join(' and ') + ' to see the price and add to cart.';
     box.appendChild(msg);
     var price = info.querySelector('.detail-price');
     if (price) {
@@ -113,7 +113,7 @@
       e.preventDefault(); e.stopImmediatePropagation();
       var v = chosen(), box = document.querySelector('.cm-variations');
       var warn = function (text) { if (!box) return; box.classList.remove('cm-var-shake'); void box.offsetWidth; box.classList.add('cm-var-shake'); var h = box.querySelector('.cm-var-hint'); if (h) { h.textContent = text; h.classList.add('is-error'); } box.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
-      if (!v) { var missing = attrs(current).filter(function (a) { return !selected[a.name]; }).map(function (a) { return a.name.toLowerCase(); }); warn(missing.length ? 'Please choose ' + missing.join(' and ') + ' before adding this product to your cart.' : 'This combination is not available. Please choose different options.'); return; }
+      if (!v) { var missing = attrs(current).filter(function (a) { return !selected[a.name]; }).map(function (a) { return (a.label || a.name).toLowerCase(); }); warn(missing.length ? 'Please choose ' + missing.join(' and ') + ' before adding this product to your cart.' : 'This combination is not available. Please choose different options.'); return; }
       if (v.stock === 'out') { warn('This option is out of stock. Please choose another option.'); return; }
       var qtyText = btn.closest('.qty-row') && btn.closest('.qty-row').querySelector('.qty span');
       var qty = Math.max(1, Math.min(999, parseInt(qtyText && qtyText.textContent, 10) || 1));

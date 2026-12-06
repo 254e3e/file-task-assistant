@@ -7,7 +7,7 @@ import { prepareImageUpload } from '@/lib/image-upload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-export function ImageUpload({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+export function ImageUpload({ value, onChange, allowLink = true, emptyNote }: { value: string; onChange: (url: string) => void; allowLink?: boolean; emptyNote?: string }) {
   const up = useServerFn(uploadCatalogImage);
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -38,10 +38,10 @@ export function ImageUpload({ value, onChange }: { value: string; onChange: (url
       </div>
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => ref.current?.click()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}Upload</Button>
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => ref.current?.click()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}{value ? 'Replace' : 'Upload'}</Button>
           {value && <Button type="button" variant="ghost" size="sm" onClick={() => onChange('')}><X className="h-4 w-4" />Remove</Button>}
         </div>
-        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="drag an image here, or paste image link" className="h-8 text-xs" />
+        {allowLink ? <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="drag an image here, or paste image link" className="h-8 text-xs" /> : <p className="text-xs text-muted-foreground">{!value && emptyNote ? emptyNote : 'Drag an image here or press ' + (value ? 'Replace' : 'Upload') + '. JPG, PNG, WEBP or GIF up to 5 MB.'}</p>}
       </div>
       <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={(e) => pick(e.target.files?.[0])} />
     </div>
