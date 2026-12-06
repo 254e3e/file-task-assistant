@@ -27,29 +27,51 @@ export const requestAdminRecovery = createServerFn({ method: 'POST' }).inputVali
   if (allowed.error) throw new Error('Recovery is temporarily unavailable.');
   if (!allowed.data) throw new Error('Too many requests from this device. Try again in an hour.');
   const kind = data.kind as RecoveryKind;
-  const active = await db.from('admin_access').select('user_id').eq('active', true);
+  const active = await db.from('admin_access').select('user_id,role').eq('active', true);
   if (active.error) throw new Error('Recovery is temporarily unavailable.');
-  const activeIds = new Set((active.data ?? []).map((r: any) => r.user_id));
-  let names = await db.from('admin_login_names').select('user_id,username');
+  const roles = new Map((active.data ?? []).map((r: any) => [r.user_id, String(r.role ?? '')]));
+  const names = await db.from('admin_login_names').select('user_id,username');
   if (names.error) throw new Error('Recovery is temporarily unavailable.');
-  let accounts = (names.data ?? []).filter((r: any) => activeIds.has(r.user_id));
-  let intro: string;
+  let accounts = (names.data ?? []).filter((r: any) => roles.has(r.user_id));
   if (kind === 'password') {
     const wanted = adminUsername.safeParse(data.username);
     accounts = wanted.success ? accounts.filter((r: any) => r.username === wanted.data) : [];
-    intro = accounts.length ? 'Someone asked to reset the admin password for the account below. Open the button to choose a new password.' : `Someone asked to reset the admin password for “${data.username.slice(0, 40)}”, but no active admin account uses that username. No change can be made from this email.`;
-  } else intro = 'Someone asked for the admin username. The active admin accounts are listed below; open a button to choose a new username for that account.';
-  const rows = [];
-  for (const a of accounts) rows.push({ username: a.username, label: kind === 'password' ? 'Set new password' : 'Set new username', link: `${origin}/admin-recovery?token=${encodeURIComponent(await signRecoveryToken(secret, a.user_id, kind))}` });
+  }
+  const official = await officialEmail();
+  const { recoveryRecipient } = await import('./recovery-route');
+  // Each link goes only where recoveryRecipient allows: the account's own email, or the shared inbox for the owner.
+  const byRecipient = new Map<string, { username: string; link: string; label: string }[]>();
+  const withoutChannel: string[] = [];
+  for (const a of accounts) {
+    const user = await db.auth.admin.getUserById(a.user_id);
+    const to = recoveryRecipient({ role: roles.get(a.user_id)!, email: user.data?.user?.email }, official);
+    if (!to) { withoutChannel.push(a.username); continue; }
+    const row = { username: a.username, label: kind === 'password' ? 'Set new password' : 'Set new username', link: `${origin}/admin-recovery?token=${encodeURIComponent(await signRecoveryToken(secret, a.user_id, kind))}` };
+    byRecipient.set(to, [...(byRecipient.get(to) ?? []), row]);
+  }
   const title = kind === 'password' ? 'Admin password reset' : 'Admin username reminder';
-  const { html, text } = recoveryEmail(title, intro, rows, ip);
-  const to = await officialEmail();
+  const send = async (to: string, intro: string, rows: { username: string; link: string; label: string }[]) => {
+    const { html, text } = recoveryEmail(title, intro, rows, ip);
+    try {
+      const res = await db.functions.invoke('send-admin-recovery-email', { body: { to, subject: `Captain Marine — ${title}`, html, text } });
+      return res.error ? 'not_configured' : String((res.data as any)?.status ?? 'failed');
+    } catch { return 'not_configured'; }
+  };
+  const intro = kind === 'password' ? 'Someone asked to reset the admin password for the account below. Open the button to choose a new password.' : 'Someone asked for the admin username. Open a button to choose a new username for that account.';
   let status = 'not_configured';
-  try {
-    const res = await db.functions.invoke('send-admin-recovery-email', { body: { to, subject: `Captain Marine — ${title}`, html, text } });
-    status = res.error ? 'not_configured' : String((res.data as any)?.status ?? 'failed');
-  } catch { status = 'not_configured'; }
-  await db.from('admin_activity').insert({ action: kind === 'password' ? 'Admin password reset requested' : 'Admin username reminder requested', target: kind === 'password' ? data.username.slice(0, 40) : 'all admin accounts', details: { ip, email_status: status } });
+  for (const [to, rows] of byRecipient) { const s = await send(to, intro, rows); if (to === official || status !== 'accepted') status = s; }
+  // The owner's inbox is always told about the request, but never receives a link for someone else's account.
+  if (!byRecipient.has(official)) {
+    const note = kind === 'password'
+      ? (accounts.length === 0 ? `Someone asked to reset the admin password for “${data.username.slice(0, 40)}”, but no active admin account uses that username. No change can be made from this email.`
+        : withoutChannel.length ? `Someone asked to reset the admin password for “${withoutChannel[0]}”. This staff account has no email of its own, so no reset link was sent. The owner can set a new password in Admin > Accounts.`
+        : 'Someone asked to reset an admin password. The link was sent to that account’s own email address.')
+      : 'Someone asked for the admin usernames. Each account’s link was sent to its own email address; staff accounts without an email can be changed by the owner in Admin > Accounts.';
+    const s = await send(official, note, []);
+    if (!byRecipient.size) status = s;
+  }
+  await db.from('admin_activity').insert({ action: kind === 'password' ? 'Admin password reset requested' : 'Admin username reminder requested', target: kind === 'password' ? data.username.slice(0, 40) : 'all admin accounts', details: { ip, email_status: status, links_sent: [...byRecipient.values()].flat().length } });
+  const to = official;
   const masked = to.replace(/^(.).*(@.*)$/, '$1•••$2');
   return { status: status === 'accepted' ? 'sent' as const : status === 'not_configured' ? 'not_configured' as const : 'failed' as const, to: masked };
 });
