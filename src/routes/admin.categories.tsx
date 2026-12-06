@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
+import { upsertInCatalog, refreshLater } from '@/lib/admin/catalog-cache';
 import { ChevronDown, ChevronRight, ExternalLink, FolderTree, Search, Plus, Pencil, Trash2, Loader2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -44,7 +45,6 @@ function Categories() {
   const t = term.toLowerCase();
   const [edit, setEdit] = useState<Partial<CatCategory> | null>(null);
   const qc = useQueryClient(); const [deleting, setDeleting] = useState<DeleteTarget | null>(null);
-  const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'catalog'] });
   const remove = (c: CatCategory) => setDeleting({ kind: 'categories', id: c.id, name: c.name, label: c.parent_id ? 'Subcategory' : 'Category', products: total(c.id), children: (q.data?.categories ?? []).filter((x) => x.parent_id === c.id).length });
   const tools = (c: CatCategory) => <><Checkbox aria-label={`Select ${c.name}`} checked={selected.has(c.id)} onCheckedChange={v=>{const next=new Set(selected);if(v===true)next.add(c.id);else next.delete(c.id);setSelected(next);}}/><Button size="icon" variant="ghost" title={`Edit ${c.name}`} aria-label={`Edit ${c.name}`} onClick={() => setEdit(c)}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="ghost" title={`Delete ${c.name}`} aria-label={`Delete ${c.name}`} onClick={() => remove(c)}><Trash2 className="h-4 w-4 text-destructive" /></Button></>;
   return (
@@ -82,12 +82,12 @@ function Categories() {
         )}
       </Panel>
       <DeleteCatalogDialog target={deleting} onClose={() => setDeleting(null)} />
-      {edit && <CategoryDialog value={edit} cats={q.data?.categories ?? []} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); refresh(); }} />}
+      {edit && <CategoryDialog value={edit} cats={q.data?.categories ?? []} onClose={() => setEdit(null)} onSaved={(item) => { upsertInCatalog(qc, 'categories', item); setEdit(null); refreshLater(qc, ['admin', 'catalog']); }} />}
     </div>
   );
 }
 
-export function CategoryDialog({ value, cats, onClose, onSaved, subcategory = false }: { value: Partial<CatCategory>; cats: CatCategory[]; onClose: () => void; onSaved: () => void; subcategory?: boolean }) {
+export function CategoryDialog({ value, cats, onClose, onSaved, subcategory = false }: { value: Partial<CatCategory>; cats: CatCategory[]; onClose: () => void; onSaved: (item?: Record<string, any>) => void; subcategory?: boolean }) {
   const [f, setF] = useState<Record<string, any>>({ ...value, top_enabled: value['top_enabled'] ?? Boolean(value.parent_id) });
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveCatalogItem);
@@ -96,7 +96,7 @@ export function CategoryDialog({ value, cats, onClose, onSaved, subcategory = fa
     e.preventDefault();
     if (subcategory && (!f['parent_id'] || f['parent_id'] === 'none')) { toast.error('Choose a main category.'); return; }
     setBusy(true);
-    try { await save({ data: { kind: 'categories', data: { ...f, parent_id: f['parent_id'] === 'none' ? null : f['parent_id'] } } }); toast.success('Category saved — the website shows it now'); onSaved(); }
+    try { const res = await save({ data: { kind: 'categories', data: { ...f, parent_id: f['parent_id'] === 'none' ? null : f['parent_id'] } } }); toast.success('Category saved — the website shows it now'); onSaved(res.item); }
     catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   };
   return (

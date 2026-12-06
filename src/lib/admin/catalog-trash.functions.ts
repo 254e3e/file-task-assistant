@@ -24,12 +24,11 @@ export const changeCatalogTrash = createServerFn({method:'POST'}).middleware([re
   .handler(async ({data,context}) => {
     await authorize(context,data.kind);
     const {supabaseAdmin:db} = await import('@/integrations/supabase/client.server');
-    const {loadCatalog,invalidateCatalog} = await import('@/lib/catalog-store');
+    const {invalidateCatalog} = await import('@/lib/catalog-store');
     const {default:bundled} = await import('@/legacy/db.json');
-    const catalog = await loadCatalog();
+    // Bundled rows overlaid with this kind's stored rows is the whole picture; no full catalog read needed.
     const records = new Map<string,CatalogRecord>();
     for(const r of bundled[data.kind]) records.set(r.id,{...r});
-    for(const r of catalog[data.kind]) records.set(String(r['id']),r as CatalogRecord);
     for(let offset=0;;offset+=1000) {
       const result = await db.from('catalog_items').select('id,data').eq('kind',data.kind).order('id').range(offset,offset+999);
       if(result.error) throw new Error(result.error.message);
@@ -43,5 +42,5 @@ export const changeCatalogTrash = createServerFn({method:'POST'}).middleware([re
     if(result.error) throw new Error(result.error.message);
     invalidateCatalog();
     await db.from('admin_activity').insert({actor:context.userId,actor_email:String(context.claims?.email ?? ''),action:`catalog.${data.kind}.${data.action}`,target:`${rows.length} items`,details:{ids:rows.map(r=>r.id)}});
-    return {count:rows.length};
+    return {count:rows.length, ids:rows.map(r=>r.id)};
   });

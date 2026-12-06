@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { changeCatalogTrash, listCatalogTrash } from '@/lib/admin/catalog-trash.functions';
+import { removeFromCatalog, refreshLater } from '@/lib/admin/catalog-cache';
 
 export function CatalogBulk({kind,items,selected,setSelected}:{kind:'brands'|'categories';items:{id:string}[];selected:Set<string>;setSelected:(s:Set<string>)=>void}) {
   const [trash,setTrash]=useState(false), [busy,setBusy]=useState(false);
@@ -16,9 +17,9 @@ export function CatalogBulk({kind,items,selected,setSelected}:{kind:'brands'|'ca
   const query=useQuery({queryKey:['admin','catalog-trash',kind],queryFn:()=>list({data:{kind}}),enabled:trash});
   const execute=async()=>{
     if(!pending)return;setBusy(true);
-    try { let count=0;for(let i=0;i<pending.ids.length;i+=100) count+=(await change({data:{kind,action:pending.action,ids:pending.ids.slice(i,i+100)}})).count;
+    try { let count=0;for(let i=0;i<pending.ids.length;i+=100){const r=await change({data:{kind,action:pending.action,ids:pending.ids.slice(i,i+100)}});count+=r.count;if(pending.action==='trash')removeFromCatalog(qc,kind,r.ids);else qc.setQueryData<{id:string}[]>(['admin','catalog-trash',kind],old=>old?.filter(x=>!r.ids.includes(x.id)));}
       toast.success(`${count} ${kind} ${pending.action==='trash'?'moved to Trash':'restored'}`);setSelected(new Set());setRestore(new Set());setPending(null);
-    } catch(e){toast.error((e as Error).message);} finally{setBusy(false);await qc.invalidateQueries({queryKey:['admin']});}
+    } catch(e){toast.error((e as Error).message);} finally{setBusy(false);refreshLater(qc,['admin','catalog'],['admin','catalog-trash',kind]);}
   };
   return <div className="mb-5 space-y-3">
     <div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold">{selected.size} selected</span><Button variant="outline" size="sm" disabled={busy || !items.length} onClick={()=>setSelected(new Set(items.map(r=>r.id)))}>Select all matching ({items.length})</Button><Button variant="ghost" size="sm" onClick={()=>setSelected(new Set())}>Clear selection</Button><Button variant="destructive" size="sm" disabled={!selected.size || busy} onClick={()=>setPending({action:'trash',ids:[...selected]})}><Trash2 className="h-4 w-4"/>Move to Trash</Button><Button variant="outline" size="sm" onClick={()=>setTrash(!trash)}><Trash2 className="h-4 w-4"/>{trash?'Close Trash':'Trash'}</Button></div>

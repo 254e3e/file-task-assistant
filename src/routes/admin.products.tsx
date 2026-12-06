@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
+import { upsertInCatalog, refreshLater, removeFromCatalog } from '@/lib/admin/catalog-cache';
 import { z } from 'zod';
 import { Search, Download, Eye, Star, Plus, Pencil, Trash2, RotateCcw, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save, Layers, ArrowLeft } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -61,7 +62,6 @@ function Products() {
   const setEdit = (p: Partial<CatProduct> | null) => { void navigate({ to: '.', search: prev => ({ ...prev, edit: p ? (p.id ?? 'new') : undefined }) }); window.scrollTo({ top: 0 }); };
   const edit: Partial<CatProduct> | null = !s.edit ? null : s.edit === 'new' ? { stock: 'in', featured: false, price: 0 } : (q.data?.products.find(p => p.id === s.edit) ?? null);
   const qc = useQueryClient();
-  const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] });
   const toggle = (id: string, checked: boolean) => setSelected(previous => { const next = new Set(previous); if (checked) next.add(id); else next.delete(id); return next; });
   const request = (action: 'trash' | 'restore' | 'permanent', ids: string[]) => { setPending({ action, ids }); setConfirmation(''); };
   const execute = async () => {
@@ -70,18 +70,21 @@ function Products() {
     try {
       let done = 0;
       for (let i = 0; i < pending.ids.length; i += 100) {
-        const result = await change({ data: { action: pending.action, ids: pending.ids.slice(i, i + 100) } }); done += result.count;
+        const chunk = pending.ids.slice(i, i + 100);
+        const result = await change({ data: { action: pending.action, ids: chunk } }); done += result.count;
+        if (pending.action === 'trash') removeFromCatalog(qc, 'products', chunk);
+        else qc.setQueryData<{ id: string }[]>(['admin', 'product-trash'], (old) => old?.filter((x) => !chunk.includes(x.id)));
       }
       toast.success(`${done} products ${pending.action === 'trash' ? 'moved to Trash' : pending.action === 'restore' ? 'restored' : 'permanently deleted'}`);
       setPending(null); setSelected(new Set()); setPage(1);
     } catch (e) { toast.error((e as Error).message); }
-    finally { setBusy(false); await refresh(); }
+    finally { setBusy(false); refreshLater(qc, ['admin', 'catalog'], ['admin', 'product-trash']); }
   };
   const rows = list.slice((page - 1) * PAGE, page * PAGE); const pages = Math.max(1, Math.ceil(list.length / PAGE));
   if (s.edit) {
     if (q.isLoading) return <TableSkeleton />;
     if (!edit) return <Panel><Empty title="Product not found" /><div className="mt-4 text-center"><Button variant="outline" onClick={() => setEdit(null)}><ArrowLeft className="h-4 w-4" />Back to products</Button></div></Panel>;
-    return <ProductEditor key={s.edit} value={edit} globals={globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING])} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={() => { refresh(); setEdit(null); }} />;
+    return <ProductEditor key={s.edit} value={edit} globals={globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING])} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={(item) => { upsertInCatalog(qc, 'products', item); setEdit(null); refreshLater(qc, ['admin', 'catalog']); }} />;
   }
   return (
     <div>
@@ -121,7 +124,7 @@ function Products() {
   );
 }
 
-function ProductEditor({ value, globals, products, cats, path, brands, onClose, onSaved }: { value: Partial<CatProduct>; globals: GlobalAttribute[]; products:CatProduct[]; cats: CatCategory[]; path: (id: string) => string; brands: string[]; onClose: () => void; onSaved: () => void }) {
+function ProductEditor({ value, globals, products, cats, path, brands, onClose, onSaved }: { value: Partial<CatProduct>; globals: GlobalAttribute[]; products:CatProduct[]; cats: CatCategory[]; path: (id: string) => string; brands: string[]; onClose: () => void; onSaved: (item?: Record<string, any>) => void }) {
   const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:value['setup_category_ids']??[],setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,...initialVariable(value,globals),spec_rows:productSpecRows(value) });
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveCatalogItem);
@@ -130,7 +133,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
     e.preventDefault(); setBusy(true);
     const variable = f['product_type'] === 'variable';
     if (variable && !(f['variations'] as unknown[]).length) { setBusy(false); toast.error('Generate at least one variation, or switch the product type to Simple product.'); goTo('variations'); return; }
-    try { await save({ data: { kind: 'products', data: { ...f,category_id:f['category_ids'][0],gallery_urls:f['gallery_urls'].filter(Boolean) } } }); toast.success('Product saved — the website shows it now'); onSaved(); }
+    try { const res = await save({ data: { kind: 'products', data: { ...f,category_id:f['category_ids'][0],gallery_urls:f['gallery_urls'].filter(Boolean) } } }); toast.success('Product saved — the website shows it now'); onSaved(res.item); }
     catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   };
   const [activeSection, setActiveSection] = useState('basics');

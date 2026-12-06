@@ -63,6 +63,23 @@ async function readCatalog(current: number): Promise<Catalog> {
   }
 }
 
+/** Light read for admin writes that only need small kinds (brands, categories, settings): skips products, stock and reviews. */
+export async function loadCatalogKinds(kinds: readonly CatalogKind[]): Promise<Catalog> {
+  if (cache && Date.now() - cache.at < 3000) return cache.value;
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const rows: { kind: string; id: string; data: Row }[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const res = await supabaseAdmin.from('catalog_items').select('kind,id,data').in('kind', [...kinds]).order('kind').order('id').range(offset, offset + 999);
+    if (res.error) throw new Error(res.error.message);
+    rows.push(...(res.data ?? []) as typeof rows);
+    if ((res.data?.length ?? 0) < 1000) break;
+  }
+  const merged = mergeCatalog(rows);
+  for (const kind of CATALOG_KINDS) if (!kinds.includes(kind)) merged[kind] = [];
+  merged.product_reviews = [];
+  return merged;
+}
+
 export function setting<T = Row>(c: Catalog, key: string): T | undefined {
   return c.site_settings.find((s) => s['key'] === key)?.['value'] as T | undefined;
 }

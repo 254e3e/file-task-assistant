@@ -5,7 +5,7 @@ import { attributesSchema, ATTRIBUTES_SETTING } from '@/lib/product-attributes';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
 import { validatePageEdits, safePageUrl, websitePages, type PageKey } from '@/lib/page-content';
-import { invalidateCatalog, loadCatalog } from '@/lib/catalog-store';
+import { invalidateCatalog, loadCatalog, loadCatalogKinds } from '@/lib/catalog-store';
 import { isImageContent } from '@/lib/image-validation';
 import { authorize } from './access';
 import { contactSettingsSchema } from '@/lib/business-contact';
@@ -55,7 +55,8 @@ function normalise(k: string, raw: Record<string, any>) {
 
 export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ kind, data: z.record(z.string(), z.any()) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? (String(data.data['key']).startsWith('page_') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : String(data.data['key']) === ATTRIBUTES_SETTING ? 'products' : 'settings') : data.kind);
-  const cat = await loadCatalog();
+  // Only product saves need the full catalog (SKU and link checks); brands, categories and settings read just their own small records.
+  const cat = data.kind === 'products' ? await loadCatalog() : await loadCatalogKinds(data.kind === 'categories' ? ['categories'] : data.kind === 'site_settings' ? ['site_settings'] : ['brands']);
   if(data.kind==='site_settings' && data.data['key']==='home_products') data.data['value']=homeProductsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='hero_slider') data.data['value']=heroSliderSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='home_brands') data.data['value']=homeBrandsSchema.parse(data.data['value']);
@@ -91,12 +92,12 @@ export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([re
   if (res.error) throw new Error(res.error.message);
   invalidateCatalog();
   await log(db, context as Ctx, email, `catalog.${data.kind}.save`, String(row.data['name'] ?? row.id));
-  return { id: row.id };
+  return { id: row.id, item: row.data as Record<string, any> };
 });
 
 export const deleteCatalogItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ kind: kind.exclude(['site_settings']), id: z.string().min(1).max(200) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, data.kind);
-  const cat = await loadCatalog();
+  const cat = await loadCatalogKinds([data.kind]);
   const row = (cat[data.kind] as any[]).find((r) => r.id === data.id);
   if (!row) throw new Error('Not found.');
   // Deleting a category also retires its subcategories; products are never touched and stay in the shop.
@@ -107,7 +108,7 @@ export const deleteCatalogItem = createServerFn({ method: 'POST' }).middleware([
   if (res.error) throw new Error(res.error.message);
   invalidateCatalog();
   await log(db, context as Ctx, email, `catalog.${data.kind}.delete`, String(row.name ?? data.id));
-  return { ok: true };
+  return { ok: true, ids: [...ids] };
 });
 
 export const importProducts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ rows: z.array(z.record(z.string(), z.any())).min(1).max(2000) }).parse(i)).handler(async ({ data, context }) => {

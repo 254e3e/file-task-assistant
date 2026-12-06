@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
+import { upsertInCatalog, refreshLater } from '@/lib/admin/catalog-cache';
 import { Plus, Pencil, Loader2, Search, Trash2 } from 'lucide-react';
 import { DeleteCatalogDialog, type DeleteTarget } from '@/components/admin/delete-catalog-dialog';
 import { toast } from 'sonner';
@@ -42,16 +43,16 @@ function Brands() {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><div className="min-w-0"><h2 className="truncate font-semibold">{b.name}</h2><p className="text-sm text-muted-foreground">{q.data?.products.filter(p => p.brand === b.name).length ?? 0} products</p></div><div className="flex shrink-0 gap-1"><Button size="icon" variant="outline" aria-label={`Edit ${b.name}`} title={`Edit ${b.name}`} onClick={() => setEdit({ ...b, show_on_home: brandOnHome(b, homeConfig) })}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="outline" aria-label={`Delete ${b.name}`} title={`Delete ${b.name}`} onClick={() => b.id && setDeleting({ kind: 'brands', id: b.id, name: b.name, label: 'Brand', products: q.data?.products.filter(p => p.brand === b.name).length ?? 0 })}><Trash2 className="h-4 w-4 text-destructive" /></Button></div></div>
     </article>)}</div>}
     <DeleteCatalogDialog target={deleting} onClose={() => setDeleting(null)} />
-    {edit && <BrandDialog value={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); void qc.invalidateQueries({ queryKey: ['admin', 'catalog'] }); }} />}
+    {edit && <BrandDialog value={edit} onClose={() => setEdit(null)} onSaved={(item) => { upsertInCatalog(qc, 'brands', item); setEdit(null); refreshLater(qc, ['admin', 'catalog']); }} />}
   </div>;
 }
 
-function BrandDialog({ value, onClose, onSaved }: { value: Brand; onClose: () => void; onSaved: () => void }) {
+function BrandDialog({ value, onClose, onSaved }: { value: Brand; onClose: () => void; onSaved: (item?: Record<string, any>) => void }) {
   const [f, setF] = useState(value);
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveCatalogItem);
   return <Dialog open onOpenChange={o => !o && onClose()}><DialogContent className="admin-theme max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{value.id ? 'Edit brand' : 'Add brand'}</DialogTitle></DialogHeader>
-    <form className="space-y-4" onSubmit={async e => { e.preventDefault(); setBusy(true); try { await save({ data: { kind: 'brands', data: f } }); toast.success('Brand saved'); onSaved(); } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); } }}>
+    <form className="space-y-4" onSubmit={async e => { e.preventDefault(); setBusy(true); try { const res = await save({ data: { kind: 'brands', data: f } }); toast.success('Brand saved'); onSaved(res.item); } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); } }}>
       <Field label="Brand name"><Input required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
       <Field label="Brand logo"><ImageUpload value={f.logo_url} onChange={logo_url => setF({ ...f, logo_url })} /></Field>
       <Field label="Display order"><Input type="number" value={f.sort_order} onChange={e => setF({ ...f, sort_order: Number(e.target.value) })} /></Field>

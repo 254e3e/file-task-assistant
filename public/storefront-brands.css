@@ -128,8 +128,7 @@ html[dir="rtl"] .cmc-dots { left: auto; right: 56px; }
   .cmc-dots { bottom: 14px; }
 }
 
-.cmb-product-brand{display:inline-flex;align-items:center;gap:10px;max-width:100%;color:var(--foreground);text-decoration:none;font-size:14px;font-weight:600;min-height:44px}
-.cmb-product-brand img{width:100px;height:40px;object-fit:contain;flex-shrink:0}
-.cmb-product-brand span{overflow-wrap:anywhere;min-width:0}
-.cmb-product-brand:hover span{text-decoration:underline;color:var(--primary)}
-@media(max-width:640px){.cmb-product-brand{flex-basis:100%}.cmb-product-brand img{width:80px;height:36px}}
+.cmb-product-brand{display:inline-flex;align-items:center;height:36px;padding:3px 10px;margin-left:4px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;text-decoration:none;flex-shrink:0;transition:border-color .15s}
+.cmb-product-brand img{display:block;max-width:110px;max-height:28px;width:auto;height:auto;object-fit:contain}
+.cmb-product-brand:hover,.cmb-product-brand:focus-visible{border-color:var(--primary,#f97316)}
+@media(max-width:640px){.cmb-product-brand{height:32px;padding:3px 8px}.cmb-product-brand img{max-width:96px;max-height:24px}}

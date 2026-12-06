@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
+import { upsertInCatalog, refreshLater } from '@/lib/admin/catalog-cache';
 import { ExternalLink, FolderTree, Package, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { getCatalog, type CatCategory } from '@/lib/admin/admin.functions';
 import { DeleteCatalogDialog } from '@/components/admin/delete-catalog-dialog';
@@ -40,7 +41,6 @@ function Subcategories() {
   const counts = useMemo(() => categoryProductCounts(q.data?.categories ?? [], q.data?.products ?? []), [q.data]);
   const subs = cats.filter((c) => c.parent_id).sort((a, b) => a.sort_order - b.sort_order);
   const visible = subs.filter((c) => (parent === 'all' || c.parent_id === parent) && (!term || `${c.name} ${c.slug} ${names.get(c.parent_id ?? '') ?? ''}`.toLowerCase().includes(term.toLowerCase())));
-  const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'catalog'] });
   return <div>
     <PageHeader title="Subcategories" crumbs={[{ label: 'Subcategories' }]} actions={<Button onClick={() => setEdit({ parent_id: parent === 'all' ? null : parent, sort_order: 0, show_on_home: false })}><Plus className="h-4 w-4" />Add subcategory</Button>} />
     <div className="mb-6 grid gap-4 sm:grid-cols-3">
@@ -61,7 +61,7 @@ function Subcategories() {
         </div>
       </article>)}
     </div>}
-    {edit && <CategoryDialog subcategory value={edit} cats={cats} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); void refresh(); }} />}
+    {edit && <CategoryDialog subcategory value={edit} cats={cats} onClose={() => setEdit(null)} onSaved={(item) => { upsertInCatalog(qc, 'categories', item); setEdit(null); refreshLater(qc, ['admin', 'catalog']); }} />}
     <DeleteCatalogDialog target={deleting ? { kind: 'categories', id: deleting.id, name: deleting.name, label: 'Subcategory', products: counts.get(deleting.id) ?? 0, children: cats.filter((x) => x.parent_id === deleting.id).length } : null} onClose={() => setDeleting(null)} />
   </div>;
 }

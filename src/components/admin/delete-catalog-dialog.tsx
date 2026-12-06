@@ -4,6 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { deleteCatalogItem } from '@/lib/admin/store-admin.functions';
+import { removeFromCatalog, refreshLater } from '@/lib/admin/catalog-cache';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -17,7 +18,7 @@ export function DeleteCatalogDialog({ target, onClose }: { target: DeleteTarget 
   async function run() {
     if (!target) return;
     setBusy(true);
-    try { await del({ data: { kind: target.kind, id: target.id } }); toast.success(`${target.label} deleted — products were kept`); await qc.invalidateQueries({ queryKey: ['admin', 'catalog'] }); onClose(); }
+    try { const res = await del({ data: { kind: target.kind, id: target.id } }); removeFromCatalog(qc, target.kind, res.ids); onClose(); toast.success(`${target.label} deleted — products were kept`); refreshLater(qc, ['admin', 'catalog'], ['admin', 'catalog-trash', target.kind]); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Unable to delete'); }
     finally { setBusy(false); }
   }

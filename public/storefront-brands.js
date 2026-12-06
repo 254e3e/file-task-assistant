@@ -171,18 +171,29 @@
       });
     });
   }
+  // Single product page: the brand's logo sits right after the SKU; nothing shows when the product has no brand or the brand has no logo.
   function mountProductBrand() {
     if (!location.pathname.startsWith('/product/')) return;
     var product = window.CaptainMarineProductSeo;
     var meta = document.querySelector('.product-page .detail-rating, .reference-product .detail-rating');
-    if (!product || !product.brand || !meta || meta.querySelector('.cmb-product-brand')) return;
+    if (!meta) return;
+    var slug = decodeURIComponent(location.pathname.slice(9).replace(/\/+$/, ''));
+    var name = product && product.slug === slug && typeof product.brand === 'string' ? product.brand.trim() : '';
+    var cur = meta.querySelector('.cmb-product-brand');
+    if (cur && cur.getAttribute('data-brand') === name) return;
+    if (cur) cur.remove();
+    if (!name) return;
     load().then(function(list) {
       if (!meta.isConnected || meta.querySelector('.cmb-product-brand')) return;
-      var brand = list.find(function(b) { return b.name.toLowerCase() === product.brand.toLowerCase(); });
-      var a = document.createElement('a'); a.className = 'cmb-product-brand';
-      a.href = '/shop?brand=' + encodeURIComponent(product.brand); a.setAttribute('aria-label', 'Shop all ' + product.brand + ' products');
-      if (brand && brand.logo) { var img = document.createElement('img'); img.src = brand.logo; img.alt = product.brand; img.width = 100; img.height = 40; img.decoding = 'async'; a.append(img); }
-      var name = document.createElement('span'); name.textContent = product.brand; a.append(name); meta.append(a);
+      var brand = list.find(function(b) { return String(b.name || '').trim().toLowerCase() === name.toLowerCase(); });
+      if (!brand || !brand.logo) return;
+      var a = document.createElement('a'); a.className = 'cmb-product-brand'; a.setAttribute('data-brand', name);
+      a.href = '/shop?brand=' + encodeURIComponent(brand.name); a.setAttribute('aria-label', 'Brand: ' + brand.name); a.title = brand.name;
+      var img = document.createElement('img'); img.src = brand.logo; img.alt = brand.name; img.width = 120; img.height = 40; img.decoding = 'async';
+      img.addEventListener('error', function () { a.remove(); });
+      a.append(img); trimLogo(img);
+      var sku = Array.prototype.find.call(meta.querySelectorAll(':scope > span'), function (s) { return s.classList.contains('cm-var-sku-host') || /^SKU:/.test((s.textContent || '').trim()); });
+      if (sku) sku.insertAdjacentElement('afterend', a); else meta.append(a);
     });
   }
   function run() { mountProductBrand(); mountMenuLogos(); mountFilterLogos(); if (active) mountPage(); else if (location.pathname === "/") { mountHome(); mountCollections(); } }
