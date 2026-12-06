@@ -1,2 +1,3 @@
 - About-Us-hosted pages (quote/service/brands) swap to `/about-us` in an inline head script before the saved router starts, avoiding a 404 flash; stale saved links use `PATH_ALIASES`.
 - Hero slides ship server-built srcsets from `image_variants` so the full-size original is never fetched first.
+- Slider timing lives in site setting `slider_settings` (per slider: enabled, seconds, transition_ms, manual), resolved by `public/slider-settings.js` (mirror: `src/lib/slider-settings.ts`) with fallbacks to older `hero_slider`/`home_products` autoplay fields; every storefront slider script reads it so one admin page controls all sliders on both hosting versions.

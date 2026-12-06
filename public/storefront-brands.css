@@ -40,7 +40,7 @@ section.brand-heading.cmb-ready > :not(.cmb-root) { display: none !important; }
 /* Featured collections slider */
 .cmc { margin-top: 56px; margin-bottom: 56px; }
 .cmc-frame { position: relative; border-radius: 22px; overflow: hidden; background: var(--secondary); color: var(--secondary-foreground); min-height: 440px; box-shadow: 0 30px 60px -36px color-mix(in oklab, var(--secondary) 80%, transparent); }
-.cmc-slide { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility .7s; }
+.cmc-slide { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); opacity: 0; visibility: hidden; transition: opacity var(--cmc-ms, .7s) ease, visibility var(--cmc-ms, .7s); }
 .cmc-slide.is-on { opacity: 1; visibility: visible; position: relative; }
 .cmc-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; padding: 48px 56px; position: relative; z-index: 1; }
 .cmc-kicker { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--primary); }

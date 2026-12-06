@@ -52,6 +52,7 @@ import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminShippingRouteImport } from './routes/admin.shipping'
+import { Route as AdminSliderSettingsRouteImport } from './routes/admin.slider-settings'
 import { Route as AdminSubcategoriesRouteImport } from './routes/admin.subcategories'
 import { Route as AdminTaxRouteImport } from './routes/admin.tax'
 import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
@@ -282,6 +283,11 @@ const AdminShippingRoute = AdminShippingRouteImport.update({
   path: '/shipping',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSliderSettingsRoute = AdminSliderSettingsRouteImport.update({
+  id: '/slider-settings',
+  path: '/slider-settings',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSubcategoriesRoute = AdminSubcategoriesRouteImport.update({
   id: '/subcategories',
   path: '/subcategories',
@@ -393,6 +399,7 @@ export interface FileRoutesByFullPath {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/shipping': typeof AdminShippingRoute
+  '/admin/slider-settings': typeof AdminSliderSettingsRoute
   '/admin/subcategories': typeof AdminSubcategoriesRoute
   '/admin/tax': typeof AdminTaxRoute
   '/api/checkout': typeof ApiCheckoutRoute
@@ -450,6 +457,7 @@ export interface FileRoutesByTo {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/shipping': typeof AdminShippingRoute
+  '/admin/slider-settings': typeof AdminSliderSettingsRoute
   '/admin/subcategories': typeof AdminSubcategoriesRoute
   '/admin/tax': typeof AdminTaxRoute
   '/api/checkout': typeof ApiCheckoutRoute
@@ -509,6 +517,7 @@ export interface FileRoutesById {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/shipping': typeof AdminShippingRoute
+  '/admin/slider-settings': typeof AdminSliderSettingsRoute
   '/admin/subcategories': typeof AdminSubcategoriesRoute
   '/admin/tax': typeof AdminTaxRoute
   '/api/checkout': typeof ApiCheckoutRoute
@@ -569,6 +578,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/settings'
     | '/admin/shipping'
+    | '/admin/slider-settings'
     | '/admin/subcategories'
     | '/admin/tax'
     | '/api/checkout'
@@ -626,6 +636,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/settings'
     | '/admin/shipping'
+    | '/admin/slider-settings'
     | '/admin/subcategories'
     | '/admin/tax'
     | '/api/checkout'
@@ -684,6 +695,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/settings'
     | '/admin/shipping'
+    | '/admin/slider-settings'
     | '/admin/subcategories'
     | '/admin/tax'
     | '/api/checkout'
@@ -1027,6 +1039,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminShippingRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/slider-settings': {
+      id: '/admin/slider-settings'
+      path: '/slider-settings'
+      fullPath: '/admin/slider-settings'
+      preLoaderRoute: typeof AdminSliderSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/subcategories': {
       id: '/admin/subcategories'
       path: '/subcategories'
@@ -1154,6 +1173,7 @@ interface AdminRouteChildren {
   AdminSeoRoute: typeof AdminSeoRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminShippingRoute: typeof AdminShippingRoute
+  AdminSliderSettingsRoute: typeof AdminSliderSettingsRoute
   AdminSubcategoriesRoute: typeof AdminSubcategoriesRoute
   AdminTaxRoute: typeof AdminTaxRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -1192,6 +1212,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSeoRoute: AdminSeoRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminShippingRoute: AdminShippingRoute,
+  AdminSliderSettingsRoute: AdminSliderSettingsRoute,
   AdminSubcategoriesRoute: AdminSubcategoriesRoute,
   AdminTaxRoute: AdminTaxRoute,
   AdminIndexRoute: AdminIndexRoute,

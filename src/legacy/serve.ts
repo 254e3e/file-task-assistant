@@ -12,7 +12,7 @@ import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261206-gallery-fast";
+const ADDON_VERSION = "20261206-slider-settings";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -36,10 +36,14 @@ export async function servePage(pathname: string, search = new URLSearchParams()
   let html = isExtraProduct ? PAGES["/product/anchor"] : isQuote || isService || isBrands ? PAGES["/about-us"] : isExtraCategory ? PAGES["/category/lighting"] : PAGES[clean];
   if (html) {
     // Install before imported router scripts: these two documents use add-on forms.
-    html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script></head>');
+    html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script><script src="/slider-settings.js?v=' + ADDON_VERSION + '"></script></head>');
     const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
     const hero = heroSliderSchema.safeParse(settings['hero_slider']);
-    const heroConfig = hero.success ? hero.data : defaultHeroSlider;
+    const heroBase = hero.success ? hero.data : defaultHeroSlider;
+    // Admin > Slider Settings (slider_settings.hero) overrides the older hero autoplay fields.
+    const heroCentral = ((settings['slider_settings'] as any) || {})['hero'] || {};
+    const heroNum = (v: unknown, d: number, lo: number, hi: number) => { const n = Number(v); return v !== '' && v != null && Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+    const heroConfig = { ...heroBase, autoplay: heroCentral.enabled !== undefined ? heroCentral.enabled !== false : heroBase.autoplay, seconds: heroNum(heroCentral.seconds, heroBase.seconds, 1, 60), transition_ms: heroNum(heroCentral.transition_ms, 620, 0, 5000), manual: heroCentral.manual !== false };
     // Any storefront document can navigate Home without a document reload.
     // Load the scoped slider styles and fallback settings before that navigation.
     settings['hero_slider'] = heroConfig;
@@ -91,7 +95,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     // router starts, so it never briefly shows its "Page not found" screen.
     if (isQuote || isService || isBrands) html = html.replace(/<head([^>]*)>/, `<head$1><script>window.CaptainMarineHostedPath=${JSON.stringify(clean)};history.replaceState(history.state,"","/about-us"+location.search+location.hash);</script>`);
     const extras = (isQuote ? '<link rel="stylesheet" href="/quote.css"/><script src="/quote.js" defer></script>' : '') + (isService ? '<link rel="stylesheet" href="/quote.css"/><link rel="stylesheet" href="/service.css"/><script src="/service.js" defer></script>' : '') + '<script src="/storefront-coupon.js" defer></script>';
-    html = html.replace("</head>", ('<link rel="stylesheet" href="/storefront-brands.css"/><script src="/storefront-brands.js" defer></script><link rel="stylesheet" href="/storefront-language.css"/><link rel="stylesheet" href="/storefront-search.css"/><link rel="stylesheet" href="/storefront-layout.css"/><script src="/storefront-topbar.js" defer></script><script src="/storefront-language.js" defer></script><script src="/storefront-search.js" defer></script>'+extras+'</head>').replace(/\.(css|js)"/g, `.$1?v=${ADDON_VERSION}"`));
+    html = html.replace("</head>", ('<link rel="stylesheet" href="/storefront-brands.css"/><script src="/storefront-brands.js?v=' + ADDON_VERSION + '" defer></script><link rel="stylesheet" href="/storefront-language.css"/><link rel="stylesheet" href="/storefront-search.css"/><link rel="stylesheet" href="/storefront-layout.css"/><script src="/storefront-topbar.js" defer></script><script src="/storefront-language.js" defer></script><script src="/storefront-search.js" defer></script>'+extras+'</head>').replace(/\.(css|js)"/g, `.$1?v=${ADDON_VERSION}"`));
     html = html.replace(/<img\b[^>]*>/g, tag => {
       const source = tag.match(/\bsrc="([^"]+)"/)?.[1];
       const srcset = source && imageSourceSet(source);

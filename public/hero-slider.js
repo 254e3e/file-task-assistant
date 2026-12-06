@@ -41,7 +41,7 @@ export function createHeroSlider(React, Button) {
     const current = displayedIndex % slides.length, slide = slides[current];
     const next = delta => setIndex((current + delta + slides.length) % slides.length);
     const chevron = direction => h('svg',{width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:direction==='left'?'M19 12H5m6-6-6 6 6 6':'M5 12h14m-6-6 6 6-6 6'}));
-    return h('section', { className:'cm-hero-slider', 'aria-label':'Homepage slides', 'aria-roledescription':'carousel',
+    return h('section', { className:'cm-hero-slider'+(config?.manual===false?' cm-manual-off':''), style:config?.transition_ms!=null?{'--cm-hero-ms':`${Math.max(0,Math.min(5000,Number(config.transition_ms)||0))}ms`}:undefined, 'aria-label':'Homepage slides', 'aria-roledescription':'carousel',
       onMouseEnter:()=>setPaused(true), onMouseLeave:()=>setPaused(false), onFocus:()=>setPaused(true), onBlur:e=>{if(!e.currentTarget.contains(e.relatedTarget))setPaused(false);},
       onTouchStart:e=>{start.current=e.touches[0]?.clientX;}, onTouchEnd:e=>{const end=e.changedTouches[0]?.clientX;if(start.current!=null&&end!=null&&Math.abs(end-start.current)>45)next(end<start.current?1:-1);start.current=null;},
       },

@@ -119,9 +119,12 @@
         '<button type="button" class="cmc-arrow cmc-prev" aria-label="Previous collection">&#8249;</button><button type="button" class="cmc-arrow cmc-next" aria-label="Next collection">&#8250;</button>' +
         '<div class="cmc-dots">' + dots + '</div></div></section>');
       var root = document.getElementById("cmc-root"), idx = 0, timer;
+      var cfg = (window.CMSliders && window.CMSliders.get("collections")) || { enabled: true, seconds: 6, transition_ms: 700, manual: true };
+      root.style.setProperty("--cmc-ms", cfg.transition_ms + "ms");
+      if (!cfg.manual) root.classList.add("cm-manual-off");
       var ss = root.querySelectorAll(".cmc-slide"), ds = root.querySelectorAll(".cmc-dot");
       function go(n) { idx = (n + ss.length) % ss.length; ss.forEach(function (x, i) { x.classList.toggle("is-on", i === idx); }); ds.forEach(function (x, i) { x.classList.toggle("is-on", i === idx); }); }
-      function auto() { clearInterval(timer); timer = setInterval(function () { if (!root.isConnected) { clearInterval(timer); return; } go(idx + 1); }, 6000); }
+      function auto() { clearInterval(timer); if (!cfg.enabled) return; timer = setInterval(function () { if (!root.isConnected) { clearInterval(timer); return; } go(idx + 1); }, cfg.seconds * 1000); }
       root.querySelector(".cmc-prev").onclick = function () { go(idx - 1); auto(); };
       root.querySelector(".cmc-next").onclick = function () { go(idx + 1); auto(); };
       ds.forEach(function (d, i) { d.onclick = function () { go(i); auto(); }; });

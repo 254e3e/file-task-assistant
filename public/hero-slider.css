@@ -43,8 +43,11 @@
 @media (max-width:640px) { .cm-hero-image img:not(.has-mobile) { aspect-ratio:1.65; height:auto; object-fit:cover; object-position:center; } }
 @media (max-width:640px) { .cm-hero-image img.has-mobile { aspect-ratio:1.65; width:100%; height:auto; object-fit:cover; object-position:center; } }
 @media (max-width:640px) { .cm-hero-slider { width:calc(100% - 20px); margin-inline:auto; margin-top:8px; } .cm-hero-image { border-radius:12px; box-shadow:0 6px 18px -10px color-mix(in srgb,var(--foreground) 45%,transparent); } }
-.cm-hero-image img { transition:opacity 520ms ease, transform 620ms cubic-bezier(.22,.8,.26,1); transform:translateX(-14%) scale(.98); }
-.cm-hero-image img.is-active { transform:none; animation:cmHeroSlideIn 620ms cubic-bezier(.22,.8,.26,1); }
+.cm-hero-image img { transition:opacity calc(var(--cm-hero-ms,620ms) * .84) ease, transform var(--cm-hero-ms,620ms) cubic-bezier(.22,.8,.26,1); transform:translateX(-14%) scale(.98); }
+.cm-hero-image img.is-active { transform:none; animation:cmHeroSlideIn var(--cm-hero-ms,620ms) cubic-bezier(.22,.8,.26,1); }
 @keyframes cmHeroSlideIn { from { opacity:0; transform:translateX(16%) scale(.98); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion:reduce) { .cm-hero-image img, .cm-hero-image img.is-active { animation:none; transition:none; transform:none; } }
 @media (max-width:640px) { .cm-hero-controls { inset:0 0 50px; } }
+
+/* Admin > Slider Settings: Manual navigation off hides arrows and dots (swipe still works). */
+.cm-manual-off .cm-hero-controls, .cm-manual-off .cm-hero-dots, .cm-manual-off .slider-controls, .cm-manual-off .cmc-arrow, .cm-manual-off .cmc-dots { display:none !important; }
