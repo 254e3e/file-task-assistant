@@ -4,6 +4,31 @@
   var bar, count = 0, delay, reset;
   var navigation = false, historyNavigation = false, initialProduct = window.CaptainMarineProductSeo;
   var cache = new Map();
+  var galleryCache = new Map();
+  function warmGallery(image) {
+    var gallery = image.closest('.gallery-layout');
+    if (!gallery) return;
+    var thumbs = Array.from(gallery.querySelectorAll('.gallery-thumbnails img'));
+    var index = thumbs.findIndex(function (thumb) { return thumb.getAttribute('src') === image.getAttribute('src'); });
+    [index + 1, index - 1].forEach(function (i) {
+      var thumb = thumbs[(i + thumbs.length) % thumbs.length];
+      var source = thumb && thumb.getAttribute('src');
+      if (!source || galleryCache.has(source)) return;
+      var next = new Image();
+      next.decoding = 'async'; next.fetchPriority = 'low';
+      if (images[source]) {
+        var entry = images[source];
+        next.srcset = (entry.thumb ? entry.thumb.url + ' ' + entry.thumb.width + 'w, ' : '') + entry.display.url + ' ' + entry.display.width + 'w';
+      } else if (/^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(source)) {
+        next.srcset = source + '?w=200 200w, ' + source + '?w=400 400w, ' + source + '?w=700 700w';
+      }
+      next.sizes = '(max-width: 768px) calc(100vw - 32px), 700px';
+      next.src = source;
+      if (next.decode) next.decode().catch(function () {});
+      galleryCache.set(source, next);
+      if (galleryCache.size > 24) galleryCache.delete(galleryCache.keys().next().value);
+    });
+  }
   function syncProductSeo() {
     if (!initialProduct || location.pathname !== '/product/' + initialProduct.slug) return;
     var title = initialProduct.seo_title || initialProduct.name + ' | Captain Marine UAE';
@@ -65,15 +90,27 @@
   };
   function enhance(image) {
     var path = image.getAttribute('src') || '', entry = images[path];
+    var previousSource = image.dataset.cmSource;
+    var galleryImage = image.closest('.gallery-main');
     if (entry && image.dataset.cmSource !== path && !(image.closest('.cm-hero-slider') && image.hasAttribute('srcset'))) {
       image.dataset.cmSource = path;
       image.srcset = (entry.thumb ? entry.thumb.url + ' ' + entry.thumb.width + 'w, ' : '') + entry.display.url + ' ' + entry.display.width + 'w';
       image.sizes = image.closest('.cmb-filter-logo') || image.classList.contains('cmb-filter-logo') ? '64px' : image.closest('.sub-card') ? '(max-width: 640px) 48vw, 240px' : image.closest('.brand, .footer-brand') ? '180px' : image.closest('.gallery-thumbnails') ? '80px' : image.closest('.gallery-main') ? '(max-width: 768px) 100vw, 50vw' : image.closest('.home-cat') ? '160px' : image.closest('.product-card, .category-card, .category-directory-item, .cmb-tile, .top-cat-card') ? '(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 300px' : '100vw';
       if (!image.hasAttribute('width') && entry.display) { image.width = entry.display.width; image.height = entry.display.height; }
     }
-    else if (!entry && /^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(path) && !image.hasAttribute('srcset') && !image.closest('.gallery-main')) {
+    else if (!entry && /^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(path) && image.dataset.cmSource !== path) {
+      image.dataset.cmSource = path;
       image.srcset = path + '?w=200 200w, ' + path + '?w=400 400w, ' + path + '?w=700 700w';
-      image.sizes = image.closest('.gallery-thumbnails, .cmb-filter-logo') ? '80px' : image.closest('.product-card, .category-card, .cmb-tile, .top-cat-card, .sub-card') ? '(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 300px' : '(max-width: 768px) 100vw, 700px';
+      image.sizes = image.closest('.gallery-thumbnails, .cmb-filter-logo') ? '80px' : galleryImage ? '(max-width: 768px) calc(100vw - 32px), 700px' : image.closest('.product-card, .category-card, .cmb-tile, .top-cat-card, .sub-card') ? '(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 300px' : '(max-width: 768px) 100vw, 700px';
+    } else if (!entry && previousSource && previousSource !== path) {
+      image.removeAttribute('srcset'); image.removeAttribute('sizes'); image.dataset.cmSource = path;
+    }
+    if (galleryImage) {
+      if (previousSource && previousSource !== path && image.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        image.getAnimations().forEach(function (animation) { animation.cancel(); });
+        image.animate([{ transform: 'translateX(12px)', opacity: 0.75 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      }
+      warmGallery(image);
     }
     image.decoding = 'async';
     if (image.closest('.gallery-main, .hero, .shop-banner') || image.getAttribute('fetchpriority') === 'high') { image.loading = 'eager'; }
