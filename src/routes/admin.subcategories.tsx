@@ -5,6 +5,8 @@ import { useServerFn } from '@tanstack/react-start';
 import { ExternalLink, FolderTree, Package, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { getCatalog, type CatCategory } from '@/lib/admin/admin.functions';
 import { DeleteCatalogDialog } from '@/components/admin/delete-catalog-dialog';
+import { CatalogBulk } from '@/components/admin/catalog-bulk';
+import { Checkbox } from '@/components/ui/checkbox';
 import { categoryProductCounts } from '@/lib/category-counts';
 import { CategoryDialog } from './admin.categories';
 import { PageHeader, StatCard, TableSkeleton } from '@/components/admin/kit';
@@ -24,6 +26,7 @@ export const Route = createFileRoute('/admin/subcategories')({
 });
 
 function Subcategories() {
+  const [selected,setSelected]=useState<Set<string>>(new Set());
   const fn = useServerFn(getCatalog);
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['admin', 'catalog'], queryFn: () => fn(), staleTime: 10000 });
@@ -49,10 +52,11 @@ function Subcategories() {
       <div className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Search subcategories" placeholder="Search subcategories" value={term} onChange={(e) => setTerm(e.target.value)} className="pl-9" /></div>
       <Select value={parent} onValueChange={setParent}><SelectTrigger className="sm:w-64" aria-label="Filter by main category"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All main categories</SelectItem>{roots.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
     </div>
+    <CatalogBulk kind="categories" items={visible} selected={selected} setSelected={setSelected}/>
     {q.isLoading ? <TableSkeleton /> : q.error ? <p role="alert" className="text-destructive">Unable to load subcategories.</p> : visible.length === 0 ? <p className="py-12 text-center text-muted-foreground">No subcategories found.</p> : <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {visible.map((c) => <article key={c.id} className="overflow-hidden rounded-lg border bg-card">
         <div className="flex aspect-[4/3] items-center justify-center border-b bg-secondary/40">{c.image_url ? <img src={c.image_url} alt={c.name} loading="lazy" className="h-full w-full object-contain" /> : <FolderTree className="h-12 w-12 text-muted-foreground" />}</div>
-        <div className="space-y-2 p-4"><p className="text-xs text-muted-foreground">{names.get(c.parent_id ?? '') ?? 'Unknown main category'}</p><h2 className="break-words font-semibold">{c.name}</h2><p className="text-sm font-semibold text-primary">{counts.get(c.id) ?? 0} products</p>{c.description && <p className="line-clamp-2 text-sm text-muted-foreground">{c.description}</p>}<p className="break-all text-xs text-muted-foreground">/{c.slug} · Order {c.sort_order}</p>
+        <div className="space-y-2 p-4"><Checkbox aria-label={`Select ${c.name}`} checked={selected.has(c.id)} onCheckedChange={v=>{const next=new Set(selected);if(v===true)next.add(c.id);else next.delete(c.id);setSelected(next);}}/><p className="text-xs text-muted-foreground">{names.get(c.parent_id ?? '') ?? 'Unknown main category'}</p><h2 className="break-words font-semibold">{c.name}</h2><p className="text-sm font-semibold text-primary">{counts.get(c.id) ?? 0} products</p>{c.description && <p className="line-clamp-2 text-sm text-muted-foreground">{c.description}</p>}<p className="break-all text-xs text-muted-foreground">/{c.slug} · Order {c.sort_order}</p>
           <p className="text-xs text-muted-foreground">Top Categories: {(c['top_enabled'] ?? Boolean(c.parent_id)) ? `Enabled · Order ${c['top_order'] ?? c.sort_order}` : 'Disabled'}</p><div className="flex justify-end gap-1 border-t pt-2"><Button size="icon" variant="ghost" title="Open in store" asChild><a href={`/category/${c.slug}`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" /></a></Button><Button size="icon" variant="ghost" title={`Edit ${c.name}`} onClick={() => setEdit(c)}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="ghost" title={`Delete ${c.name}`} onClick={() => setDeleting(c)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
         </div>
       </article>)}

@@ -136,3 +136,10 @@
 - [x] Forgot password / Forgot username on admin login, emailed to the official company email; link sets a new one and the old stops working; verified with a test admin.
 - [x] Block a device for 24 hours after 3 wrong admin passwords; unblock list in Admin Accounts; verified.
 - [ ] Recovery email delivery verified only on cPanel SMTP (preview has no email sender; live cPanel not accessible).
+
+## Prompt 181
+- [ ] Plain, concise short descriptions and truthful product SEO fields.
+- [ ] Dropdown attribute selection and explicit footer icon section assignment.
+- [ ] Bulk brand/category Trash and restore; product brand/category bulk filters.
+- [ ] Missing reference brand logos and linked product brand logo.
+- [ ] Performance measurements, focused tests and storefront/admin verification.

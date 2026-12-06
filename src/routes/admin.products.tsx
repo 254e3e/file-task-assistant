@@ -43,7 +43,7 @@ function Products() {
   const s = Route.useSearch();
   const fn = useServerFn(getCatalog);
   const q = useQuery({ queryKey: ['admin', 'catalog'], queryFn: () => fn(), staleTime: 10000 });
-  const [term, setTerm] = useState(''); const [cat, setCat] = useState('all'); const [stock, setStock] = useState(s.stock ?? 'all'); const [page, setPage] = useState(1);
+  const [term, setTerm] = useState(''); const [cat, setCat] = useState('all'); const [brand,setBrand]=useState('all'); const [stock, setStock] = useState(s.stock ?? 'all'); const [page, setPage] = useState(1);
   const trashFn = useServerFn(listProductTrash); const change = useServerFn(changeProductTrash);
   const trashQuery = useQuery({ queryKey: ['admin', 'product-trash'], queryFn: () => trashFn() });
   const [view, setView] = useState('active'); const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -56,7 +56,7 @@ function Products() {
   const byId = useMemo(() => new Map(cats.map((c) => [c.id, c] as const)), [cats]);
   const path = (id: string) => { const out: string[] = []; let c = byId.get(id); while (c) { out.unshift(c.name); c = c.parent_id ? byId.get(c.parent_id) : undefined; } return out.join(' › '); };
   const under = (id: string, root: string): boolean => { let c = byId.get(id); while (c) { if (c.id === root) return true; c = c.parent_id ? byId.get(c.parent_id) : undefined; } return false; };
-  const list = source.filter((p) => (!term || `${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(term.toLowerCase())) && (cat === 'all' || productCategories(p).some(id=>under(id, cat))) && (stock === 'all' || (stock === 'low' ? p.stock !== 'in' : p.stock === stock)));
+  const list = source.filter((p) => (!term || `${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(term.toLowerCase())) && (brand === 'all' || p.brand === brand) && (cat === 'all' || productCategories(p).some(id=>under(id, cat))) && (stock === 'all' || (stock === 'low' ? p.stock !== 'in' : p.stock === stock)));
   const navigate = Route.useNavigate();
   const setEdit = (p: Partial<CatProduct> | null) => { void navigate({ to: '.', search: prev => ({ ...prev, edit: p ? (p.id ?? 'new') : undefined }) }); window.scrollTo({ top: 0 }); };
   const edit: Partial<CatProduct> | null = !s.edit ? null : s.edit === 'new' ? { stock: 'in', featured: false, price: 0 } : (q.data?.products.find(p => p.id === s.edit) ?? null);
@@ -90,7 +90,8 @@ function Products() {
       <Panel>
         <div className="mb-4 flex flex-wrap gap-2">
           <div className="relative min-w-[220px] flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={term} onChange={(e) => { setTerm(e.target.value); setPage(1); }} placeholder="Search name, SKU or brand" className="pl-9" /></div>
-          <Select value={cat} onValueChange={(v) => { setCat(v); setPage(1); }}><SelectTrigger className="w-56"><SelectValue placeholder="All categories" /></SelectTrigger><SelectContent><SelectItem value="all">All categories</SelectItem>{cats.filter((c) => !c.parent_id).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
+          <Select value={cat} onValueChange={(v) => { setCat(v); setPage(1); }}><SelectTrigger className="w-56"><SelectValue placeholder="All categories" /></SelectTrigger><SelectContent><SelectItem value="all">All categories</SelectItem>{cats.map((c) => <SelectItem key={c.id} value={c.id}>{path(c.id)}</SelectItem>)}</SelectContent></Select>
+          <Select value={brand} onValueChange={v=>{setBrand(v);setPage(1);}}><SelectTrigger className="w-48" aria-label="Filter products by brand"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="all">All brands</SelectItem>{[...new Set(source.map(p=>p.brand).filter(Boolean))].sort().map(b=><SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent></Select>
           <Select value={stock} onValueChange={(v) => { setStock(v); setPage(1); }}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All stock</SelectItem><SelectItem value="in">In stock</SelectItem><SelectItem value="low">Low / out</SelectItem><SelectItem value="out">Out of stock</SelectItem></SelectContent></Select>
         </div>
         <div className="mb-4 flex flex-wrap items-center gap-2">

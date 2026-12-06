@@ -40,7 +40,7 @@ export function attributesFromVariations(rows: { attributes: { name: string; val
 function StepHead({ n, title, text, done, children }: { n: number; title: string; text: string; done?: boolean; children?: React.ReactNode }) {
   return (
     <div className="mb-3 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${done ? 'bg-success text-white' : 'bg-primary text-primary-foreground'}`}>{done ? <Check className="h-4 w-4" /> : n}</span>
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${done ? 'bg-success text-primary-foreground' : 'bg-primary text-primary-foreground'}`}>{done ? <Check className="h-4 w-4" /> : n}</span>
       <div className="min-w-0"><p className="font-semibold">{title}</p><p className="text-xs text-muted-foreground">{text}</p></div>
       {children && <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-1">{children}</div>}
     </div>
@@ -188,12 +188,12 @@ export function ProductVariations({ value, onChange, globals: initialGlobals, ma
           {!globals.length && !legacy.length ? (
             <div className="rounded-xl border border-dashed bg-card p-5 text-center text-sm"><p className="font-semibold">No attributes yet</p><p className="mt-1 text-muted-foreground">Create one now — for example Color or Engine Power. Your product details stay as they are.</p><Button type="button" className="mt-3" onClick={() => setNewAttr({ id: uid('attr'), name: '', label: '', description: '', display: 'buttons', terms: [] })}><Plus className="h-4 w-4" />Add Attribute</Button></div>
           ) : (
-            <div className="grid min-w-0 gap-2 sm:grid-cols-2 xl:grid-cols-3" role="group" aria-label="Attributes">
-              {globals.map(g => { const on = !!attrFor(g.name); return (
-                <button key={g.id} type="button" aria-pressed={on} onClick={() => toggleAttribute(g)} className={`grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border-2 bg-card p-3 text-left transition-all ${on ? 'border-primary shadow-admin' : 'border-transparent ring-1 ring-border hover:ring-primary/50'}`}>
-                  <span className={`flex h-5 w-5 items-center justify-center rounded-md border-2 ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40'}`}>{on && <Check className="h-3.5 w-3.5" />}</span>
-                  <span className="min-w-0"><span className="block truncate font-semibold">{g.name}</span><span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{g.terms.length} value{g.terms.length === 1 ? '' : 's'}</span><DisplayBadge display={g.display} /></span></span>
-                </button>); })}
+            <div className="space-y-3">
+              <Select value="" onValueChange={id => { const g = globals.find(a => a.id === id); if(g) toggleAttribute(g); }}>
+                <SelectTrigger aria-label="Add variation attribute"><SelectValue placeholder="Choose an attribute" /></SelectTrigger>
+                <SelectContent>{globals.filter(g => !attrFor(g.name)).map(g => <SelectItem key={g.id} value={g.id}>{g.label || g.name} ({g.terms.length} values)</SelectItem>)}</SelectContent>
+              </Select>
+              <div className="flex flex-wrap gap-2">{globals.filter(g => attrFor(g.name)).map(g => <Button key={g.id} type="button" variant="outline" onClick={() => toggleAttribute(g)} aria-label={`Remove ${g.name}`}><span>{g.label || g.name}</span><X className="h-4 w-4" /></Button>)}</div>
               {legacy.map(a => (
                 <div key={a.name} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border-2 border-primary bg-card p-3">
                   <span className="flex h-5 w-5 items-center justify-center rounded-md border-2 border-primary bg-primary text-primary-foreground"><Check className="h-3.5 w-3.5" /></span>

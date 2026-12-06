@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
+import { CatalogBulk } from '@/components/admin/catalog-bulk';
+import { Checkbox } from '@/components/ui/checkbox';
 import { brandOnHome } from '../../public/storefront-selections.js';
 
 export const Route = createFileRoute('/admin/brands')({
@@ -28,13 +30,15 @@ function Brands() {
   const [term, setTerm] = useState('');
   const [edit, setEdit] = useState<Brand | null>(null);
   const [deleting, setDeleting] = useState<DeleteTarget | null>(null);
+  const [selected,setSelected]=useState<Set<string>>(new Set());
   const brands = (q.data?.brands ?? []) as Brand[];
   const homeConfig = q.data?.settings['home_brands'] ?? {};
   return <div>
     <PageHeader title="Brands" crumbs={[{ label: 'Brands' }]} actions={<Button onClick={() => setEdit({ name: '', logo_url: '', sort_order: brands.length + 1, show_on_home: false })}><Plus className="h-4 w-4" />Add brand</Button>} />
     <div className="relative mb-6 max-w-md"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search brands" value={term} onChange={(e) => setTerm(e.target.value)} /></div>
+    <CatalogBulk kind="brands" items={brands.filter(b=>b.id && b.name.toLowerCase().includes(term.toLowerCase())).map(b=>({id:String(b.id)}))} selected={selected} setSelected={setSelected}/>
     {q.isLoading ? <TableSkeleton /> : !brands.length ? <Empty title="No brands yet" /> : <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{brands.filter(b => b.name.toLowerCase().includes(term.toLowerCase())).sort((a, b) => a.sort_order - b.sort_order).map(b => <article key={b.id} className="rounded-lg border bg-card p-4">
-      <div className="mb-4 flex h-28 items-center justify-center bg-background">{b.logo_url ? <img src={b.logo_url} alt={b.name} className="h-full max-w-full object-contain" loading="lazy" /> : <span className="text-xl font-bold text-muted-foreground">{b.name.slice(0, 1)}</span>}</div>
+      <Checkbox aria-label={`Select ${b.name}`} checked={selected.has(String(b.id))} onCheckedChange={v=>{const next=new Set(selected);if(v===true)next.add(String(b.id));else next.delete(String(b.id));setSelected(next);}}/><div className="mb-4 flex h-28 items-center justify-center bg-background">{b.logo_url ? <img src={b.logo_url} alt={b.name} className="h-full max-w-full object-contain" loading="lazy" /> : <span className="text-xl font-bold text-muted-foreground">{b.name.slice(0, 1)}</span>}</div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><div className="min-w-0"><h2 className="truncate font-semibold">{b.name}</h2><p className="text-sm text-muted-foreground">{q.data?.products.filter(p => p.brand === b.name).length ?? 0} products</p></div><div className="flex shrink-0 gap-1"><Button size="icon" variant="outline" aria-label={`Edit ${b.name}`} title={`Edit ${b.name}`} onClick={() => setEdit({ ...b, show_on_home: brandOnHome(b, homeConfig) })}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="outline" aria-label={`Delete ${b.name}`} title={`Delete ${b.name}`} onClick={() => b.id && setDeleting({ kind: 'brands', id: b.id, name: b.name, label: 'Brand', products: q.data?.products.filter(p => p.brand === b.name).length ?? 0 })}><Trash2 className="h-4 w-4 text-destructive" /></Button></div></div>
     </article>)}</div>}
     <DeleteCatalogDialog target={deleting} onClose={() => setDeleting(null)} />

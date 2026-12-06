@@ -9,6 +9,7 @@ import { ImageUpload } from '@/components/admin/image-upload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { BUSINESS_CONTACT } from '@/lib/business-contact';
 
@@ -48,9 +49,10 @@ function BadgeEditor({show,onShow,groups,onChange}:{show:boolean;onShow:(x:boole
   const move=(i:number,d:number)=>{const next=[...items],a=next[i],b=next[i+d];if(!a||!b)return;next[i]=b;next[i+d]=a;setGroup(gi,{...g,items:next});};
   return <section key={gi} className="min-w-0 space-y-4 rounded-lg border p-4"><div className="flex items-end gap-2"><div className="min-w-0 flex-1"><Field label={`Section ${gi+1} heading`}><Input aria-label={`Section ${gi+1} heading`} value={g.title} onChange={e=>setGroup(gi,{...g,title:e.target.value})}/></Field></div><Button size="icon" variant="ghost" title="Remove section" aria-label={`Remove section ${gi+1}`} onClick={()=>onChange(groups.filter((_,j)=>j!==gi))}><Trash2 className="h-4 w-4"/></Button></div>
   {items.map((x,i)=><div key={i} className="space-y-3 rounded-lg border bg-card p-3"><div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-sm font-medium">{x.label||`Icon ${i+1}`}</span><div className="flex shrink-0"><Button size="icon" variant="ghost" title="Move up" aria-label={`${g.title} icon ${i+1} move up`} disabled={i===0} onClick={()=>move(i,-1)}><ArrowUp className="h-4 w-4"/></Button><Button size="icon" variant="ghost" title="Move down" aria-label={`${g.title} icon ${i+1} move down`} disabled={i===items.length-1} onClick={()=>move(i,1)}><ArrowDown className="h-4 w-4"/></Button><Button size="icon" variant="ghost" title="Remove icon" aria-label={`${g.title} icon ${i+1} remove`} onClick={()=>setGroup(gi,{...g,items:items.filter((_,j)=>j!==i)})}><Trash2 className="h-4 w-4"/></Button></div></div>
+   <Field label="Icon section"><Select value={String(gi)} onValueChange={v=>{const target=Number(v);if(target===gi)return;onChange(groups.map((group,index)=>index===gi?{...group,items:group.items.filter((_,j)=>j!==i)}:index===target?{...group,items:[...group.items,x]}:group));}}><SelectTrigger aria-label={`${x.label || 'Icon'} section`}><SelectValue/></SelectTrigger><SelectContent>{groups.map((group,index)=><SelectItem key={index} value={String(index)}>{group.title || `Section ${index+1}`}</SelectItem>)}</SelectContent></Select></Field>
    <ImageUpload value={x.image} onChange={url=>setItem(i,'image',url)}/>
    <Input aria-label={`${g.title} icon ${i+1} name`} placeholder="Name (e.g. Instagram)" value={x.label} onChange={e=>setItem(i,'label',e.target.value)}/>
    <Input aria-label={`${g.title} icon ${i+1} link`} placeholder="https://instagram.com/yourpage" value={x.url} onChange={e=>setItem(i,'url',e.target.value)}/></div>)}
-  <Button variant="outline" onClick={()=>setGroup(gi,{...g,items:[...items,{label:'',image:'',url:''}]})}><Plus className="h-4 w-4"/>Add icon</Button></section>;})}</div>
+  <Button variant="outline" onClick={()=>setGroup(gi,{...g,items:[...items,{label:'',image:'',url:''}]})}><Plus className="h-4 w-4"/>Add icon to {g.title || `Section ${gi+1}`}</Button></section>;})}</div>
  <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={()=>onChange([...groups,{title:'New section',items:[]}])}><Plus className="h-4 w-4"/>Add section</Button><Button variant="ghost" onClick={()=>onChange(chromeDefaults.footer.badge_groups)}>Restore default icons</Button></div></div>;
 }

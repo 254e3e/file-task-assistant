@@ -18,6 +18,8 @@ import { getCatalog } from '@/lib/admin/admin.functions';
 import { PageHeader, Panel, TableSkeleton, Tone, StatCard } from '@/components/admin/kit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { CatalogBulk } from '@/components/admin/catalog-bulk';
+import { Checkbox } from '@/components/ui/checkbox';
 import { categoryProductCounts } from '@/lib/category-counts';
 
 export const Route = createFileRoute('/admin/categories')({
@@ -26,6 +28,7 @@ export const Route = createFileRoute('/admin/categories')({
 });
 
 function Categories() {
+  const [selected,setSelected]=useState<Set<string>>(new Set());
   const fn = useServerFn(getCatalog);
   const q = useQuery({ queryKey: ['admin', 'catalog'], queryFn: () => fn(), staleTime: 10000 });
   const [open, setOpen] = useState<Record<string, boolean>>({}); const [term, setTerm] = useState('');
@@ -43,7 +46,7 @@ function Categories() {
   const qc = useQueryClient(); const [deleting, setDeleting] = useState<DeleteTarget | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'catalog'] });
   const remove = (c: CatCategory) => setDeleting({ kind: 'categories', id: c.id, name: c.name, label: c.parent_id ? 'Subcategory' : 'Category', products: total(c.id), children: (q.data?.categories ?? []).filter((x) => x.parent_id === c.id).length });
-  const tools = (c: CatCategory) => <><Button size="icon" variant="ghost" title={`Edit ${c.name}`} aria-label={`Edit ${c.name}`} onClick={() => setEdit(c)}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="ghost" title={`Delete ${c.name}`} aria-label={`Delete ${c.name}`} onClick={() => remove(c)}><Trash2 className="h-4 w-4 text-destructive" /></Button></>;
+  const tools = (c: CatCategory) => <><Checkbox aria-label={`Select ${c.name}`} checked={selected.has(c.id)} onCheckedChange={v=>{const next=new Set(selected);if(v===true)next.add(c.id);else next.delete(c.id);setSelected(next);}}/><Button size="icon" variant="ghost" title={`Edit ${c.name}`} aria-label={`Edit ${c.name}`} onClick={() => setEdit(c)}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="ghost" title={`Delete ${c.name}`} aria-label={`Delete ${c.name}`} onClick={() => remove(c)}><Trash2 className="h-4 w-4 text-destructive" /></Button></>;
   return (
     <div>
       <PageHeader title="Categories & Subcategories" subtitle="Click a main category to see its subcategories. Deleting a category never deletes products." crumbs={[{ label: 'Categories' }]} actions={<Button onClick={() => setEdit({ parent_id: null, sort_order: 0, show_on_home: false })}><Plus className="h-4 w-4" />Add category</Button>} />
@@ -54,12 +57,13 @@ function Categories() {
       </div>
       <Panel>
         <div className="relative mb-4"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search categories" className="pl-9" /></div>
+        <CatalogBulk kind="categories" items={(q.data?.categories ?? []).filter(c=>!t||c.name.toLowerCase().includes(t))} selected={selected} setSelected={setSelected}/>
         {q.isLoading ? <TableSkeleton /> : (
           <ul className="space-y-2">{roots.filter((r) => !t || r.name.toLowerCase().includes(t) || (kids.get(r.id) ?? []).some((k) => k.name.toLowerCase().includes(t))).map((r) => {
             const sub = (kids.get(r.id) ?? []).filter((k) => !t || r.name.toLowerCase().includes(t) || k.name.toLowerCase().includes(t)); const isOpen = open[r.id] || !!t;
             return (
               <li key={r.id} className="rounded-xl border">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-1 pr-2 hover:bg-secondary/60"><Button type="button" variant="ghost" className="col-span-4 h-auto min-w-0 justify-start whitespace-normal p-3 text-left sm:col-span-1" onClick={() => setOpen((o) => ({ ...o, [r.id]: !o[r.id] }))}>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] items-center gap-1 pr-2 hover:bg-secondary/60"><Button type="button" variant="ghost" className="col-span-5 h-auto min-w-0 justify-start whitespace-normal p-3 text-left sm:col-span-1" onClick={() => setOpen((o) => ({ ...o, [r.id]: !o[r.id] }))}>
                   {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                   <img src={r.image_url} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg border object-cover" />
                   <div className="min-w-0 flex-1 break-words"><p className="font-semibold">{r.name}</p><p className="text-xs text-muted-foreground">/{r.slug} · {sub.length} subcategories · {total(r.id)} products</p><p className="text-xs text-muted-foreground">Top Categories: {r['top_enabled'] ? `Enabled · Order ${r['top_order'] ?? r.sort_order}` : 'Disabled'}</p></div>
