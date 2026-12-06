@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
-import { Search, Download, ShieldBan, Pencil, Loader2, ShoppingBag } from 'lucide-react';
-import { listCustomers, updateCustomer, saveBlocked } from '@/lib/admin/admin.functions';
+import { Search, Download, ShieldBan, Pencil, Loader2, ShoppingBag, KeyRound } from 'lucide-react';
+import { listCustomers, updateCustomer, saveBlocked, setCustomerPassword } from '@/lib/admin/admin.functions';
 import { PageHeader, Panel, Empty, TableSkeleton, Tone, aed, fmtDate, downloadCsv } from '@/components/admin/kit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,7 +19,7 @@ export const Route = createFileRoute('/admin/customers')({
 const PAGE = 20;
 function Customers() {
   const [q, setQ] = useState(''); const [term, setTerm] = useState(''); const [filter, setFilter] = useState<'all' | 'registered' | 'guest' | 'blocked'>('all');
-  const [page, setPage] = useState(1); const [edit, setEdit] = useState<any>(null); const [block, setBlock] = useState<any>(null);
+  const [page, setPage] = useState(1); const [edit, setEdit] = useState<any>(null); const [block, setBlock] = useState<any>(null); const [pw, setPw] = useState<any>(null);
   const fn = useServerFn(listCustomers);
   const query = useQuery({ queryKey: ['admin', 'customers', term], queryFn: () => fn({ data: { q: term } }) });
   const all = (query.data?.rows ?? []).filter((c: any) => filter === 'all' || (filter === 'registered' ? c.registeredAccount : filter === 'guest' ? !c.registeredAccount : c.blocked));
@@ -44,6 +44,7 @@ function Customers() {
                 <td className="p-3"><div className="flex justify-end gap-1">
                   <Button size="icon" variant="outline" title="Orders" asChild><Link to="/admin/orders" search={{ q: c.email }}><ShoppingBag className="h-4 w-4" /></Link></Button>
                   {c.id && <Button size="icon" variant="outline" title="Edit" onClick={() => setEdit(c)}><Pencil className="h-4 w-4" /></Button>}
+                  {c.id && c.registeredAccount && <Button size="icon" variant="outline" title="Change password" aria-label="Change password" onClick={() => setPw(c)}><KeyRound className="h-4 w-4" /></Button>}
                   {c.blocked ? <Button size="sm" variant="outline" asChild><Link to="/admin/blocked">Manage block</Link></Button> : <Button size="icon" variant="outline" title="Block" className="text-destructive" onClick={() => setBlock(c)}><ShieldBan className="h-4 w-4" /></Button>}
                 </div></td>
               </tr>))}</tbody></table></div>
@@ -51,6 +52,7 @@ function Customers() {
         <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground"><span>{all.length} customers</span><div className="flex items-center gap-2"><Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button><span>Page {page} of {pages}</span><Button size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button></div></div>
       </Panel>
       {edit && <EditDialog c={edit} onClose={() => setEdit(null)} />}
+      {pw && <PasswordDialog c={pw} onClose={() => setPw(null)} />}
       {block && <QuickBlock c={block} onClose={() => setBlock(null)} />}
     </div>
   );
@@ -73,4 +75,17 @@ function QuickBlock({ c, onClose }: { c: any; onClose: () => void }) {
     <p className="text-sm text-muted-foreground">Orders using {c.email}{c.phone ? ` or ${c.phone}` : ''} will be refused at checkout.</p>
     <div className="space-y-2"><Label>Reason shown to the customer (optional)</Label><Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Previous fraudulent orders." /></div>
     <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="destructive" disabled={m.isPending} onClick={() => m.mutate()}>{m.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Block customer</Button></DialogFooter></DialogContent></Dialog>;
+}
+
+function PasswordDialog({ c, onClose }: { c: any; onClose: () => void }) {
+  const [p1, setP1] = useState(''); const [p2, setP2] = useState(''); const [signOut, setSignOut] = useState(true); const fn = useServerFn(setCustomerPassword);
+  const m = useMutation({ mutationFn: () => fn({ data: { id: c.id, password: p1, sign_out: signOut } }), onSuccess: () => { toast.success('Password changed. The old password no longer works.'); onClose(); }, onError: (e: Error) => toast.error(e.message.startsWith('[') ? 'Use 8 to 72 characters.' : e.message) });
+  const err = p1 && p1.length < 8 ? 'Use at least 8 characters.' : p2 && p1 !== p2 ? 'Passwords do not match.' : '';
+  return <Dialog open onOpenChange={(v) => !v && onClose()}><DialogContent className="admin-theme"><DialogHeader><DialogTitle>Change password</DialogTitle></DialogHeader>
+    <p className="text-sm text-muted-foreground">{c.email}</p>
+    <div className="space-y-2"><Label htmlFor="cp1">New password</Label><Input id="cp1" type="password" autoComplete="new-password" value={p1} onChange={(e) => setP1(e.target.value)} /></div>
+    <div className="space-y-2"><Label htmlFor="cp2">Repeat new password</Label><Input id="cp2" type="password" autoComplete="new-password" value={p2} onChange={(e) => setP2(e.target.value)} /></div>
+    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={signOut} onChange={(e) => setSignOut(e.target.checked)} />Sign this customer out on all devices</label>
+    {err && <p className="text-sm text-destructive">{err}</p>}
+    <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={m.isPending || !p1 || !!err || p1 !== p2} onClick={() => m.mutate()}>{m.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Save password</Button></DialogFooter></DialogContent></Dialog>;
 }

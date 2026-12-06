@@ -6,9 +6,16 @@ async function notify(conn, section, title, target) {
   await insertRow(conn, 'admin_notifications', { section, title, target: String(target) });
 }
 
+async function alertPrefs(conn) {
+  const { loadNotificationSettings, notificationPrefs } = await import('./mail.js');
+  return notificationPrefs(await loadNotificationSettings(conn));
+}
+
 async function submissionEmail(conn, table, row) {
+  const prefs = await alertPrefs(conn);
+  if (!prefs.enabled || !prefs.contact_alerts) return;
   const setting = await selectOne(conn, 'catalog_items', { kind: 'site_settings', id: 'contact' });
-  const officialEmail = typeof setting?.data?.value?.email === 'string' ? setting.data.value.email : '';
+  const officialEmail = prefs.business_email || (typeof setting?.data?.value?.email === 'string' ? setting.data.value.email : '');
   afterCommit(conn, async () => {
     const { sendSubmissionEmail } = await import('./submission-mail.js');
     await sendSubmissionEmail(table, row, { officialEmail });
@@ -18,10 +25,11 @@ async function submissionEmail(conn, table, row) {
 export async function afterInsert(conn, table, row) {
   if (table === 'checkout_orders') {
     const contactSetting = await selectOne(conn, 'catalog_items', { kind: 'site_settings', id: 'contact' });
-    const officialEmail = typeof contactSetting?.data?.value?.email === 'string' ? contactSetting.data.value.email : '';
+    const prefs = await alertPrefs(conn);
+    const officialEmail = prefs.business_email || (typeof contactSetting?.data?.value?.email === 'string' ? contactSetting.data.value.email : '');
     afterCommit(conn, async () => {
       const { sendOrderEmails } = await import('./order-mail.js');
-      await sendOrderEmails(row, { officialEmail });
+      await sendOrderEmails(row, { officialEmail, kinds: prefs.enabled && prefs.order_alerts ? ['admin', 'customer'] : ['customer'] });
     });
     // link_completed_checkout
     await query(conn, "UPDATE incomplete_orders SET status='converted', converted_order_id=?, last_activity_at=? WHERE session_id=? AND converted_order_id IS NULL", [row.id, nowDb(), row.submission_id]);
@@ -48,8 +56,9 @@ export async function afterInsert(conn, table, row) {
     await notify(conn, 'messages', 'New customer inquiry', row.id);
     const setting = await selectOne(conn, 'catalog_items', { kind: 'site_settings', id: 'contact' });
     let data = setting?.data; if (typeof data === 'string') { try { data = JSON.parse(data); } catch { data = null; } }
-    const officialEmail = typeof data?.value?.email === 'string' ? data.value.email : '';
-    afterCommit(conn, async () => {
+    const prefs = await alertPrefs(conn);
+    const officialEmail = prefs.business_email || (typeof data?.value?.email === 'string' ? data.value.email : '');
+    if (prefs.enabled && prefs.contact_alerts) afterCommit(conn, async () => {
       const { sendInquiryEmail } = await import('./inquiry-mail.js');
       await sendInquiryEmail(row, { officialEmail });
     });

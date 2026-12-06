@@ -257,3 +257,23 @@ export const getCatalog = createServerFn({ method: 'POST' }).middleware([require
   const c = await loadCatalog();
   return { categories: c.categories as any, products: c.products as any, brands: c.brands, settings: Object.fromEntries(c.site_settings.map((r) => [r['key'], r['value']])) };
 });
+
+// Admin-set customer password: stored hashed by the sign-in service, verified with a fresh sign-in, then every other session of that customer is signed out.
+export const setCustomerPassword = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid(), password: z.string().min(8, 'Use at least 8 characters.').max(72, 'Use at most 72 characters.'), sign_out: z.boolean().default(true) }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, 'customers');
+  const staffRow = await db.from('admin_access').select('user_id').eq('user_id', data.id).maybeSingle();
+  if (staffRow.data) throw new Error('This is an admin account. Change admin passwords from the admin account itself.');
+  const user = await db.auth.admin.getUserById(data.id);
+  if (user.error || !user.data.user?.email) throw new Error('Customer account not found.');
+  const upd = await db.auth.admin.updateUserById(data.id, { password: data.password });
+  if (upd.error) throw new Error(/weak|pwned|leak/i.test(upd.error.message) ? 'This password is too common or weak. Choose a stronger one.' : 'Could not update the password.');
+  // Confirm the new password really signs in, using a throwaway client so no browser session is touched.
+  const { createClient } = await import('@supabase/supabase-js');
+  const probe = createClient(process.env['SUPABASE_URL']!, (process.env['SUPABASE_PUBLISHABLE_KEY'] ?? process.env['SUPABASE_ANON_KEY'])!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const check = await probe.auth.signInWithPassword({ email: user.data.user.email, password: data.password });
+  if (check.error) throw new Error('Password saved but sign-in check failed. Make sure the customer account is confirmed.');
+  if (data.sign_out) { const r = await db.rpc('revoke_user_sessions', { _user: data.id }); if (r.error) throw new Error('Password changed, but old sessions could not be signed out.'); }
+  else await probe.auth.signOut({ scope: 'local' });
+  await log(db, context as Ctx, email, 'Customer password changed', user.data.user.email, { signed_out_sessions: data.sign_out });
+  return { ok: true };
+});

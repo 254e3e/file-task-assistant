@@ -47,6 +47,7 @@ export const RPC = {
     await query(conn, 'UPDATE submission_limits SET attempts=attempts+1 WHERE `key`=?', [a._key]);
     return r.attempts < 10;
   } },
+  revoke_user_sessions: { roles: ['service'], fn: async (conn, a) => { await query(conn, 'UPDATE auth_refresh_tokens SET revoked=1 WHERE user_id=?', [String(a._user || '')]); return null; } },
   adjust_inventory: { roles: ['service'], tx: true, fn: (conn, a) => adjustInventory(conn, a._product, a._mode, a._quantity, a._threshold, a._reason, a._actor) },
   import_inventory: { roles: ['service'], tx: true, fn: async (conn, a) => {
     const rows = [...(a._rows || [])].sort((x, y) => String(x.id).localeCompare(String(y.id)));

@@ -39,10 +39,10 @@ export function orderMessage(order, kind, env = process.env, officialEmail = '')
     }) };
 }
 
-export async function sendOrderEmails(order, { send = sendMail, env = process.env, receiptDir, logger = console, officialEmail = '' } = {}) {
+export async function sendOrderEmails(order, { send = sendMail, env = process.env, receiptDir, logger = console, officialEmail = '', kinds = ['admin', 'customer'] } = {}) {
   if (!/^[a-zA-Z0-9-]{1,100}$/.test(String(order.id || ''))) throw new Error('Invalid order receipt ID');
   const root = receiptDir || join(resolve(env.UPLOADS_DIR || join(appRoot, 'uploads')), '.order-mail');
-  return Promise.all(['admin', 'customer'].map(async (kind) => {
+  return Promise.all(kinds.map(async (kind) => {
     const file = join(root, `${order.id}-${kind}.json`);
     let claimed = false;
     try {

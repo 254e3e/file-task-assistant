@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { normalizeNotificationSettings } from './notification-settings';
+vi.mock('./notification-settings.server', () => ({ loadNotificationSettings: async () => normalizeNotificationSettings({}) }));
 import { formatTelegramOrderMessage, sendTelegramOrderNotification, splitTelegramMessage } from './telegram-notify';
 
 const order = {

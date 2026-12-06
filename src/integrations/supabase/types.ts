@@ -867,6 +867,7 @@ export type Database = {
         Returns: Json
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      revoke_user_sessions: { Args: { _user: string }; Returns: undefined }
       save_incomplete_checkout: {
         Args: {
           _hash: string

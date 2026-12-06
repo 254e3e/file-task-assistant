@@ -41,7 +41,7 @@ function Communication() {
       <Field label="Greeting message (optional)" hint="Pre-filled in WhatsApp when a customer opens the chat."><Textarea aria-label="Greeting message" maxLength={300} value={v['whatsapp_greeting'] ?? ''} onChange={e => s.set('whatsapp_greeting', e.target.value)} /></Field>
       {digits && <Button variant="outline" asChild className="w-fit"><a href={whatsappLink(digits, String(v['whatsapp_greeting'] ?? '').trim())} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Test WhatsApp link</a></Button>}
     </div></Panel>
-    <Panel title="Telegram" icon={<Send className="h-4 w-4" />}><p className="text-sm text-muted-foreground">Order alerts keep using the existing Telegram connection — nothing here changes it. Status: {status.isLoading ? 'checking…' : status.data?.telegram ? <Badge>Connected</Badge> : <Badge variant="outline">Not connected on this server</Badge>}</p></Panel>
+    <Panel title="Telegram" icon={<Send className="h-4 w-4" />}><p className="text-sm text-muted-foreground">Bot token, chat ID and alert switches are in Notification Settings. Status: {status.isLoading ? 'checking…' : status.data?.telegram ? <Badge>Connected</Badge> : <Badge variant="outline">Not connected on this server</Badge>}</p></Panel>
     <SaveBar busy={s.busy} onSave={s.submit} />
   </div>;
 }

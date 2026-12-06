@@ -31,12 +31,7 @@ writeFileSync(join(COPY, '.env'), 'VITE_SUPABASE_URL=http://selfhost.internal/sb
 // browser talks to /sb on the same domain; server code uses the internal address
 patch('src/integrations/supabase/client.ts', "import.meta.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL']", "(typeof window !== 'undefined' ? window.location.origin + '/sb' : process.env['SUPABASE_URL'])");
 patch('src/legacy/serve.ts', "window.CaptainMarineCloud=${JSON.stringify({ url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] })};", "window.CaptainMarineCloud={url:location.origin+'/sb',key:'selfhost-public-key'};");
-// Telegram: direct Bot API with your own bot token
-patch('src/lib/telegram-notify.ts', "const TELEGRAM_GATEWAY_URL = 'https://connector-gateway.lovable.dev/telegram';", "const TELEGRAM_GATEWAY_URL = 'https://api.telegram.org/bot';");
-patch('src/lib/telegram-notify.ts', "const lovableKey = process.env['LOVABLE_API_KEY'];\n    const connectionKey = process.env['TELEGRAM_API_KEY'];", "const botToken = process.env['TELEGRAM_BOT_TOKEN'];");
-patch('src/lib/telegram-notify.ts', "if (!lovableKey || !connectionKey || !chatId) return { ok: false, reason: 'Telegram connection or TELEGRAM_CHAT_ID is not configured' };", "if (!botToken || !chatId) return { ok: false, reason: 'TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not configured' };");
-patch('src/lib/telegram-notify.ts', "fetch(`${TELEGRAM_GATEWAY_URL}/sendMessage`", "fetch(`${TELEGRAM_GATEWAY_URL}${botToken}/sendMessage`");
-patch('src/lib/telegram-notify.ts', "headers: { Authorization: `Bearer ${lovableKey}`, 'X-Connection-Api-Key': connectionKey, 'Content-Type': 'application/json' },", "headers: { 'Content-Type': 'application/json' },");
+// Telegram: telegram-notify.ts already uses TELEGRAM_BOT_TOKEN (or the Admin bot token) directly; no patch needed.
 // Google sign-in needs the old platform's sign-in broker: hide the button (email + password stays)
 writeFileSync(join(COPY, 'public/storefront-checkout.css'), readFileSync(join(COPY, 'public/storefront-checkout.css'), 'utf8') + '\n/* self-hosted: email + password sign-in only */\n.cm-social-login{display:none!important}\n');
 
