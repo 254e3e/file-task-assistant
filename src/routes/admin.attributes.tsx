@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
+import { upsertInCatalog, refreshLater } from '@/lib/admin/catalog-cache';
 import { ArrowDown, ArrowUp, Check, ListChecks, Loader2, Package, Pencil, Plus, Search, SlidersHorizontal, Trash2, Wand2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { getCatalog } from '@/lib/admin/admin.functions';
@@ -54,9 +55,9 @@ function AttributesPage() {
   const persist = async (next: GlobalAttribute[], message: string) => {
     const before = list; setLocal(next); setBusy(true);
     try {
-      await save({ data: { kind: 'site_settings', data: { key: ATTRIBUTES_SETTING, value: { attributes: next } } } });
-      await qc.invalidateQueries({ queryKey: ['admin', 'catalog'] });
-      setLocal(null); toast.success(message); return true;
+      const res = await save({ data: { kind: 'site_settings', data: { key: ATTRIBUTES_SETTING, value: { attributes: next } } } });
+      upsertInCatalog(qc, 'site_settings', res.item);
+      setLocal(null); toast.success(message); refreshLater(qc, ['admin', 'catalog']); return true;
     } catch (e) { setLocal(before); toast.error(e instanceof Error ? e.message : 'Could not save attributes.', { description: 'Nothing was changed. Please try again.' }); return false; }
     finally { setBusy(false); }
   };
