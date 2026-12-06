@@ -9,3 +9,4 @@
 - Admin-set customer passwords go through the auth admin API (hashed there), are verified with a throwaway sign-in, then `revoke_user_sessions` signs the customer out everywhere (cPanel rpc revokes refresh tokens); admin accounts are excluded.
 
 - Brand/category bulk Trash uses raw catalog JSON and restores ancestor categories with a child; products and associations are never rewritten, keeping both hosting versions compatible without schema changes.
+- Admin catalog writes patch the cached `['admin','catalog']` list via `catalog-cache.ts` and refresh it in the background (never awaited); brand/category/settings writes read only their own kind (`loadCatalogKinds`), because the full catalog is megabytes.
