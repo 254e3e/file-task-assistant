@@ -8,6 +8,12 @@ export function imageSourceSet(path: string): string | undefined {
   return [image.thumb && `${image.thumb.url} ${image.thumb.width}w`, `${image.display.url} ${image.display.width}w`].filter(Boolean).join(', ');
 }
 
+/** Only catalog uploads support this width query; other URLs must stay untouched. */
+export function uploadedImageSourceSet(path: string): string | undefined {
+  if (!/^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(path)) return;
+  return [200, 400, 700].map(width => `${path}?w=${width} ${width}w`).join(', ');
+}
+
 export const storefrontSecurityHeaders = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',

@@ -2,7 +2,7 @@
 import pages from "./pages.json";
 import { websitePages, privacyDisclosure, type PageKey } from "@/lib/page-content";
 import { loadCatalog, setting } from "@/lib/catalog-store";
-import { imageAssets, imageSourceSet, escapeHtml, storefrontSecurityHeaders } from '@/lib/storefront-performance';
+import { imageAssets, imageSourceSet, uploadedImageSourceSet, escapeHtml, storefrontSecurityHeaders } from '@/lib/storefront-performance';
 import { applySeo } from '@/lib/seo';
 import { catalogWildcardMatch } from '@/lib/catalog-filter';
 import { resolveBusinessContact } from '@/lib/business-contact';
@@ -106,8 +106,10 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     // Do not preload below-fold product tiles or the small header logo ahead of the main image.
     html = html.replace(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g,'');
     const primary = prodSlug ? db.products.find(p=>p['slug']===prodSlug)?.['image_url'] : clean==='/'?heroConfig.slides.find(s=>s.enabled&&s.image)?.image:clean==='/shop'?'/images/marine-yacht.webp':undefined;
-    const primarySet = clean==='/' && primary ? heroSrcsets[primary] : '';
-    if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="(max-width:1280px) 100vw, 1240px"`:''} fetchpriority="high"/></head>`);
+    const productVariants = primary && prodSlug ? variantMap[primary] : undefined;
+    const primarySet = clean==='/' && primary ? heroSrcsets[primary] : primary && prodSlug ? productVariants?.map(v=>`${v.url} ${v.width}w`).join(', ') || uploadedImageSourceSet(primary) || imageSourceSet(primary) : '';
+    const primarySizes = prodSlug ? '(max-width: 768px) calc(100vw - 32px), 700px' : '(max-width:1280px) 100vw, 1240px';
+    if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="${primarySizes}"`:''} fetchpriority="high"/></head>`);
     html = html.replace('</body>',crawlableCatalog(db,clean,search)+'</body>');
   }
   if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-D13HCeFi.js', `/assets/product._slug-D13HCeFi.js?v=${ADDON_VERSION}`);

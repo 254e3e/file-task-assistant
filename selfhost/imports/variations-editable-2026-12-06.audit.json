@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-06",
+  "source": "https://ocean-mania.com",
+  "source_status": "408 via direct Store API and gateway website fetch; current source changes unverified",
+  "products": 678,
+  "variable_products": 214,
+  "variations": 697,
+  "registered_attributes": 56,
+  "source_stock_overridden": true,
+  "discount_percent": 5,
+  "checks": [
+    "all variation IDs, SKUs, regular prices and option labels preserved",
+    "all option prices exactly 5% below previously audited regular prices",
+    "all 678 products and 697 options in stock",
+    "admin sample save and reopen",
+    "gallery desktop/mobile arrow and thumbnail click",
+    "variation cart price 128.25 verified"
+  ],
+  "cPanel_deployed": false
+}
