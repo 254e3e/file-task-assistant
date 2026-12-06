@@ -7,3 +7,5 @@
 
 - Notification settings (Telegram bot token/chat ID, SMTP, alert switches, business email) live in `catalog_items(kind='private_settings', id='notifications')`, read only by server code and returned masked; blank fields fall back to the existing env/connection config so current alerts never break. cPanel `mail.js` reads the same row; Cloud cannot send SMTP, so the email test answers only on cPanel.
 - Admin-set customer passwords go through the auth admin API (hashed there), are verified with a throwaway sign-in, then `revoke_user_sessions` signs the customer out everywhere (cPanel rpc revokes refresh tokens); admin accounts are excluded.
+
+- Brand/category bulk Trash uses raw catalog JSON and restores ancestor categories with a child; products and associations are never rewritten, keeping both hosting versions compatible without schema changes.

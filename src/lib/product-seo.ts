@@ -35,3 +35,20 @@ export function seoChecklist(product: Record<string, any>) {
     { label: 'Product link name', pass: Boolean(product['slug']) },
   ];
 }
+/** Deterministic suggestions use the product's own text, never invented specifications. */
+export function suggestProductSeo(product: Record<string, any>) {
+  const name = plainText(product['name']);
+  const source = plainText(product['short_description_plain'] || product['short_description'] || product['description']);
+  const focus = String(product['focus_keyword'] || name).slice(0,100);
+  const description = `${focus}. ${source}`;
+  const cut = (s: string,n: number) => s.length <= n ? s : s.slice(0,n).replace(/\s+\S*$/, '').replace(/[.,;:–-]+$/, '') + '.';
+  return {
+    focus_keyword: focus,
+    seo_title: product['seo_title'] || `${focus} | UAE`,
+    meta_description: cut(description,159),
+    image_alt: product['image_alt'] || name,
+    seo_description: product['seo_description'] || plainText(product['description']),
+    search_keywords: [...new Set([...(product['search_keywords'] || []),name,product['brand'],product['sku']].filter(Boolean))].slice(0,30),
+    related_keywords: [...new Set([...(product['related_keywords'] || []),focus,product['brand']].filter(Boolean))].slice(0,30),
+  };
+}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 const script = readFileSync('public/storefront-search.js', 'utf8');
@@ -36,7 +36,10 @@ function links(): string[] {
 }
 
 describe('storefront search suggestions', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
   beforeEach(() => {
+    // Each test mounts the form directly; avoid observers scheduling scans after jsdom teardown.
+    vi.stubGlobal('MutationObserver', class { observe() {} disconnect() {} takeRecords() { return []; } });
     document.body.innerHTML = '';
     vi.stubGlobal(
       'fetch',

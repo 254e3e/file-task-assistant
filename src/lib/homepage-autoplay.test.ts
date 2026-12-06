@@ -5,6 +5,7 @@ it('automatically advances both Featured Products and Top Categories with saved 
   vi.stubGlobal('matchMedia',()=>({matches:false}));
   Object.defineProperty(document,'hidden',{configurable:true,value:false});
   Object.defineProperty(window,'CaptainMarineCatalog',{configurable:true,value:{settings:{home_products:{product_autoplay:{enabled:true,seconds:3},category_autoplay:{enabled:true,seconds:5}}}}});
+  Object.defineProperty(window,'CMSliders',{configurable:true,value:{get:(key:string)=>({enabled:true,seconds:key==='featured_products'?3:5,transition_ms:0,manual:true})}});
   document.body.innerHTML='<section class="featured-slider-section"><div class="featured-track"><div></div></div></section><section class="sub-showcase"><div class="sub-track"><div></div></div></section>';
   const products=document.querySelector('.featured-track'),categories=document.querySelector('.sub-track');
   if(!products||!categories)throw new Error('Missing tracks');
@@ -17,9 +18,10 @@ it('automatically advances both Featured Products and Top Categories with saved 
   }
   await import('../../public/storefront-autoplay.js');
   await vi.advanceTimersByTimeAsync(3000);
-  expect(productScroll).toHaveBeenCalledWith({left:150,behavior:'smooth'});
+  expect(productScroll).toHaveBeenCalledWith({left:150});
   expect(categoryScroll).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(2000);
-  expect(categoryScroll).toHaveBeenCalledWith({left:150,behavior:'smooth'});
+  expect(categoryScroll).toHaveBeenCalledWith({left:150});
+  delete (window as unknown as Record<string,unknown>)['CMSliders'];
   vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals();vi.restoreAllMocks();document.body.innerHTML='';
 });

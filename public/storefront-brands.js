@@ -49,8 +49,9 @@
     function run() {
       if (img.dataset.trimmed || !img.naturalWidth) return; img.dataset.trimmed = '1';
       try {
-        var w = img.naturalWidth, h = img.naturalHeight, c = document.createElement('canvas');
-        c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        var scale = Math.min(1, 320 / Math.max(img.naturalWidth, img.naturalHeight));
+        var w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale)), c = document.createElement('canvas');
+        c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
         var d = x.getImageData(0, 0, w, h).data, l = w, t = h, r = -1, bt = -1;
         for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
           var k = (yy * w + xx) * 4;
@@ -170,7 +171,21 @@
       });
     });
   }
-  function run() { mountMenuLogos(); mountFilterLogos(); if (active) mountPage(); else if (location.pathname === "/") { mountHome(); mountCollections(); } }
+  function mountProductBrand() {
+    if (!location.pathname.startsWith('/product/')) return;
+    var product = window.CaptainMarineProductSeo;
+    var meta = document.querySelector('.product-page .detail-rating, .reference-product .detail-rating');
+    if (!product || !product.brand || !meta || meta.querySelector('.cmb-product-brand')) return;
+    load().then(function(list) {
+      if (!meta.isConnected || meta.querySelector('.cmb-product-brand')) return;
+      var brand = list.find(function(b) { return b.name.toLowerCase() === product.brand.toLowerCase(); });
+      var a = document.createElement('a'); a.className = 'cmb-product-brand';
+      a.href = '/shop?brand=' + encodeURIComponent(product.brand); a.setAttribute('aria-label', 'Shop all ' + product.brand + ' products');
+      if (brand && brand.logo) { var img = document.createElement('img'); img.src = brand.logo; img.alt = product.brand; img.width = 100; img.height = 40; img.decoding = 'async'; a.append(img); }
+      var name = document.createElement('span'); name.textContent = product.brand; a.append(name); meta.append(a);
+    });
+  }
+  function run() { mountProductBrand(); mountMenuLogos(); mountFilterLogos(); if (active) mountPage(); else if (location.pathname === "/") { mountHome(); mountCollections(); } }
   function start() {
     setTimeout(run, 400);
     var t;

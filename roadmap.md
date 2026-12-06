@@ -138,8 +138,8 @@
 - [ ] Recovery email delivery verified only on cPanel SMTP (preview has no email sender; live cPanel not accessible).
 
 ## Prompt 181
-- [ ] Plain, concise short descriptions and truthful product SEO fields.
-- [ ] Dropdown attribute selection and explicit footer icon section assignment.
-- [ ] Bulk brand/category Trash and restore; product brand/category bulk filters.
-- [ ] Missing reference brand logos and linked product brand logo.
-- [ ] Performance measurements, focused tests and storefront/admin verification.
+- [x] Removed coloured short-description box; shortened all 678 product intros to at most 50 words plus up to 3 concise factual bullets. All 678 focus keywords appear in meta descriptions; 863 page/category/product SEO entries filled. Prices, stock and variations unchanged; prior text backed up.
+- [x] Dropdown attribute selection; footer icon section selector moves an icon between groups (signed-in draft verified; saved original footer preserved).
+- [x] Brand/category bulk Trash and restore; product brand/category filters. Two test brands and category parent/child Trash/restore verified through admin; original associations preserved; test data/access removed.
+- [x] Added five missing logos from the supplied reference screenshot (original downloads failed); linked product brand logo opens its brand's products. Logo decoding and zero horizontal overflow verified at 390/768/1280px.
+- [x] Image processing capped at 320px for logos; existing responsive product images/preload retained. 252 tests passed, preview build OK. Real visitor speed readings unavailable (0 readings in last seven days); existing archived React hydration warning remains tracked above. cPanel deployment and real checkout/email delivery not verified (no hosting access).

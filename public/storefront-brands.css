@@ -127,3 +127,9 @@ html[dir="rtl"] .cmc-dots { left: auto; right: 56px; }
   .cmc-btn { margin-top: 4px; padding: 12px 20px; font-size: 14px; }
   .cmc-dots { bottom: 14px; }
 }
+
+.cmb-product-brand{display:inline-flex;align-items:center;gap:10px;max-width:100%;color:var(--foreground);text-decoration:none;font-size:14px;font-weight:600;min-height:44px}
+.cmb-product-brand img{width:100px;height:40px;object-fit:contain;flex-shrink:0}
+.cmb-product-brand span{overflow-wrap:anywhere;min-width:0}
+.cmb-product-brand:hover span{text-decoration:underline;color:var(--primary)}
+@media(max-width:640px){.cmb-product-brand{flex-basis:100%}.cmb-product-brand img{width:80px;height:36px}}

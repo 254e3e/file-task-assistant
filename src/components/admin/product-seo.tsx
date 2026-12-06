@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Field } from './kit';
-import { plainText, seoChecklist } from '@/lib/product-seo';
+import { plainText, seoChecklist, suggestProductSeo } from '@/lib/product-seo';
 
 function Keywords({ label, value, onChange }: { label: string; value: string[]; onChange: (v: string[]) => void }) {
   const [draft, setDraft] = useState('');
@@ -18,15 +18,13 @@ export function ProductSeo({ value, set, category }: { value: Record<string, any
   const checks = seoChecklist(value);
   const suggestions = [...new Set([value['name'], category.split(' › ').at(-1), value['brand'] && `${value['brand']} ${value['name']}`, value['name'] && `${value['name']} UAE`].filter(Boolean))] as string[];
   function suggest() {
-    const focus = value['focus_keyword'] || value['name'] || '';
-    if (!value['focus_keyword']) set('focus_keyword', focus);
-    if (!value['seo_title']) set('seo_title', `${focus} | Captain Marine UAE`);
-    if (!value['meta_description']) set('meta_description', plainText(value['short_description'] || `Shop ${focus} from Captain Marine in Dubai, UAE. Marine equipment for boats and yachts, with UAE delivery and international quotations.`).slice(0, 160));
-    if (!value['image_alt']) set('image_alt', value['name'] || focus);
-    if (!value['seo_description']) set('seo_description', plainText(value['description'] || value['short_description']));
+    const suggestion = suggestProductSeo(value);
+    for (const [key, proposed] of Object.entries(suggestion)) {
+      if (!value[key] || (key === 'meta_description' && !String(value[key]).toLowerCase().includes(suggestion.focus_keyword.toLowerCase())) || key.endsWith('keywords')) set(key, proposed);
+    }
   }
   return <fieldset className="min-w-0 space-y-4 border-t pt-5 sm:col-span-2"><legend className="text-base font-semibold">Product SEO</legend>
-    <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-sm font-semibold">Checklist: {checks.filter(c => c.pass).length}/{checks.length}</span><Button type="button" variant="outline" size="sm" onClick={suggest}><Search className="h-4 w-4" />Fill empty SEO fields</Button></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-sm font-semibold">Checklist: {checks.filter(c => c.pass).length}/{checks.length}</span><Button type="button" variant="outline" size="sm" onClick={suggest}><Search className="h-4 w-4" />Complete SEO fields</Button></div>
     <div className="grid min-w-0 gap-4 sm:grid-cols-2">
       <Field label="SEO Title"><Input aria-label="SEO Title" maxLength={200} value={value['seo_title'] || ''} onChange={e => set('seo_title', e.target.value)} /></Field>
       <Field label="Focus Keyword"><Input aria-label="Focus Keyword" maxLength={100} value={value['focus_keyword'] || ''} onChange={e => set('focus_keyword', e.target.value)} /></Field>
