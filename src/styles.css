@@ -503,3 +503,12 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-theme [data-sidebar="menu-button"]:hover > span:first-child { transform: none !important; }
 }
+
+/* Sidebar fit: long item names wrap instead of being cut, the guide line uses less width, and icon mode hides the group cards so icons stay centred. */
+.admin-theme .admin-nav-item-title { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+.admin-theme [data-sidebar="content"] { overflow-x: hidden; }
+.admin-theme .group[data-collapsible=""] .admin-nav-group-content [data-sidebar="menu"],
+.admin-theme [data-mobile="true"] .admin-nav-group-content [data-sidebar="menu"] { margin-left: 10px; padding-left: 6px; }
+.admin-theme .group[data-collapsible="icon"] [data-sidebar="group-label"] { display: none; }
+.admin-theme .group[data-collapsible="icon"] [data-sidebar="menu-button"] { min-height: 2rem; }
+.admin-theme .group[data-collapsible="icon"] .admin-nav-item-title { display: none; }

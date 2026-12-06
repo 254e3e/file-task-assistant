@@ -9,7 +9,7 @@ import { invalidateCatalog, loadCatalog } from '@/lib/catalog-store';
 import { isImageContent } from '@/lib/image-validation';
 import { authorize } from './access';
 import { contactSettingsSchema } from '@/lib/business-contact';
-import { validateProductOptions, productCategories } from '@/lib/product-options';
+import { validateProductOptions } from '@/lib/product-options';
 import { validateProductSeo } from '@/lib/product-seo';
 import { homeProductsSchema, homeBrandsSchema, homeCollectionsSchema } from '@/lib/home-products';
 import { heroSliderSchema } from '@/lib/hero-slider';
@@ -97,13 +97,13 @@ export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([re
 export const deleteCatalogItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ kind: kind.exclude(['site_settings']), id: z.string().min(1).max(200) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, data.kind);
   const cat = await loadCatalog();
-  if (data.kind === 'categories') {
-    if (cat.categories.some((c) => c['parent_id'] === data.id)) throw new Error('Move or delete its subcategories first.');
-    if (cat.products.some((p) => productCategories(p).includes(data.id))) throw new Error('Move or delete the products in this category first.');
-  }
   const row = (cat[data.kind] as any[]).find((r) => r.id === data.id);
   if (!row) throw new Error('Not found.');
-  const res = await db.from('catalog_items').upsert({ kind: data.kind, id: data.id, data: { ...row, _deleted: true }, updated_at: new Date().toISOString() });
+  // Deleting a category also retires its subcategories; products are never touched and stay in the shop.
+  const ids = new Set([data.id]);
+  if (data.kind === 'categories') for (let grew = true; grew;) { grew = false; for (const c of cat.categories) if (c['parent_id'] && ids.has(String(c['parent_id'])) && !ids.has(String(c['id']))) { ids.add(String(c['id'])); grew = true; } }
+  const rows = (cat[data.kind] as any[]).filter((r) => ids.has(String(r.id)));
+  const res = await db.from('catalog_items').upsert(rows.map((r) => ({ kind: data.kind, id: String(r.id), data: { ...r, _deleted: true }, updated_at: new Date().toISOString() })));
   if (res.error) throw new Error(res.error.message);
   invalidateCatalog();
   await log(db, context as Ctx, email, `catalog.${data.kind}.delete`, String(row.name ?? data.id));

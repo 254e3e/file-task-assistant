@@ -5,7 +5,8 @@ import { useServerFn } from '@tanstack/react-start';
 import { ChevronDown, ChevronRight, ExternalLink, FolderTree, Search, Plus, Pencil, Trash2, Loader2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { deleteCatalogItem, saveCatalogItem } from '@/lib/admin/store-admin.functions';
+import { saveCatalogItem } from '@/lib/admin/store-admin.functions';
+import { DeleteCatalogDialog, type DeleteTarget } from '@/components/admin/delete-catalog-dialog';
 import { Field } from '@/components/admin/kit';
 import { ImageUpload } from '@/components/admin/image-upload';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -39,13 +40,13 @@ function Categories() {
   const subCount = [...kids.values()].reduce((a, k) => a + k.length, 0);
   const t = term.toLowerCase();
   const [edit, setEdit] = useState<Partial<CatCategory> | null>(null);
-  const qc = useQueryClient(); const del = useServerFn(deleteCatalogItem);
+  const qc = useQueryClient(); const [deleting, setDeleting] = useState<DeleteTarget | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'catalog'] });
-  const remove = async (c: CatCategory) => { if (!confirm(`Delete "${c.name}"?`)) return; try { await del({ data: { kind: 'categories', id: c.id } }); toast.success('Category deleted'); refresh(); } catch (e) { toast.error((e as Error).message); } };
-  const tools = (c: CatCategory) => <><Button size="icon" variant="ghost" title="Edit" onClick={() => setEdit(c)}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="ghost" title="Delete" onClick={() => remove(c)}><Trash2 className="h-4 w-4 text-destructive" /></Button></>;
+  const remove = (c: CatCategory) => setDeleting({ kind: 'categories', id: c.id, name: c.name, label: c.parent_id ? 'Subcategory' : 'Category', products: total(c.id), children: (q.data?.categories ?? []).filter((x) => x.parent_id === c.id).length });
+  const tools = (c: CatCategory) => <><Button size="icon" variant="ghost" title={`Edit ${c.name}`} aria-label={`Edit ${c.name}`} onClick={() => setEdit(c)}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="ghost" title={`Delete ${c.name}`} aria-label={`Delete ${c.name}`} onClick={() => remove(c)}><Trash2 className="h-4 w-4 text-destructive" /></Button></>;
   return (
     <div>
-      <PageHeader title="Categories & Subcategories" subtitle="Your store's category hierarchy." crumbs={[{ label: 'Categories' }]} actions={<Button onClick={() => setEdit({ parent_id: null, sort_order: 0, show_on_home: false })}><Plus className="h-4 w-4" />Add category</Button>} />
+      <PageHeader title="Categories & Subcategories" subtitle="Click a main category to see its subcategories. Deleting a category never deletes products." crumbs={[{ label: 'Categories' }]} actions={<Button onClick={() => setEdit({ parent_id: null, sort_order: 0, show_on_home: false })}><Plus className="h-4 w-4" />Add category</Button>} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatCard label="Main categories" value={roots.length} tone="orange" icon={<FolderTree className="h-5 w-5" />} />
         <StatCard label="Subcategories" value={subCount} tone="green" icon={<FolderTree className="h-5 w-5" />} />
@@ -76,6 +77,7 @@ function Categories() {
           })}</ul>
         )}
       </Panel>
+      <DeleteCatalogDialog target={deleting} onClose={() => setDeleting(null)} />
       {edit && <CategoryDialog value={edit} cats={q.data?.categories ?? []} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); refresh(); }} />}
     </div>
   );

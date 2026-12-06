@@ -45,32 +45,32 @@ const groups = [
   ] },
   { label: 'Products & catalog', icon: FolderTree, tone: 'green', items: [
     { title: 'Products', to: '/admin/products', icon: Package, tone: 'yellow' },
-    { title: 'Attributes & Variations', to: '/admin/attributes', icon: Package, tone: 'blue' },
+    { title: 'Categories', to: '/admin/categories', icon: FolderTree, tone: 'green' },
+    { title: 'Subcategories', to: '/admin/subcategories', icon: FolderTree, tone: 'yellow' },
+    { title: 'Brands', to: '/admin/brands', icon: Package, tone: 'blue' },
+    { title: 'Attributes', to: '/admin/attributes', icon: Package, tone: 'blue' },
     { title: 'Inventory', to: '/admin/inventory', icon: Package, tone: 'orange' },
     { title: 'Product Reviews', to: '/admin/reviews', icon: ShoppingBag, tone: 'yellow' },
-    { title: 'Brands', to: '/admin/brands', icon: Package, tone: 'blue' },
-    { title: 'Categories & Subcategories', to: '/admin/categories', icon: FolderTree, tone: 'green' },
-    { title: 'Subcategories', to: '/admin/subcategories', icon: FolderTree, tone: 'yellow' },
     { title: 'Media Library', to: '/admin/media', icon: Package, tone: 'yellow' },
-    { title: 'Product Backup & Restore', to: '/admin/backups', icon: Package, tone: 'orange' },
+    { title: 'Backup & Restore', to: '/admin/backups', icon: Package, tone: 'orange' },
+  ] },
+  { label: 'Website & homepage', icon: FileText, tone: 'green', items: [
+    { title: 'Home Page Products', to: '/admin/home-products', icon: Package, tone: 'orange' },
+    { title: 'Hero Slider', to: '/admin/hero-slider', icon: Package, tone: 'blue' },
+    { title: 'Website Pages', to: '/admin/pages', icon: Settings, tone: 'green' },
+    { title: 'Header & Footer', to: '/admin/header-footer', icon: Settings, tone: 'blue' },
   ] },
   { label: 'Customers & inquiries', icon: Users, tone: 'blue', items: [
     { title: 'Customers', to: '/admin/customers', icon: Users, tone: 'blue' },
-    { title: 'Blocked Customers', to: '/admin/blocked', icon: ShieldBan, tone: 'red' },
     { title: 'Customer Inquiries', to: '/admin/inquiries', icon: Bell, tone: 'blue' },
+    { title: 'Blocked Customers', to: '/admin/blocked', icon: ShieldBan, tone: 'red' },
   ] },
   { label: 'Marketing & SEO', icon: TicketPercent, tone: 'orange', items: [
-    { title: 'Newsletter Subscribers', to: '/admin/newsletter', icon: Users, tone: 'green' },
     { title: 'Coupons', to: '/admin/coupons', icon: TicketPercent, tone: 'orange' },
     { title: 'SEO Management', to: '/admin/seo', icon: Search, tone: 'green' },
+    { title: 'Newsletter', to: '/admin/newsletter', icon: Users, tone: 'green' },
   ] },
-  { label: 'Website & homepage', icon: FileText, tone: 'green', items: [
-    { title: 'Website Pages', to: '/admin/pages', icon: Settings, tone: 'green' },
-    { title: 'Header & Footer', to: '/admin/header-footer', icon: Settings, tone: 'blue' },
-    { title: 'Home Page Products', to: '/admin/home-products', icon: Package, tone: 'orange' },
-    { title: 'Hero Slider', to: '/admin/hero-slider', icon: Package, tone: 'blue' },
-  ] },
-  { label: 'Store configuration', icon: Settings, tone: 'slate', items: [
+  { label: 'Store settings', icon: Settings, tone: 'slate', items: [
     { title: 'Store Settings', to: '/admin/settings', icon: Settings, tone: 'slate' },
     { title: 'Contact & Communication', to: '/admin/communication', icon: Settings, tone: 'green' },
     { title: 'Shipping', to: '/admin/shipping', icon: Truck, tone: 'blue' },
@@ -220,10 +220,10 @@ const Nav = memo(function Nav({access}:{access:Access|null}) {
                 const active = 'exact' in it ? path === it.to || path === it.to + '/' : path.startsWith(it.to);
                 return (
                   <SidebarMenuItem key={it.to}>
-                    <SidebarMenuButton asChild isActive={active} tooltip={it.title} className="h-10">
+                    <SidebarMenuButton asChild isActive={active} tooltip={it.title} className="h-auto min-h-10 py-1.5">
                       <Link to={it.to} preload="intent" aria-current={active ? 'page' : undefined} onClick={() => setOpenMobile(false)}>
                         <Tone tone={it.tone} className="h-7 w-7"><it.icon className="h-4 w-4" /></Tone>
-                        <span className="font-medium">{it.title}</span>
+                        <span className="admin-nav-item-title font-medium">{it.title}</span>
                       </Link>
                     </SidebarMenuButton>
                     {'badge' in it && count > 0 && <SidebarMenuBadge className="rounded-full bg-primary px-2 text-primary-foreground">{count}</SidebarMenuBadge>}
