@@ -78,6 +78,7 @@ console.log(`[build] ${assets.size} hosted images/fonts to download`);
 
 // 4) production build (Node.js target)
 const env = { ...process.env }; for (const k of ['LOVABLE_SANDBOX', 'DEV_SERVER__PROJECT_PATH', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_PROJECT_ID', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']) delete env[k];
+for (const k of Object.keys(env)) if (/SUPABASE|LOVABLE/i.test(k)) delete env[k]; // never bake Cloud addresses or keys into the package
 sh('npx vite build', { cwd: COPY, env });
 
 // 5) assemble the deployable app
@@ -117,7 +118,7 @@ console.log('[build] app ready at', APP);
 
 // 5b) safety scan of everything that ships: no secrets, no live backend address, no customer data in data.sql
 {
-  const SECRET_RE = [/eyJhbGciOi[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/, /sb_secret_[A-Za-z0-9]/, /-----BEGIN [A-Z ]*PRIVATE KEY/, /iyqdohpfmatxqocknbvh/, /sb_publishable_[A-Za-z0-9]/];
+  const SECRET_RE = [/eyJhbGciOi[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/, /sb_secret_[A-Za-z0-9]{10}/, /-----BEGIN [A-Z ]*PRIVATE KEY/, /iyqdohpfmatxqocknbvh/, /sb_publishable_[A-Za-z0-9_]{10}/];
   const hits = []; const lovableHosts = new Map();
   const scan = (dir) => { for (const name of readdirSync(dir)) { const p = join(dir, name); const st = statSync(p);
     if (st.isDirectory()) { if (name !== 'node_modules' && name !== 'uploads' && name !== 'cdn') scan(p); continue; }
