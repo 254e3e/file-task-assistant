@@ -117,7 +117,7 @@
       if (v.stock === 'out') { warn('This option is out of stock. Please choose another option.'); return; }
       var qtyText = btn.closest('.qty-row') && btn.closest('.qty-row').querySelector('.qty span');
       var qty = Math.max(1, Math.min(999, parseInt(qtyText && qtyText.textContent, 10) || 1));
-      var label = v.attributes.map(function (a) { return a.name + ': ' + a.value; }).join(', ');
+      var names = {}; attrs(current).forEach(function (x) { names[x.name] = x.label || x.name; }); var label = v.attributes.map(function (a) { return (names[a.name] || a.name) + ': ' + a.value; }).join(', ');
       var p = current, image = v.image_url || p.image_url;
       cartApi().then(function (cart) { cart.add({ id: p.id + '::' + v.id, product_id: p.id, variation_id: v.id, variation: label, sku: v.sku, name: p.name + ' – ' + label, price: Number(v.price), old_price: v.regular_price > v.price ? v.regular_price : null, image: image, image_url: image, slug: p.slug }, qty); });
       return;

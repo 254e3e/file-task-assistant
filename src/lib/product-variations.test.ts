@@ -69,3 +69,14 @@ describe('variable product system', () => {
     expect(pub.map(v => v.id)).toEqual(['a', 'c']); expect(pub[1]?.stock).toBe('out'); expect(JSON.stringify(pub)).not.toContain('stock_qty');
   });
 });
+
+describe('attribute display names', () => {
+  it('names the order line with the customer-facing attribute name when one is set', () => {
+    const named = { products: [can, simple], site_settings: [{ key: 'product_attributes', value: { attributes: [{ id: 'attr-cap', name: 'Capacity', label: 'Tank size', display: 'buttons', terms: [] }] } }] } as any;
+    const line = calculateOrder(checkoutSchema.parse({ submission_id: '00000000-0000-4000-8000-000000000001', billing: { first_name: 'T', last_name: 'C', country: 'United Arab Emirates', address: 'Street 1', city: 'Dubai', phone: '501234567', email: 't@example.com' }, shipping_method: 'pickup', payment_method: 'cod', items: [{ id: 'p-can::v10', qty: 1 }] }), named).items[0] as any;
+    expect(line.variation).toBe('Tank size: 10L');
+  });
+  it('keeps the attribute name when no display name is set', () => {
+    expect((order([{ id: 'p-can::v10', qty: 1 }]).items[0] as any).variation).toBe('Capacity: 10L');
+  });
+});

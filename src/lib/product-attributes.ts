@@ -63,3 +63,9 @@ export function guessColor(name: string): string {
   const last = k.split(/\s+/).at(-1) ?? '';
   return COLOURS[last] ?? '';
 }
+
+/** Customer-facing names keyed by lower-case attribute name, only for attributes with their own display name. */
+export function attributeLabelMap(siteSettings: { key?: unknown; value?: unknown }[] | undefined): Map<string, string> {
+  const raw = siteSettings?.find(s => s?.key === ATTRIBUTES_SETTING)?.value;
+  return new Map(globalAttributes(raw).filter(a => (a.label ?? '').trim()).map(a => [a.name.toLowerCase(), attributeLabel(a)]));
+}

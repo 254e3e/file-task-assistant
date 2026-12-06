@@ -1,3 +1,4 @@
+import { attributeLabelMap } from './product-attributes';
 import { z } from 'zod';
 import bundled from '@/legacy/db.json';
 import { taxTotals } from './tax';
@@ -34,10 +35,11 @@ export const checkoutSchema = z.object({
 });
 export function calculateOrder(input: z.infer<typeof checkoutSchema>, db: Pick<Catalog, 'products' | 'site_settings'> = bundled as any, coupon?: Coupon | null) {
   const products = new Map(db.products.map((product: any) => [product.id, product]));
+  const labels = attributeLabelMap(db.site_settings as any);
   const perVariation = new Map<string, number>();
   for (const line of input.items) perVariation.set(line.id, (perVariation.get(line.id) ?? 0) + line.qty);
   const items = input.items.map(line => {
-    const resolved = resolveCartLine(products as Map<string, any>, line.id);
+    const resolved = resolveCartLine(products as Map<string, any>, line.id, labels);
     if (resolved && 'needsOption' in resolved) throw new Error(`Please choose an option for ${resolved.name} on its product page.`);
     const product = resolved?.product as any;
     const v = resolved?.variation;

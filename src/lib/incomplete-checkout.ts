@@ -1,3 +1,4 @@
+import { attributeLabelMap } from './product-attributes';
 import { z } from 'zod';
 import { taxTotals } from './tax';
 import { calculateOrder } from './checkout';
@@ -17,8 +18,9 @@ export type IncompleteSnapshot = z.infer<typeof incompleteSnapshotSchema>;
 
 export function priceSnapshot(input: IncompleteSnapshot, catalog: Pick<Catalog,'products'|'site_settings'>) {
   const products = new Map(catalog.products.map(p => [p['id'], p]));
+  const labels = attributeLabelMap(catalog.site_settings as any);
   const items = input.items.map(line => {
-    const resolved = resolveCartLine(products, line.id);
+    const resolved = resolveCartLine(products, line.id, labels);
     if (!resolved) throw new Error('A selected product is unavailable.');
     const label = resolved.variation ? resolved.name.slice(String(resolved.product['name']).length + 3) : '';
     return { id: line.id, name: resolved.name, qty: line.qty, price: resolved.price, image: resolved.image || resolved.product['image_url'], variation: label || (line.variation ?? '') };

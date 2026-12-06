@@ -87,7 +87,8 @@ export function validateVariableSettings(d: Record<string, any>) {
 }
 
 export const comboKey = (attrs: { name: string; value: string }[]) => attrs.map(a => `${a.name.toLowerCase()}=${a.value.toLowerCase()}`).sort().join('|');
-export const variationLabel = (v: Pick<Variation, 'attributes'>) => v.attributes.map(a => `${a.name}: ${a.value}`).join(', ');
+/** "Color: Black, Engine Power: 50 HP"; `labels` swaps in customer-facing attribute names (keyed by lower-case name). */
+export const variationLabel = (v: Pick<Variation, 'attributes'>, labels?: Map<string, string>) => v.attributes.map(a => `${labels?.get(a.name.toLowerCase()) ?? a.name}: ${a.value}`).join(', ');
 
 /** Every combination of the chosen values, in attribute order (e.g. 50 HP–Black, 50 HP–White, 100 HP–Black…). */
 export function combinations(attrs: { name: string; values: string[] }[]): { name: string; value: string }[][] {
@@ -108,7 +109,7 @@ export function mergeCombinations<T extends { attributes: { name: string; value:
 }
 
 /** Resolves a cart line id ("product" or "product::variation") to what the customer buys and its server price. */
-export function resolveCartLine(products: Map<string, Record<string, any>>, lineId: string) {
+export function resolveCartLine(products: Map<string, Record<string, any>>, lineId: string, labels?: Map<string, string>) {
   const [productId = '', variationId] = lineId.split(VARIATION_SEPARATOR);
   const product = products.get(productId);
   if (!product) return null;
@@ -117,7 +118,7 @@ export function resolveCartLine(products: Map<string, Record<string, any>>, line
   if (!variationId) return { product, variation: null, needsOption: true as const, price: 0, name: String(product['name']), sku: '', image: '' };
   const variation = variations.find(v => v.id === variationId);
   if (!variation || !variation.enabled) return null;
-  return { product, variation, price: variation.price, name: `${product['name']} – ${variationLabel(variation)}`, sku: variation.sku, image: variation.image_url || String(product['image_url'] ?? '') };
+  return { product, variation, price: variation.price, name: `${product['name']} – ${variationLabel(variation, labels)}`, sku: variation.sku, image: variation.image_url || String(product['image_url'] ?? '') };
 }
 
 /** Public copy for the storefront: only enabled variations, without exact stock counts. */
