@@ -33,7 +33,7 @@ export const listInvoices = createServerFn({ method: 'POST' }).middleware([requi
   });
 
 export const getInvoice = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i: unknown) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { db } = await staff(context as Ctx, 'orders');
     const { invoiceContext } = await import('./invoice-mail.server');
@@ -42,7 +42,7 @@ export const getInvoice = createServerFn({ method: 'POST' }).middleware([require
   });
 
 export const saveInvoice = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ id: z.string().uuid(), edit: invoiceEditSchema }).parse(i))
+  .inputValidator((i: unknown) => z.object({ id: z.string().guid(), edit: invoiceEditSchema }).parse(i))
   .handler(async ({ data, context }) => {
     const { db, email } = await staff(context as Ctx, 'orders');
     const cur = await db.from('catalog_items').select('data').eq('kind', 'invoices').eq('id', data.id).maybeSingle();
@@ -55,7 +55,7 @@ export const saveInvoice = createServerFn({ method: 'POST' }).middleware([requir
   });
 
 export const sendInvoiceEmail = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i: unknown) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { db, email } = await staff(context as Ctx, 'orders');
     const { deliverInvoice } = await import('./invoice-mail.server');

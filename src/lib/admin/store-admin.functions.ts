@@ -156,7 +156,7 @@ export const uploadCatalogImage = createServerFn({ method: 'POST' }).middleware(
 });
 
 // ---------- Coupons ----------
-const couponSchema = z.object({ id: z.string().uuid().optional(), code: z.string().trim().min(2).max(40).regex(/^[A-Za-z0-9_-]+$/), kind: z.enum(['percent', 'fixed']), value: z.number().positive(), min_order: z.number().min(0).default(0), starts_at: z.string().nullable().default(null), expires_at: z.string().nullable().default(null), max_uses: z.number().int().positive().nullable().default(null), active: z.boolean().default(true) }).refine((c) => c.kind !== 'percent' || c.value <= 100, 'Percent discount cannot be more than 100.');
+const couponSchema = z.object({ id: z.string().guid().optional(), code: z.string().trim().min(2).max(40).regex(/^[A-Za-z0-9_-]+$/), kind: z.enum(['percent', 'fixed']), value: z.number().positive(), min_order: z.number().min(0).default(0), starts_at: z.string().nullable().default(null), expires_at: z.string().nullable().default(null), max_uses: z.number().int().positive().nullable().default(null), active: z.boolean().default(true) }).refine((c) => c.kind !== 'percent' || c.value <= 100, 'Percent discount cannot be more than 100.');
 export const listCoupons = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { db } = await staff(context as Ctx, 'coupons');
   const res = await db.from('coupons').select('*').order('created_at', { ascending: false });
@@ -170,7 +170,7 @@ export const saveCoupon = createServerFn({ method: 'POST' }).middleware([require
   await log(db, context as Ctx, email, 'coupon.save', row.code);
   return { ok: true };
 });
-export const deleteCoupon = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i)).handler(async ({ data, context }) => {
+export const deleteCoupon = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().guid() }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, 'coupons');
   await db.from('coupons').delete().eq('id', data.id);
   await log(db, context as Ctx, email, 'coupon.delete', data.id);
@@ -226,7 +226,7 @@ export const addAdmin = createServerFn({ method: 'POST' }).middleware([requireSu
   await log(db, context as Ctx, email, 'admin.add', data.email, { role: data.role });
   return { ok: true };
 });
-export const removeAdmin = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ user_id: z.string().uuid(), role: z.enum(ROLES) }).parse(i)).handler(async ({ data, context }) => {
+export const removeAdmin = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ user_id: z.string().guid(), role: z.enum(ROLES) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await ownerAdmin(context as Ctx);
   if (data.user_id === context.userId && data.role === 'admin') throw new Error('You cannot remove your own administrator access.');
   const disabled=await db.from('admin_access').update({active:false}).eq('user_id',data.user_id);

@@ -1,0 +1,1 @@
+- Shareable cPanel ZIPs are built with `CATALOG_ONLY=1 export_data.py` data (catalog, stock, coupons, public settings only) and `build.mjs` fails if keys, the live backend address, source maps or customer/account rows ship; the first admin comes from `create-admin`, so no customer data or credentials ever leave Cloud.

@@ -1,0 +1,4 @@
+# Put this file as ".htaccess" inside /home/<user>/captainmarine-app ONLY if your host ever places that
+# folder inside public_html. It blocks every direct download from the application folder.
+Require all denied
+Options -Indexes

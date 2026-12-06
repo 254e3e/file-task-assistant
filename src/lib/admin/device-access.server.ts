@@ -79,8 +79,9 @@ async function emailOwner(request: Request, id: string, record: DeviceRecord) {
 }
 
 /** Lovable editor previews (not the published site) skip the device gate; sign-in still applies. */
+// Uses only the address the request actually reached: a visitor-supplied X-Forwarded-Host must never open the admin gate.
 function isEditorPreview(request: Request) {
-  const host = (request.headers.get('x-forwarded-host') || new URL(request.url).host).toLowerCase().split(',')[0]!.trim();
+  const host = new URL(request.url).host.toLowerCase();
   return host.startsWith('id-preview--') || host.endsWith('.lovableproject.com') || host.startsWith('localhost');
 }
 

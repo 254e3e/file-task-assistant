@@ -25,7 +25,7 @@ const address = z.object({
   state: z.string().trim().max(100).default(''),
 });
 export const checkoutSchema = z.object({
-  submission_id: z.string().uuid(),
+  submission_id: z.string().guid(),
   billing: address.extend({ company: z.string().trim().max(150).default(''),
     phone: z.string().trim().min(6).max(30).regex(/^[+\d\s()-]+$/), email: z.string().trim().email().max(200) }),
   shipping_address: address.optional(), shipping_method: z.enum(['pickup', 'delivery', 'international']),

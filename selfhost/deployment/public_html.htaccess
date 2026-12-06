@@ -1,0 +1,28 @@
+# ================= Captain Marine UAE — public_html/.htaccess additions =================
+# Paste these lines at the TOP of public_html/.htaccess. Keep the "PASSENGER" / "CLOUDLINUX" block
+# that cPanel's "Setup Node.js App" wrote below them — that block is what starts the website.
+# The website files themselves live OUTSIDE public_html (in /home/<user>/captainmarine-app).
+
+# 1) Always use HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 2) No folder listings
+Options -Indexes
+
+# 3) Never serve hidden or private files if someone copies them here by mistake
+<FilesMatch "^\.|\.(env|sql|sql\.gz|log|bak|zip|ini|sh|mjs|cjs)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 /\.(git|env|runtime-secrets|order-mail)
+
+# 4) Extra safety headers (the Node.js app sends its own as well)
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header unset X-Powered-By
+</IfModule>

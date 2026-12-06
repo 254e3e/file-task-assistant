@@ -98,6 +98,12 @@ const clientIp = (req) => String(req.headers['x-forwarded-for'] || '').split(','
 
 const server = createServer((req, res) => visitor.run(clientIp(req), () => handle(req, res)));
 async function handle(req, res) {
+  // Baseline security headers on every response (pages, API, files).
+  if (SITE?.protocol === 'https:') res.setHeader('strict-transport-security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('x-content-type-options', 'nosniff');
+  res.setHeader('x-frame-options', 'SAMEORIGIN');
+  res.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
+  res.removeHeader('x-powered-by');
   try {
     const redirect = canonicalRedirect(req);
     if (redirect) { res.writeHead(301, { location: redirect }); return res.end(); }

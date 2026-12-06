@@ -13,7 +13,7 @@ export const incompleteSnapshotSchema = z.object({
   notes: text(1000).default(''), coupon_code: text(40).default(''),
   items: z.array(z.object({ id: z.string().min(1).max(100), qty: z.number().int().min(1).max(999), variation: text(200).optional() })).max(100),
 });
-export const captureSchema = z.object({ session_id: z.string().uuid(), token: z.string().regex(/^[a-f0-9]{64}$/), revision: z.number().int().positive().max(Number.MAX_SAFE_INTEGER), snapshot: incompleteSnapshotSchema });
+export const captureSchema = z.object({ session_id: z.string().guid(), token: z.string().regex(/^[a-f0-9]{64}$/), revision: z.number().int().positive().max(Number.MAX_SAFE_INTEGER), snapshot: incompleteSnapshotSchema });
 export type IncompleteSnapshot = z.infer<typeof incompleteSnapshotSchema>;
 
 export function priceSnapshot(input: IncompleteSnapshot, catalog: Pick<Catalog,'products'|'site_settings'>) {

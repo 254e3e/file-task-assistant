@@ -1,5 +1,9 @@
 # Captain Marine UAE — self-hosted package
 
+**Start here (Bengali): `DEPLOYMENT_GUIDE_BN.md`** — database, upload, Node.js, domain/SSL, first admin and go-live checklist.
+Also: `SECURITY_AUDIT_REPORT_BN.md` (what was checked and fixed, remaining risks), `BACKUP_GUIDE_BN.md`, `deployment/public_html.htaccess`, `configuration/.env.example`.
+This package contains **no customer data, orders, passwords or admin accounts**: `data.sql` holds only products, categories, brands and website settings; create the first admin with the `create-admin` tool.
+
 This is the existing Captain Marine UAE store, unchanged in design and features, packaged to run entirely on your own cPanel hosting:
 
 - **Node.js application** (cPanel "Setup Node.js App") serves the website, the admin panel and the backend API.
@@ -29,7 +33,7 @@ captain-marine-cpanel/
     package.json, package-lock.json, .env.example
   database/
     schema.sql              all tables, indexes and foreign keys
-    data.sql                export of your current live data (orders, accounts, settings)
+    data.sql                products, categories, brands, website settings (no customer data)
     migrations/001_initial.sql
   source/                   complete project source (frontend + selfhost backend + build script)
   CPANEL_DEPLOYMENT_GUIDE.md   step-by-step setup (Bengali)

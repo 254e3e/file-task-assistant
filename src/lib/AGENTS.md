@@ -1,0 +1,1 @@
+- Cancelling an order returns its tracked stock once and reopening re-takes it, recorded in `stock_movements` (`order-stock.server.ts`); coupons are reserved with a compare-and-set on `used_count` before the order insert, so concurrent orders cannot exceed limits — both without schema changes so both hosting versions match.

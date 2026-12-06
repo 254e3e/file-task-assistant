@@ -8,7 +8,7 @@ import {normalizePhone,normalizeEmail,isBlockActive,blockedCheckoutMessage} from
 import {sendTelegramOrderNotification} from '@/lib/telegram-notify';
 import {authorize} from './access';
 
-const idSchema=z.object({id:z.string().uuid()});
+const idSchema=z.object({id:z.string().guid()});
 async function staff(context:{supabase:any;userId:string;claims:any}){
  await authorize(context,'incomplete');
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');

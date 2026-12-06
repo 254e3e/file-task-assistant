@@ -39,6 +39,9 @@ writeFileSync(join(COPY, 'public/storefront-checkout.css'), readFileSync(join(CO
 { const f = join(COPY, 'src/lib/page-content.ts'); const src = readFileSync(f, 'utf8');
   const next = src.replace(/export const privacyDisclosure = \{title:'[^']*',text:'(?:[^'\\]|\\.)*'\};/, "export const privacyDisclosure = {title:'Website data',text:'We use account sign-in to keep customer sessions in your browser. Contact details, addresses, orders, unfinished checkout details and submitted quotation or service requests (including attachments) are stored securely on our own website server for customer support and order processing. Images supplied by administrators are stored with the website. Quotation country flags are loaded from FlagCDN, which receives requests from your browser.\\n\\nWe do not use third-party visitor tracking or advertising cookies.'};");
   if (next === src) throw new Error('privacy notice patch target not found'); writeFileSync(f, next); }
+// Self-hosted copy: no editor previews exist, so the admin device gate always applies; no Lovable error telemetry.
+patch('src/lib/admin/device-access.server.ts', "function isEditorPreview(request: Request) {", "function isEditorPreview(_request: Request) {\n  return false;\n}\nfunction _unusedEditorPreview(request: Request) {");
+writeFileSync(join(COPY, 'src/lib/lovable-error-reporting.ts'), 'export function reportLovableError(_error: unknown, _context: Record<string, unknown> = {}) {}\n');
 patch('src/lib/storefront-performance.ts', "frame-ancestors 'self' https://*.lovable.app https://lovable.dev https://*.lovable.dev;", "frame-ancestors 'self';");
 
 // 3) images hosted on the old platform -> local /cdn/ files
@@ -112,14 +115,40 @@ for (const [path, url] of Object.entries(media)) {
 }
 console.log('[build] app ready at', APP);
 
+// 5b) safety scan of everything that ships: no secrets, no live backend address, no customer data in data.sql
+{
+  const SECRET_RE = [/eyJhbGciOi[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/, /sb_secret_[A-Za-z0-9]/, /-----BEGIN [A-Z ]*PRIVATE KEY/, /iyqdohpfmatxqocknbvh/, /sb_publishable_[A-Za-z0-9]/];
+  const hits = []; const lovableHosts = new Map();
+  const scan = (dir) => { for (const name of readdirSync(dir)) { const p = join(dir, name); const st = statSync(p);
+    if (st.isDirectory()) { if (name !== 'node_modules' && name !== 'uploads' && name !== 'cdn') scan(p); continue; }
+    if (!['.js', '.mjs', '.cjs', '.json', '.html', '.css', '.map', '.txt', '.example'].includes(extname(name)) && !name.startsWith('.env')) continue;
+    const text = readFileSync(p, 'utf8');
+    for (const re of SECRET_RE) if (re.test(text)) hits.push(`${p.slice(APP.length)}: ${re}`);
+    for (const m of text.matchAll(/https?:\/\/[a-z0-9.-]*lovable[a-z0-9.-]*\.(?:app|dev|com)/gi)) lovableHosts.set(m[0], (lovableHosts.get(m[0]) ?? 0) + 1);
+    if (extname(name) === '.map') hits.push(`${p.slice(APP.length)}: source map shipped`);
+  } };
+  scan(APP);
+  if (process.env.DATA_SQL) { const d = readFileSync(process.env.DATA_SQL, 'utf8'); for (const t of ['auth_users', 'checkout_orders', 'profiles', 'customer_addresses', 'contact_messages', "'private_settings'", "'admin_devices'"]) if (d.includes('INSERT INTO `' + t.replace(/'/g, '') + '`') || (t.startsWith("'") && d.includes(t))) hits.push(`data.sql contains ${t}`); }
+  if (hits.length) throw new Error('[build] safety scan failed:\n' + hits.join('\n'));
+  const report = ['Safety scan: no keys, passwords, live backend addresses, source maps or customer records found in the package.',
+    'Remaining Lovable web addresses inside the compiled code (inactive on your own server; they only switch on inside the Lovable editor):',
+    ...[...lovableHosts].map(([h, n]) => `  ${h}  (${n}x)`)].join('\n');
+  writeFileSync(join(WORK, 'safety-scan.txt'), report + '\n'); console.log(report);
+}
+
 // 6) package extras: database, docs, full source
 mkdirSync(join(OUT, 'database/migrations'), { recursive: true });
 cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(OUT, 'database/schema.sql'));
 cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(OUT, 'database/migrations/001_initial.sql'));
 if (process.env.DATA_SQL) cpSync(process.env.DATA_SQL, join(OUT, 'database/data.sql'));
 for (const f of readdirSync(join(PROJECT, 'selfhost/docs'))) cpSync(join(PROJECT, 'selfhost/docs', f), join(OUT, f));
+mkdirSync(join(OUT, 'deployment'), { recursive: true });
+for (const f of readdirSync(join(PROJECT, 'selfhost/deployment'))) cpSync(join(PROJECT, 'selfhost/deployment', f), join(OUT, 'deployment', f));
+cpSync(join(WORK, 'safety-scan.txt'), join(OUT, 'deployment/safety-scan.txt'));
+mkdirSync(join(OUT, 'configuration'), { recursive: true });
+cpSync(join(PROJECT, 'selfhost/backend/.env.example'), join(OUT, 'configuration/.env.example'));
 mkdirSync(join(OUT, 'source'), { recursive: true });
-sh(`tar --exclude=node_modules --exclude=.git --exclude=./.oj-cache --exclude=./.workspace --exclude='*.tsbuildinfo' --exclude=./dist --exclude=./.output --exclude=./.lovable --exclude=./.env --exclude='./selfhost/backend/.env' -cf - . | tar -xf - -C ${JSON.stringify(join(OUT, 'source'))}`, { cwd: PROJECT });
+sh(`tar --exclude=node_modules --exclude=.git --exclude=./.oj-cache --exclude=./.workspace --exclude='*.tsbuildinfo' --exclude=./dist --exclude=./.output --exclude=./.lovable --exclude=./.env --exclude='./selfhost/backend/.env' --exclude=./selfhost/imports -cf - . | tar -xf - -C ${JSON.stringify(join(OUT, 'source'))}`, { cwd: PROJECT });
 console.log('[build] package ready at', OUT);
 
 // 7) ZIP: keep app/server/node_modules (the website's bundled add-ons, e.g. tslib) — only the

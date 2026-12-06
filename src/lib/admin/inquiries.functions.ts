@@ -22,7 +22,7 @@ export const listInquiries = createServerFn({ method: 'POST' }).middleware([requ
   return { rows: rows.slice((data.page - 1) * 20, data.page * 20), total: rows.length, counts };
 });
 
-export const updateInquiry = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => z.object({ id: z.string().uuid(), action: z.enum(['status', 'delete']), status: z.enum(INQUIRY_STATUSES).default('new') }).parse(v)).handler(async ({ data, context }) => {
+export const updateInquiry = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => z.object({ id: z.string().guid(), action: z.enum(['status', 'delete']), status: z.enum(INQUIRY_STATUSES).default('new') }).parse(v)).handler(async ({ data, context }) => {
   await authorize(context, 'messages');
   const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
   const row = await db.from('contact_messages').select('id,message').eq('id', data.id).maybeSingle();

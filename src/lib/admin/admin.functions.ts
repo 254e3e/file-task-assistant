@@ -117,7 +117,7 @@ export const listOrders = createServerFn({ method: 'POST' }).middleware([require
   return { rows: res.data ?? [], total: res.count ?? 0, pageSize: PAGE, byStatus };
 });
 
-export const getOrder = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i)).handler(async ({ data, context }) => {
+export const getOrder = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().guid() }).parse(i)).handler(async ({ data, context }) => {
   const { db } = await staff(context as Ctx, 'orders');
   const o = await db.from('checkout_orders').select('*').eq('id', data.id).single();
   if (o.error) throw new Error('Order not found');
@@ -128,11 +128,13 @@ export const getOrder = createServerFn({ method: 'POST' }).middleware([requireSu
   return { order: o.data, history: hist.data ?? [], customerOrders: others.data ?? [] };
 });
 
-export const updateOrderStatus = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ ids: z.array(z.string().uuid()).min(1).max(200), status: z.enum(ORDER_STATUSES), note: z.string().max(500).default('') }).parse(i)).handler(async ({ data, context }) => {
+export const updateOrderStatus = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ ids: z.array(z.string().guid()).min(1).max(200), status: z.enum(ORDER_STATUSES), note: z.string().max(500).default('') }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, 'orders');
   const before = await db.from('checkout_orders').select('id,status').in('id', data.ids);
   const res = await db.from('checkout_orders').update({ status: data.status, updated_at: new Date().toISOString() }).in('id', data.ids).select('id,order_number');
   if (res.error) throw new Error(res.error.message);
+  // Cancelling returns reserved stock once; reopening a cancelled order takes it again.
+  await (await import('@/lib/order-stock.server')).syncCancelledStock(db, (before.data ?? []) as { id: string; status: string }[], data.status);
   // Newly confirmed orders email their invoice to the customer; a mail problem never undoes the status change.
   let invoices: Record<string, string> = {};
   if (data.status === 'confirmed') {
@@ -148,7 +150,7 @@ export const updateOrderStatus = createServerFn({ method: 'POST' }).middleware([
   return { updated: res.data?.length ?? 0, invoices };
 });
 
-export const updateOrderDetails = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid(), payment_status: z.enum(PAYMENT_STATUSES), internal_notes: z.string().max(4000) }).parse(i)).handler(async ({ data, context }) => {
+export const updateOrderDetails = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().guid(), payment_status: z.enum(PAYMENT_STATUSES), internal_notes: z.string().max(4000) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, 'orders');
   const res = await db.from('checkout_orders').update({ payment_status: data.payment_status, internal_notes: data.internal_notes, updated_at: new Date().toISOString() }).eq('id', data.id).select('order_number').single();
   if (res.error) throw new Error(res.error.message);
@@ -190,7 +192,7 @@ export const listCustomers = createServerFn({ method: 'POST' }).middleware([requ
   return { rows };
 });
 
-export const updateCustomer = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid(), full_name: z.string().max(120), phone: z.string().max(30) }).parse(i)).handler(async ({ data, context }) => {
+export const updateCustomer = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().guid(), full_name: z.string().max(120), phone: z.string().max(30) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, 'customers');
   const res = await db.from('profiles').upsert({ id: data.id, full_name: data.full_name, phone: data.phone, updated_at: new Date().toISOString() });
   if (res.error) throw new Error(res.error.message);
@@ -199,7 +201,7 @@ export const updateCustomer = createServerFn({ method: 'POST' }).middleware([req
 });
 
 const blockSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().guid().optional(),
   kind: z.enum(['phone', 'email', 'both']),
   phone: z.string().max(40).default(''),
   email: z.string().max(200).default(''),
@@ -236,7 +238,7 @@ export const saveBlocked = createServerFn({ method: 'POST' }).middleware([requir
   return { saved: res.data?.length ?? 0 };
 });
 
-export const unblock = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i)).handler(async ({ data, context }) => {
+export const unblock = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().guid() }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, 'blocked');
   const res = await db.from('blocked_contacts').delete().eq('id', data.id).select('display_value').single();
   if (res.error) throw new Error(res.error.message);
@@ -259,7 +261,7 @@ export const getCatalog = createServerFn({ method: 'POST' }).middleware([require
 });
 
 // Admin-set customer password: stored hashed by the sign-in service, verified with a fresh sign-in, then every other session of that customer is signed out.
-export const setCustomerPassword = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().uuid(), password: z.string().min(8, 'Use at least 8 characters.').max(72, 'Use at most 72 characters.'), sign_out: z.boolean().default(true) }).parse(i)).handler(async ({ data, context }) => {
+export const setCustomerPassword = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().guid(), password: z.string().min(8, 'Use at least 8 characters.').max(72, 'Use at most 72 characters.'), sign_out: z.boolean().default(true) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, 'customers');
   const staffRow = await db.from('admin_access').select('user_id').eq('user_id', data.id).maybeSingle();
   if (staffRow.data) throw new Error('This is an admin account. Change admin passwords from the admin account itself.');

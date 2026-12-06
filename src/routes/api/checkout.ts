@@ -51,9 +51,16 @@ export const Route = createFileRoute('/api/checkout')({
       const existing = await supabaseAdmin.from('checkout_orders').select('id').eq('submission_id', parsed.data.submission_id).maybeSingle();
       if (existing.error) throw existing.error;
       if (existing.data) return Response.json({ message: 'This order has already been received. Please do not submit it again.' }, { status: 409 });
+      // Reserve one coupon use before saving, so two orders at the same moment cannot pass the usage limit.
+      const reserved = coupon && order.discount ? await reserveCoupon(supabaseAdmin, coupon as any) : null;
+      if (reserved === false) return Response.json({ message: 'This coupon has reached its usage limit.' }, { status: 400 });
       const result = await supabaseAdmin.from('checkout_orders').insert({ ...order, user_id: account?.user.id ?? null, order_number: `CM-${crypto.randomUUID().slice(0, 12).toUpperCase()}` }).select().single();
-      if (result.error) throw result.error;
-      if (coupon && order.discount) await supabaseAdmin.from('coupons').update({ used_count: (coupon as any).used_count + 1 }).eq('id', (coupon as any).id);
+      if (result.error) {
+        if (reserved) await releaseCoupon(supabaseAdmin, (coupon as any).id);
+        if (result.error.code === '23505') return Response.json({ message: 'This order has already been received. Please do not submit it again.' }, { status: 409 });
+        if (/insufficient stock/i.test(result.error.message ?? '')) return Response.json({ message: 'Sorry, there is not enough stock for one of the items in your cart. Please reduce the quantity and try again.' }, { status: 409 });
+        throw result.error;
+      }
       await supabaseAdmin.from('order_status_history').insert({ order_id: result.data.id, status: result.data.status, note: 'Order placed by customer' });
       await (await import('@/lib/variation-stock.server')).reduceVariationStock(supabaseAdmin, await loadCatalog(), order.items as any);
       await sendTelegramOrderNotification({ ...order, order_number: result.data.order_number, created_at: result.data.created_at, status: result.data.status });
@@ -69,3 +76,28 @@ export const Route = createFileRoute('/api/checkout')({
     }
   } } },
 });
+
+/** Takes one coupon use only if nobody else changed the count meanwhile; false when the limit is reached. */
+async function reserveCoupon(db: any, start: { id: string; used_count: number; max_uses: number | null }): Promise<boolean> {
+  let c = start;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (c.max_uses != null && c.used_count >= c.max_uses) return false;
+    const r = await db.from('coupons').update({ used_count: c.used_count + 1 }).eq('id', c.id).eq('used_count', c.used_count).select('id');
+    if (!r.error && r.data?.length) return true;
+    const fresh = await db.from('coupons').select('id,used_count,max_uses').eq('id', c.id).maybeSingle();
+    if (!fresh.data) return false;
+    c = fresh.data;
+  }
+  return false;
+}
+
+/** Gives back a reserved coupon use when the order could not be saved. */
+async function releaseCoupon(db: any, id: string) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const fresh = await db.from('coupons').select('used_count').eq('id', id).maybeSingle();
+    const n = Number(fresh.data?.used_count ?? 0); if (n <= 0) return;
+    const r = await db.from('coupons').update({ used_count: n - 1 }).eq('id', id).eq('used_count', n).select('id');
+    if (!r.error && r.data?.length) return;
+  }
+}
+
