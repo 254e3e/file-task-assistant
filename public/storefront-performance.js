@@ -139,6 +139,7 @@
       navigation = false;
       if (!historyNavigation && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
       historyNavigation = false;
+      finishPageTransition();
       count = 0; settled();
     }
     new MutationObserver(function (mutations) {
@@ -152,11 +153,27 @@
     if (!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0 || a.target === '_blank' || a.hasAttribute('download')) return;
     var url = new URL(a.href, location.href);
     if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
-    navigation = true; historyNavigation = false; pending();
+    navigation = true; historyNavigation = false; pending(); startPageTransition();
   }, true);
+  var transitionTimer;
+  function startPageTransition() {
+    var root = document.documentElement;
+    root.classList.remove('cm-page-enter');
+    root.classList.add('cm-page-leaving');
+    clearTimeout(transitionTimer);
+    transitionTimer = setTimeout(finishPageTransition, 8000);
+  }
+  function finishPageTransition() {
+    var root = document.documentElement;
+    clearTimeout(transitionTimer);
+    if (!root.classList.contains('cm-page-leaving')) return;
+    root.classList.remove('cm-page-leaving');
+    root.classList.add('cm-page-enter');
+    transitionTimer = setTimeout(function () { root.classList.remove('cm-page-enter'); }, 500);
+  }
   var push = history.pushState;
-  history.pushState = function () { var result = push.apply(this, arguments); if (!historyNavigation && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' }); settled(); setTimeout(function () { if (document.querySelector('main h1') && !document.querySelector('.detail-loading, .product-skeleton')) { navigation = false; count = 0; settled(); } }, 250); return result; };
-  window.addEventListener('popstate', function () { historyNavigation = true; navigation = true; pending(); setTimeout(function () { settled(); }, 500); });
+  history.pushState = function () { var result = push.apply(this, arguments); if (!navigation && !historyNavigation && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' }); settled(); setTimeout(function () { if (navigation && document.querySelector('main h1') && !document.querySelector('.detail-loading, .product-skeleton')) { navigation = false; if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' }); count = 0; settled(); finishPageTransition(); } }, 250); return result; };
+  window.addEventListener('popstate', function () { historyNavigation = true; navigation = true; pending(); setTimeout(function () { settled(); finishPageTransition(); }, 500); });
   window.addEventListener('pagehide', function () { count = 1; settled(); });
   window.addEventListener('pageshow', function () { count = 1; settled(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

@@ -5,3 +5,10 @@ img.cm-image-pending { background: var(--muted); }
 .product-card, .category-card, .cmb-tile { transition: transform 180ms ease, box-shadow 180ms ease; }
 @keyframes cm-progress { 0% { transform: scaleX(.08); } 60% { transform: scaleX(.72); } 100% { transform: scaleX(.95); } }
 @media (prefers-reduced-motion: reduce) { .cm-load-progress.is-loading { animation: none; } .product-card, .category-card, .cmb-tile { transition: none; } }
+/* Page-to-page transition: current page softly fades with a spinner, the new page rises in at the top. */
+html.cm-page-leaving main { opacity: .45; filter: blur(1px); transition: opacity .2s ease, filter .2s ease; pointer-events: none; }
+html.cm-page-leaving body::after { content: ""; position: fixed; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 4px solid color-mix(in oklab, var(--primary) 22%, transparent); border-top-color: var(--primary); z-index: 10001; animation: cm-spin .7s linear infinite; }
+html.cm-page-enter main { animation: cm-page-in .42s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes cm-spin { to { transform: rotate(360deg); } }
+@keyframes cm-page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html.cm-page-leaving main, html.cm-page-enter main { animation: none; filter: none; } html.cm-page-leaving body::after { animation-duration: 1.6s; } }

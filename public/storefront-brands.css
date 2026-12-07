@@ -132,3 +132,13 @@ html[dir="rtl"] .cmc-dots { left: auto; right: 56px; }
 .cmb-product-brand img{display:block;max-width:110px;max-height:28px;width:auto;height:auto;object-fit:contain}
 .cmb-product-brand:hover,.cmb-product-brand:focus-visible{border-color:var(--primary,#f97316)}
 @media(max-width:640px){.cmb-product-brand{height:32px;padding:3px 8px}.cmb-product-brand img{max-width:96px;max-height:24px}}
+
+/* Related products heading: compact View All next to the arrows on phones */
+@media (max-width: 640px) {
+  html body .storefront .home-section.detail-rail .rail-actions { justify-content: flex-end !important; flex-wrap: nowrap !important; }
+  html body .storefront .home-section.detail-rail .rail-actions > a { flex: 0 1 auto !important; width: auto !important; max-width: calc(100% - 96px) !important; margin-inline-end: auto; }
+}
+@media (max-width: 640px) {
+  .detail-rating .cmb-product-brand { height: 28px; max-width: 74px; padding: 2px 6px; }
+  .detail-rating .cmb-product-brand img { max-height: 22px; }
+}
