@@ -27,16 +27,20 @@
 
   var brandsP = null;
   function load() {
-    if (!brandsP) brandsP = Promise.all([
-      fetch("/local-sb/rest/v1/brands?select=*").then(function (r) { return r.json(); }),
-      fetch("/local-sb/rest/v1/products?select=brand").then(function (r) { return r.json(); })
-    ]).then(function (res) {
-      var counts = {};
-      (res[1] || []).forEach(function (p) { if (p.brand) counts[p.brand] = (counts[p.brand] || 0) + 1; });
-      return (res[0] || []).slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
-        .map(function (b) { return { id:b.id, name: b.name, logo: b.logo_url, sort_order: b.sort_order, show_on_home: b.show_on_home, count: counts[b.name] || 0 }; });
+    if (!brandsP) brandsP = fetch("/local-sb/rest/v1/brands?select=*").then(function (r) { return r.json(); }).then(function (rows) {
+      return (rows || []).slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
+        .map(function (b) { return { id:b.id, name: b.name, logo: b.logo_url, sort_order: b.sort_order, show_on_home: b.show_on_home, count: 0 }; });
     }).catch(function () { return []; });
     return brandsP;
+  }
+  var countedBrandsP;
+  function loadWithCounts() {
+    if (!countedBrandsP) countedBrandsP = Promise.all([load(), fetch('/local-sb/rest/v1/products?select=brand').then(function (r) { return r.json(); })]).then(function (res) {
+      var counts = {};
+      (res[1] || []).forEach(function (p) { if (p.brand) counts[p.brand] = (counts[p.brand] || 0) + 1; });
+      return res[0].map(function (b) { return Object.assign({}, b, { count: counts[b.name] || 0 }); });
+    }).catch(function () { countedBrandsP = null; return []; });
+    return countedBrandsP;
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function tile(b) {
@@ -71,7 +75,7 @@
   function mountHome() {
     var sec = document.querySelector("section.brand-heading");
     if (!sec || sec.querySelector(".cmb-root")) return;
-    Promise.all([load(),fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_brands").then(r=>r.json()).catch(()=>[]),import('/storefront-selections.js?v=20261205-brands24')]).then(function (res) {
+    Promise.all([loadWithCounts(),fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_brands").then(r=>r.json()).catch(()=>[]),import('/storefront-selections.js?v=20261205-brands24')]).then(function (res) {
       var cfg=res[1]?.[0]?.value||{},list=res[2].homeBrands(res[0],cfg);
       if (!sec.isConnected || sec.querySelector(".cmb-root")) return;
       sec.classList.add("cmb-ready");
@@ -90,7 +94,7 @@
     main.insertAdjacentHTML("afterend", '<section id="cmb-page" class="cmb-root cmb-page"><div class="cmb-hero"><div class="store-container"><h1>Our Brands</h1><p>Captain Marine supplies genuine equipment and spare parts from trusted marine brands. Choose a brand to see all of its products.</p></div></div><div class="store-container"><div class="cmb-grid cmb-grid-all"></div></div></section>');
     document.title = "Our Brands | Captain Marine UAE";
     if (location.pathname === HOST) History.prototype.replaceState.call(history, history.state, "", P);
-    load().then(function (list) {
+    loadWithCounts().then(function (list) {
       var g = document.querySelector("#cmb-page .cmb-grid");
       if (g) g.innerHTML = list.length ? list.map(tile).join("") : '<p class="muted">No brands yet.</p>';
       if (g) trimAll(g);
@@ -201,12 +205,12 @@
   }
   function run() { mountProductBrand(); mountMenuLogos(); mountFilterLogos(); if (active) mountPage(); else if (location.pathname === "/") { mountHome(); mountCollections(); } }
   function start() {
-    setTimeout(run, 400);
+    setTimeout(run, 0);
     var t;
     new MutationObserver(function () {
       if (t) return;
       t = setTimeout(function () { t = null; run(); }, 200);
     }).observe(document.body, { childList: true, subtree: true });
   }
-  if (document.readyState === "complete") start(); else window.addEventListener("load", start);
+  if (document.readyState !== "loading") start(); else document.addEventListener("DOMContentLoaded", start);
 })();

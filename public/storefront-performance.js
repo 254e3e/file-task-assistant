@@ -4,6 +4,7 @@
   var bar, count = 0, delay, reset;
   var navigation = false, historyNavigation = false, initialProduct = window.CaptainMarineProductSeo;
   var cache = new Map();
+  var bootstrapAt = Date.now(), bootstrapUsed = new Set();
   var galleryCache = new Map();
   function warmGallery(image) {
     var gallery = image.closest('.gallery-layout');
@@ -76,7 +77,14 @@
     var url;
     try { url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, location.href); } catch (_) { return original.apply(this, arguments); }
     if (url.origin !== location.origin || !/^\/(local-sb\/rest|api\/)/.test(url.pathname)) return original.apply(this, arguments);
-    var read = !init || !init.method || init.method === 'GET';
+    var read = String((init && init.method) || (input instanceof Request ? input.method : 'GET')).toUpperCase() === 'GET';
+    // Reuse the public category/settings data already shipped in this document once.
+    // Filtered reads, writes and later refreshes always go to the server.
+    var table = url.pathname.split('/').pop(), bootstrap = window.CaptainMarineCatalog;
+    if (read && bootstrap && Date.now() - bootstrapAt < 3000 && !bootstrapUsed.has(table) && url.pathname === '/local-sb/rest/v1/' + table && url.searchParams.get('select') === '*' && Array.from(url.searchParams.keys()).every(function (k) { return k === 'select' || k === 'order'; })) {
+      var rows = table === 'categories' ? bootstrap.categories : table === 'site_settings' ? Object.keys(bootstrap.settings || {}).map(function (key) { return { key: key, value: bootstrap.settings[key] }; }) : null;
+      if (rows) { bootstrapUsed.add(table); return Promise.resolve(new Response(JSON.stringify(rows), { headers: { 'Content-Type': 'application/json' } })); }
+    }
     var key = url.href + '|' + ((init && init.headers && JSON.stringify(init.headers)) || '');
     if (read && /^\/local-sb\/rest/.test(url.pathname)) {
       var cached = cache.get(key);
@@ -142,10 +150,17 @@
       finishPageTransition();
       count = 0; settled();
     }
+    var scanRoots = new Set(), scanFrame;
     new MutationObserver(function (mutations) {
-      mutations.forEach(function (m) { if (m.type === 'attributes') enhance(m.target); else m.addedNodes.forEach(scan); });
+      mutations.forEach(function (m) { if (m.type === 'attributes') scanRoots.add(m.target); else m.addedNodes.forEach(function (node) { if (node.nodeType === 1) scanRoots.add(node); }); });
+      if (scanFrame) return;
+      scanFrame = requestAnimationFrame(function () {
+      scanFrame = null;
+      scanRoots.forEach(function (node) { if (node.isConnected && !Array.from(scanRoots).some(function (other) { return other !== node && other.contains(node); })) scan(node); });
+      scanRoots.clear();
       contentReady();
       syncProductSeo();
+      });
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
   }
   document.addEventListener('click', function (event) {

@@ -5,6 +5,8 @@
   var store = null, fmt = function (n) { return '\u20C3 ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var variableSlugs = null, current = null, selected = {}, cache = {}, imageDismissed = false;
   var STOCK = { in: 'In Stock', low: 'Low Stock', out: 'Out of Stock' };
+  // Colour values are still recognizable when an older attribute used text buttons.
+  var colors = { blue: '#2563eb', 'warm white': '#fff1cc', 'warm-white': '#fff1cc', 'cool white': '#f0f8ff', white: '#ffffff', black: '#111111', red: '#dc2626', green: '#16a34a', yellow: '#facc15', silver: '#c0c0c0', grey: '#808080', gray: '#808080', 'navy blue': '#1e3a8a', 'light blue': '#93c5fd', 'dark blue': '#1e3a8a' };
   function cartApi() { return store || (store = import('/assets/category-tree-B1Sz1nV8.js').then(function (m) { return m.s; })); }
   function slugOf(path) { var m = /^\/product\/([^/?#]+)/.exec(path || ''); return m ? decodeURIComponent(m[1]) : ''; }
   function loadSlugs() { if (!variableSlugs) variableSlugs = fetch('/api/product-variations').then(function (r) { return r.json(); }).then(function (d) { return new Set(d.slugs || []); }).catch(function () { return new Set(); }); return variableSlugs; }
@@ -48,8 +50,10 @@
       a.values.forEach(function (x) {
         var trial = Object.assign({}, selected); trial[a.name] = x.value;
         var on = selected[a.name] === x.value;
-        var b = el('button', 'cm-var-option' + (on ? ' is-selected' : '') + (a.display === 'swatch' ? ' cm-var-swatch' : ''));
-        if (a.display === 'swatch') { var dot = el('span', 'cm-var-dot'); dot.style.background = x.color || '#e2e8f0'; dot.setAttribute('aria-hidden', 'true'); b.appendChild(dot); b.appendChild(el('span', 'cm-var-swatch-name', x.value)); }
+        var color = x.color || colors[String(x.value).trim().toLowerCase()] || '';
+        var swatch = a.display === 'swatch' || !!color;
+        var b = el('button', 'cm-var-option' + (on ? ' is-selected' : '') + (swatch ? ' cm-var-swatch' : ''));
+        if (swatch) { var dot = el('span', 'cm-var-dot'); dot.style.backgroundColor = color || 'var(--muted)'; dot.setAttribute('aria-hidden', 'true'); b.appendChild(dot); b.appendChild(el('span', 'cm-var-swatch-name', x.value)); }
         else b.textContent = x.value;
         b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.setAttribute('aria-label', (a.label || a.name) + ': ' + x.value); b.title = x.value; b.disabled = !possible(trial);
         b.addEventListener('click', function () { choose(a.name, x.value); });
