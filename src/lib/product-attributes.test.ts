@@ -25,7 +25,19 @@ describe('global attributes', () => {
   it('still reads attributes saved before display names existed', () => {
     const [a] = globalAttributes({ attributes: [{ id: 'attr-1', name: 'Color', display: 'swatch', terms: [{ id: 't1', name: 'Red', color: '#ff0000' }] }] });
     expect(a?.terms).toHaveLength(1);
-    expect(attributeLabel(a!)).toBe('Color');
+    if (!a) throw new Error('Expected the saved colour attribute');
+    expect(attributeLabel(a)).toBe('Color');
     expect(attributeLabel({ name: 'Engine Power', label: 'Horsepower' })).toBe('Horsepower');
+  });
+  it('keeps Blue visibly blue', () => {
+    expect(guessColor('Blue')).toBe('#2563eb');
+  });
+  it('distinguishes Warm White from plain White', () => {
+    expect(guessColor('Warm White')).toBe('#fff1cc');
+    expect(guessColor('Warm White')).not.toBe(guessColor('White'));
+  });
+  it('preserves an admin-entered six-digit colour code', () => {
+    const [a] = globalAttributes({ attributes: [{ id: 'colour', name: 'Color', display: 'swatch', terms: [{ id: 'blue', name: 'Blue', color: '#123ABC' }] }] });
+    expect(a?.terms[0]?.color).toBe('#123ABC');
   });
 });

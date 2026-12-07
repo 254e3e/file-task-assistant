@@ -193,7 +193,8 @@
       a.href = '/shop?brand=' + encodeURIComponent(brand.name); a.setAttribute('aria-label', 'Brand: ' + brand.name); a.title = brand.name;
       var img = document.createElement('img'); img.src = brand.logo; img.alt = brand.name; img.width = 120; img.height = 40; img.decoding = 'async';
       img.addEventListener('error', function () { a.remove(); });
-      a.append(img); trimLogo(img);
+      var label = document.createElement('span'); label.className = 'cmb-product-brand-label'; label.textContent = 'Brand:';
+      a.append(label, img); trimLogo(img);
       var sku = Array.prototype.find.call(meta.querySelectorAll(':scope > span'), function (s) { return s.classList.contains('cm-var-sku-host') || /^SKU:/.test((s.textContent || '').trim()); });
       if (sku) sku.insertAdjacentElement('afterend', a); else meta.append(a);
     });

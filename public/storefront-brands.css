@@ -128,19 +128,18 @@ html[dir="rtl"] .cmc-dots { left: auto; right: 56px; }
   .cmc-dots { bottom: 14px; }
 }
 
-.cmb-product-brand{display:inline-flex;align-items:center;height:36px;padding:3px 10px;margin-left:4px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;text-decoration:none;flex-shrink:0;transition:border-color .15s}
-.cmb-product-brand img{display:block;max-width:110px;max-height:28px;width:auto;height:auto;object-fit:contain}
-.cmb-product-brand:hover,.cmb-product-brand:focus-visible{border-color:var(--primary,#f97316)}
-@media(max-width:640px){.cmb-product-brand{height:32px;padding:3px 8px}.cmb-product-brand img{max-width:96px;max-height:24px}}
+.detail-rating { min-width: 0; flex-wrap: wrap; gap: 8px 12px; }
+.detail-rating > .cm-var-sku, .detail-rating > .cm-var-sku-host, .detail-rating > span:last-of-type { font-weight: 700; }
+.cmb-product-brand{display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;height:54px;padding:5px 10px;margin-inline-start:0;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--foreground);text-decoration:none;flex-shrink:0;transition:border-color .15s}
+.cmb-product-brand-label{font-size:14px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.cmb-product-brand img{display:block;width:140px;height:40px;max-width:100%;object-fit:contain}
+.cmb-product-brand:hover,.cmb-product-brand:focus-visible{border-color:var(--primary)}
+@media(max-width:640px){.cmb-product-brand{height:40px;padding:4px 8px;gap:8px}.cmb-product-brand-label{font-size:13px}.cmb-product-brand img{width:96px;height:30px}}
 
 /* Related products heading: compact View All next to the arrows on phones */
 @media (max-width: 640px) {
   html body .storefront .home-section.detail-rail .rail-actions { justify-content: flex-end !important; flex-wrap: nowrap !important; }
   html body .storefront .home-section.detail-rail .rail-actions > a { flex: 0 1 auto !important; width: auto !important; max-width: calc(100% - 96px) !important; margin-inline-end: auto; }
-}
-@media (max-width: 640px) {
-  .detail-rating .cmb-product-brand { height: 28px; max-width: 74px; padding: 2px 6px; }
-  .detail-rating .cmb-product-brand img { max-height: 22px; }
 }
 /* Phones: long category names made the button text spill; show a short "View All" label instead. */
 @media (max-width: 640px) {

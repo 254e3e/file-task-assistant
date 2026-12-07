@@ -9,7 +9,7 @@ import { getCatalog } from '@/lib/admin/admin.functions';
 import { saveCatalogItem } from '@/lib/admin/store-admin.functions';
 import { Empty, PageHeader, Panel, TableSkeleton } from '@/components/admin/kit';
 import { SortableList } from '@/components/admin/sortable-list';
-import { AttributeDialog, DisplayBadge, HelpTip, Swatch, ValueComposer, uid } from '@/components/admin/attribute-tools';
+import { AttributeDialog, ColorField, DisplayBadge, HelpTip, Swatch, ValueComposer, uid } from '@/components/admin/attribute-tools';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -154,8 +154,8 @@ function TermsPanel({ attribute, busy, used, onEdit, onSave }: { attribute: Glob
       <div className={`grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border bg-card p-2 ${isEditing ? 'border-primary ring-1 ring-primary' : ''}`}>
         <div className="flex items-center gap-1">{handle}<span className="w-6 text-center text-xs font-semibold text-muted-foreground">{i + 1}</span></div>
         {isEditing ? (
-          <div className="flex min-w-0 items-center gap-2">
-            {swatch && <label className="relative inline-flex shrink-0 cursor-pointer"><Swatch color={editing.color} className="h-9 w-9" /><input type="color" aria-label={`Colour for ${t.name}`} value={editing.color || '#000000'} onChange={e => setEditing({ ...editing, color: e.target.value })} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>}
+          <div className="grid min-w-0 gap-2">
+            {swatch && <ColorField name={t.name} color={editing.color} onChange={color => setEditing({ ...editing, color })} />}
             <Input aria-label={`Rename ${t.name}`} autoFocus value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void saveEdit(); } if (e.key === 'Escape') setEditing(null); }} />
           </div>
         ) : (

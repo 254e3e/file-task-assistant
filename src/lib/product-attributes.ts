@@ -55,6 +55,7 @@ const COLOURS: Record<string, string> = {
   green: '#16a34a', yellow: '#facc15', orange: '#f97316', brown: '#8b5a2b', beige: '#e8dcc4', gold: '#d4af37', pink: '#ec4899', purple: '#7c3aed', teal: '#0d9488',
   chrome: '#dbe2e9', 'stainless steel': '#b4bcc2', bronze: '#a97142', copper: '#b87333', clear: '#f1f5f9', transparent: '#f1f5f9', ivory: '#fffff0', cream: '#fffdd0',
   'light blue': '#93c5fd', 'dark blue': '#1e3a8a', 'sky blue': '#38bdf8', 'dark grey': '#4b5563', 'dark gray': '#4b5563', 'light grey': '#d1d5db', 'light gray': '#d1d5db', 'dark green': '#166534', maroon: '#7f1d1d',
+  'warm white': '#fff1cc', 'warm-white': '#fff1cc', 'cool white': '#f0f8ff', 'cool-white': '#f0f8ff',
 };
 /** Best-guess swatch colour for a colour name, e.g. "Navy Blue" -> #1e3a8a; empty when unknown. */
 export function guessColor(name: string): string {

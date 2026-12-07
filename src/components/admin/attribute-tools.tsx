@@ -35,7 +35,18 @@ export function HelpTip({ children, label = 'More information' }: { children: Re
 
 /** Swatch circles for colour values; a bordered dot when no colour is set. */
 export function Swatch({ color, className = 'h-6 w-6' }: { color: string; className?: string }) {
-  return <span aria-hidden="true" className={`inline-block shrink-0 rounded-full border shadow-[inset_0_0_0_2px_rgb(255_255_255/0.6)] ${className}`} style={{ background: color || 'repeating-linear-gradient(45deg,#e2e8f0 0 4px,#fff 4px 8px)' }} />;
+  return <span aria-hidden="true" className={`inline-block shrink-0 rounded-full border bg-muted ring-2 ring-inset ring-card ${className}`} style={color ? { backgroundColor: color } : undefined} />;
+}
+
+/** The picker and typed hex code edit the same saved term colour. */
+export function ColorField({ name, color, onChange }: { name: string; color: string; onChange: (color: string) => void }) {
+  const [text, setText] = useState(color);
+  useEffect(() => setText(color), [color]);
+  const valid = /^#[0-9a-f]{6}$/i.test(text);
+  return <span className="inline-flex min-w-0 items-center gap-2">
+    <label className="relative inline-flex shrink-0 cursor-pointer"><Swatch color={color} className="h-8 w-8" /><input type="color" aria-label={`Colour for ${name}`} value={/^#[0-9a-f]{6}$/i.test(color) ? color : '#000000'} onChange={e => { setText(e.target.value); onChange(e.target.value); }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>
+    <Input aria-label={`Colour code for ${name}`} value={text} placeholder="#RRGGBB" maxLength={7} aria-invalid={!!text && !valid} className="h-8 w-24 font-mono text-xs" onChange={e => { const next = e.target.value; setText(next); if (/^#[0-9a-f]{6}$/i.test(next) || !next) onChange(next); }} onBlur={() => { if (text && !valid) { setText(color); toast.error('Use a six-digit colour code, such as #2563EB.'); } }} />
+  </span>;
 }
 
 /**
@@ -66,7 +77,7 @@ export function ValueComposer({ attribute, existing, busy, onAdd, compact = fals
         <div className="mt-3 flex flex-wrap gap-2" aria-label="Values to add">
           {staged.map(n => { const dup = dupes.includes(n); return (
             <span key={n} className={`inline-flex max-w-full items-center gap-1.5 rounded-full border bg-card py-1 pl-1.5 pr-2 text-sm ${dup ? 'border-destructive/40 text-destructive line-through' : ''}`} title={dup ? 'Already exists — it will be skipped' : undefined}>
-              {swatch && !dup && <label className="relative inline-flex cursor-pointer"><span className="sr-only">Colour for {n}</span><Swatch color={colorOf(n)} className="h-5 w-5" /><input type="color" aria-label={`Colour for ${n}`} value={colorOf(n)} onChange={e => setColors(c => ({ ...c, [n.toLowerCase()]: e.target.value }))} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>}
+              {swatch && !dup && <ColorField name={n} color={colorOf(n)} onChange={color => setColors(c => ({ ...c, [n.toLowerCase()]: color }))} />}
               <span className="truncate">{n}</span>
             </span>); })}
         </div>
@@ -84,6 +95,8 @@ export function AttributeDialog({ value, existing, busy, onClose, onSave }: { va
   const [display, setDisplay] = useState<AttributeDisplay>(value.display);
   const [touched, setTouched] = useState(!isNew);
   const [values, setValues] = useState('');
+  const [colors, setColors] = useState<Record<string, string>>({});
+  const colorOf = (n: string) => colors[n.toLowerCase()] ?? (guessColor(n) || '#1e3a8a');
   const recommended = suggestDisplay(name);
   useEffect(() => { if (!touched) setDisplay(recommended); }, [recommended, touched]);
   const staged = splitValues(values);
@@ -92,7 +105,7 @@ export function AttributeDialog({ value, existing, busy, onClose, onSave }: { va
     const clean = name.trim();
     if (!clean) { toast.error('Enter an attribute name.'); return; }
     if (existing.some(a => a.id !== value.id && a.name.toLowerCase() === clean.toLowerCase())) { toast.error(`An attribute named "${clean}" already exists.`); return; }
-    const terms = isNew ? staged.map(n => ({ id: uid('term'), name: n, color: display === 'swatch' ? (guessColor(n) || '#1e3a8a') : '' })) : value.terms;
+    const terms = isNew ? staged.map(n => ({ id: uid('term'), name: n, color: display === 'swatch' ? colorOf(n) : '' })) : value.terms;
     onSave({ ...value, name: clean, label: label.trim(), description: description.trim(), display, terms });
   };
   return (
@@ -123,7 +136,7 @@ export function AttributeDialog({ value, existing, busy, onClose, onSave }: { va
             <div className="min-w-0 space-y-1.5 text-sm">
               <label htmlFor="attr-values" className="font-medium">Values <span className="font-normal text-muted-foreground">(optional — you can add more later)</span></label>
               <Input id="attr-values" value={values} placeholder={display === 'swatch' ? 'Black, White, Silver' : '50 HP, 100 HP, 150 HP'} onChange={e => setValues(e.target.value)} />
-              {staged.length > 0 && <div className="flex flex-wrap gap-1.5 pt-1">{staged.map(n => <span key={n} className="inline-flex items-center gap-1.5 rounded-full border bg-secondary px-2 py-0.5 text-xs">{display === 'swatch' && <Swatch color={guessColor(n)} className="h-3.5 w-3.5" />}{n}</span>)}</div>}
+              {staged.length > 0 && <div className="flex flex-wrap gap-2 pt-1">{staged.map(n => <span key={n} className="inline-flex max-w-full items-center gap-2 rounded-md border bg-secondary p-2 text-xs">{display === 'swatch' && <ColorField name={n} color={colorOf(n)} onChange={color => setColors(c => ({ ...c, [n.toLowerCase()]: color }))} />}<span className="min-w-0 truncate">{n}</span></span>)}</div>}
             </div>
           )}
           <div className="min-w-0 space-y-1.5 text-sm"><label htmlFor="attr-desc" className="font-medium">Description <span className="font-normal text-muted-foreground">(optional, only staff see it)</span></label><Textarea id="attr-desc" rows={2} maxLength={300} value={description} placeholder="e.g. Outboard engine power in horsepower" onChange={e => setDescription(e.target.value)} /></div>
