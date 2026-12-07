@@ -13,3 +13,4 @@
 - The admin device-gate preview bypass trusts only the request's own host (never `X-Forwarded-Host`), and the self-hosted build disables it entirely.
 - Admin recovery links go only to the account's own email, or the official inbox for Super Admins (`recovery-route.ts`); a shared inbox must never be able to reset another person's admin account.
 - Admin > Homepage Display lists and switches off the existing homepage fields (`top_enabled`, `show_on_home`, product `featured`) through `setHomepageDisplay`, which patches only that field (`src/lib/homepage-display.ts`); edit forms share the same fields and admin catalog cache, so there is no duplicate setting.
+- Non-Super-Admin staff cannot act on records about themselves (own order payment status, own review approval, own block); checkout refuses coupons and zero-priced lines when the buyer matches any active staff account/email/phone (`self-dealing.ts`), because staff powers must not grant personal discounts.
