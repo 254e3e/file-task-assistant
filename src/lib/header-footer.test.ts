@@ -21,3 +21,13 @@ describe('footer social icons', () => {
     expect(socialBadge({ label: 'Visa', image: '/footer-icons/visa.svg', url: '' }, {})).toEqual({ label: 'Visa', image: '/footer-icons/visa.svg', url: '' });
   });
 });
+
+describe('social links typed without https', () => {
+  it('turns bare and http links into clickable https links', async () => {
+    const { normalizeSocialUrl } = await import('../../public/storefront-chrome-config.js');
+    expect(normalizeSocialUrl('facebook.com/captainmarine')).toBe('https://facebook.com/captainmarine');
+    expect(normalizeSocialUrl('http://www.instagram.com/cm')).toBe('https://www.instagram.com/cm');
+    expect(normalizeSocialUrl('javascript:alert(1)')).toBe('');
+    expect(socialBadge({ label: 'Facebook', image: '/footer-icons/facebook.svg', url: '' }, { facebook: 'www.facebook.com/cm' }).url).toBe('https://www.facebook.com/cm');
+  });
+});

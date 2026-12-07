@@ -1,3 +1,4 @@
+import { normalizeSocialUrl } from '../../public/storefront-chrome-config.js';
 import { z } from 'zod';
 // Defaults shared by the archived public contact adapters; saved settings take priority.
 export const BUSINESS_CONTACT = {
@@ -26,7 +27,7 @@ export function whatsappDigits(value: string) {
 /** Footer social links saved in the Contact setting; an empty link hides that icon. */
 export const SOCIAL_PLATFORMS = ['facebook', 'instagram', 'youtube', 'tiktok', 'linkedin'] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
-const socialLink = z.string().trim().max(500).refine(v => !v || /^https:\/\/[^\s\\]+$/i.test(v), 'Use a full https:// link, or leave it empty to hide the icon.').optional();
+const socialLink = z.preprocess(v => typeof v === 'string' && v.trim() ? (normalizeSocialUrl(v) || v) : v, z.string().trim().max(500).refine(v => !v || /^https:\/\/[^\s\\]+$/i.test(v), 'Use a full https:// link, or leave it empty.')).optional();
 
 export const contactSettingsSchema = z.object({
   email: z.string().trim().email().max(200),

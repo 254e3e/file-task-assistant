@@ -34,7 +34,7 @@ if(saved){
 }{
  const {footer:bf}=resolveChrome(saved||undefined);
  // Social icons always show; their link comes from the badge or Admin > Contact & social (read at render time, since the catalog may load later). No https link = icon shown but not clickable.
- function badgeGroups(){const socialLinks=window.CaptainMarineCatalog?.settings?.contact||{};return bf.badges_show===false?[]:(bf.badge_groups||[]).map((g,index)=>{const items=(g.items||[]).filter(x=>x&&x.image&&safeChromeUrl(x.image)&&safeChromeUrl(x.url||'')).map(x=>socialBadge(x,socialLinks));return{title:String(g.title||''),index,social:items.some(x=>x.social),items};}).filter(g=>g.items.length||g.title);}
+ function badgeGroups(){const socialLinks=window.CaptainMarineCatalog?.settings?.contact||{};return bf.badges_show===false?[]:(bf.badge_groups||[]).map((g,index)=>{const items=(g.items||[]).filter(x=>x&&x.image&&safeChromeUrl(x.image)).map(x=>socialBadge(x,socialLinks)).map(x=>x.social||safeChromeUrl(x.url||'')?x:{...x,url:''});return{title:String(g.title||''),index,social:items.some(x=>x.social),items};}).filter(g=>g.items.length||g.title);}
  function renderBadges(){
   const groups=badgeGroups();const signature=JSON.stringify(groups);
   const footer=document.querySelector('.ref-footer');if(!footer)return;

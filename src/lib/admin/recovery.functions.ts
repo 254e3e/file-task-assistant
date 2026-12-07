@@ -26,6 +26,9 @@ export const requestAdminRecovery = createServerFn({ method: 'POST' }).inputVali
   const allowed = await db.rpc('allow_submission', { _key: 'admin-recovery:' + ip });
   if (allowed.error) throw new Error('Recovery is temporarily unavailable.');
   if (!allowed.data) throw new Error('Too many requests from this device. Try again in an hour.');
+  // Site-wide cap as well, so many devices together cannot flood the inbox with recovery mail.
+  const site = await db.rpc('allow_submission', { _key: 'admin-recovery:all' });
+  if (site.error || !site.data) throw new Error('Too many recovery requests right now. Try again in an hour.');
   const kind = data.kind as RecoveryKind;
   const active = await db.from('admin_access').select('user_id,role').eq('active', true);
   if (active.error) throw new Error('Recovery is temporarily unavailable.');

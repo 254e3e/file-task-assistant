@@ -19,8 +19,9 @@ const validEmail = (s: string) => /^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(
 
 /** key "confirmed" sends at most once per order; manual resends pass a unique key. */
 export async function deliverInvoice(db: any, orderId: string, key: string) {
-  const { record, doc } = await invoiceContext(db, orderId);
-  const to = doc.bill_email.trim();
+  const { order, record, doc } = await invoiceContext(db, orderId);
+  // Always the email the customer gave at checkout; an edited invoice address never redirects the mail.
+  const to = String((order as any)?.billing?.email ?? '').trim();
   let status = 'failed';
   if (!validEmail(to)) status = 'no_email';
   else {

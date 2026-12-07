@@ -29,7 +29,7 @@ export const mailConfigured = () => Boolean(smtpConfig());
 export async function sendMail({ to, subject, text, html }) {
   await loadNotificationSettings();
   const cfg = smtpConfig();
-  if (!cfg) { console.warn('[mail] SMTP not configured; email to', to, 'not sent'); return false; }
+  if (!cfg) { console.warn('[mail] SMTP not configured; email not sent'); return false; }
   const key = JSON.stringify(cfg);
   if (!transport || key !== transportKey) {
     transport = nodemailer.createTransport({ host: cfg.host, port: cfg.port, secure: cfg.secure, requireTLS: cfg.requireTLS, auth: { user: cfg.user, pass: cfg.pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });

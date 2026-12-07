@@ -8,3 +8,4 @@ export function resolveChrome(value?:Partial<ChromeSettings>):ChromeSettings;
 export function validChrome(value:ChromeSettings):boolean;
 export const SOCIAL_KEYS:string[];
 export function socialBadge<T extends {label?:string;image?:string;url?:string}>(item:T, contact?:Record<string,unknown>):T & {social?:string;url?:string};
+export function normalizeSocialUrl(value:unknown):string;
