@@ -54,7 +54,7 @@ function BrandDialog({ value, onClose, onSaved }: { value: Brand; onClose: () =>
   return <Dialog open onOpenChange={o => !o && onClose()}><DialogContent className="admin-theme max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{value.id ? 'Edit brand' : 'Add brand'}</DialogTitle></DialogHeader>
     <form className="space-y-4" onSubmit={async e => { e.preventDefault(); setBusy(true); try { const res = await save({ data: { kind: 'brands', data: f } }); toast.success('Brand saved'); onSaved(res.item); } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); } }}>
       <Field label="Brand name"><Input required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
-      <Field label="Brand logo"><ImageUpload value={f.logo_url} onChange={logo_url => setF({ ...f, logo_url })} /></Field>
+      <Field label="Brand logo"><ImageUpload logo value={f.logo_url} onChange={logo_url => setF({ ...f, logo_url })} /></Field>
       <Field label="Display order"><Input type="number" value={f.sort_order} onChange={e => setF({ ...f, sort_order: Number(e.target.value) })} /></Field>
       <label className="flex items-center gap-3 text-sm font-medium"><Switch aria-label="Show on home page" checked={f.show_on_home === true} onCheckedChange={show_on_home => setF({ ...f, show_on_home })} />Show on home page</label>
       <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save brand</Button></DialogFooter>

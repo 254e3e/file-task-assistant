@@ -178,7 +178,9 @@
     var meta = document.querySelector('.product-page .detail-rating, .reference-product .detail-rating');
     if (!meta) return;
     var slug = decodeURIComponent(location.pathname.slice(9).replace(/\/+$/, ''));
-    var name = product && product.slug === slug && typeof product.brand === 'string' ? product.brand.trim() : '';
+    var shown = document.querySelector('.product-page .detail-info .detail-brand, .reference-product .detail-info .detail-brand');
+    // After in-site navigation the page data belongs to the first product, so use the brand label the product page shows.
+    var name = product && product.slug === slug && typeof product.brand === 'string' ? product.brand.trim() : (shown ? (shown.textContent || '').trim() : '');
     var cur = meta.querySelector('.cmb-product-brand');
     if (cur && cur.getAttribute('data-brand') === name) return;
     if (cur) cur.remove();

@@ -142,3 +142,8 @@ html[dir="rtl"] .cmc-dots { left: auto; right: 56px; }
   .detail-rating .cmb-product-brand { height: 28px; max-width: 74px; padding: 2px 6px; }
   .detail-rating .cmb-product-brand img { max-height: 22px; }
 }
+/* Phones: long category names made the button text spill; show a short "View All" label instead. */
+@media (max-width: 640px) {
+  html body .storefront .home-section.detail-rail .rail-actions > a { font-size: 0 !important; gap: 6px !important; justify-content: center !important; }
+  html body .storefront .home-section.detail-rail .rail-actions > a::before { content: "View All"; font-size: 13px; font-weight: 700; }
+}
