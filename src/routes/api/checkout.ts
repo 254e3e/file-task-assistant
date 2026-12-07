@@ -41,8 +41,19 @@ export const Route = createFileRoute('/api/checkout')({
       let account;
       try { account = await customerRequest(request); }
       catch { return Response.json({ message: 'Please sign in again before ordering.' }, { status: 401 }); }
+      // Staff may not discount their own orders (coupons or zero-priced items) — checked against every active staff account, email and phone.
+      if (order.discount > 0 || order.items.some((i: any) => !(Number(i.price) > 0))) {
+        const { sameIdentity, staffCheckoutProblem } = await import('@/lib/admin/self-dealing');
+        const staff = await (await import('@/lib/admin/self-dealing.server')).staffIdentity(supabaseAdmin);
+        const buyer = { ids: account ? [account.user.id] : [], emails: [order.billing.email, (order.shipping_address as any)?.email, account?.user.email].filter(Boolean) as string[], phones: [order.billing.phone, (order.shipping_address as any)?.phone].filter(Boolean) as string[] };
+        const problem = staffCheckoutProblem(sameIdentity(staff, buyer), order as any);
+        if (problem) return Response.json({ message: problem }, { status: 403 });
+      }
       const phones = [order.billing.phone, (order.shipping_address as any)?.phone].filter(Boolean).map((p) => normalizePhone(String(p))).filter((p) => p.length >= 6);
       const emails = [order.billing.email, (order.shipping_address as any)?.email, account?.user.email].filter(Boolean).map((e) => normalizeEmail(String(e)));
+      const ip = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-real-ip') ?? 'unknown';
+      const allowed = await supabaseAdmin.rpc('allow_submission', { _key: 'checkout:' + ip });
+      if (!allowed.error && allowed.data === false) return Response.json({ message: 'Too many attempts. Please wait a few minutes and try again.' }, { status: 429 });
       const blocks = await supabaseAdmin.from('blocked_contacts').select('kind,value,public_reason,active,expires_at').eq('active', true).or(`and(kind.eq.phone,value.in.(${phones.map((p) => `"${p}"`).join(',') || '""'})),and(kind.eq.email,value.in.(${emails.map((e) => `"${e.replace(/"/g, '')}"`).join(',') || '""'}))`);
       if (blocks.error) throw blocks.error;
       const hit = (blocks.data ?? []).find((b) => isBlockActive(b));

@@ -11,7 +11,7 @@ describe('header/footer settings',()=>{
 });
 
 describe('footer social icons', () => {
-  it('hides a social icon that has no link', () => {
+  it('leaves a social icon without a link unclickable', () => {
     expect(socialBadge({ label: 'TikTok', image: '/footer-icons/tiktok.svg', url: '' }, {}).url).toBe('');
   });
   it('uses the Contact & social link when the icon has none', () => {

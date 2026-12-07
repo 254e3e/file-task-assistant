@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { normalizeContact } from '@/lib/blocklist';
 import { loadCatalog } from '@/lib/catalog-store';
 import { authorize } from './access';
+import { orderIdentity, sameIdentity } from './self-dealing';
 
 export const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned', 'refunded'] as const;
 export const PAYMENT_STATUSES = ['unpaid', 'paid', 'refunded'] as const;
@@ -16,6 +17,15 @@ async function staff(context: Ctx, section: string) {
   return { db: supabaseAdmin, email: String(context.claims?.email ?? '') };
 }
 
+/** Non-owner staff may not change a record about themselves (own order payment, own block). Super Admins are the owner and stay allowed. */
+async function refuseOwnRecord(db: any, ctx: Ctx, email: string, subject: () => Promise<import('./self-dealing').Identity | null>, message: string) {
+  const a = await db.from('admin_access').select('role').eq('user_id', ctx.userId).maybeSingle();
+  if (a.data?.role === 'super_admin') return;
+  const who = await subject();
+  if (!who) return;
+  const { actorIdentity } = await import('./self-dealing.server');
+  if (sameIdentity(await actorIdentity(db, ctx.userId, email), who)) throw new Error(message);
+}
 async function log(db: any, ctx: Ctx, email: string, action: string, target: string, details: Record<string, unknown> = {}) {
   await db.from('admin_activity').insert({ actor: ctx.userId, actor_email: email, action, target, details });
 }
@@ -152,6 +162,11 @@ export const updateOrderStatus = createServerFn({ method: 'POST' }).middleware([
 
 export const updateOrderDetails = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().guid(), payment_status: z.enum(PAYMENT_STATUSES), internal_notes: z.string().max(4000) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, 'orders');
+  await refuseOwnRecord(db, context as Ctx, email, async () => {
+    const o = await db.from('checkout_orders').select('user_id,billing,shipping_address,payment_status').eq('id', data.id).maybeSingle();
+    if (o.error || !o.data) throw new Error('Order not found');
+    return o.data.payment_status === data.payment_status ? null : orderIdentity(o.data);
+  }, 'You cannot change the payment status of your own order. Ask the store owner.');
   const res = await db.from('checkout_orders').update({ payment_status: data.payment_status, internal_notes: data.internal_notes, updated_at: new Date().toISOString() }).eq('id', data.id).select('order_number').single();
   if (res.error) throw new Error(res.error.message);
   await log(db, context as Ctx, email, 'Order updated', res.data.order_number, { payment_status: data.payment_status });
@@ -224,6 +239,10 @@ export const saveBlocked = createServerFn({ method: 'POST' }).middleware([requir
   const { db, email } = await staff(context as Ctx, 'blocked');
   const common = { public_reason: data.public_reason, internal_note: data.internal_note, expires_at: data.expires_at || null, active: true, updated_at: new Date().toISOString() };
   if (data.id) {
+    await refuseOwnRecord(db, context as Ctx, email, async () => {
+    const b = await db.from('blocked_contacts').select('kind,value').eq('id', data.id!).maybeSingle();
+    return b.data ? (b.data.kind === 'email' ? { ids: [], emails: [b.data.value], phones: [] } : { ids: [], emails: [], phones: [b.data.value] }) : null;
+  }, 'You cannot change a block on your own contact details. Ask the store owner.');
     const res = await db.from('blocked_contacts').update(common).eq('id', data.id).select('display_value').single();
     if (res.error) throw new Error(res.error.message);
     await log(db, context as Ctx, email, 'Block updated', res.data.display_value);
@@ -240,6 +259,10 @@ export const saveBlocked = createServerFn({ method: 'POST' }).middleware([requir
 
 export const unblock = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ id: z.string().guid() }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, 'blocked');
+  await refuseOwnRecord(db, context as Ctx, email, async () => {
+    const b = await db.from('blocked_contacts').select('kind,value').eq('id', data.id).maybeSingle();
+    return b.data ? (b.data.kind === 'email' ? { ids: [], emails: [b.data.value], phones: [] } : { ids: [], emails: [], phones: [b.data.value] }) : null;
+  }, 'You cannot change a block on your own contact details. Ask the store owner.');
   const res = await db.from('blocked_contacts').delete().eq('id', data.id).select('display_value').single();
   if (res.error) throw new Error(res.error.message);
   await log(db, context as Ctx, email, 'Customer unblocked', res.data.display_value);
