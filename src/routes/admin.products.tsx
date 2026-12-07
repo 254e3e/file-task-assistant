@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { upsertInCatalog, refreshLater, removeFromCatalog } from '@/lib/admin/catalog-cache';
@@ -57,7 +57,8 @@ function Products() {
   const byId = useMemo(() => new Map(cats.map((c) => [c.id, c] as const)), [cats]);
   const path = (id: string) => { const out: string[] = []; let c = byId.get(id); while (c) { out.unshift(c.name); c = c.parent_id ? byId.get(c.parent_id) : undefined; } return out.join(' › '); };
   const under = (id: string, root: string): boolean => { let c = byId.get(id); while (c) { if (c.id === root) return true; c = c.parent_id ? byId.get(c.parent_id) : undefined; } return false; };
-  const list = source.filter((p) => (!term || `${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(term.toLowerCase())) && (brand === 'all' || p.brand === brand) && (cat === 'all' || productCategories(p).some(id=>under(id, cat))) && (stock === 'all' || (stock === 'low' ? p.stock !== 'in' : p.stock === stock)));
+  const searchTerm = useDeferredValue(term.trim().toLowerCase());
+  const list = useMemo(() => source.filter((p) => (!searchTerm || `${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(searchTerm)) && (brand === 'all' || p.brand === brand) && (cat === 'all' || productCategories(p).some(id=>under(id, cat))) && (stock === 'all' || (stock === 'low' ? p.stock !== 'in' : p.stock === stock))), [source, searchTerm, brand, cat, stock, byId]);
   const navigate = Route.useNavigate();
   const setEdit = (p: Partial<CatProduct> | null) => { void navigate({ to: '.', search: prev => ({ ...prev, edit: p ? (p.id ?? 'new') : undefined }) }); window.scrollTo({ top: 0 }); };
   const edit: Partial<CatProduct> | null = !s.edit ? null : s.edit === 'new' ? { stock: 'in', featured: false, price: 0 } : (q.data?.products.find(p => p.id === s.edit) ?? null);
@@ -128,7 +129,10 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
   const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:value['setup_category_ids']??[],setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,...initialVariable(value,globals),spec_rows:productSpecRows(value) });
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveCatalogItem);
-  const set = (k: string, v: unknown) => setF((x) => ({ ...x, [k]: v }));
+  const set = useCallback((k: string, v: unknown) => setF((x) => ({ ...x, [k]: v })), []);
+  const setCategories = useCallback((v: string[]) => setF(x => ({ ...x, category_ids: v, category_id: v[0] ?? '' })), []);
+  const setSetupCategories = useCallback((v: string[]) => set('setup_category_ids', v), [set]);
+  const setSetupProducts = useCallback((v: string[]) => set('setup_product_ids', v), [set]);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true);
     const variable = f['product_type'] === 'variable';
@@ -140,7 +144,8 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
   const sections = [{id:'basics',title:'Product basics',icon:Package},{id:'pricing',title:'Pricing & stock',icon:Tag},{id:'variations',title:'Product type & variations',icon:Layers},{id:'images',title:'Product images',icon:ImageIcon},{id:'setup',title:'Anchor Setup',icon:Anchor},{id:'details',title:'Descriptions, specifications & reviews',icon:FileText},{id:'seo',title:'Search & visibility',icon:Settings2}];
   const goTo = (id:string) => { setActiveSection(id); const section=document.getElementById('product-editor-'+id); if(!section)return; window.scrollTo({ top: window.scrollY+section.getBoundingClientRect().top-90, behavior:'smooth' }); };
   useEffect(() => { const onScroll = () => { const near = sections.filter(sec => { const el = document.getElementById('product-editor-'+sec.id); return el && el.getBoundingClientRect().top <= 140; }).at(-1); if (near) setActiveSection(near.id); }; window.addEventListener('scroll', onScroll, { passive: true }); return () => window.removeEventListener('scroll', onScroll); }, []);
-  const options = [...cats].sort((a, b) => path(a.id).localeCompare(path(b.id)));
+  const options = useMemo(() => [...cats].sort((a, b) => path(a.id).localeCompare(path(b.id))).map(c => ({ id: c.id, name: path(c.id) })), [cats, path]);
+  const setupProducts = useMemo(() => products.filter(p => p.id !== value.id).map(p => ({ id: p.id, name: p.name, sku: p.sku, image: p.image_url })), [products, value.id]);
   return (
     <form onSubmit={submit} className="admin-theme mx-auto max-w-7xl pb-28">
       <div className="mb-6 flex flex-wrap items-center gap-3">
@@ -153,7 +158,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
         <div className="min-w-0 space-y-6">
           <EditorSection id="basics" title="Product basics" icon={Package}>
           <Field label="Product name" className="sm:col-span-2"><Input aria-label="Product name" className="h-12 text-base" required value={f['name'] ?? ''} onChange={(e) => set('name', e.target.value)} /></Field>
-          <ProductSelections label="Main categories & subcategories" options={options.map(c=>({id:c.id,name:path(c.id)}))} value={f['category_ids']} onChange={v=>{set('category_ids',v);set('category_id',v[0]??'');}}/>
+          <ProductSelections label="Main categories & subcategories" options={options} value={f['category_ids']} onChange={setCategories}/>
           <Field label="Brand"><Select value={f['brand'] || '__none'} onValueChange={(v) => set('brand', v === '__none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Choose brand" /></SelectTrigger><SelectContent><SelectItem value="__none">No brand</SelectItem>{[...new Set([...brands, ...(f['brand'] ? [String(f['brand'])] : [])])].map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent></Select></Field>
           </EditorSection>
           <EditorSection id="pricing" title="Pricing & stock" icon={Tag}>
@@ -172,8 +177,8 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
           <ProductGallery value={f['gallery_urls']} onChange={v=>set('gallery_urls',v)}/>
           </EditorSection>
           <EditorSection id="setup" title="Anchor Setup" icon={Anchor}>
-          <ProductSelections enhanced label="Anchor Setup categories" options={options.map(c=>({id:c.id,name:path(c.id)}))} value={f['setup_category_ids']} onChange={v=>set('setup_category_ids',v)}/>
-          <ProductSelections enhanced label="Anchor Setup products" options={products.filter(p=>p.id!==value.id).map(p=>({id:p.id,name:p.name,sku:p.sku,image:p.image_url}))} value={f['setup_product_ids']} onChange={v=>set('setup_product_ids',v)}/>
+          <ProductSelections enhanced label="Anchor Setup categories" options={options} value={f['setup_category_ids']} onChange={setSetupCategories}/>
+          <ProductSelections enhanced label="Anchor Setup products" options={setupProducts} value={f['setup_product_ids']} onChange={setSetupProducts}/>
           </EditorSection>
           <EditorSection id="details" title="Descriptions, specifications & reviews" icon={FileText}>
           <Field label="Existing review count"><Input aria-label="Existing review count" type="number" min="0" step="1" value={f['manual_review_count']} onChange={e=>set('manual_review_count',e.target.value)}/></Field>

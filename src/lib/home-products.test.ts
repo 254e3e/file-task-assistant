@@ -30,6 +30,7 @@ describe('homepage section products',()=>{
  it('uses each section product count independently',()=>{const base=defaultHomeProducts.sections[0];if(!base)throw Error('Missing default');expect(homeProducts(products,categories,{...base,source:'all',count:2},'new')).toHaveLength(2);});
  it('shows no products in the featured slider when none are switched on for the homepage',()=>{const base=defaultHomeProducts.sections[0];if(!base)throw Error('Missing default');const plain=products.map(p=>({...p,featured:false}));expect(homeProducts(plain,categories,{...base,category_ids:['parent']},'new')).toEqual([]);});
  it('keeps featured selection by default',()=>{const base=defaultHomeProducts.sections[0];if(!base)throw Error('Missing default');expect(homeProducts(products,categories,base,'new').map(p=>p.id)).toEqual(['a','b']);});
+ it('shows manually enabled featured products despite an old category restriction',()=>{const base=defaultHomeProducts.sections[0];if(!base)throw Error('Missing default');expect(homeProducts(products,categories,{...base,category_ids:['other']},'new').map(p=>p.id)).toEqual(['a','b']);});
  it('rejects executable links',()=>{const cfg=structuredClone(defaultHomeProducts);const first=cfg.sections[0];if(!first)throw Error('Missing default');first.link='javascript:alert(1)';expect(homeProductsSchema.safeParse(cfg).success).toBe(false);});
 });
 

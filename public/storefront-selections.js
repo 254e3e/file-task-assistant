@@ -35,6 +35,7 @@ export {
 };
 
 export function homeProducts(products, categories, section, tab) {
+  const source = section.tabs ? tab : section.source;
   const selected = new Set(section.category_ids || []);
   const byId = new Map(categories.map(c => [c.id, c]));
   const matches = id => {
@@ -45,8 +46,8 @@ export function homeProducts(products, categories, section, tab) {
     }
     return false;
   };
-  let list = products.filter(p => !selected.size || [p.category_id, ...(p.category_ids || [])].some(matches));
-  const source = section.tabs ? tab : section.source;
+  // Manual homepage switches take precedence over legacy category restrictions.
+  let list = products.filter(p => source === 'featured' || !selected.size || [p.category_id, ...(p.category_ids || [])].some(matches));
   if (source === 'featured') {
     // Only products switched on for the homepage ("Featured on home page") are shown; none switched on = empty.
     list = list.filter(p => p.featured === true);
