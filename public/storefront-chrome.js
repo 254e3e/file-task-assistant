@@ -1,4 +1,4 @@
-import { resolveChrome, safeChromeUrl } from './storefront-chrome-config.js';
+import { resolveChrome, safeChromeUrl, socialBadge } from './storefront-chrome-config.js';
 const saved=window.CaptainMarineCatalog?.settings?.header_footer;
 if(saved){
  const {header:h,footer:f}=resolveChrome(saved);
@@ -33,7 +33,10 @@ if(saved){
  new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});schedule();
 }{
  const {footer:bf}=resolveChrome(saved||undefined);
- const groups=bf.badges_show===false?[]:(bf.badge_groups||[]).map(g=>({title:String(g.title||''),items:(g.items||[]).filter(x=>x&&x.image&&safeChromeUrl(x.image)&&safeChromeUrl(x.url||''))})).filter(g=>g.title||g.items.length);
+ // Social icons take their link from Admin > Header & Footer > Contact & social when their own link is empty; no link = hidden.
+ const socialLinks=window.CaptainMarineCatalog?.settings?.contact||{};
+ const socialItem=x=>socialBadge(x,socialLinks);
+ const groups=bf.badges_show===false?[]:(bf.badge_groups||[]).map((g,index)=>{const all=(g.items||[]).filter(x=>x&&x.image&&safeChromeUrl(x.image)&&safeChromeUrl(x.url||'')).map(socialItem);const items=all.filter(x=>!x.social||x.url);return{title:String(g.title||''),index,social:all.some(x=>x.social),items};}).filter(g=>g.items.length||(g.title&&!g.social));
  const signature=JSON.stringify(groups);
  function renderBadges(){
   const footer=document.querySelector('.ref-footer');if(!footer)return;
@@ -43,9 +46,9 @@ if(saved){
   if(box&&box.dataset.sig===signature&&(!bottom||box.nextElementSibling===bottom))return;
   if(!box){box=document.createElement('div');box.className='cm-footer-badges';}
   box.dataset.sig=signature;box.replaceChildren();
-  const inner=document.createElement('div');inner.className='cm-footer-badges-inner store-container';
+  const inner=document.createElement('div');inner.className='cm-footer-badges-inner store-container';inner.style.setProperty('--cm-badge-cols',String(groups.length));
   groups.forEach((g,gi)=>{
-   const col=document.createElement('section');col.className='cm-badge-group';col.dataset.group=String(gi);
+   const col=document.createElement('section');col.className='cm-badge-group';col.dataset.group=String(g.index);
    if(g.title){const h=document.createElement('h3');h.textContent=g.title;col.append(h);}
    const row=document.createElement('div');row.className='cm-badge-row';
    g.items.forEach(x=>{
@@ -53,7 +56,7 @@ if(saved){
     let el;
     if(x.url){el=document.createElement('a');el.href=x.url;if(/^https:/i.test(x.url)){el.target='_blank';el.rel='noopener noreferrer';}el.setAttribute('aria-label',x.label||x.url);}
     else{el=document.createElement('span');if(x.label)el.title=x.label;}
-    el.className='cm-badge';el.append(img);row.append(el);
+    el.className='cm-badge'+(x.social?' cm-social-badge':'');el.append(img);row.append(el);
    });
    col.append(row);inner.append(col);
   });

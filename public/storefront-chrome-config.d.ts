@@ -6,3 +6,5 @@ export const chromeDefaults:ChromeSettings;
 export function safeChromeUrl(url:unknown):boolean;
 export function resolveChrome(value?:Partial<ChromeSettings>):ChromeSettings;
 export function validChrome(value:ChromeSettings):boolean;
+export const SOCIAL_KEYS:string[];
+export function socialBadge<T extends {label?:string;image?:string;url?:string}>(item:T, contact?:Record<string,unknown>):T & {social?:string;url?:string};

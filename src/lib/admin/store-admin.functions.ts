@@ -13,6 +13,7 @@ import { validateProductOptions } from '@/lib/product-options';
 import { validateProductSeo } from '@/lib/product-seo';
 import { homeProductsSchema, homeBrandsSchema, homeCollectionsSchema } from '@/lib/home-products';
 import { heroSliderSchema } from '@/lib/hero-slider';
+import { HOME_DISPLAY_AREAS, HOME_DISPLAY_FIELD, HOME_DISPLAY_KIND } from '@/lib/homepage-display';
 
 type Ctx = { supabase: any; userId: string; claims: any };
 async function staff(context: Ctx, section: string) {
@@ -109,6 +110,24 @@ export const deleteCatalogItem = createServerFn({ method: 'POST' }).middleware([
   invalidateCatalog();
   await log(db, context as Ctx, email, `catalog.${data.kind}.delete`, String(row.name ?? data.id));
   return { ok: true, ids: [...ids] };
+});
+
+// Homepage Display switches change only the existing on/off field of one product or category; every other saved detail stays as it is.
+export const setHomepageDisplay = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ area: z.enum(HOME_DISPLAY_AREAS), id: z.string().min(1).max(200), on: z.boolean() }).parse(i)).handler(async ({ data, context }) => {
+  const kindName = HOME_DISPLAY_KIND[data.area], field = HOME_DISPLAY_FIELD[data.area];
+  const { db, email } = await staff(context as Ctx, kindName);
+  const cat = await loadCatalogKinds([kindName]);
+  const current = (cat[kindName] as any[]).find((r) => r.id === data.id);
+  if (!current) throw new Error('Not found.');
+  if (data.area === 'main' && current.parent_id) throw new Error('Only main categories can be shown in the homepage category row.');
+  const stored = await db.from('catalog_items').select('data').eq('kind', kindName).eq('id', data.id).maybeSingle();
+  if (stored.error) throw new Error(stored.error.message);
+  const base = stored.data?.data ?? current;
+  const res = await db.from('catalog_items').upsert({ kind: kindName, id: data.id, data: { ...base, [field]: data.on }, updated_at: new Date().toISOString() });
+  if (res.error) throw new Error(res.error.message);
+  invalidateCatalog();
+  await log(db, context as Ctx, email, `catalog.${kindName}.homepage`, String(current.name ?? data.id), { area: data.area, on: data.on });
+  return { id: data.id, field, on: data.on };
 });
 
 export const importProducts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ rows: z.array(z.record(z.string(), z.any())).min(1).max(2000) }).parse(i)).handler(async ({ data, context }) => {

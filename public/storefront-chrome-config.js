@@ -5,3 +5,11 @@ export const chromeDefaults = {
 export function safeChromeUrl(url) { return typeof url === 'string' && (url === '' || /^\/(?!\/)/.test(url) || /^https:\/\//i.test(url)) && !/[\u0000-\u0020\\]/.test(url); }
 export function resolveChrome(value) { const footer={...chromeDefaults.footer,...value?.footer}; for(const key of ['quick_links','service_links']) footer[key]=footer[key].filter(link=>!/^admin login$/i.test(link.label.trim())&&!/^\/(admin|auth)(?:[/?#]|$)/i.test(link.url)); return {header:{...chromeDefaults.header,...value?.header},footer}; }
 export function validChrome(value) { return safeChromeUrl(value.header.logo) && safeChromeUrl(value.footer.logo) && safeChromeUrl(value.header.quote_link) && Array.isArray(value.footer.badge_groups) && value.footer.badge_groups.every(g=>g&&typeof g.title==='string'&&Array.isArray(g.items)&&g.items.every(x=>typeof x.label==='string'&&safeChromeUrl(x.image)&&safeChromeUrl(x.url))) && [value.footer.quick_links,value.footer.service_links].every(list=>Array.isArray(list)&&list.every(link=>typeof link.label==='string'&&safeChromeUrl(link.url))); }
+/** A social footer icon (by label or icon file) links to its own URL, else the Contact setting's link; without an https link it is hidden. */
+export const SOCIAL_KEYS = ['instagram', 'tiktok', 'youtube', 'linkedin', 'facebook'];
+export function socialBadge(item, contact = {}) {
+ const key = SOCIAL_KEYS.find(k => String(item.label || '').toLowerCase().replace(/\s+/g, '').includes(k) || new RegExp('/' + k + '\\.svg$', 'i').test(String(item.image || '')));
+ if (!key) return item;
+ const link = String(item.url || contact[key] || '').trim();
+ return { ...item, social: key, url: /^https:\/\//i.test(link) && safeChromeUrl(link) ? link : '' };
+}

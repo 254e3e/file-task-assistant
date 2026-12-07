@@ -12,3 +12,4 @@
 - Admin catalog writes patch the cached `['admin','catalog']` list via `catalog-cache.ts` and refresh it in the background (never awaited); brand/category/settings writes read only their own kind (`loadCatalogKinds`), because the full catalog is megabytes.
 - The admin device-gate preview bypass trusts only the request's own host (never `X-Forwarded-Host`), and the self-hosted build disables it entirely.
 - Admin recovery links go only to the account's own email, or the official inbox for Super Admins (`recovery-route.ts`); a shared inbox must never be able to reset another person's admin account.
+- Admin > Homepage Display lists and switches off the existing homepage fields (`top_enabled`, `show_on_home`, product `featured`) through `setHomepageDisplay`, which patches only that field (`src/lib/homepage-display.ts`); edit forms share the same fields and admin catalog cache, so there is no duplicate setting.

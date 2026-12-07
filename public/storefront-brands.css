@@ -129,7 +129,8 @@ html[dir="rtl"] .cmc-dots { left: auto; right: 56px; }
 }
 
 .detail-rating { min-width: 0; flex-wrap: wrap; gap: 8px 12px; }
-.detail-rating > .cm-var-sku, .detail-rating > .cm-var-sku-host, .detail-rating > span:last-of-type { font-weight: 700; }
+/* SKU uses the product title colour. */
+.detail-info .detail-rating > .cm-var-sku, .detail-info .detail-rating > .cm-var-sku-host, .detail-info .detail-rating > span:last-of-type, .detail-info .detail-rating > .cm-var-sku-host * { font-weight: 700; color: var(--secondary); }
 .cmb-product-brand{display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;height:54px;padding:5px 10px;margin-inline-start:0;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--foreground);text-decoration:none;flex-shrink:0;transition:border-color .15s}
 .cmb-product-brand-label{font-size:14px;font-weight:700;white-space:nowrap;flex-shrink:0}
 .cmb-product-brand img{display:block;width:140px;height:40px;max-width:100%;object-fit:contain}

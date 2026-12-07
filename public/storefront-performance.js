@@ -6,6 +6,27 @@
   var cache = new Map();
   var bootstrapAt = Date.now(), bootstrapUsed = new Set();
   var galleryCache = new Map();
+  // Product gallery: load the neighbouring photos first, the rest when the browser is idle,
+  // and any photo the visitor points at or taps right away, so switching shows a ready image.
+  function warmSource(source, urgent) {
+    if (!source) return;
+    var known = galleryCache.get(source);
+    if (known) { if (urgent && known.fetchPriority !== 'high') known.fetchPriority = 'high'; return; }
+    var next = new Image();
+    next.decoding = 'async'; next.fetchPriority = urgent ? 'high' : 'low';
+    if (images[source]) {
+      var entry = images[source];
+      next.srcset = (entry.thumb ? entry.thumb.url + ' ' + entry.thumb.width + 'w, ' : '') + entry.display.url + ' ' + entry.display.width + 'w';
+    } else if (/^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(source)) {
+      next.srcset = source + '?w=200 200w, ' + source + '?w=400 400w, ' + source + '?w=700 700w';
+    }
+    next.sizes = '(max-width: 768px) calc(100vw - 32px), 700px';
+    next.src = source;
+    if (next.decode) next.decode().catch(function () {});
+    galleryCache.set(source, next);
+    if (galleryCache.size > 40) galleryCache.delete(galleryCache.keys().next().value);
+  }
+  var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 400); };
   function warmGallery(image) {
     var gallery = image.closest('.gallery-layout');
     if (!gallery) return;
@@ -13,22 +34,17 @@
     var index = thumbs.findIndex(function (thumb) { return thumb.getAttribute('src') === image.getAttribute('src'); });
     [index + 1, index - 1].forEach(function (i) {
       var thumb = thumbs[(i + thumbs.length) % thumbs.length];
-      var source = thumb && thumb.getAttribute('src');
-      if (!source || galleryCache.has(source)) return;
-      var next = new Image();
-      next.decoding = 'async'; next.fetchPriority = 'low';
-      if (images[source]) {
-        var entry = images[source];
-        next.srcset = (entry.thumb ? entry.thumb.url + ' ' + entry.thumb.width + 'w, ' : '') + entry.display.url + ' ' + entry.display.width + 'w';
-      } else if (/^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(source)) {
-        next.srcset = source + '?w=200 200w, ' + source + '?w=400 400w, ' + source + '?w=700 700w';
-      }
-      next.sizes = '(max-width: 768px) calc(100vw - 32px), 700px';
-      next.src = source;
-      if (next.decode) next.decode().catch(function () {});
-      galleryCache.set(source, next);
-      if (galleryCache.size > 24) galleryCache.delete(galleryCache.keys().next().value);
+      warmSource(thumb && thumb.getAttribute('src'), false);
     });
+    if (gallery.dataset.cmWarmAll) return;
+    gallery.dataset.cmWarmAll = 'true';
+    var rest = function () { thumbs.slice(0, 16).forEach(function (thumb) { warmSource(thumb.getAttribute('src'), false); }); };
+    if (image.complete) idle(rest); else image.addEventListener('load', function () { idle(rest); }, { once: true });
+  }
+  function warmIntent(event) {
+    var thumb = event.target.closest && event.target.closest('.gallery-thumb, .gallery-thumbnails button');
+    var img = thumb && thumb.querySelector('img');
+    if (img) warmSource(img.getAttribute('src'), true);
   }
   function syncProductSeo() {
     if (!initialProduct || location.pathname !== '/product/' + initialProduct.slug) return;
@@ -114,14 +130,17 @@
       image.removeAttribute('srcset'); image.removeAttribute('sizes'); image.dataset.cmSource = path;
     }
     if (galleryImage) {
+      image.fetchPriority = 'high';
       if (previousSource && previousSource !== path && image.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         image.getAnimations().forEach(function (animation) { animation.cancel(); });
-        image.animate([{ transform: 'translateX(12px)', opacity: 0.75 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 180, easing: 'ease-out' });
+        var slide = function () { image.animate([{ transform: 'translateX(12px)', opacity: 0.75 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 180, easing: 'ease-out' }); };
+        // A photo that is still downloading slides in once it is ready instead of popping in mid-animation.
+        if (image.complete) slide(); else image.addEventListener('load', slide, { once: true });
       }
       warmGallery(image);
     }
     image.decoding = 'async';
-    if (image.closest('.gallery-main, .hero, .shop-banner') || image.getAttribute('fetchpriority') === 'high') { image.loading = 'eager'; }
+    if (image.closest('.gallery-main, .gallery-thumbnails, .hero, .shop-banner') || image.getAttribute('fetchpriority') === 'high') { image.loading = 'eager'; }
     else if (!image.hasAttribute('loading') && !image.closest('header, .ref-header')) image.loading = 'lazy';
     if (initialProduct && location.pathname === '/product/' + initialProduct.slug && image.closest('.gallery-main') && initialProduct.image_alt) image.alt = initialProduct.image_alt;
     if (image.dataset.cmWatched) return;
@@ -137,6 +156,7 @@
     root.querySelectorAll('img').forEach(enhance);
   }
   function start() {
+    ['pointerover', 'focusin', 'touchstart'].forEach(function (name) { document.addEventListener(name, warmIntent, { passive: true, capture: true }); });
     scan(document.body);
     syncProductSeo();
     new MutationObserver(syncProductSeo).observe(document.head, { childList: true, subtree: true });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { chromeDefaults, resolveChrome, safeChromeUrl, validChrome } from '../../public/storefront-chrome-config.js';
+import { chromeDefaults, resolveChrome, safeChromeUrl, socialBadge, validChrome } from '../../public/storefront-chrome-config.js';
 describe('header/footer settings',()=>{
  it('preserves unedited footer settings when the header changes',()=>{const v=resolveChrome({header:{...chromeDefaults.header,shipping:'Updated'}});expect(v.header.shipping).toBe('Updated');expect(v.footer.quick_links).toEqual(chromeDefaults.footer.quick_links);});
  it('rejects executable and cross-origin protocol-relative links',()=>{expect(safeChromeUrl('javascript:alert(1)')).toBe(false);expect(safeChromeUrl('//example.com')).toBe(false);expect(safeChromeUrl('/\\example.com')).toBe(false);});
@@ -8,4 +8,16 @@ describe('header/footer settings',()=>{
  it('defaults to Dive With Us, We Accept and Shipping & Delivery with five icons each',()=>{const g=resolveChrome().footer.badge_groups;expect(g.map(x=>x.title)).toEqual(['Dive With Us','We Accept','Shipping & Delivery']);expect(g.map(x=>x.items.length)).toEqual([5,5,5]);});
  it('keeps saved headings and links when other footer text changes',()=>{const v=resolveChrome({footer:{...chromeDefaults.footer,badge_groups:[{title:'Follow us',items:[{label:'Instagram',image:'/footer-icons/instagram.svg',url:'https://instagram.com/x'}]}]}});expect(v.footer.badge_groups[0]?.title).toBe('Follow us');expect(validChrome(v)).toBe(true);});
  it('rejects unsafe icon links',()=>{const v=resolveChrome();v.footer={...v.footer,badge_groups:[{title:'X',items:[{label:'Bad',image:'/a.svg',url:'javascript:alert(1)'}]}]};expect(validChrome(v)).toBe(false);});
+});
+
+describe('footer social icons', () => {
+  it('hides a social icon that has no link', () => {
+    expect(socialBadge({ label: 'TikTok', image: '/footer-icons/tiktok.svg', url: '' }, {}).url).toBe('');
+  });
+  it('uses the Contact & social link when the icon has none', () => {
+    expect(socialBadge({ label: 'Instagram', image: '/footer-icons/instagram.svg', url: '' }, { instagram: 'https://instagram.com/captainmarine' }).url).toBe('https://instagram.com/captainmarine');
+  });
+  it('keeps non-social icons such as payment logos unchanged', () => {
+    expect(socialBadge({ label: 'Visa', image: '/footer-icons/visa.svg', url: '' }, {})).toEqual({ label: 'Visa', image: '/footer-icons/visa.svg', url: '' });
+  });
 });

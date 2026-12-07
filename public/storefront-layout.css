@@ -405,7 +405,7 @@ a.view-all:hover svg{transform:translateX(3px)}
 
 /* Footer social, payment and delivery icons (edited in Admin > Header & Footer). */
 .ref-footer .cm-footer-badges { border-top:1px solid color-mix(in srgb,var(--primary-foreground) 12%,transparent); }
-.ref-footer .cm-footer-badges-inner { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; padding-top:36px; padding-bottom:36px; align-items:start; }
+.ref-footer .cm-footer-badges-inner { display:grid; grid-template-columns:repeat(var(--cm-badge-cols,3),minmax(0,1fr)); gap:32px; padding-top:36px; padding-bottom:36px; align-items:start; }
 .ref-footer .cm-badge-group { min-width:0; text-align:center; }
 .ref-footer .cm-badge-group h3 { margin:0 0 20px; font-size:22px; font-weight:700; letter-spacing:0; color:var(--primary-foreground); position:relative; padding-bottom:12px; }
 .ref-footer .cm-badge-group h3::after { content:""; position:absolute; left:50%; bottom:0; width:42px; height:3px; border-radius:3px; background:var(--primary); transform:translateX(-50%); }
@@ -415,6 +415,14 @@ a.view-all:hover svg{transform:translateX(3px)}
 .ref-footer .cm-badge-group[data-group="0"] .cm-badge img { height:48px; max-width:64px; }
 .ref-footer a.cm-badge:hover { transform:translateY(-3px); box-shadow:0 8px 18px color-mix(in srgb,var(--foreground) 35%,transparent); }
 .ref-footer a.cm-badge:focus-visible { outline:3px solid var(--primary); outline-offset:3px; }
+/* Social icons: one shared hover style (lift, orange ring, slight zoom) for the footer social row and the social icon group. */
+.ref-footer a.cm-social-badge { position:relative; transition:transform .25s ease, box-shadow .25s ease, filter .25s ease; }
+.ref-footer a.cm-social-badge img { transition:transform .25s ease; }
+.ref-footer a.cm-social-badge:hover, .ref-footer a.cm-social-badge:focus-visible { transform:translateY(-4px); box-shadow:0 0 0 3px var(--primary), 0 10px 22px color-mix(in srgb,var(--foreground) 35%,transparent); filter:brightness(1.08); }
+.ref-footer a.cm-social-badge:hover img, .ref-footer a.cm-social-badge:focus-visible img { transform:scale(1.06); }
+.ref-footer .footer-social a { transition:background-color .25s ease, border-color .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease; }
+.ref-footer .footer-social a:hover, .ref-footer .footer-social a:focus-visible { background:var(--primary); border-color:var(--primary); color:var(--primary-foreground); transform:translateY(-3px); box-shadow:0 8px 18px color-mix(in srgb,var(--primary) 45%,transparent); }
+@media (prefers-reduced-motion: reduce) { .ref-footer a.cm-social-badge, .ref-footer a.cm-social-badge img, .ref-footer .footer-social a { transition:none; } .ref-footer a.cm-social-badge:hover, .ref-footer a.cm-social-badge:hover img, .ref-footer .footer-social a:hover { transform:none; } }
 @media (max-width:1024px) { .ref-footer .cm-footer-badges-inner { grid-template-columns:1fr; gap:28px; } }
 @media (max-width:640px) { .ref-footer .cm-footer-badges-inner { padding-top:28px; padding-bottom:28px; } .ref-footer .cm-badge-group h3 { font-size:19px; margin-bottom:16px; } .ref-footer .cm-badge-row { gap:9px; } .ref-footer .cm-badge img { height:42px; max-width:72px; } .ref-footer .cm-badge-group[data-group="0"] .cm-badge img { height:42px; max-width:42px; } }
 

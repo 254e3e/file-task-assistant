@@ -23,6 +23,11 @@ export function whatsappDigits(value: string) {
   return digits.startsWith('00') ? digits.slice(2) : digits.startsWith('0') ? `971${digits.slice(1)}` : digits;
 }
 
+/** Footer social links saved in the Contact setting; an empty link hides that icon. */
+export const SOCIAL_PLATFORMS = ['facebook', 'instagram', 'youtube', 'tiktok', 'linkedin'] as const;
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+const socialLink = z.string().trim().max(500).refine(v => !v || /^https:\/\/[^\s\\]+$/i.test(v), 'Use a full https:// link, or leave it empty to hide the icon.').optional();
+
 export const contactSettingsSchema = z.object({
   email: z.string().trim().email().max(200),
   owner_email: z.string().trim().email().max(200).optional(),
@@ -36,6 +41,7 @@ export const contactSettingsSchema = z.object({
   whatsapp_greeting: z.string().trim().max(300).optional(),
   whatsapp_popup_title: z.string().trim().max(60).optional(),
   whatsapp_position: z.enum(['right', 'left']).optional(),
+  ...Object.fromEntries(SOCIAL_PLATFORMS.map(p => [p, socialLink])) as Record<SocialPlatform, typeof socialLink>,
 }).passthrough();
 
 const flag = (settings: Record<string, unknown>, key: keyof typeof COMMUNICATION_DEFAULTS) => typeof settings[key] === 'boolean' ? settings[key] as boolean : COMMUNICATION_DEFAULTS[key] as boolean;

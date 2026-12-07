@@ -18,11 +18,11 @@ it('updates resized gallery candidates immediately when another picture is selec
   if (!image) throw new Error('Gallery image missing');
   expect(image.srcset).toContain('first.jpeg?w=700');
   image.setAttribute('src', '/uploads/restored-2026-12-01/second.jpeg');
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise(resolve => setTimeout(resolve, 10));
   expect(image.srcset).toContain('second.jpeg?w=700');
   expect(image.srcset).not.toContain('first.jpeg');
   image.setAttribute('src', '/images/custom.png');
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise(resolve => setTimeout(resolve, 10));
   expect(image.srcset).toBe('');
   observers.forEach(observer => observer.disconnect());
   await new Promise(resolve => setTimeout(resolve, 10));

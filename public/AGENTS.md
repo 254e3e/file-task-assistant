@@ -1,0 +1,1 @@
+- Footer social icons (badge items named/imaged Instagram, TikTok, YouTube, LinkedIn, Facebook) fall back to the Contact setting links and are hidden without an https link; other badges keep showing without links.
