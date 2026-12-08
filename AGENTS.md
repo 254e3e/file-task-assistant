@@ -59,13 +59,10 @@ use the editor.
 - Own-admin password updates verify a new password sign-in before reporting success and sign out only the verification session, preserving the browser's current session.
 - Admin record tables become labelled cards when their own area is too narrow (`ResponsiveTables` measures it, not screen width); short cells stay on one line, keeping lists readable with the sidebar open.
 
-- Invoices are derived from the order at read time; per-order edits are stored as `catalog_items(kind='invoices')` overrides and company details as site setting `invoice`, so the placed order is never changed and both hosting versions work without new tables. The catalog loader reads only real catalog kinds. Invoice email fires only on a transition into `confirmed`, via the self-hosted `send-invoice-email` SMTP function with an atomic once-per-confirmation receipt.
-- Invoice logo and ordered custom company fields live in the existing invoice setting and shared renderer; cPanel notification HTML uses a presentation-only email-layout helper so routing, SMTP and independent receipts stay unchanged.
 
 - Shop category filtering uses the shared browser-safe category tree helper and local ProductBrowser selection; expansion is independent so parent and descendant products filter in place without leaving Shop.
 - Website forms all save to `contact_messages` and appear in Admin > Customer Inquiries; inquiry type is derived from the subject and follow-up status lives in `catalog_items(kind='inquiries')`, so both hosting versions work without new columns. Official email/WhatsApp and the floating WhatsApp button come only from the `contact` setting (Admin > Contact & Communication); cPanel emails every inquiry to that email after commit, and Telegram stays order-only.
 - cPanel newsletter, review and return inserts notify the official owner email after commit through submission-mail; this covers other submitted forms without altering working order emails or their receipts.
-- Admin login blocks and single-use recovery links reuse `submission_limits` keys (`admin-login-block:<ip>`, `admin-recovery-used:<nonce>`) and HMAC links signed with the service key; recovery mail goes to the Contact `email` through the self-hosted `send-admin-recovery-email` SMTP function, so both hosting versions work without schema changes.
 
 - Original `/assets/*` paths listed in imported media are redirected in `src/server.ts` to their same-origin hosted copies; archived bundles still request them (price symbol font, page photos) and cross-origin fonts would fail.
 - The cPanel export registers uploaded catalog pictures in `storage_objects` and `build.mjs` copies them from `UPLOADS_SRC`, because the self-hosted file store only serves files that have both a row and a file; self-hosted privacy and framing text is patched in `build.mjs` to describe the own server only.
@@ -83,3 +80,5 @@ use the editor.
 - Product add/edit is a full page (`/admin/products?edit=<id|new>`) with all sections mounted and a fixed save bar; variation attributes come only from the Attributes page (legacy per-product ones stay read-only).
 - `/uploads/*` accepts `?w=200|400|700` for resized catalog images (falls back to the original); the storefront performance add-on gives uploaded product images that srcset so listings never download full-size photos.
 - Brand-logo uploads are trimmed onto a 600x300 PNG in the browser (`logo-normalize.ts`).
+- Whole-catalog product lists are `liteProduct` rows (`_lite`, no long text) and documents omit the `seo` setting; the product page merges its full row via `cmFullProduct`. Cuts page data ~4x on both hosts.
+- Admin-set passwords confirm the email, verify a fresh sign-in and end old sessions.

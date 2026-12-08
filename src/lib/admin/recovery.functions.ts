@@ -107,6 +107,8 @@ export const completeAdminRecovery = createServerFn({ method: 'POST' }).inputVal
   if (claims.k === 'password') {
     const r = await db.auth.admin.updateUserById(claims.u, { password: data.password! });
     if (r.error) throw new Error('Unable to save the new password. Request a new link and try again.');
+    // A reset from email ends the account's old sessions too, so only the new password keeps access.
+    await db.rpc('revoke_user_sessions', { _user: claims.u });
   } else {
     const r = await db.from('admin_login_names').upsert({ user_id: claims.u, username: data.username! });
     if (r.error) throw new Error('Unable to save the new username. Request a new link and try again.');

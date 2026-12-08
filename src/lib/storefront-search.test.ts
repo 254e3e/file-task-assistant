@@ -125,6 +125,9 @@ describe('storefront search suggestions', () => {
 });
 
 describe('search by code and words', () => {
+  // The script starts its own page-scan timers; fake ones are dropped with the test instead of firing after teardown.
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
   const api = () => {
     window.eval(script);
     return (window as unknown as { CaptainMarineSearch: { buildIndex: (p: unknown[], c: unknown[]) => unknown[]; suggest: (r: unknown[], q: string) => { slug: string }[]; matches: (p: unknown, q: string) => boolean } }).CaptainMarineSearch;
