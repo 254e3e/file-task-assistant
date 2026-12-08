@@ -18,3 +18,9 @@ describe('coupons', () => {
   it('rejects below the minimum order', () => { expect(couponDiscount({ ...coupon, min_order: 500 }, 300)).toHaveProperty('error'); });
   it('never discounts more than the subtotal', () => { expect(couponDiscount({ ...coupon, kind: 'fixed', value: 999 }, 300)).toEqual({ discount: 300 }); });
 });
+import bundledCatalog from '@/legacy/db.json';
+describe('tracked product stock', () => {
+  const withStock = (n: number) => ({ ...(bundledCatalog as any), products: (bundledCatalog as any).products.map((p: any) => p.id === 'p-anchor' ? { ...p, stock: 'in', stock_quantity: n } : p) });
+  it('accepts an order up to the available quantity', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, items: [{ id: 'p-anchor', qty: 10 }] }), withStock(10)).items[0]?.qty).toBe(10); });
+  it('blocks one more than the available quantity', () => { expect(() => calculateOrder(checkoutSchema.parse({ ...input, items: [{ id: 'p-anchor', qty: 11 }] }), withStock(10))).toThrow('only 10'); });
+});

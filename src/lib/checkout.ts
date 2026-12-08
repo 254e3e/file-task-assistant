@@ -43,7 +43,10 @@ export function calculateOrder(input: z.infer<typeof checkoutSchema>, db: Pick<C
     if (resolved && 'needsOption' in resolved) throw new Error(`Please choose an option for ${resolved.name} on its product page.`);
     const product = resolved?.product as any;
     const v = resolved?.variation;
-    if (!resolved || !product || product.stock === 'out' || (v && variationStock(v) === 'out') || (product.stock_quantity != null && product.stock_quantity < line.qty)) throw new Error('A selected product is unavailable.');
+    if (!resolved || !product || product.stock === 'out' || (v && variationStock(v) === 'out')) throw new Error('A selected product is unavailable.');
+    // Tracked product stock is shared by all of its cart lines, so compare the combined quantity.
+    const productQty = input.items.reduce((n, l) => n + (String(l.id).split('::')[0] === product.id ? l.qty : 0), 0);
+    if (product.stock_quantity != null && product.stock_quantity < productQty) throw new Error(`Insufficient stock: only ${product.stock_quantity} of ${product.name} ${product.stock_quantity === 1 ? 'is' : 'are'} available.`);
     if (v?.manage_stock && v.stock_qty != null && v.stock_qty < (perVariation.get(line.id) ?? line.qty)) throw new Error(`Only ${v.stock_qty} of ${resolved.name} ${v.stock_qty === 1 ? 'is' : 'are'} available.`);
     // The order line keeps the parent product id so stock and history stay linked; the chosen option travels with it.
     return { id: product.id, name: resolved.name, qty: line.qty, price: resolved.price, image: resolved.image || product.image_url,

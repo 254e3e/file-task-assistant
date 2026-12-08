@@ -4,10 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { upsertInCatalog, refreshLater, removeFromCatalog } from '@/lib/admin/catalog-cache';
 import { z } from 'zod';
-import { Search, Download, Eye, Star, Plus, Pencil, Trash2, RotateCcw, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save, Layers, ArrowLeft } from 'lucide-react';
+import { Search, Download, Eye, Star, Plus, Pencil, Trash2, RotateCcw, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save, Layers, ArrowLeft, Copy, ExternalLink } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { saveCatalogItem } from '@/lib/admin/store-admin.functions';
+import { adjustStock, stopStockTracking } from '@/lib/admin/management.functions';
 import { Field } from '@/components/admin/kit';
 import { ImageUpload } from '@/components/admin/image-upload';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -85,7 +86,7 @@ function Products() {
   if (s.edit) {
     if (q.isLoading) return <TableSkeleton />;
     if (!edit) return <Panel><Empty title="Product not found" /><div className="mt-4 text-center"><Button variant="outline" onClick={() => setEdit(null)}><ArrowLeft className="h-4 w-4" />Back to products</Button></div></Panel>;
-    return <ProductEditor key={s.edit} value={edit} globals={globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING])} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={(item) => { upsertInCatalog(qc, 'products', item); setEdit(null); refreshLater(qc, ['admin', 'catalog']); }} />;
+    return <ProductEditor key={s.edit} value={edit} globals={globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING])} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={(item) => { upsertInCatalog(qc, 'products', item); refreshLater(qc, ['admin', 'catalog']); if (s.edit === 'new' && item?.['id']) void navigate({ to: '.', search: prev => ({ ...prev, edit: String(item['id']) }), replace: true }); }} />;
   }
   return (
     <div>
@@ -129,6 +130,11 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
   const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:value['setup_category_ids']??[],setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,...initialVariable(value,globals),spec_rows:productSpecRows(value) });
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveCatalogItem);
+  const setStock = useServerFn(adjustStock), untrack = useServerFn(stopStockTracking);
+  const savedQty = value['stock_quantity'] as number | null | undefined;
+  const [track, setTrack] = useState(savedQty != null); const [qty, setQty] = useState(String(savedQty ?? 0)); const [threshold, setThreshold] = useState('5');
+  // Only a slug the server confirmed is linked, so an unsaved or failed save never shows a guessed address.
+  const [savedSlug, setSavedSlug] = useState<string>(value.id ? String(value['slug'] ?? '') : '');
   const set = useCallback((k: string, v: unknown) => setF((x) => ({ ...x, [k]: v })), []);
   const setCategories = useCallback((v: string[]) => setF(x => ({ ...x, category_ids: v, category_id: v[0] ?? '' })), []);
   const setSetupCategories = useCallback((v: string[]) => set('setup_category_ids', v), [set]);
@@ -137,7 +143,18 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
     e.preventDefault(); setBusy(true);
     const variable = f['product_type'] === 'variable';
     if (variable && !(f['variations'] as unknown[]).length) { setBusy(false); toast.error('Generate at least one variation, or switch the product type to Simple product.'); goTo('variations'); return; }
-    try { const res = await save({ data: { kind: 'products', data: { ...f,category_id:f['category_ids'][0],gallery_urls:f['gallery_urls'].filter(Boolean) } } }); toast.success('Product saved — the website shows it now'); onSaved(res.item); }
+    const n = Number(qty);
+    if (track && (!Number.isInteger(n) || n < 0)) { setBusy(false); toast.error('Stock quantity must be a whole number of 0 or more.'); goTo('pricing'); return; }
+    try {
+      const res = await save({ data: { kind: 'products', data: { ...f,category_id:f['category_ids'][0],gallery_urls:f['gallery_urls'].filter(Boolean) } } });
+      const item = res.item as Record<string, any> | undefined; const id = String(item?.['id'] ?? '');
+      if (item?.['slug']) setSavedSlug(String(item['slug']));
+      try {
+        if (id && track && (savedQty == null || n !== savedQty || !value.id)) { await setStock({ data: { product_id: id, mode: 'set', quantity: n, threshold: Math.max(0, Math.floor(Number(threshold) || 0)), reason: 'Set in product editor' } }); if (item) item['stock_quantity'] = n; }
+        if (id && !track && savedQty != null) { await untrack({ data: { product_id: id } }); if (item) delete item['stock_quantity']; }
+      } catch (err) { toast.error(`Product saved, but stock was not updated: ${(err as Error).message}`); }
+      toast.success('Product saved — the website shows it now'); onSaved(item);
+    }
     catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   };
   const [activeSection, setActiveSection] = useState('basics');
@@ -151,7 +168,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Button type="button" variant="outline" size="icon" aria-label="Back to products" onClick={onClose}><ArrowLeft className="h-4 w-4" /></Button>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Package className="h-6 w-6" /></span>
-        <div className="min-w-0 flex-1"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Products › {value.id ? 'Edit' : 'New'}</p><h1 className="truncate text-2xl font-bold">{value.id ? (f['name'] || 'Edit product') : 'Add new product'}</h1></div>
+        <div className="min-w-0 flex-1"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Products › {value.id ? 'Edit' : 'New'}</p><h1 className="truncate text-2xl font-bold">{value.id ? (f['name'] || 'Edit product') : 'Add new product'}</h1>{savedSlug && <ProductLink slug={savedSlug} />}</div>
       </div>
       <div className="grid min-w-0 gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
         <nav aria-label="Product form sections" className="flex min-w-0 gap-1 overflow-x-auto rounded-xl border bg-card p-2 lg:sticky lg:top-4 lg:flex-col lg:self-start lg:overflow-visible lg:p-3">{sections.map((sec,i)=><Button key={sec.id} type="button" variant={activeSection===sec.id?'secondary':'ghost'} className="h-auto min-h-10 shrink-0 justify-start gap-3 whitespace-nowrap px-3 py-2.5 lg:whitespace-normal lg:text-left" aria-current={activeSection===sec.id?'location':undefined} onClick={()=>goTo(sec.id)}><span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${activeSection===sec.id?'bg-primary text-primary-foreground':'bg-secondary text-muted-foreground'}`}>{i+1}</span><span>{sec.title}</span></Button>)}</nav>
@@ -165,7 +182,11 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
           <Field label="Price (AED)" {...(f['product_type']==='variable' ? { hint: 'Shown on shop listings; customers pay the price of the variation they choose' } : {})}><Input aria-label="Price (AED)" required type="number" min="0" step="0.01" value={f['price'] ?? ''} onChange={(e) => set('price', e.target.value)} /></Field>
           <Field label="Old price (AED)" hint="Shown crossed out — leave empty for no sale"><Input type="number" min="0" step="0.01" value={f['old_price'] ?? ''} onChange={(e) => set('old_price', e.target.value)} /></Field>
           <Field label="SKU"><Input value={f['sku'] ?? ''} onChange={(e) => set('sku', e.target.value)} /></Field>
-          <Field label="Stock"><Select value={f['stock'] ?? 'in'} onValueChange={(v) => set('stock', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="in">In stock</SelectItem><SelectItem value="low">Low stock</SelectItem><SelectItem value="out">Out of stock</SelectItem></SelectContent></Select></Field>
+          <div className="sm:col-span-2 grid gap-3 rounded-lg border p-3 sm:grid-cols-3">
+            <label className="flex items-center gap-3 sm:col-span-3"><Switch aria-label="Track stock quantity" checked={track} onCheckedChange={setTrack} /><span className="text-sm font-medium">Track stock quantity<span className="block text-xs font-normal text-muted-foreground">Customers can't order more than the available quantity; at 0 the product shows Out of stock.</span></span></label>
+            {track && <><Field label="Available quantity"><Input aria-label="Available quantity" type="number" min="0" step="1" value={qty} onChange={e => setQty(e.target.value)} /></Field><Field label="Low stock alert at"><Input aria-label="Low stock alert at" type="number" min="0" step="1" value={threshold} onChange={e => setThreshold(e.target.value)} /></Field></>}
+          </div>
+          {!track && <Field label="Stock"><Select value={f['stock'] ?? 'in'} onValueChange={(v) => set('stock', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="in">In stock</SelectItem><SelectItem value="low">Low stock</SelectItem><SelectItem value="out">Out of stock</SelectItem></SelectContent></Select></Field>}
           <Field label="Unit" hint="e.g. per meter, per piece"><Input value={f['unit'] ?? ''} onChange={(e) => set('unit', e.target.value)} /></Field>
           <Field label="Badge" hint="e.g. New, Hot, Sale"><Input value={f['badge'] ?? ''} onChange={(e) => set('badge', e.target.value)} /></Field>
           </EditorSection>
@@ -213,4 +234,10 @@ function initialVariable(value: Partial<CatProduct>, globals: GlobalAttribute[])
 
 function EditorSection({id,title,icon:Icon,children}:{id:string;title:string;icon:typeof Package;children:ReactNode}){
  return <section id={'product-editor-'+id} className="min-w-0 scroll-mt-24 rounded-xl border bg-card p-5 shadow-sm sm:p-6"><div className="mb-5 flex items-center gap-3 border-b pb-4"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10"><Icon className="h-5 w-5 text-primary"/></span><h2 className="text-lg font-semibold">{title}</h2></div><div className="grid min-w-0 gap-5 sm:grid-cols-2">{children}</div></section>;
+}
+
+function ProductLink({ slug }: { slug: string }) {
+  const url = typeof window === 'undefined' ? `/product/${slug}` : `${window.location.origin}/product/${encodeURIComponent(slug)}`;
+  const copy = async () => { try { await navigator.clipboard.writeText(url); toast.success('Link copied'); } catch { toast.error('Could not copy the link'); } };
+  return <div className="mt-1 flex min-w-0 items-center gap-2 text-sm"><a href={url} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 text-primary underline-offset-2 hover:underline"><ExternalLink className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{url}</span></a><Button type="button" size="sm" variant="outline" className="h-7 shrink-0 px-2" onClick={copy}><Copy className="h-3.5 w-3.5" />Copy link</Button></div>;
 }
