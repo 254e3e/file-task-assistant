@@ -120,6 +120,12 @@ async function handle(req, res) {
       if (response.body) Readable.fromWeb(response.body).pipe(res); else res.end();
       return;
     }
+    // Existing databases retain the original asset URLs; serve the packaged local copy without rewriting records.
+    if (pathname.startsWith('/__l5e/assets-v1/')) {
+      if (serveStatic(req, res, '/cdn/' + pathname.slice('/__l5e/assets-v1/'.length))) return;
+      res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-store' });
+      return res.end('Image not found');
+    }
     if (serveStatic(req, res, pathname)) return;
     // Let the website see the visitor IP the same way it did behind the previous host.
     req.headers['cf-connecting-ip'] = clientIp(req);

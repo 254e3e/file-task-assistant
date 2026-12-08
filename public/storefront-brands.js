@@ -26,6 +26,7 @@
   if (active) document.documentElement.classList.add("cmb-on");
 
   var brandsP = null;
+  var failedLogos = new Set();
   function load() {
     if (!brandsP) brandsP = fetch("/local-sb/rest/v1/brands?select=*").then(function (r) { return r.json(); }).then(function (rows) {
       return (rows || []).slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
@@ -70,6 +71,12 @@
     if (img.complete) run(); else img.addEventListener('load', run, { once: true });
   }
   function trimAll(root) { root.querySelectorAll('.cmb-logo img').forEach(trimLogo); }
+  document.addEventListener('error', function (event) {
+    var img = event.target;
+    if (!img || img.tagName !== 'IMG' || !img.closest('.cmb-logo')) return;
+    var label = document.createElement('b'); label.textContent = img.alt;
+    img.replaceWith(label);
+  }, true);
   var arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4M8 12h8"/></svg>';
 
   function mountHome() {
@@ -192,11 +199,11 @@
     load().then(function(list) {
       if (!meta.isConnected || meta.querySelector('.cmb-product-brand')) return;
       var brand = list.find(function(b) { return String(b.name || '').trim().toLowerCase() === name.toLowerCase(); });
-      if (!brand || !brand.logo) return;
+      if (!brand || !brand.logo || failedLogos.has(brand.logo)) return;
       var a = document.createElement('a'); a.className = 'cmb-product-brand'; a.setAttribute('data-brand', name);
       a.href = '/shop?brand=' + encodeURIComponent(brand.name); a.setAttribute('aria-label', 'Brand: ' + brand.name); a.title = brand.name;
       var img = document.createElement('img'); img.src = brand.logo; img.alt = brand.name; img.width = 120; img.height = 40; img.decoding = 'async';
-      img.addEventListener('error', function () { a.remove(); });
+      img.addEventListener('error', function () { failedLogos.add(brand.logo); a.remove(); });
       var label = document.createElement('span'); label.className = 'cmb-product-brand-label'; label.textContent = 'Brand:';
       a.append(label, img); trimLogo(img);
       var sku = Array.prototype.find.call(meta.querySelectorAll(':scope > span'), function (s) { return s.classList.contains('cm-var-sku-host') || /^SKU:/.test((s.textContent || '').trim()); });

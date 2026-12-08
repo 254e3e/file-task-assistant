@@ -1,7 +1,8 @@
 // Builds the self-hosted cPanel package from the current project WITHOUT changing the project itself.
 // Usage: node selfhost/build.mjs   -> /tmp/cm-selfhost/captain-marine-cpanel/
 import { execSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync, statSync, symlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync, statSync, symlinkSync, renameSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname, extname } from 'node:path';
 
 const PROJECT = process.cwd();
@@ -74,7 +75,31 @@ function walk(dir) {
   }
 }
 walk(join(COPY, 'src')); walk(join(COPY, 'public'));
+// Logos and other admin-selected media are referenced by catalog data, not TS imports.
+// Include their exact URLs even when their pointer is not imported by a React module.
+if (process.env.DATA_SQL) {
+  for (const m of readFileSync(process.env.DATA_SQL, 'utf8').matchAll(HOST_RE)) {
+    assets.set(`${m[1]}/${m[2]}`, m[0].startsWith('http') ? m[0] : 'https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app' + m[0]);
+  }
+}
 console.log(`[build] ${assets.size} hosted images/fonts to download`);
+
+// The archived entry is imported by other chunks too: version every reference together,
+// not just its HTML script tag (which would instantiate a second router/cart module).
+const oldEntry = 'index-XCDTPWL2.js';
+const entryFile = join(COPY, 'public/assets', oldEntry);
+const newEntry = 'index-cm-' + createHash('sha256').update(readFileSync(entryFile)).digest('hex').slice(0, 12) + '.js';
+function versionEntry(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) { versionEntry(p); continue; }
+    if (!textExt.has(extname(name))) continue;
+    const s = readFileSync(p, 'utf8');
+    if (s.includes(oldEntry)) writeFileSync(p, s.split(oldEntry).join(newEntry));
+  }
+}
+versionEntry(join(COPY, 'src')); versionEntry(join(COPY, 'public'));
+renameSync(entryFile, join(COPY, 'public/assets', newEntry));
 
 // 4) production build (Node.js target)
 const env = { ...process.env }; for (const k of ['LOVABLE_SANDBOX', 'DEV_SERVER__PROJECT_PATH', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_PROJECT_ID', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']) delete env[k];
@@ -107,7 +132,7 @@ for (const [key, url] of assets) {
   if (++n % 100 === 0) console.log(`[build] downloaded ${n}/${assets.size}`);
 }
 console.log(`[build] downloaded ${n - failed.length} files`);
-if (failed.length) { console.error('[build] FAILED downloads:\n' + failed.join('\n')); process.exitCode = 1; }
+if (failed.length) throw new Error('[build] FAILED downloads:\n' + failed.join('\n'));
 // original file paths (e.g. /assets/dirham.woff) are also served directly from the local copy
 const media = JSON.parse(readFileSync(join(COPY, 'src/lib/imported-media.json'), 'utf8'));
 for (const [path, url] of Object.entries(media)) {
