@@ -142,4 +142,4 @@ async function handle(req, res) {
 }
 
 const port = process.env.PORT || 3000;
-server.listen(port, () => console.log(`[startup] Captain Marine UAE running on port ${port}`));
+server.listen(port, () => { console.log(`[startup] Captain Marine UAE running on port ${port}`); import('./sb/mail.js').then((m) => m.warmMail()).catch(() => {}); });

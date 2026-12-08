@@ -123,3 +123,32 @@ describe('storefront search suggestions', () => {
     expect(hits.every(hit => hit.slug.startsWith('anchor-'))).toBe(true);
   });
 });
+
+describe('search by code and words', () => {
+  const api = () => {
+    window.eval(script);
+    return (window as unknown as { CaptainMarineSearch: { buildIndex: (p: unknown[], c: unknown[]) => unknown[]; suggest: (r: unknown[], q: string) => { slug: string }[]; matches: (p: unknown, q: string) => boolean } }).CaptainMarineSearch;
+  };
+  const catalog = [
+    { name: 'Galvanised Anchor Shackle', slug: 'shackle', price: 10, brand: 'Sierra', sku: 'CM-00012', category_id: 'c', variations: [{ id: 'v1', sku: '188005S' }] },
+    { name: 'Stainless Bow Roller', slug: 'roller', price: 20, brand: 'Lalizas', sku: 'LZ-4410', category_id: 'c' },
+  ];
+  it('finds a product by SKU typed without the dash', () => {
+    const s = api();
+    expect(s.suggest(s.buildIndex(catalog, []), 'cm00012').map(r => r.slug)).toEqual(['shackle']);
+  });
+  it('finds a product by one of its variation SKUs', () => {
+    const s = api();
+    expect(s.suggest(s.buildIndex(catalog, []), '188005s').map(r => r.slug)).toEqual(['shackle']);
+  });
+  it('matches every typed word in any order', () => {
+    const s = api();
+    expect(s.suggest(s.buildIndex(catalog, []), 'shackle anchor').map(r => r.slug)).toEqual(['shackle']);
+  });
+  it('the shop list filter uses the same rules', () => {
+    const s = api();
+    expect(catalog.filter(p => s.matches(p, 'LZ 4410')).map(p => p.slug)).toEqual(['roller']);
+    expect(catalog.filter(p => s.matches(p, 'roller stainless')).map(p => p.slug)).toEqual(['roller']);
+    expect(catalog.filter(p => s.matches(p, 'zzzz')).length).toBe(0);
+  });
+});

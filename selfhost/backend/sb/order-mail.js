@@ -2,7 +2,7 @@
 import { mkdir, open, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sendMail } from './mail.js';
+import { failedBeforeData, sendMail } from './mail.js';
 import { emailLayout, mailDetails, mailItems, mailSection, mailText } from './email-layout.js';
 
 const appRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -39,7 +39,9 @@ export function orderMessage(order, kind, env = process.env, officialEmail = '')
     }) };
 }
 
-export async function sendOrderEmails(order, { send = sendMail, env = process.env, receiptDir, logger = console, officialEmail = '', kinds = ['admin', 'customer'] } = {}) {
+// Failures where the mail server never received the message are retried later (nothing can be sent twice); the rest stay logged for manual follow-up.
+export const RETRY_DELAYS_MS = [15000, 60000, 300000];
+export async function sendOrderEmails(order, { send = sendMail, env = process.env, receiptDir, logger = console, officialEmail = '', kinds = ['admin', 'customer'], retryDelays = RETRY_DELAYS_MS, schedule = (fn, ms) => { const t = setTimeout(fn, ms); t.unref?.(); } } = {}) {
   if (!/^[a-zA-Z0-9-]{1,100}$/.test(String(order.id || ''))) throw new Error('Invalid order receipt ID');
   const root = receiptDir || join(resolve(env.UPLOADS_DIR || join(appRoot, 'uploads')), '.order-mail');
   return Promise.all(kinds.map(async (kind) => {
@@ -54,7 +56,18 @@ export async function sendOrderEmails(order, { send = sendMail, env = process.en
       claimed = true;
       try { await handle.writeFile(JSON.stringify({ status: 'sending', order: order.order_number, at: new Date().toISOString() })); }
       finally { await handle.close(); }
-      const accepted = await send(message);
+      let accepted;
+      for (let attempt = 0; ; attempt++) {
+        try { accepted = await send(message); break; }
+        catch (e) {
+          const delay = retryDelays[attempt];
+          if (delay === undefined || !failedBeforeData(e)) throw e;
+          const code = String(e.code || 'MAIL_FAILED').replace(/[^A-Z0-9_]/gi, '').slice(0, 60);
+          await writeFile(file, JSON.stringify({ status: 'retrying', attempt: attempt + 1, code, order: order.order_number, at: new Date().toISOString() }), { mode: 0o600 });
+          logger.warn?.(`[order-mail] ${kind} not delivered to the mail server (code=${code}); retry ${attempt + 1} in ${Math.round(delay / 1000)}s order=${order.order_number}`);
+          await new Promise((r) => schedule(r, delay));
+        }
+      }
       if (!accepted) throw new Error('SMTP is not configured or recipient was not accepted');
       await writeFile(file, JSON.stringify({ status: 'accepted', order: order.order_number, at: new Date().toISOString() }), { mode: 0o600 });
       logger.info(`[order-mail] ${kind} SMTP accepted order=${order.order_number}`);

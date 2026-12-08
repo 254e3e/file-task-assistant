@@ -26,16 +26,48 @@ export function smtpConfig(s = dbCfg || {}, env = process.env) {
   return null;
 }
 export const mailConfigured = () => Boolean(smtpConfig());
-export async function sendMail({ to, subject, text, html }) {
-  await loadNotificationSettings();
-  const cfg = smtpConfig();
-  if (!cfg) { console.warn('[mail] SMTP not configured; email not sent'); return false; }
+// Settings are re-read at most every 30 s (saving in Admin clears the cache), so each email skips a database round trip.
+let loadedAt = 0;
+const SETTINGS_TTL = 30000;
+export function forgetNotificationSettings() { loadedAt = 0; }
+async function currentSettings() {
+  if (!dbCfg || Date.now() - loadedAt > SETTINGS_TTL) { await loadNotificationSettings(); loadedAt = Date.now(); }
+  return dbCfg;
+}
+/** Failures before the message body is handed over (connect, greeting, login, sender/recipient). Nothing was delivered, so a resend cannot duplicate. */
+export function failedBeforeData(e) {
+  const command = String(e?.command || '').toUpperCase();
+  if (command === 'DATA' || command === 'MESSAGE') return false;
+  return ['CONN', 'EHLO', 'HELO', 'STARTTLS', 'AUTH', 'AUTH PLAIN', 'AUTH LOGIN', 'MAIL FROM', 'RCPT TO', 'API'].includes(command)
+    || ['ECONNECTION', 'EDNS', 'EAUTH', 'ETLS', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN'].includes(String(e?.code || ''));
+}
+function transportFor(cfg) {
   const key = JSON.stringify(cfg);
   if (!transport || key !== transportKey) {
-    transport = nodemailer.createTransport({ host: cfg.host, port: cfg.port, secure: cfg.secure, requireTLS: cfg.requireTLS, auth: { user: cfg.user, pass: cfg.pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
+    try { transport?.close(); } catch { /* ignore */ }
+    // A pooled connection stays logged in, so the next email skips the connect + TLS + login steps.
+    transport = nodemailer.createTransport({ pool: true, maxConnections: 3, maxMessages: 200, host: cfg.host, port: cfg.port, secure: cfg.secure, requireTLS: cfg.requireTLS, auth: { user: cfg.user, pass: cfg.pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000 });
     transportKey = key;
   }
-  const result = await transport.sendMail({ from: cfg.from, to, subject, text, html });
+  return transport;
+}
+/** Opens the SMTP connection at server start so the first order email does not wait for it. */
+export async function warmMail() {
+  try { const cfg = smtpConfig(await currentSettings()); if (cfg) await transportFor(cfg).verify(); } catch (e) { console.warn('[mail] SMTP warm-up failed', String(e?.code || 'SMTP_ERROR')); }
+}
+export async function sendMail({ to, subject, text, html }, { transportFactory = transportFor } = {}) {
+  const cfg = smtpConfig(await currentSettings());
+  if (!cfg) { console.warn('[mail] SMTP not configured; email not sent'); return false; }
+  const message = { from: cfg.from, to, subject, text, html };
+  let result;
+  try { result = await transportFactory(cfg).sendMail(message); }
+  catch (e) {
+    // A pooled connection the mail server closed while idle fails before DATA: reconnect once at once.
+    if (!failedBeforeData(e)) throw e;
+    try { transport?.close(); } catch { /* ignore */ }
+    transport = null;
+    result = await transportFactory(cfg).sendMail(message);
+  }
   if (!result.accepted?.length || result.rejected?.length) throw Object.assign(new Error('SMTP rejected recipient'), { code: 'RECIPIENT_REJECTED' });
   return true;
 }

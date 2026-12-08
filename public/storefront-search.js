@@ -25,9 +25,44 @@
     return normalize(locale.translate(value));
   }
 
+  // SKUs and part numbers match without dashes, spaces or dots: "cm00001", "CM-00001" and "cm 00001" are the same code.
+  function compact(value) { return normalize(value).replace(/[^a-z0-9\u0600-\u06ff]+/g, ''); }
+  function codesOf(product) {
+    var list = [product.sku];
+    (Array.isArray(product.variations) ? product.variations : []).forEach(function (v) { if (v && v.sku) list.push(v.sku); });
+    if (product.part_number) list.push(product.part_number);
+    if (product.mpn) list.push(product.mpn);
+    return list.filter(Boolean).map(String);
+  }
+  function codeScore(codes, query) {
+    var q = compact(query);
+    if (q.length < 2) return 0;
+    var best = 0;
+    codes.forEach(function (code) { var c = compact(code); if (!c) return; if (c === q) best = Math.max(best, 100); else if (c.indexOf(q) === 0) best = Math.max(best, 70); else if (q.length >= 3 && c.indexOf(q) > -1) best = Math.max(best, 40); });
+    return best;
+  }
+  // Every typed word must appear somewhere (name, brand, SKU, keywords or category), in any order.
+  function wordsScore(row, query) {
+    var words = query.split(' ').filter(Boolean);
+    if (words.length < 2) return 0;
+    var hay = row.hay || (row.hay = normalize([row.name, localized(row.name), row.brand, row.codes.join(' '), row.keywords, row.category].join(' ')));
+    var compactHay = row.compactHay || (row.compactHay = compact(hay));
+    return words.every(function (w) { return hay.indexOf(w) > -1 || compactHay.indexOf(compact(w)) > -1; }) ? 25 : 0;
+  }
+  /** Shop page filter: same rules as the suggestions (used by the archived product list). */
+  function matches(product, query) {
+    var text = normalize(query);
+    if (!text) return true;
+    var row = product.__cmSearchRow;
+    if (!row) { row = buildRow(product, {}); try { Object.defineProperty(product, '__cmSearchRow', { value: row, enumerable: false }); } catch (e) { /* frozen */ } }
+    return score(row, text) > 0;
+  }
+
   function score(row, query) {
     var name = normalize(row.name);
     if (!name || !query) return 0;
+    var code = codeScore(row.codes || [row.sku], query);
+    if (code >= 70) return code;
     if (name === query) return 100;
     if (name.indexOf(query) === 0) return 60;
     if (startsWord(name, query)) return 45;
@@ -39,28 +74,33 @@
       if (startsWord(arabic, query)) return 45;
       if (arabic.indexOf(query) > -1) return 30;
     }
-    if (normalize(row.brand).indexOf(query) > -1 || normalize(row.sku).indexOf(query) > -1) return 20;
+    if (code) return code;
+    if (normalize(row.brand).indexOf(query) > -1) return 20;
     if (normalize(row.keywords).indexOf(query) > -1) return 18;
     if (normalize(row.category).indexOf(query) > -1) return 12;
-    return 0;
+    return wordsScore(row, query);
+  }
+
+  function buildRow(product, names) {
+    return {
+      name: String(product.name || ''),
+      slug: String(product.slug || ''),
+      price: Number(product.price || 0),
+      image: String(product.image_url || ''),
+      brand: String(product.brand || ''),
+      sku: String(product.sku || ''),
+      codes: codesOf(product),
+      keywords: [product.focus_keyword || '', ...(product.search_keywords || []), ...(product.related_keywords || [])].join(' '),
+      category: String(names[product.category_id] || '')
+    };
   }
 
   function buildIndex(products, categories) {
     var names = {};
     (categories || []).forEach(function (category) { names[String(category.id)] = category.name; });
     return (products || [])
-      .map(function (product) {
-        return {
-          name: String(product.name || ''),
-          slug: String(product.slug || ''),
-          price: Number(product.price || 0),
-          image: String(product.image_url || ''),
-          brand: String(product.brand || ''),
-          sku: String(product.sku || ''),
-          keywords: [product.focus_keyword || '', ...(product.search_keywords || []), ...(product.related_keywords || [])].join(' '),
-          category: String(names[product.category_id] || '')
-        };
-      })
+      .filter(function (product) { return product && !product._deleted && product.status !== 'draft'; })
+      .map(function (product) { return buildRow(product, names); })
       .filter(function (row) { return row.slug && row.name; });
   }
 
@@ -75,7 +115,7 @@
       .map(function (hit) { return hit.row; });
   }
 
-  window.CaptainMarineSearch = { buildIndex: buildIndex, suggest: suggest, minQueryLength: MIN_QUERY };
+  window.CaptainMarineSearch = { buildIndex: buildIndex, suggest: suggest, matches: matches, minQueryLength: MIN_QUERY };
 
   if (typeof document === 'undefined' || !document.addEventListener) return;
 

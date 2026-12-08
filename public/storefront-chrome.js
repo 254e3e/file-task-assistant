@@ -34,7 +34,7 @@ if(saved){
 }{
  const {footer:bf}=resolveChrome(saved||undefined);
  // Social icons always show; their link comes from the badge or Admin > Contact & social (read at render time, since the catalog may load later). No https link = icon shown but not clickable.
- function badgeGroups(){const socialLinks=window.CaptainMarineCatalog?.settings?.contact||{};return bf.badges_show===false?[]:(bf.badge_groups||[]).map((g,index)=>{const items=(g.items||[]).filter(x=>x&&x.image&&safeChromeUrl(x.image)).map(x=>socialBadge(x,socialLinks)).map(x=>x.social||safeChromeUrl(x.url||'')?x:{...x,url:''});return{title:String(g.title||''),index,social:items.some(x=>x.social),items};}).filter(g=>g.items.length||g.title);}
+ function badgeGroups(){const socialLinks=window.CaptainMarineCatalog?.settings?.contact||{};return bf.badges_show===false?[]:(bf.badge_groups||[]).map((g,index)=>{const items=(g.items||[]).filter(x=>x&&x.enabled!==false&&x.image&&safeChromeUrl(x.image)).map(x=>socialBadge(x,socialLinks)).map(x=>x.social||safeChromeUrl(x.url||'')?x:{...x,url:''});return{title:String(g.title||''),index,social:items.some(x=>x.social),items};}).filter(g=>g.items.length);}
  function renderBadges(){
   const groups=badgeGroups();const signature=JSON.stringify(groups);
   const footer=document.querySelector('.ref-footer');if(!footer)return;
@@ -50,7 +50,7 @@ if(saved){
    if(g.title){const h=document.createElement('h3');h.textContent=g.title;col.append(h);}
    const row=document.createElement('div');row.className='cm-badge-row';
    g.items.forEach(x=>{
-    const img=document.createElement('img');img.src=x.image;img.alt=x.label||'';img.loading='lazy';img.decoding='async';
+    const img=document.createElement('img');img.src=x.image;img.alt=x.label||'';img.loading='lazy';img.decoding='async';img.width=56;img.height=32;img.addEventListener('error',()=>{const holder=img.parentElement;if(holder)holder.style.display='none';},{once:true});
     let el;
     if(x.url){el=document.createElement('a');el.href=x.url;if(/^https:/i.test(x.url)){el.target='_blank';el.rel='noopener noreferrer';}el.setAttribute('aria-label',x.label||x.url);}
     else{el=document.createElement('span');if(x.label)el.title=x.label;}

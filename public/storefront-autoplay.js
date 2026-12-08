@@ -67,7 +67,7 @@ function scanRails() {
     const root = controls.closest('section') || controls.parentElement?.parentElement;
     if (!root || rails.has(root) || root.querySelector('.featured-track, .home-cats, .sub-track, .cm-hero-slider')) return;
     let touching = false;
-    const cfg = sliderConfig('other_rails');
+    const cfg = sliderConfig(root.dataset.cmSlider || 'other_rails');
     root.classList.toggle('cm-manual-off', cfg.manual === false);
     root.addEventListener('pointerdown', () => { touching = true; });
     window.addEventListener('pointerup', () => { touching = false; });

@@ -159,7 +159,7 @@
         var initial = link.querySelector('.dd-initial');
         if (!initial || initial.querySelector('svg') || initial.textContent.trim() !== name.slice(0, 1)) return;
         var img = document.createElement('img');
-        img.className = 'cmb-menu-logo'; img.src = brand.logo; img.alt = brand.name; img.decoding = 'async';
+        img.className = 'cmb-menu-logo'; img.loading = 'lazy'; img.src = brand.logo; img.alt = brand.name; img.decoding = 'async';
         initial.classList.add('cmb-menu-logo-wrap');
         initial.replaceChildren(img);
       });
@@ -176,7 +176,7 @@
         var input = label.querySelector('input');
         if (!brand || !brand.logo || !input) return;
         var img = document.createElement('img');
-        img.className = 'cmb-filter-logo'; img.src = brand.logo; img.alt = ''; img.width = 64; img.height = 40; img.decoding = 'async';
+        img.className = 'cmb-filter-logo'; img.loading = 'lazy'; img.src = brand.logo; img.alt = ''; img.width = 64; img.height = 40; img.decoding = 'async';
         img.addEventListener('error', function () { img.hidden = true; });
         input.insertAdjacentElement('afterend', img);
       });

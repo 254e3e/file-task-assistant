@@ -49,3 +49,25 @@ export const inviteAdmin=createServerFn({method:'POST'}).middleware([requireSupa
 export const logSession=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>z.enum(['login','logout']).parse(v)).handler(async({data,context})=>{await authorize(context,'dashboard');const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');const r=await db.from('admin_activity').insert({actor:context.userId,actor_email:String(context.claims.email??''),action:`Admin ${data}`,target:context.userId});if(r.error)throw new Error('Could not record session activity');return {ok:true};});
 export const getManagementSummary=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{const access=await authorize(context,'dashboard');const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');const results=await Promise.all(['reviews','returns','messages'].map(async section=>{if(access.role!=='super_admin'&&!access.permissions.includes(section))return [section,null];const r=section==='messages'?await db.from('contact_messages').select('id',{count:'exact',head:true}).eq('is_read',false):await db.from(section==='reviews'?'product_reviews':'return_requests').select('id',{count:'exact',head:true}).eq('status','pending');if(r.error)throw new Error('Could not load summary');return [section,r.count??0];}));return Object.fromEntries(results);});
 export const getReturnHistory=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>z.object({id:z.string().guid()}).parse(v)).handler(async({data,context})=>{await authorize(context,'returns');const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');const r=await db.from('return_history').select('*').eq('return_id',data.id).order('created_at');if(r.error)throw new Error('Could not load history');return r.data??[];});
+// Super Admin sets another team member's password: hashed by the sign-in service, proven with a fresh sign-in, then that member's old sessions end.
+export const setStaffPassword=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>z.object({user_id:z.string().guid(),password:z.string().min(8,'Use at least 8 characters.').max(72,'Use at most 72 characters.')}).parse(v)).handler(async({data,context})=>{
+ await authorize(context,'accounts');
+ const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+ const me=await db.from('admin_access').select('role,active').eq('user_id',context.userId).maybeSingle();
+ if(me.data?.role!=='super_admin'||!me.data.active)throw new Error('Only a Super Admin can set another team member\'s password.');
+ if(data.user_id===context.userId)throw new Error('Change your own password from My Login.');
+ const target=await db.from('admin_access').select('user_id').eq('user_id',data.user_id).maybeSingle();
+ if(!target.data)throw new Error('Team member not found.');
+ const user=await db.auth.admin.getUserById(data.user_id);
+ if(user.error||!user.data.user?.email)throw new Error('Team member not found.');
+ const upd=await db.auth.admin.updateUserById(data.user_id,{password:data.password,email_confirm:true});
+ if(upd.error)throw new Error(/weak|pwned|leak/i.test(upd.error.message)?'This password is too common or weak. Choose a stronger one.':'Could not update the password.');
+ const {createClient}=await import('@supabase/supabase-js');
+ const probe=createClient(process.env['SUPABASE_URL']!,(process.env['SUPABASE_PUBLISHABLE_KEY']??process.env['SUPABASE_ANON_KEY'])!,{auth:{persistSession:false,autoRefreshToken:false}});
+ const check=await probe.auth.signInWithPassword({email:user.data.user.email,password:data.password});
+ if(check.error)throw new Error('Password saved, but the sign-in check failed. Try again.');
+ const r=await db.rpc('revoke_user_sessions',{_user:data.user_id});
+ if(r.error)throw new Error('Password changed, but old sessions could not be signed out.');
+ await db.from('admin_activity').insert({actor:context.userId,actor_email:String(context.claims.email??''),action:'Team member password changed',target:user.data.user.email});
+ return {ok:true};
+});

@@ -130,6 +130,23 @@ export const setHomepageDisplay = createServerFn({ method: 'POST' }).middleware(
   return { id: data.id, field, on: data.on };
 });
 
+/** Order of the homepage main-category slider; stored as `home_order` on each main category so the shop/menu `sort_order` stays untouched. */
+export const setHomeCategoryOrder = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ ids: z.array(z.string().min(1).max(200)).min(1).max(300), add: z.string().min(1).max(200).optional() }).parse(i)).handler(async ({ data, context }) => {
+  const { db, email } = await staff(context as Ctx, 'categories');
+  const ids = [...new Set(data.ids)];
+  const stored = await db.from('catalog_items').select('id,data').eq('kind', 'categories').in('id', ids);
+  if (stored.error) throw new Error(stored.error.message);
+  const byId = new Map((stored.data ?? []).map((r: any) => [String(r.id), r.data ?? {}]));
+  const cat = await loadCatalogKinds(['categories']);
+  const known = new Map((cat['categories'] as any[]).map((r) => [String(r.id), r]));
+  const rows = ids.map((id, index) => { const base = byId.get(id) ?? known.get(id); if (!base || base.parent_id) throw new Error('Only main categories can be ordered in the homepage category slider.'); return { kind: 'categories', id, data: { ...base, home_order: index, ...(id === data.add ? { show_on_home: true } : {}) }, updated_at: new Date().toISOString() }; });
+  const res = await db.from('catalog_items').upsert(rows);
+  if (res.error) throw new Error(res.error.message);
+  invalidateCatalog();
+  await log(db, context as Ctx, email, 'catalog.categories.home_order', `${rows.length} main categories`, { ids });
+  return { ids };
+});
+
 export const importProducts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ rows: z.array(z.record(z.string(), z.any())).min(1).max(2000) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, 'products');
   const cat = await loadCatalog();

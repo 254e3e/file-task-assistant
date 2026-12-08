@@ -290,13 +290,14 @@ export const setCustomerPassword = createServerFn({ method: 'POST' }).middleware
   if (staffRow.data) throw new Error('This is an admin account. Change admin passwords from the admin account itself.');
   const user = await db.auth.admin.getUserById(data.id);
   if (user.error || !user.data.user?.email) throw new Error('Customer account not found.');
-  const upd = await db.auth.admin.updateUserById(data.id, { password: data.password });
+  // Confirming the email too: the admin vouches for the account, so an unconfirmed sign-up can log in with the new password at once.
+  const upd = await db.auth.admin.updateUserById(data.id, { password: data.password, email_confirm: true });
   if (upd.error) throw new Error(/weak|pwned|leak/i.test(upd.error.message) ? 'This password is too common or weak. Choose a stronger one.' : 'Could not update the password.');
   // Confirm the new password really signs in, using a throwaway client so no browser session is touched.
   const { createClient } = await import('@supabase/supabase-js');
   const probe = createClient(process.env['SUPABASE_URL']!, (process.env['SUPABASE_PUBLISHABLE_KEY'] ?? process.env['SUPABASE_ANON_KEY'])!, { auth: { persistSession: false, autoRefreshToken: false } });
   const check = await probe.auth.signInWithPassword({ email: user.data.user.email, password: data.password });
-  if (check.error) throw new Error('Password saved but sign-in check failed. Make sure the customer account is confirmed.');
+  if (check.error) throw new Error(/banned/i.test(check.error.message) ? 'Password saved, but this customer is blocked. Unblock the customer to let them sign in.' : 'Password saved, but the sign-in check failed. Try again.');
   if (data.sign_out) { const r = await db.rpc('revoke_user_sessions', { _user: data.id }); if (r.error) throw new Error('Password changed, but old sessions could not be signed out.'); }
   else await probe.auth.signOut({ scope: 'local' });
   await log(db, context as Ctx, email, 'Customer password changed', user.data.user.email, { signed_out_sessions: data.sign_out });

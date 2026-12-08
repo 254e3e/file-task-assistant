@@ -75,4 +75,17 @@ test('effects are deferred until commit and discarded on rollback', async () => 
   takeCommitEffects(rolledBack);
   assert.equal(takeCommitEffects(rolledBack).length, 0);
   assert.equal(calls, 1);
-});
+});test('a connection failure before the message is sent is retried and then delivered once', () => fixture(async (receiptDir) => {
+  let calls = 0;
+  const send = async () => { calls++; if (calls === 1) throw Object.assign(new Error('connect'), { code: 'ECONNECTION', command: 'CONN' }); return true; };
+  const results = await sendOrderEmails(order, { receiptDir, env, logger, kinds: ['customer'], send, retryDelays: [1], schedule: (fn) => fn() });
+  assert.deepEqual(results, [{ kind: 'customer', status: 'accepted' }]);
+  assert.equal(calls, 2);
+}));
+test('a failure after the message body was handed over is never resent', () => fixture(async (receiptDir) => {
+  let calls = 0;
+  const send = async () => { calls++; throw Object.assign(new Error('timeout'), { code: 'ETIMEDOUT', command: 'DATA' }); };
+  const results = await sendOrderEmails(order, { receiptDir, env, logger, kinds: ['customer'], send, retryDelays: [1, 1], schedule: (fn) => fn() });
+  assert.deepEqual(results, [{ kind: 'customer', status: 'failed_or_uncertain' }]);
+  assert.equal(calls, 1);
+}));

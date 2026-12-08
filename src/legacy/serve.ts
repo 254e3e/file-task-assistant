@@ -12,7 +12,7 @@ import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261208-brand-cart-v19";
+const ADDON_VERSION = "20261208-revision-v20";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -58,7 +58,9 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace(/sales@genuine-marine\.com|captainmarinedmc@gmail\.com/g, escapeHtml(businessContact.email));
     html = html.replace('</head>', `<script>window.CaptainMarineBusinessContact=${JSON.stringify(businessContact).replace(/</g, '\\u003c')};</script><script src="/storefront-contact.js?v=${ADDON_VERSION}" defer></script></head>`);
     if (clean === '/privacy-policy' && !settings['page_privacy']) settings['page_privacy'] = { values: {}, sections: [privacyDisclosure] };
-    const catalog = JSON.stringify({ categories: [...db.categories].sort((a: any, b: any) => a.sort_order - b.sort_order), settings }).replace(/</g, '\\u003c');
+    // Page SEO entries are applied on the server (applySeo) and are not needed in the page; leaving them out keeps every document small.
+    const { seo: _seo, ...browserSettings } = settings;
+    const catalog = JSON.stringify({ categories: [...db.categories].sort((a: any, b: any) => a.sort_order - b.sort_order), settings: browserSettings }).replace(/</g, '\\u003c');
     const pageKey = (Object.keys(websitePages) as PageKey[]).find(k => websitePages[k].path === clean);
     if (pageKey) {
       const config = JSON.stringify({ key: pageKey, ...websitePages[pageKey] }).replace(/</g, '\\u003c');
@@ -79,7 +81,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-management.css?v=${ADDON_VERSION}"/><script src="/storefront-management.js?v=${ADDON_VERSION}"></script></head>`);
     html = html.replace('</head>', `<script src="/storefront-consent.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-demo-reviews.css?v=${ADDON_VERSION}"/><script src="/storefront-demo-reviews.js?v=${ADDON_VERSION}" defer></script></head>`);
-    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-variations.css?v=${ADDON_VERSION}"/><link rel="stylesheet" href="/storefront-product-content.css?v=${ADDON_VERSION}"/><script src="/storefront-variations.js?v=${ADDON_VERSION}" defer></script></head>`);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-variations.css?v=${ADDON_VERSION}"/><link rel="stylesheet" href="/storefront-product-content.css?v=${ADDON_VERSION}"/><script src="/storefront-variations.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-short-description.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<script type="module" src="/storefront-chrome.js?v=${ADDON_VERSION}"></script></head>`);
     html = html.replace('<script type="module" async="" src="/assets/index-XCDTPWL2.js">', '<script>if(window.$_TSR?.router){for(const m of window.$_TSR.router.matches||[]){if(m.l?.categories)m.l.categories=window.CaptainMarineCatalog.categories;if(m.l?.settings)m.l.settings=window.CaptainMarineCatalog.settings;}}</script><script type="module" async="" src="/assets/index-XCDTPWL2.js">');
     const notice = setting<{ enabled?: boolean; text?: string }>(db, 'announcement');
@@ -118,6 +120,8 @@ export async function servePage(pathname: string, search = new URLSearchParams()
   }
   if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-D13HCeFi.js', `/assets/product._slug-D13HCeFi.js?v=${ADDON_VERSION}`);
   if (html) html=applySeo(html,clean,setting(db,'seo'),db.products.find(p=>`/product/${p['slug']}`===clean),db,search);
+  // The page's own full product (long description, specifications) ships with the document, so the product page never waits for it.
+  { const own = html && clean.startsWith('/product/') ? db.products.find(p => `/product/${p['slug']}` === clean && !p['_deleted']) : undefined; if (html && own) html = html.replace('</head>', `<script>window.__cmFullProducts=Object.assign(window.__cmFullProducts||{},${JSON.stringify({ [String(own['slug'])]: publicRow(own as Record<string, unknown>) }).replace(/</g, '\\u003c')});</script></head>`); }
   return new Response(html ?? PAGES["/"], {
     status: html ? 200 : 404,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...storefrontSecurityHeaders },
@@ -187,6 +191,21 @@ export function queryRows(rows: Record<string, unknown>[], search: URLSearchPara
   return out;
 }
 
+// Exact stock counts stay private; the public catalog keeps only the in/low/out label.
+const publicRow = (row: Record<string, unknown>) => { const { stock_quantity: _hidden, ...rest } = row; if (Array.isArray(rest['variations'])) rest['variations'] = rest['variations'].map((v: any) => { if (!v || typeof v !== 'object' || !('stock_qty' in v)) return v; const { stock_qty: qty, ...publicVariation } = v; return v.manage_stock && Number(qty) <= 0 ? { ...publicVariation, stock: 'out' } : publicVariation; }); return rest; };
+const LITE_DROPPED = ['description', 'seo_description', 'spec_rows', 'specifications', 'short_description', 'short_description_plain', 'meta_description', 'seo_title', 'source_url'];
+function isWholeList(search: URLSearchParams) {
+  return [...search.keys()].every(k => ['select', 'order', 'limit', 'offset'].includes(k)) && (search.get('select') ?? '*') === '*';
+}
+/** List row without page-only text; `description` becomes a short plain summary (compare page) and `_lite` tells the product page to load the full row. */
+export function liteProduct(row: Record<string, unknown>) {
+  const out: Record<string, unknown> = { ...row, _lite: true };
+  for (const key of LITE_DROPPED) delete out[key];
+  const plain = String(row['description'] ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  if (plain) out['description'] = plain.length > 300 ? plain.slice(0, 297).replace(/\s+\S*$/, '') + '…' : plain;
+  return out;
+}
+
 export async function serveData(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return json(204, null);
   const url = new URL(request.url);
@@ -206,7 +225,10 @@ export async function serveData(request: Request): Promise<Response> {
   const DB = (await loadCatalog()) as unknown as Record<string, Record<string, unknown>[]>;
   const rows = DB[m[1] ?? ""] ?? [];
   // Exact stock counts stay private; the public catalog keeps only the in/low/out label.
-  let result = queryRows(rows, url.searchParams).map(row => { const { stock_quantity: _hidden, ...rest } = row; if (Array.isArray(rest['variations'])) rest['variations'] = rest['variations'].map((v: any) => { if (!v || typeof v !== 'object' || !('stock_qty' in v)) return v; const { stock_qty: qty, ...publicVariation } = v; return v.manage_stock && Number(qty) <= 0 ? { ...publicVariation, stock: 'out' } : publicVariation; }); return rest; });
+  let result = queryRows(rows, url.searchParams).map(publicRow);
+  if (m[1] === 'site_settings') result = result.filter(row => row['key'] !== 'seo');
+  // The whole-catalog list (every page loads it) leaves out long page-only text; the product page fetches its own full row by slug.
+  if (m[1] === 'products' && isWholeList(url.searchParams)) result = result.map(liteProduct);
   const selection = url.searchParams.get('select');
   if (selection && selection !== '*' && /^[a-z_,]+$/.test(selection)) {
     const fields = selection.split(',');
