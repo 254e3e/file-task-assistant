@@ -1,4 +1,4 @@
-import { withBrandIcons } from '@/lib/brand-icons';
+import { ICON_VERSION, withBrandIcons } from '@/lib/brand-icons';
 import { escapeHtml, imageAssets } from './storefront-performance';
 import { plainText, productMetadata } from './product-seo';
 import { resolveBusinessContact } from './business-contact';
@@ -47,8 +47,10 @@ export function applySeo(html: string, path: string, seo: any, product?: any, ca
   // Share only the product image actually shown; avoid the original oversized file.
   const image = imagePath ? (imageAssets[imagePath]?.thumb?.url || imageAssets[imagePath]?.display.url || imagePath) : '';
   html = html.replace(/<meta\b[^>]*(?:property=["']og:image["']|name=["']twitter:image["'])[^>]*>/gi, '');
-  if (image && base) {
-    const absolute = /^https:\/\//.test(image) ? image : `${base}${image}`;
+  // Pages without a product photo share the official Captain Marine icon, never a host's default preview image.
+  const shareImage = image || `/icon-512.png?v=${ICON_VERSION}`;
+  if (shareImage && base) {
+    const absolute = /^https:\/\//.test(shareImage) ? shareImage : `${base}${shareImage}`;
     meta('og:image', absolute, true); meta('twitter:image', absolute);
   }
   const schemas: any[] = [];

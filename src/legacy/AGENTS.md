@@ -2,3 +2,5 @@
 - Hero slides ship server-built srcsets from `image_variants` so the full-size original is never fetched first.
 - Saved documents apply SEO on the server and reassert that same path's head during hydration; product request pricing must never emit a zero-price Offer.
 - Slider timing lives in site setting `slider_settings` (per slider: enabled, seconds, transition_ms, manual), resolved by `public/slider-settings.js` (mirror: `src/lib/slider-settings.ts`) with fallbacks to older `hero_slider`/`home_products` autoplay fields; every storefront slider script reads it so one admin page controls all sliders on both hosting versions.
+- Homepage featured sliders render late; the server reserves their room (`reservedTopSliders` + `public/storefront-home-reserve.css`, head markers since the app may recreate `<html>`), released if none renders.
+- Every document, 404s included, gets the one icon set from `src/lib/brand-icons.ts`; bump `ICON_VERSION` when icon files change.

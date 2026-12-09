@@ -17,6 +17,10 @@ describe('optimization rules',()=>{
     expect(html).toContain('/favicon.ico?v=25');expect(html).toContain('/apple-touch-icon.png?v=25');expect(html).not.toContain('href="/favicon.ico"');
     expect(html.match(/rel="manifest"/g)?.length).toBe(1);expect(html.match(/rel="apple-touch-icon"/g)?.length).toBe(1);
   });
+  it('shares the official icon on pages without a product photo',()=>{
+    const html=applySeo('<head><title>Old</title><meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png"></head>','/about-us',{base_url:'https://captainmarineuae.com'});
+    expect(html).toContain('property="og:image" content="https://captainmarineuae.com/icon-512.png?v=25"');expect(html).not.toContain('lovable.dev');
+  });
   it('normalizes invalid pagination without changing valid page 2',()=>{
     expect(catalogPage('2')).toBe(2);expect(catalogPage('Infinity')).toBe(1);expect(catalogPage('2.5')).toBe(1);expect(catalogPage('word')).toBe(1);
   });
