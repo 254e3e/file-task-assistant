@@ -2,3 +2,5 @@
 - Related Products / Anchor Setup sliders use own `slider_settings` keys (`show`, `limit`, timing inherits `other_rails`); homepage main-category slider orders by category `home_order`, leaving `sort_order` alone.
 - Search (`CaptainMarineSearch.matches`, also used by Shop) matches SKUs/variation SKUs ignoring dashes and multi-word queries in any order.
 - Listing brand/category dropdowns share memoized ancestor counts and React factories using the archived runtime/Button; category selection and branch expansion stay independent to preserve descendant filtering without duplicate React copies.
+- Product and brand-logo motion lives only in `storefront-motion.css/js`: transform/opacity/filter, off for reduced motion, cards already on the first screen are never hidden, entry animations use `backwards` fill so existing hover transforms keep working.
+- Drawer page links in the archived `SiteChrome` take their active state from `CaptainMarineHostedPath`, because Quote, Service and Brands render on the About Us document and the router believes it is on /about-us.

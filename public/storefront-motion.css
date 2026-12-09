@@ -1,0 +1,50 @@
+/* Captain Marine motion: product and brand-logo loading/hover effects, smooth header dropdowns.
+   Transform/opacity/filter only (no layout shift); everything is off for reduced-motion visitors. */
+@keyframes cm-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes cm-drop-in { from { opacity: 0; transform: translateY(-12px) scaleY(.97); } to { opacity: 1; transform: none; } }
+@keyframes cm-item-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes cm-logo-float { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-4px) rotate(-1.5deg); } 70% { transform: translateY(-2px) rotate(1deg); } }
+@keyframes cm-shine { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Products: photo loads in with a shimmer, then sharpens ---------- */
+  .product-media:has(> img.cm-image-pending),
+  .cmb-logo:has(> img.cm-image-pending),
+  .brand-tile:has(> img.cm-image-pending) {
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--primary) 12%, #fff) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: cm-shimmer 1.15s linear infinite;
+  }
+  .product-media > img { transition: opacity .45s ease, filter .6s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
+  .product-media > img.cm-image-pending { opacity: 0; filter: blur(8px); transform: scale(.94); background: transparent; }
+
+  /* Product hover: a light sweep crosses the photo (the card's own lift stays as it was). */
+  .product-media::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; pointer-events: none; z-index: 1;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+    transform: translateX(-120%) skewX(-18deg); opacity: 0;
+  }
+  .product-card:hover .product-media::after { opacity: 1; animation: cm-shine .8s ease-out; }
+
+  /* Products rising into view as the visitor scrolls (set by storefront-motion.js). */
+  .cm-rise { opacity: 0; transform: translateY(22px) scale(.985); }
+  .cm-rise.cm-risen { opacity: 1; transform: none; transition: opacity .55s ease var(--cm-delay, 0ms), transform .65s cubic-bezier(.2,.8,.2,1) var(--cm-delay, 0ms) !important; }
+
+  /* ---------- Brand logos: pop in once loaded, float and shine on hover ---------- */
+  .cmb-logo > img, .brand-tile > img, .dropdown-items img { transition: opacity .4s ease, transform .45s cubic-bezier(.34,1.56,.64,1), filter .45s ease; }
+  .cmb-logo > img.cm-image-pending, .brand-tile > img.cm-image-pending, .dropdown-items img.cm-image-pending { opacity: 0; transform: scale(.82); filter: blur(4px); background: transparent; }
+  .cmb-tile:hover .cmb-logo > img, .brand-tile:hover > img, .cmb-tile:focus-visible .cmb-logo > img, .brand-tile:focus-visible > img { animation: cm-logo-float 1.1s ease-in-out; }
+  .cmb-logo::before, .brand-tile::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; pointer-events: none; z-index: 2;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent);
+    transform: translateX(-120%) skewX(-18deg); opacity: 0;
+  }
+  .cmb-logo { overflow: hidden; }
+  .cmb-tile:hover .cmb-logo::before, .brand-tile:hover::before { opacity: 1; animation: cm-shine .75s ease-out; }
+
+  /* ---------- Header "Shop by Category" / "Shop by Brand" menus open smoothly ---------- */
+  .nav-dropdown { transform-origin: top center; animation: cm-drop-in .32s cubic-bezier(.2,.8,.2,1) backwards; }
+  .nav-dropdown .dropdown-items > * { animation: cm-item-in .34s ease-out backwards; animation-delay: calc(80ms + var(--cm-i, 0) * 16ms); }
+  .navigation-inner .nav-chevron { transition: transform .25s ease; }
+  .navigation-inner [aria-expanded="true"] .nav-chevron { transform: rotate(180deg); }
+}
