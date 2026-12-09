@@ -1,3 +1,4 @@
+import { withBrandIcons } from '@/lib/brand-icons';
 import { escapeHtml, imageAssets } from './storefront-performance';
 import { plainText, productMetadata } from './product-seo';
 import { resolveBusinessContact } from './business-contact';
@@ -41,8 +42,7 @@ export function applySeo(html: string, path: string, seo: any, product?: any, ca
   html = html.replace('</head>', `<link rel="canonical" href="${escapeHtml(canonical)}"/></head>`);
   meta('og:url', canonical, true);
   meta('robots', privatePage(path) || product?.hidden === true || category?.hidden === true || ['q','brand','sort','stock'].some(k => search.has(k)) ? 'noindex,follow' : 'index,follow');
-  html = html.replace(/<link\b[^>]*rel=["'](?:icon|shortcut icon|apple-touch-icon|manifest)["'][^>]*>/gi, '');
-  html = html.replace('</head>', '<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=22"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=22"/><link rel="manifest" href="/site.webmanifest"/></head>');
+  html = withBrandIcons(html);
   const imagePath = product?.image_url;
   // Share only the product image actually shown; avoid the original oversized file.
   const image = imagePath ? (imageAssets[imagePath]?.thumb?.url || imageAssets[imagePath]?.display.url || imagePath) : '';

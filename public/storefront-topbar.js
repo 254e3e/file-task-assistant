@@ -18,28 +18,34 @@
   function apply() {
     var strip = document.querySelector('.top-strip');
     var inner = strip && strip.querySelector('.top-inner');
-    var shipping = inner && inner.querySelector('.cm-tb-ship');
+    if (!inner) return;
+    // Normal path: the server and the header render the finished bar; only the language choice is synced.
+    if (inner.hasAttribute('data-cm-topbar')) {
+      var select = inner.querySelector('.language-select');
+      var lang = window.CaptainMarineLanguage && window.CaptainMarineLanguage.current();
+      if (select && lang && select.value !== lang) select.value = lang;
+      return;
+    }
+    // Fallback for an older cached header: add the items once; the phone shipping line is never removed while the bar shows.
     var mobileShipping = document.querySelector('.cm-mobile-hero-shipping');
-    if (shipping && strip && !strip.hidden && strip.style.display !== 'none') {
-      if (!mobileShipping) {
-        mobileShipping = document.createElement('div');
-        mobileShipping.className = 'cm-mobile-hero-shipping';
-      }
-      if (mobileShipping.nextElementSibling !== strip) strip.before(mobileShipping);
-      if (mobileShipping.textContent !== shipping.textContent) mobileShipping.textContent = shipping.textContent;
-    } else if (mobileShipping) mobileShipping.remove();
-    if (!inner || inner.querySelector('.cm-tb-wa')) return;
-    var lang = inner.querySelector('.language');
+    if (strip.hidden || strip.style.display === 'none') { if (mobileShipping) mobileShipping.remove(); return; }
+    if (inner.querySelector('.cm-tb-wa')) return;
+    var langEl = inner.querySelector('.language');
     var items = [
       el('cm-tb-wa', 'a', waIcon + '<span>WhatsApp Us</span>', WA),
       el('cm-tb-mail', 'a', mailIcon + '<span>' + MAIL + '</span>', 'mailto:' + MAIL),
-      el('cm-tb-ship', 'span', '<span>⚓ Free shipping on orders above 1,000 AED! ⚓</span>'),
+      el('cm-tb-ship', 'span', '<span>' + ((mobileShipping && mobileShipping.textContent) || '⚓ Free shipping on orders above 1,000 AED! ⚓') + '</span>'),
       el('cm-tb-quote', 'a', '<span>Get A Quote</span>', '/get-a-quote')
     ];
-    items.forEach(function (n) { inner.insertBefore(n, lang || null); });
-    if (lang && !lang.querySelector('.cm-tb-flag')) lang.insertAdjacentHTML('afterbegin', flag);
+    items.forEach(function (n) { inner.insertBefore(n, langEl || null); });
+    if (langEl && !langEl.querySelector('.cm-tb-flag')) langEl.insertAdjacentHTML('afterbegin', flag);
     strip.classList.add('cm-topbar-ready');
   }
+  // The finished bar's language list is plain HTML, so its change is handled here.
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.matches && t.matches('.top-inner[data-cm-topbar] .language-select') && window.CaptainMarineLanguage) window.CaptainMarineLanguage.select(t.value);
+  });
   function start() {
     apply();
     var t;

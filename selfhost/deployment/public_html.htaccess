@@ -26,3 +26,6 @@ RedirectMatch 404 /\.(git|env|runtime-secrets|order-mail)
   Header always set X-Frame-Options "SAMEORIGIN"
   Header unset X-Powered-By
 </IfModule>
+
+# 5) Correct file type for the app icon list (Google and browsers expect it)
+AddType application/manifest+json .webmanifest

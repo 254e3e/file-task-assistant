@@ -13,6 +13,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { scheduleAutoRetry } from "../lib/error-page";
+import { BRAND_ICON_LINKS } from "../lib/brand-icons";
 
 function NotFoundComponent() {
   return (
@@ -91,6 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#0b2a4a" },
       { title: "Captain Marine | Marine Equipment UAE" },
       { name: "description", content: "Captain Marine marine equipment, boat accessories and genuine spare parts in the UAE." },
       { name: "author", content: "Captain Marine UAE" },
@@ -104,9 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon.png?v=22" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png?v=22" },
-      { rel: "manifest", href: "/site.webmanifest" },
+      ...BRAND_ICON_LINKS,
     ],
   }),
   shellComponent: RootShell,

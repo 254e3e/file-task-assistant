@@ -8,6 +8,8 @@ import { catalogWildcardMatch } from '@/lib/catalog-filter';
 import { resolveBusinessContact } from '@/lib/business-contact';
 import { crawlableCatalog } from '@/lib/crawlable-catalog';
 import { defaultHeroSlider, heroSliderSchema } from '@/lib/hero-slider';
+import { topbarHtml, topbarInnerHtml } from '@/lib/storefront-topbar';
+import { resolveChrome } from '../../public/storefront-chrome-config.js';
 import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 
 const PAGES = pages as Record<string, string>;
@@ -38,8 +40,6 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     // Install before imported router scripts: these two documents use add-on forms.
     html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script><script src="/slider-settings.js?v=' + ADDON_VERSION + '"></script></head>');
     const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
-    const shippingText = String(settings['header_footer']?.header?.shipping || '⚓ Free shipping on orders above 1,000 AED! ⚓');
-    html = html.replace('<div class="top-strip">', `<div class="cm-mobile-hero-shipping">${escapeHtml(shippingText)}</div><div class="top-strip">`);
     const hero = heroSliderSchema.safeParse(settings['hero_slider']);
     const heroBase = hero.success ? hero.data : defaultHeroSlider;
     // Admin > Slider Settings (slider_settings.hero) overrides the older hero autoplay fields.
@@ -58,6 +58,12 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     const businessContact = resolveBusinessContact(settings['contact']);
     // Archived pages still contain retired addresses; serve the official email from settings.
     html = html.replace(/sales@genuine-marine\.com|captainmarinedmc@gmail\.com/g, escapeHtml(businessContact.email));
+    // The top bar is final in the first paint: the same markup is reused by the archived header (SiteChrome), so nothing is inserted or moved after load.
+    const chromeHeader = resolveChrome(settings['header_footer']).header;
+    const topbarHeader = { ...chromeHeader, shipping: String(chromeHeader.shipping || '⚓ Free shipping on orders above 1,000 AED! ⚓'), show_topbar: chromeHeader.show_topbar !== false };
+    const topbarState = { html: topbarInnerHtml(topbarHeader, businessContact), hidden: !topbarHeader.show_topbar, shipping: topbarHeader.shipping };
+    html = html.replace(/<div class="top-strip">[^]*?(?=<div class="store-container main-header")/, topbarHtml(topbarHeader, businessContact));
+    html = html.replace('</head>', `<script>window.CaptainMarineTopbar=${JSON.stringify(topbarState).replace(/</g, '\\u003c')};</script></head>`);
     html = html.replace('</head>', `<script>window.CaptainMarineBusinessContact=${JSON.stringify(businessContact).replace(/</g, '\\u003c')};</script><script src="/storefront-contact.js?v=${ADDON_VERSION}" defer></script></head>`);
     if (clean === '/privacy-policy' && !settings['page_privacy']) settings['page_privacy'] = { values: {}, sections: [privacyDisclosure] };
     // Page SEO entries are applied on the server (applySeo) and are not needed in the page; leaving them out keeps every document small.
