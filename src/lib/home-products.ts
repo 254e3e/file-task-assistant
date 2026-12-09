@@ -18,3 +18,12 @@ export const defaultHomeProducts: HomeProducts = { product_autoplay:{enabled:tru
   {id:'featured',title:'Featured Products',subtitle:'Popular products trusted by boat owners.',enabled:true,layout:'slider',position:'top',count:10,category_ids:[],source:'featured',tabs:false,link:'/shop'},
   {id:'latest',title:'Latest Marine Products',subtitle:'New Arrivals',enabled:true,layout:'grid',position:'lower',count:10,category_ids:[],source:'new',tabs:true,link:'/shop'},
 ] };
+
+/** Number of enabled top-of-page product sliders the homepage will show, so the first paint can reserve their room.
+ * Mirrors the archived HomeProductSection rule: a featured-only slider without tabs shows only when a visible product is featured. */
+export function reservedTopSliders(value: unknown, products: Array<Record<string, unknown>>): number {
+  const parsed = homeProductsSchema.safeParse(value);
+  const sections = parsed.success ? parsed.data.sections : defaultHomeProducts.sections;
+  const anyFeatured = products.some(p => p['featured'] === true && p['hidden'] !== true && !p['_deleted']);
+  return sections.filter(s => s.enabled && s.position === 'top' && s.layout === 'slider' && (s.tabs || s.source !== 'featured' || anyFeatured)).length;
+}

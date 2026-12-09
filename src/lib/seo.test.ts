@@ -14,7 +14,8 @@ describe('optimization rules',()=>{
   });
   it('uses only Captain Marine icon references',()=>{
     const html=applySeo('<head><title>Old</title><link rel="icon" href="/favicon.ico"></head>','/',{});
-    expect(html).toContain('/favicon.png?v=22');expect(html).toContain('/apple-touch-icon.png?v=22');expect(html).not.toContain('/favicon.ico');
+    expect(html).toContain('/favicon.ico?v=25');expect(html).toContain('/apple-touch-icon.png?v=25');expect(html).not.toContain('href="/favicon.ico"');
+    expect(html.match(/rel="manifest"/g)?.length).toBe(1);expect(html.match(/rel="apple-touch-icon"/g)?.length).toBe(1);
   });
   it('normalizes invalid pagination without changing valid page 2',()=>{
     expect(catalogPage('2')).toBe(2);expect(catalogPage('Infinity')).toBe(1);expect(catalogPage('2.5')).toBe(1);expect(catalogPage('word')).toBe(1);

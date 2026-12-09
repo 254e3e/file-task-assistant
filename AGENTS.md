@@ -85,3 +85,5 @@ use the editor.
 - Admin-set passwords confirm the email, verify a fresh sign-in and end old sessions.
 - The product editor stays open after save and links only the server-returned slug (`/product/<slug>`); its stock switch writes `inventory_levels` through `adjust_inventory`/`stopStockTracking`, so tracked stock keeps the existing row-locked order trigger on both hosts without schema changes.
 - Price requests use validated, idempotent contact_messages inserts and the messages-authorized inbox; shared price rules block cart checkout. cPanel sends independent receipt-protected owner/customer emails; the route sends Telegram after save so both hosts match without schema changes.
+- Homepage featured sliders are client-rendered; the server reserves their measured room (`reservedTopSliders` + `storefront-home-reserve.css`, markers in head because the archived app may recreate `<html>`), released if none renders, so later sections never jump.
+- Every document, including unknown-address 404s, carries the one official icon set from `src/lib/brand-icons.ts`; bump `ICON_VERSION` when icon files change.

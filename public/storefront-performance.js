@@ -218,6 +218,14 @@
   var push = history.pushState;
   history.pushState = function () { var result = push.apply(this, arguments); settled(); setTimeout(function () { if (navigation && document.querySelector('main h1') && !document.querySelector('.detail-loading, .product-skeleton')) { navigation = false; count = 0; settled(); finishPageTransition(); } }, 250); return result; };
   window.addEventListener('popstate', function () { historyNavigation = true; navigation = true; pending(); setTimeout(function () { settled(); finishPageTransition(); }, 500); });
+  // Homepage: if the reserved featured slider never appears (e.g. its filters match nothing), release the room.
+  window.addEventListener('load', function () {
+    if (!document.getElementById('cm-home-reserve')) return;
+    setTimeout(function () {
+      if (document.querySelector('main > .home-product-section')) return;
+      ['cm-home-reserve', 'cm-home-reserve-count'].forEach(function (id) { var n = document.getElementById(id); if (n) n.remove(); });
+    }, 3000);
+  });
   window.addEventListener('pagehide', function () { count = 1; settled(); });
   window.addEventListener('pageshow', function () { count = 1; settled(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

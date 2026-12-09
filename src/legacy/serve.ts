@@ -9,12 +9,14 @@ import { resolveBusinessContact } from '@/lib/business-contact';
 import { crawlableCatalog } from '@/lib/crawlable-catalog';
 import { defaultHeroSlider, heroSliderSchema } from '@/lib/hero-slider';
 import { topbarHtml, topbarInnerHtml } from '@/lib/storefront-topbar';
+import { withBrandIcons } from '@/lib/brand-icons';
 import { resolveChrome } from '../../public/storefront-chrome-config.js';
 import { heroSliderMarkup } from '@/lib/hero-slider-markup';
+import { reservedTopSliders } from '@/lib/home-products';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261209-category-selection-v24";
+const ADDON_VERSION = "20261209-final-revision-v25";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -54,6 +56,10 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace('</head>', `<link rel="stylesheet" href="/hero-slider.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineHeroDefault=${JSON.stringify(heroConfig).replace(/</g,'\\u003c')};window.CaptainMarineHeroSrcsets=${JSON.stringify(heroSrcsets).replace(/</g,'\\u003c')};</script></head>`);
     if(clean === '/') {
       html = html.replace(/<section class="marine-hero"[^]*?<\/section>/, heroSliderMarkup(heroConfig, heroSrcsets));
+      // Featured sliders render after the page starts; hold their room from the first paint so the sections below do not jump.
+      const sliders = reservedTopSliders(settings['home_products'], db.products as Array<Record<string, unknown>>);
+      // Kept in head (not on <html>), because the archived app may re-create the document element while it starts.
+      if (sliders > 0) html = html.replace('</head>', '<style id="cm-home-reserve-count">:root{--cm-home-slider-count:' + Math.min(sliders, 4) + '}</style><link id="cm-home-reserve" rel="stylesheet" href="/storefront-home-reserve.css?v=' + ADDON_VERSION + '"/></head>');
     }
     const businessContact = resolveBusinessContact(settings['contact']);
     // Archived pages still contain retired addresses; serve the official email from settings.
@@ -143,7 +149,12 @@ export async function servePage(pathname: string, search = new URLSearchParams()
   if (html) html=applySeo(html,clean,setting(db,'seo'),db.products.find(p=>`/product/${p['slug']}`===clean),db,search);
   // The page's own full product (long description, specifications) ships with the document, so the product page never waits for it.
   { const own = html && clean.startsWith('/product/') ? db.products.find(p => `/product/${p['slug']}` === clean && !p['_deleted']) : undefined; if (html && own) html = html.replace('</head>', `<script>window.__cmFullProducts=Object.assign(window.__cmFullProducts||{},${JSON.stringify({ [String(own['slug'])]: publicRow(own as Record<string, unknown>) }).replace(/</g, '\\u003c')});</script></head>`); }
-  return new Response(html ?? PAGES["/"], {
+  // Unknown addresses still get the official icons and a branded, non-indexed title (never the archived defaults).
+  const missing = html ? '' : withBrandIcons(String(PAGES["/"]))
+    .replace(/<title>[^<]*<\/title>/, '<title>Page not found | Captain Marine UAE</title>')
+    .replace(/<meta\b[^>]*name="robots"[^>]*>/gi, '')
+    .replace('</head>', '<meta name="robots" content="noindex,follow"/></head>');
+  return new Response(html ?? missing, {
     status: html ? 200 : 404,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...storefrontSecurityHeaders },
   });

@@ -1,0 +1,9 @@
+/* Homepage only (loaded when a featured slider will show): room for the slider(s) until they appear, so the sections below never jump.
+   Heights match the rendered slider (heading, cards, controls and margins) at each layout width. */
+:root { --cm-home-slider-room: 570px; }
+@media (min-width: 421px) { :root { --cm-home-slider-room: 608px; } }
+@media (min-width: 901px) { :root { --cm-home-slider-room: 684px; } }
+@media (min-width: 1200px) { :root { --cm-home-slider-room: 610px; } }
+main:not(:has(> .home-product-section)) > .cm-hero-slider {
+  padding-bottom: calc(var(--cm-home-slider-room) * var(--cm-home-slider-count, 1));
+}

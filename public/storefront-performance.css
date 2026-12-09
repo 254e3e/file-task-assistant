@@ -8,3 +8,7 @@ img.cm-image-pending { background: var(--muted); }
 /* Navigation must not translate or blur the actual content. */
 html{scrollbar-gutter:stable}
 html.cm-page-enter main,html.cm-page-leaving main{animation:none;transform:none;filter:none}
+/* New page content fades in gently (opacity only, so nothing moves or reflows). */
+@keyframes cm-page-fade{from{opacity:.4}to{opacity:1}}
+html.cm-page-enter main{animation:cm-page-fade 180ms ease-out both}
+@media (prefers-reduced-motion: reduce){html.cm-page-enter main{animation:none}}
