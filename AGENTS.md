@@ -52,7 +52,7 @@ use the editor.
 - Product Backup & Restore never writes or hides categories: exports default to products-only (category name/slug references, no category images) and restore maps products to existing categories by ID, then slug path, then name path. It builds and reads the ZIP in the browser (streamed export, indexed ZIP reading) and writes through owner-only batched server functions into the existing catalog_items, inventory_levels, catalog-images storage and admin_activity history; this stays within Worker limits and works unchanged on the self-hosted backend emulation without schema changes.
 - Replacement verifies written product IDs and restores stock before retiring old products; missing categories or failed image uploads stop replacement, preventing a partial ZIP from clearing the existing catalog.
 - Storefront Google sign-in loads through the tiny `public/customer-oauth.js` loader, which fetches minified `public/customer-oauth-impl.js` on idle only on sign-in pages, else on first use; keeps it off the critical path. Rebuild the impl from `src/legacy/customer-oauth.ts` with esbuild `--minify` if that source changes.
-- The saved `/shop` document is pre-filled server-side with live category/brand filters and an inline guard hides the client's brief empty-filter frame; this removes the large mobile layout shift without editing the archived bundle.
+- Shop dropdowns reuse archived React/Button and memoized counts; prefilled HTML reserves their initial layout to reduce filter shifts.
 - Server and route error pages silently reload up to twice within 30s before showing the error; brief preview wake-up/compile glitches heal while persistent failures still surface. The failed server-entry import is never cached.
 - Admin section links preload route code on intent and share short-lived Query caches; keep mutation invalidation and server authorization intact to avoid redundant navigation reads without weakening access.
 - Admin login presentation uses scoped form styles independent from authentication and dashboard styling so presentation edits cannot affect sign-in.
@@ -60,7 +60,7 @@ use the editor.
 - Admin record tables become labelled cards when their own area is too narrow (`ResponsiveTables` measures it, not screen width); short cells stay on one line, keeping lists readable with the sidebar open.
 
 
-- Shop category filtering uses the shared browser-safe category tree helper and local ProductBrowser selection; expansion is independent so parent and descendant products filter in place without leaving Shop.
+- Shop category filtering uses the shared tree helper and local selection; expansion stays independent. Brands reuse document data and restore their URL only after the archived entry loads, preventing a fast-data 404 race.
 - Website forms all save to `contact_messages` and appear in Admin > Customer Inquiries; inquiry type is derived from the subject and follow-up status lives in `catalog_items(kind='inquiries')`, so both hosting versions work without new columns. Official email/WhatsApp and the floating WhatsApp button come only from the `contact` setting (Admin > Contact & Communication); cPanel emails every inquiry to that email after commit, and Telegram stays order-only.
 - cPanel newsletter, review and return inserts notify the official owner email after commit through submission-mail; this covers other submitted forms without altering working order emails or their receipts.
 

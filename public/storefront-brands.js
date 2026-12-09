@@ -2,6 +2,10 @@
   if (typeof document === "undefined") return;
   var P = "/brands", HOST = "/about-us", HOME_LIMIT = 10;
   var active = (window.CaptainMarineHostedPath || location.pathname).replace(/\/+$/, "") === P;
+  // Keep the saved router on its supported About Us path until its async entry has started.
+  var pageReady = false;
+  function allowPage() { requestAnimationFrame(function () { requestAnimationFrame(function () { pageReady = true; run(); }); }); }
+  if (document.readyState === 'complete') allowPage(); else window.addEventListener('load', allowPage, { once: true });
   if (active) history.replaceState(history.state, "", HOST);
 
   // exact viewport width (scrollbar excluded) so the slider can span it with a 5px gap
@@ -28,7 +32,8 @@
   var brandsP = null;
   var failedLogos = new Set();
   function load() {
-    if (!brandsP) brandsP = fetch("/local-sb/rest/v1/brands?select=*").then(function (r) { return r.json(); }).then(function (rows) {
+    var initial = window.CaptainMarineCatalog && window.CaptainMarineCatalog.brands;
+    if (!brandsP) brandsP = (Array.isArray(initial) ? Promise.resolve(initial) : fetch("/local-sb/rest/v1/brands?select=*").then(function (r) { return r.json(); })).then(function (rows) {
       return (rows || []).slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
         .map(function (b) { return { id:b.id, name: b.name, logo: b.logo_url, sort_order: b.sort_order, show_on_home: b.show_on_home, count: 0 }; });
     }).catch(function () { return []; });
@@ -36,6 +41,8 @@
   }
   var countedBrandsP;
   function loadWithCounts() {
+    var initial = window.CaptainMarineCatalog && window.CaptainMarineCatalog.brandTotals;
+    if (initial) return load().then(function (list) { return list.map(function (b) { return Object.assign({}, b, { count: initial[b.name] || 0 }); }); });
     if (!countedBrandsP) countedBrandsP = Promise.all([load(), fetch('/local-sb/rest/v1/products?select=brand').then(function (r) { return r.json(); })]).then(function (res) {
       var counts = {};
       (res[1] || []).forEach(function (p) { if (p.brand) counts[p.brand] = (counts[p.brand] || 0) + 1; });
@@ -70,7 +77,10 @@
     }
     if (img.complete) run(); else img.addEventListener('load', run, { once: true });
   }
-  function trimAll(root) { root.querySelectorAll('.cmb-logo img').forEach(trimLogo); }
+  function trimAll(root) {
+    var run = function () { if (root.isConnected) root.querySelectorAll('.cmb-logo img').forEach(trimLogo); };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 250);
+  }
   document.addEventListener('error', function (event) {
     var img = event.target;
     if (!img || img.tagName !== 'IMG' || !img.closest('.cmb-logo')) return;
@@ -95,7 +105,7 @@
     });
   }
   function mountPage() {
-    if (!active || document.getElementById("cmb-page")) return;
+    if (!active || !pageReady || document.getElementById("cmb-page")) return;
     var main = document.querySelector("main.about-page");
     if (!main) return;
     main.insertAdjacentHTML("afterend", '<section id="cmb-page" class="cmb-root cmb-page"><div class="cmb-hero"><div class="store-container"><h1>Our Brands</h1><p>Captain Marine supplies genuine equipment and spare parts from trusted marine brands. Choose a brand to see all of its products.</p></div></div><div class="store-container"><div class="cmb-grid cmb-grid-all"></div></div></section>');

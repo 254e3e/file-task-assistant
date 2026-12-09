@@ -12,7 +12,7 @@ import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261209-optimization-v22";
+const ADDON_VERSION = "20261209-dropdowns-v23";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -86,7 +86,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
       .replace(/(<a class="fc-row" href=")https:\/\/wa.me\/8801828525386("[^>]*><span>☎<\/span>)\+880 1828 525386/g, (_, prefix, suffix) => prefix + `https://wa.me/${businessContact.whatsappDigits}` + suffix + escapeHtml(businessContact.whatsapp));
     html = html.replace(/8801828525386/g, businessContact.whatsappDigits).replace(/\+880 1828 525386/g, escapeHtml(businessContact.whatsapp));
     // The saved /shop document has an empty filter list; pre-fill it with the live catalog so the page doesn't jump when it loads.
-    if (clean === '/shop') html = prefillShopFilters(html, db, filterCounts, brandTotals);
+    if (clean === '/shop') html = prefillShopFilters(html, db, brandTotals);
     if (clean === '/shop') html = html.replace('<section class="shop-banner">', '<section class="shop-banner"><img src="/images/marine-yacht.webp" alt="" width="1920" height="800"/>');
     html = html.replace('</head>', `<script>window.CaptainMarineRecovery=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';window.CaptainMarineCatalog=${catalog};window.CaptainMarineCloud=${JSON.stringify({ url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] })};</script></head>`);
     html = html.replace('</head>', `<script src="/customer-oauth.js?v=${ADDON_VERSION}" defer></script></head>`);
@@ -257,13 +257,10 @@ export async function serveData(request: Request): Promise<Response> {
 }
 
 const shopChevron = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>';
-function prefillShopFilters(html: string, db: Awaited<ReturnType<typeof loadCatalog>>, counts: Record<string, number>, brandTotals: Record<string, number>) {
+function prefillShopFilters(html: string, db: Awaited<ReturnType<typeof loadCatalog>>, brandTotals: Record<string, number>) {
   const products = db.products.filter((p: any) => !p._deleted && p.hidden !== true);
   const cats = db.categories.filter((c: any) => !c._deleted);
-  const count = (id: string) => counts[id] || 0;
-  const top = (cats as any[]).filter(c => !c.parent_id).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-  const links = top.map(c => `<a class="" href="/category/${escapeHtml(String(c.slug))}">${shopChevron} ${escapeHtml(String(c.name))} (${count(c.id)})</a>`).join('');
-  const brands = (db.brands as any[]).filter(b => !b._deleted).map(b => [b, brandTotals[b.name] || 0] as const).filter(([, n]) => n > 0);
-  const brandHtml = `<div class="cm-brand-dropdown"><span class="cm-brand-trigger">Brands <span class="cm-brand-total">${brands.length}</span></span></div>`;
-  return html.replace(/(<aside class="shop-filters">[^]*?All \(<!-- -->)0(<!-- -->\)<\/a>)(<h3>Price)/, (_, a, b, c) => `${a}${products.length}${b}${links}${brandHtml}${c}`);
+  const brands = (db.brands as any[]).filter(b => !b._deleted && (brandTotals[b.name] || 0) > 0);
+  const header = (title: string, total: number) => `<div class="cm-brand-dropdown"><span class="cm-brand-trigger"><span class="cm-filter-symbol" aria-hidden="true">${title === 'Brands' ? '◈' : '▦'}</span><span class="cm-filter-title">${title}</span><span class="cm-brand-total">${total}</span>${shopChevron}</span></div>`;
+  return html.replace(/(<aside class="shop-filters">)[^]*?(<h3>Price)/, (_, aside, price) => `${aside}${header('Categories', cats.length)}${header('Brands', brands.length)}${price}`);
 }
