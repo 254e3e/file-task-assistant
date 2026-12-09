@@ -36,10 +36,11 @@ function links(): string[] {
 }
 
 describe('storefront search suggestions', () => {
-  afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+  afterEach(() => { vi.clearAllTimers(); vi.unstubAllGlobals(); vi.useRealTimers(); });
   beforeEach(() => {
     vi.useFakeTimers();
     // Each test mounts the form directly; avoid observers scheduling scans after jsdom teardown.
+    Object.defineProperty(document, 'readyState', { value: 'complete', configurable: true });
     vi.stubGlobal('MutationObserver', class { observe() {} disconnect() {} takeRecords() { return []; } });
     document.body.innerHTML = '';
     vi.stubGlobal(
@@ -127,8 +128,8 @@ describe('storefront search suggestions', () => {
 
 describe('search by code and words', () => {
   // The script starts its own page-scan timers; fake ones are dropped with the test instead of firing after teardown.
-  beforeEach(() => { vi.useFakeTimers(); });
-  afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
+  beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('MutationObserver', class { observe() {} disconnect() {} takeRecords() { return []; } }); });
+  afterEach(() => { vi.clearAllTimers(); vi.unstubAllGlobals(); vi.useRealTimers(); });
   const api = () => {
     window.eval(script);
     return (window as unknown as { CaptainMarineSearch: { buildIndex: (p: unknown[], c: unknown[]) => unknown[]; suggest: (r: unknown[], q: string) => { slug: string }[]; matches: (p: unknown, q: string) => boolean } }).CaptainMarineSearch;

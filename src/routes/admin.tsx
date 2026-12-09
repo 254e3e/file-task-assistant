@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState, useNavigate } from '@tanstack/react-router';
 import { memo, useEffect, useRef, useState, type FormEvent } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import type { Session } from '@supabase/supabase-js';
 import { LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog, Eye, EyeOff, ArrowRight, LockKeyhole, ChevronDown, UserRound, FileText, Mail, ArrowLeft } from 'lucide-react';
@@ -282,5 +282,11 @@ function Shell({ email, role, access }: { email: string; role?: string | undefin
 const AdminSection = memo(function AdminSection() {
   const path = useRouterState({ select: state => state.resolvedLocation?.pathname ?? state.location.pathname });
   const pending = useRouterState({ select: state => state.status === 'pending' });
-  return <div className="admin-section" key={path} aria-busy={pending}><Outlet /></div>;
+  // First loads only (no cached data yet) so background polling never flashes the bar.
+  const loading = useIsFetching({ predicate: query => query.state.data === undefined }) > 0;
+  const busy = pending || loading;
+  return <>
+    <div className={`admin-route-progress${busy ? ' is-on' : ''}`} role="progressbar" aria-hidden={!busy} aria-label="Loading page" />
+    <div className="admin-section" key={path} aria-busy={busy}><Outlet /></div>
+  </>;
 });

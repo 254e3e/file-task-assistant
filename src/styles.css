@@ -512,3 +512,11 @@
 .admin-theme .group[data-collapsible="icon"] [data-sidebar="group-label"] { display: none; }
 .admin-theme .group[data-collapsible="icon"] [data-sidebar="menu-button"] { min-height: 2rem; }
 .admin-theme .group[data-collapsible="icon"] .admin-nav-item-title { display: none; }
+
+/* Admin: thin top bar while a section's code or first data is loading. */
+.admin-route-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .25s ease; overflow: hidden; }
+.admin-route-progress::before { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--primary), transparent); transform: translateX(-100%); }
+.admin-route-progress.is-on { opacity: 1; }
+.admin-route-progress.is-on::before { animation: admin-progress-slide 1s ease-in-out infinite; }
+@keyframes admin-progress-slide { to { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) { .admin-route-progress.is-on::before { animation: none; width: 100%; transform: none; opacity: .6; } }
