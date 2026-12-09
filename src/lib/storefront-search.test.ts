@@ -25,8 +25,8 @@ function mountForm() {
 async function type(input: HTMLInputElement, value: string) {
   input.value = value;
   input.dispatchEvent(new Event('input', { bubbles: true }));
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await vi.advanceTimersByTimeAsync(0);
+  await vi.advanceTimersByTimeAsync(0);
 }
 
 function links(): string[] {
@@ -36,8 +36,9 @@ function links(): string[] {
 }
 
 describe('storefront search suggestions', () => {
-  afterEach(() => { vi.unstubAllGlobals(); });
+  afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
   beforeEach(() => {
+    vi.useFakeTimers();
     // Each test mounts the form directly; avoid observers scheduling scans after jsdom teardown.
     vi.stubGlobal('MutationObserver', class { observe() {} disconnect() {} takeRecords() { return []; } });
     document.body.innerHTML = '';

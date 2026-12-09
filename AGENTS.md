@@ -53,6 +53,7 @@ use the editor.
 - Replacement verifies written product IDs and restores stock before retiring old products; missing categories or failed image uploads stop replacement, preventing a partial ZIP from clearing the existing catalog.
 - Storefront Google sign-in loads through the tiny `public/customer-oauth.js` loader, which fetches minified `public/customer-oauth-impl.js` on idle only on sign-in pages, else on first use; keeps it off the critical path. Rebuild the impl from `src/legacy/customer-oauth.ts` with esbuild `--minify` if that source changes.
 - Shop dropdowns reuse archived React/Button and memoized counts; prefilled HTML reserves their initial layout to reduce filter shifts.
+- Scope dropdown selection colors above legacy tree styles; light selected surfaces need readable labels, counts and arrows in every interaction state.
 - Server and route error pages silently reload up to twice within 30s before showing the error; brief preview wake-up/compile glitches heal while persistent failures still surface. The failed server-entry import is never cached.
 - Admin section links preload route code on intent and share short-lived Query caches; keep mutation invalidation and server authorization intact to avoid redundant navigation reads without weakening access.
 - Admin login presentation uses scoped form styles independent from authentication and dashboard styling so presentation edits cannot affect sign-in.
