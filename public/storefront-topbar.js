@@ -41,10 +41,10 @@
     strip.classList.add('cm-topbar-ready');
   }
   function start() {
-    setTimeout(apply, 300);
+    apply();
     var t;
     new MutationObserver(function () { clearTimeout(t); t = setTimeout(apply, 150); })
       .observe(document.body, { childList: true, subtree: true });
   }
-  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+  if (document.readyState !== 'loading') start(); else document.addEventListener('DOMContentLoaded', start);
 })();

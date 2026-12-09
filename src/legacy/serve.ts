@@ -38,6 +38,8 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     // Install before imported router scripts: these two documents use add-on forms.
     html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script><script src="/slider-settings.js?v=' + ADDON_VERSION + '"></script></head>');
     const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
+    const shippingText = String(settings['header_footer']?.header?.shipping || '⚓ Free shipping on orders above 1,000 AED! ⚓');
+    html = html.replace('<div class="top-strip">', `<div class="cm-mobile-hero-shipping">${escapeHtml(shippingText)}</div><div class="top-strip">`);
     const hero = heroSliderSchema.safeParse(settings['hero_slider']);
     const heroBase = hero.success ? hero.data : defaultHeroSlider;
     // Admin > Slider Settings (slider_settings.hero) overrides the older hero autoplay fields.
