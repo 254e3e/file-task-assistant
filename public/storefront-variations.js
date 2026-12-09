@@ -73,8 +73,9 @@
         price.classList.add('cm-var-active');
         if (!mine) { mine = el('span', 'cm-var-price'); price.insertBefore(mine, price.firstChild); }
         mine.textContent = '';
-        mine.appendChild(el('strong', '', fmt(v.price)));
-        if (v.regular_price > v.price) mine.appendChild(el('s', '', fmt(v.regular_price)));
+        var requestPrice = current.price_on_request === true || Number(v.price) === 0;
+        mine.appendChild(el('strong', requestPrice ? 'cm-price-label' : '', requestPrice ? 'Price on Request' : fmt(v.price)));
+        if (!requestPrice && v.regular_price > v.price) mine.appendChild(el('s', '', fmt(v.regular_price)));
         var stock = el('span', 'cm-var-stock stock stock-pill ' + v.stock, STOCK[v.stock] || ''); mine.appendChild(stock);
       } else { price.classList.remove('cm-var-active'); if (mine) mine.remove(); }
     }
@@ -88,6 +89,9 @@
     else if (skuMine) skuMine.remove();
     showImage(info, v);
     var btn = info.querySelector('.detail-cart'); if (btn) btn.classList.toggle('cm-var-needs-choice', !v || v.stock === 'out');
+    var selection = { product_id: current.id, variation_id: v ? v.id : '', price: v ? v.price : current.price, label: v ? v.attributes.map(function (a) { return a.name + ': ' + a.value; }).join(', ') : '' };
+    window.CMPriceSelection = selection;
+    window.dispatchEvent(new CustomEvent('cm-price-selection', { detail: selection }));
   }
   function sync() {
     var slug = slugOf(location.pathname), info = document.querySelector('main.product-page .detail-info');
@@ -113,7 +117,7 @@
     var t = e.target;
     if (t && t.closest && current && t.closest('main.product-page .gallery-thumbs, main.product-page .gallery-main button:not(.gallery-zoom), main.product-page [class*="thumb"]')) { imageDismissed = true; var img = document.querySelector('.cm-var-image'); if (img) img.remove(); }
     var btn = t && t.closest && t.closest('button'); if (!btn) return;
-    if (btn.classList.contains('detail-cart') && current && btn.closest('main.product-page')) {
+    if (btn.classList.contains('detail-cart') && !btn.classList.contains('cm-request-price') && current && btn.closest('main.product-page')) {
       e.preventDefault(); e.stopImmediatePropagation();
       var v = chosen(), box = document.querySelector('.cm-variations');
       var warn = function (text) { if (!box) return; box.classList.remove('cm-var-shake'); void box.offsetWidth; box.classList.add('cm-var-shake'); var h = box.querySelector('.cm-var-hint'); if (h) { h.textContent = text; h.classList.add('is-error'); } box.scrollIntoView({ block: 'center', behavior: 'smooth' }); };

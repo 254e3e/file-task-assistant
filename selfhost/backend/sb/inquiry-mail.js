@@ -3,6 +3,7 @@ import { emailLayout, mailDetails, mailSection, mailText } from './email-layout.
 const EMAIL = /^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/;
 function inquiryType(subject) {
   const s = String(subject || '').toLowerCase();
+  if (s.startsWith('price request —')) return 'Price Request';
   if (/\bquot(e|ation)/.test(s)) return 'Quotation';
   if (s.includes('warranty')) return 'Warranty';
   if (s.includes('service')) return 'Service';

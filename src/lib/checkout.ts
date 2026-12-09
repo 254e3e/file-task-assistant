@@ -3,6 +3,7 @@ import { z } from 'zod';
 import bundled from '@/legacy/db.json';
 import { taxTotals } from './tax';
 import { resolveCartLine, variationStock } from './product-variations';
+import { requiresPriceRequest } from './price-request';
 import type { Catalog } from '@/lib/catalog-store';
 
 export type Coupon = { code: string; kind: string; value: number; min_order: number; starts_at: string | null; expires_at: string | null; max_uses: number | null; used_count: number; active: boolean };
@@ -44,6 +45,7 @@ export function calculateOrder(input: z.infer<typeof checkoutSchema>, db: Pick<C
     const product = resolved?.product as any;
     const v = resolved?.variation;
     if (!resolved || !product || product.stock === 'out' || (v && variationStock(v) === 'out')) throw new Error('A selected product is unavailable.');
+    if (requiresPriceRequest(product, resolved.price)) throw new Error(`Please request a price for ${product.name}; this product cannot be ordered online yet.`);
     // Tracked product stock is shared by all of its cart lines, so compare the combined quantity.
     const productQty = input.items.reduce((n, l) => n + (String(l.id).split('::')[0] === product.id ? l.qty : 0), 0);
     if (product.stock_quantity != null && product.stock_quantity < productQty) throw new Error(`Insufficient stock: only ${product.stock_quantity} of ${product.name} ${product.stock_quantity === 1 ? 'is' : 'are'} available.`);

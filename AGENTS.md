@@ -83,3 +83,4 @@ use the editor.
 - Whole-catalog product lists are `liteProduct` rows (`_lite`, no long text) and documents omit the `seo` setting; the product page merges its full row via `cmFullProduct`. Cuts page data ~4x on both hosts.
 - Admin-set passwords confirm the email, verify a fresh sign-in and end old sessions.
 - The product editor stays open after save and links only the server-returned slug (`/product/<slug>`); its stock switch writes `inventory_levels` through `adjust_inventory`/`stopStockTracking`, so tracked stock keeps the existing row-locked order trigger on both hosts without schema changes.
+- Price requests use validated, idempotent contact_messages inserts and the messages-authorized inbox; shared price rules block cart checkout. cPanel sends independent receipt-protected owner/customer emails; the route sends Telegram after save so both hosts match without schema changes.

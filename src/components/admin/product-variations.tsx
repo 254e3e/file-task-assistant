@@ -48,7 +48,7 @@ function StepHead({ n, title, text, done, children }: { n: number; title: string
 }
 
 /** Guided variable-product editor: product type, then select attributes, select values, generate and manage variations. */
-export function ProductVariations({ value, onChange, globals: initialGlobals, mainImage }: { value: VariableForm; onChange: (patch: Partial<VariableForm>) => void; globals: GlobalAttribute[]; mainImage: string }) {
+export function ProductVariations({ value, onChange, globals: initialGlobals, mainImage, basePrice = 0, priceOnRequest = false }: { value: VariableForm; onChange: (patch: Partial<VariableForm>) => void; globals: GlobalAttribute[]; mainImage: string; basePrice?: number; priceOnRequest?: boolean }) {
   const { product_type, product_attributes: attrs, default_attributes: defaults, variations: rows } = value;
   const saveFn = useServerFn(saveCatalogItem);
   const qc = useQueryClient();
@@ -66,6 +66,7 @@ export function ProductVariations({ value, onChange, globals: initialGlobals, ma
   const [filter, setFilter] = useState('all');
   const [limit, setLimit] = useState(PAGE);
   const [deleting, setDeleting] = useState<string[] | null>(null);
+  const [generationPrice, setGenerationPrice] = useState(String(basePrice || ''));
 
   const setAttrs = (next: ProductAttribute[]) => onChange({ product_attributes: next, default_attributes: defaults.filter(d => next.some(a => a.name === d.name && a.values.includes(d.value))) });
   const patchAttr = (name: string, p: Partial<ProductAttribute>) => setAttrs(attrs.map(a => (a.name === name ? { ...a, ...p } : a)));
@@ -107,7 +108,9 @@ export function ProductVariations({ value, onChange, globals: initialGlobals, ma
   const generate = () => {
     if (!used.length) { toast.error('Select at least one value in Step 2 first.'); return; }
     if (used.length > MAX_VARIATION_ATTRS) { toast.error(`Variations can combine up to ${MAX_VARIATION_ATTRS} attributes. Turn off "Use for variations" on the others.`); return; }
-    const result = mergeCombinations(rows, combinations(used), (attributes): VariationRow => ({ id: newId(), sku: '', regular_price: '', price: '', stock: 'in', attributes, image_url: '', enabled: true, manage_stock: false, stock_qty: null }));
+    const initialPrice = priceOnRequest ? 0 : Number(generationPrice);
+    if (!priceOnRequest && (!generationPrice.trim() || !Number.isFinite(initialPrice) || initialPrice < 0)) { toast.error('Enter the price for the new variations.'); return; }
+    const result = mergeCombinations(rows, combinations(used), (attributes): VariationRow => ({ id: newId(), sku: '', regular_price: initialPrice, price: '', stock: 'in', attributes, image_url: '', enabled: true, manage_stock: false, stock_qty: null }));
     if (result.rows.length > MAX_VARIATIONS) { toast.error(`That would make ${result.rows.length} variations; a product can have up to ${MAX_VARIATIONS}. Select fewer values.`); return; }
     setRows(result.rows); setFilter('all'); setQuery('');
     if (result.added) { const added = result.rows.slice(-result.added).map(r => r.id); setOpen(new Set(added.slice(0, 3))); setLimit(Math.max(PAGE, result.rows.length)); }
@@ -248,6 +251,7 @@ export function ProductVariations({ value, onChange, globals: initialGlobals, ma
         {attrs.length > 0 && (
           <section className="min-w-0 rounded-xl border-2 border-primary/30 bg-primary/[0.03] p-3 sm:p-4" aria-label="Step 3: Generate variations">
             <StepHead n={3} done={used.length > 0 && newCount === 0 && rows.length > 0} title="Generate Variations" text="Check the summary, then create one variation for every combination." />
+            {!priceOnRequest && <label className="mb-4 block max-w-xs space-y-2 text-sm font-medium">Price for new variations (AED)<Input aria-label="Price for new variations" type="number" min="0" step="0.01" value={generationPrice} onChange={e => setGenerationPrice(e.target.value)} /></label>}
             {used.length ? (
               <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
                 <ul className="flex min-w-0 flex-wrap gap-2 text-sm">
@@ -266,7 +270,7 @@ export function ProductVariations({ value, onChange, globals: initialGlobals, ma
           <StepHead n={4} done={rows.length > 0 && missingPrice === 0} title={`Manage Variations (${rows.length})`} text={rows.length ? 'Set each variation’s price, image, SKU and stock. Tap a variation to edit it.' : 'Generated variations will appear here.'}>
             {rows.length > 0 && <><Button type="button" size="sm" variant="ghost" onClick={() => setOpen(new Set(visible.map(r => r.id)))}>Expand all</Button><Button type="button" size="sm" variant="ghost" onClick={() => setOpen(new Set())}>Collapse all</Button></>}
           </StepHead>
-          {missingPrice > 0 && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{missingPrice} enabled variation{missingPrice === 1 ? ' has' : 's have'} no regular price yet. Use “Set regular price” below to fill them in one go.</p>}
+          {missingPrice > 0 && !priceOnRequest && <p className="rounded-lg border border-warning bg-warning/10 p-3 text-sm text-foreground">{missingPrice} enabled variation{missingPrice === 1 ? ' has' : 's have'} no regular price yet. Use “Set regular price” below to fill them in one go.</p>}
           {!rows.length && <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"><Boxes className="mx-auto mb-2 h-6 w-6" />Select attributes and values above, then press Generate Variations.</p>}
           {rows.length > 0 && (
             <div className="min-w-0 space-y-2 rounded-xl border bg-secondary/50 p-3">
@@ -355,7 +359,7 @@ export function ProductVariations({ value, onChange, globals: initialGlobals, ma
       {newAttr && <AttributeDialog value={newAttr} existing={globals} busy={savingGlobal} onClose={() => setNewAttr(null)} onSave={createAttribute} />}
       <Dialog open={!!deleting} onOpenChange={o => { if (!o) setDeleting(null); }}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Delete {deleting?.length === 1 ? 'this variation' : `${deleting?.length ?? 0} variations`}?</DialogTitle><DialogDescription>{deleting?.length === 1 ? nameOf(rows.find(r => r.id === deleting[0]) ?? rows[0]!) : 'The selected variations'} will be removed from this product when you press Save product. Past orders are not affected.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>Delete {deleting?.length === 1 ? 'this variation' : `${deleting?.length ?? 0} variations`}?</DialogTitle><DialogDescription>The selected variations will be removed from this product when you press Save product. Past orders are not affected.</DialogDescription></DialogHeader>
           <DialogFooter className="gap-2"><Button type="button" variant="outline" onClick={() => setDeleting(null)}>Cancel</Button><Button type="button" variant="destructive" onClick={confirmDelete}><Trash2 className="h-4 w-4" />Delete</Button></DialogFooter>
         </DialogContent>
       </Dialog>

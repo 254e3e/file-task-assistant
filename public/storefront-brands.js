@@ -14,7 +14,7 @@
 
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href="' + P + '"]');
-    if (a) { e.preventDefault(); e.stopPropagation(); location.href = P; return; }
+    if (a) { e.preventDefault(); e.stopImmediatePropagation(); location.assign(P); return; }
     if (active && e.target.closest && e.target.closest("a[href]") && !e.target.closest(".cmb-root")) leave();
   }, true);
   window.addEventListener("popstate", function () { if (active) leave(); });

@@ -1,6 +1,7 @@
 // SMTP email. Admin > Notification Settings (catalog_items private_settings/notifications) wins; SMTP_* in .env is the fallback.
 import nodemailer from 'nodemailer';
 import { selectOne } from './db.js';
+import { brandEmailHtml } from './email-layout.js';
 let transport, transportKey = '', dbCfg = null;
 
 const parse = (d) => { if (typeof d === 'string') { try { return JSON.parse(d); } catch { return null; } } return d; };
@@ -58,7 +59,7 @@ export async function warmMail() {
 export async function sendMail({ to, subject, text, html }, { transportFactory = transportFor } = {}) {
   const cfg = smtpConfig(await currentSettings());
   if (!cfg) { console.warn('[mail] SMTP not configured; email not sent'); return false; }
-  const message = { from: cfg.from, to, subject, text, html };
+  const message = { from: cfg.from, to, subject, text, html: brandEmailHtml(html, process.env.SITE_URL) };
   let result;
   try { result = await transportFactory(cfg).sendMail(message); }
   catch (e) {

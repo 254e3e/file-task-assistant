@@ -12,7 +12,7 @@ import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261208-revision-v20";
+const ADDON_VERSION = "20261209-price-request-v21";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -83,6 +83,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-demo-reviews.css?v=${ADDON_VERSION}"/><script src="/storefront-demo-reviews.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-variations.css?v=${ADDON_VERSION}"/><link rel="stylesheet" href="/storefront-product-content.css?v=${ADDON_VERSION}"/><script src="/storefront-variations.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-short-description.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<script type="module" src="/storefront-chrome.js?v=${ADDON_VERSION}"></script></head>`);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-price-request.css?v=${ADDON_VERSION}"/></head>`);
     html = html.replace('<script type="module" async="" src="/assets/index-XCDTPWL2.js">', '<script>if(window.$_TSR?.router){for(const m of window.$_TSR.router.matches||[]){if(m.l?.categories)m.l.categories=window.CaptainMarineCatalog.categories;if(m.l?.settings)m.l.settings=window.CaptainMarineCatalog.settings;}}</script><script type="module" async="" src="/assets/index-XCDTPWL2.js">');
     const notice = setting<{ enabled?: boolean; text?: string }>(db, 'announcement');
     if (notice?.enabled && notice.text) html = html.replace(/<body([^>]*)>/, (m) => `${m}<div class="cm-announcement" style="background:#f97316;color:#fff;text-align:center;padding:8px 12px;font:600 14px/1.4 system-ui">${notice.text?.replace(/[<>&]/g, '')}</div>`);

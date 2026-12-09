@@ -27,6 +27,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { changeProductTrash, listProductTrash } from '@/lib/admin/product-trash.functions';
 import { ProductVariations, attributesFromVariations, type VariableForm } from '@/components/admin/product-variations';
 import { storedVariations, productType } from '@/lib/product-variations';
+import { requiresPriceRequest } from '@/lib/price-request';
 import { RichTextEditor } from '@/components/admin/rich-text-editor';
 import { ProductSpecsEditor } from '@/components/admin/product-specs-editor';
 import { productSpecRows } from '@/lib/product-specs';
@@ -114,7 +115,7 @@ function Products() {
                 <td className="p-3"><img src={p.image_url} alt="" loading="lazy" className="h-12 w-12 rounded-lg border bg-card object-contain" /></td>
                 <td className="p-3"><p className="flex items-center gap-1 font-semibold">{p.name}{p.featured && <Star className="h-3.5 w-3.5 fill-primary text-primary" />}</p><p className="text-xs text-muted-foreground">SKU {p.sku} · {p.brand}</p></td>
                 <td className="p-3 text-muted-foreground">{path(p.category_id)}</td>
-                <td className="p-3 font-semibold">{aed(p.price)}{p.old_price ? <p className="text-xs font-normal text-muted-foreground line-through">{aed(p.old_price)}</p> : null}</td>
+                <td className="p-3 font-semibold">{requiresPriceRequest(p) ? 'Price on Request' : aed(p.price)}{p.old_price && !requiresPriceRequest(p) ? <p className="text-xs font-normal text-muted-foreground line-through">{aed(p.old_price)}</p> : null}</td>
                 <td className="p-3"><Tone tone={t} className="rounded-full px-2 py-0.5 text-xs font-semibold">{l}</Tone></td>
                 <td className="p-3 text-right"><div className="flex justify-end gap-1">{inTrash ? <><Button size="icon" variant="outline" title="Restore" aria-label={`Restore ${p.name}`} onClick={() => request('restore', [p.id])}><RotateCcw className="h-4 w-4" /></Button><Button size="icon" variant="outline" title="Delete permanently" aria-label={`Delete ${p.name} permanently`} onClick={() => request('permanent', [p.id])}><Trash2 className="h-4 w-4 text-destructive" /></Button></> : <><Button size="icon" variant="outline" title="Edit" onClick={() => setEdit(p)}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="outline" title="Move to Trash" aria-label={`Move ${p.name} to Trash`} onClick={() => request('trash', [p.id])}><Trash2 className="h-4 w-4 text-destructive" /></Button><Button size="icon" variant="outline" asChild><a href={`/product/${p.slug}`} target="_blank" rel="noreferrer" title="Preview"><Eye className="h-4 w-4" /></a></Button></>}</div></td>
               </tr>); })}</tbody></table></div>
@@ -179,7 +180,8 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
           <Field label="Brand"><Select value={f['brand'] || '__none'} onValueChange={(v) => set('brand', v === '__none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Choose brand" /></SelectTrigger><SelectContent><SelectItem value="__none">No brand</SelectItem>{[...new Set([...brands, ...(f['brand'] ? [String(f['brand'])] : [])])].map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent></Select></Field>
           </EditorSection>
           <EditorSection id="pricing" title="Pricing & stock" icon={Tag}>
-          <Field label="Price (AED)" {...(f['product_type']==='variable' ? { hint: 'Shown on shop listings; customers pay the price of the variation they choose' } : {})}><Input aria-label="Price (AED)" required type="number" min="0" step="0.01" value={f['price'] ?? ''} onChange={(e) => set('price', e.target.value)} /></Field>
+          <label className="flex items-center gap-3 sm:col-span-2"><Switch aria-label="Price on request" checked={f['price_on_request'] === true} onCheckedChange={v => set('price_on_request', v)} /><span className="text-sm font-medium">Price on Request</span></label>
+          <Field label="Price (AED)" {...(f['product_type']==='variable' ? { hint: 'Shown on shop listings; customers pay the price of the variation they choose' } : {})}><Input aria-label="Price (AED)" required={f['price_on_request'] !== true} disabled={f['price_on_request'] === true} type="number" min="0" step="0.01" value={f['price'] ?? ''} onChange={(e) => set('price', e.target.value)} /></Field>
           <Field label="Old price (AED)" hint="Shown crossed out — leave empty for no sale"><Input type="number" min="0" step="0.01" value={f['old_price'] ?? ''} onChange={(e) => set('old_price', e.target.value)} /></Field>
           <Field label="SKU"><Input value={f['sku'] ?? ''} onChange={(e) => set('sku', e.target.value)} /></Field>
           <div className="sm:col-span-2 grid gap-3 rounded-lg border p-3 sm:grid-cols-3">
@@ -191,7 +193,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
           <Field label="Badge" hint="e.g. New, Hot, Sale"><Input value={f['badge'] ?? ''} onChange={(e) => set('badge', e.target.value)} /></Field>
           </EditorSection>
           <EditorSection id="variations" title="Product type & variations" icon={Layers}>
-          <ProductVariations value={f as VariableForm} onChange={p=>setF(x=>({...x,...p}))} globals={globals} mainImage={String(f['image_url']??'')} />
+          <ProductVariations value={f as VariableForm} onChange={p=>setF(x=>({...x,...p}))} globals={globals} mainImage={String(f['image_url']??'')} basePrice={Number(f['price']) || 0} priceOnRequest={f['price_on_request'] === true} />
           </EditorSection>
           <EditorSection id="images" title="Product images" icon={ImageIcon}>
           <Field label="Main image" className="sm:col-span-2"><ImageUpload value={f['image_url'] ?? ''} onChange={(v) => set('image_url', v)} /></Field>

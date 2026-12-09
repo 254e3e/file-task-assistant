@@ -18,10 +18,9 @@
   function apply() {
     var strip = document.querySelector('.top-strip');
     var inner = strip && strip.querySelector('.top-inner');
-    var hero = document.querySelector('.cm-hero-slider');
     var shipping = inner && inner.querySelector('.cm-tb-ship');
     var mobileShipping = document.querySelector('.cm-mobile-hero-shipping');
-    if (hero && shipping && strip && !strip.hidden && strip.style.display !== 'none') {
+    if (shipping && strip && !strip.hidden && strip.style.display !== 'none') {
       if (!mobileShipping) {
         mobileShipping = document.createElement('div');
         mobileShipping.className = 'cm-mobile-hero-shipping';

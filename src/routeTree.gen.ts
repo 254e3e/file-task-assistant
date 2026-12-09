@@ -46,6 +46,7 @@ import { Route as AdminNotificationSettingsRouteImport } from './routes/admin.no
 import { Route as AdminNotificationsRouteImport } from './routes/admin.notifications'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminPagesRouteImport } from './routes/admin.pages'
+import { Route as AdminPriceRequestsRouteImport } from './routes/admin.price-requests'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminReturnsRouteImport } from './routes/admin.returns'
@@ -66,6 +67,7 @@ import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as UploadsSplatRouteImport } from './routes/uploads.$'
 import { Route as ApiPublicCustomerManagementRouteImport } from './routes/api.public.customer-management'
 import { Route as ApiPublicIncompleteCheckoutRouteImport } from './routes/api.public.incomplete-checkout'
+import { Route as ApiPublicPriceRequestRouteImport } from './routes/api.public.price-request'
 import { Route as ApiPublicServiceInquiryRouteImport } from './routes/api.public.service-inquiry'
 
 const IndexRoute = IndexRouteImport.update({
@@ -254,6 +256,11 @@ const AdminPagesRoute = AdminPagesRouteImport.update({
   path: '/pages',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPriceRequestsRoute = AdminPriceRequestsRouteImport.update({
+  id: '/price-requests',
+  path: '/price-requests',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminProductsRoute = AdminProductsRouteImport.update({
   id: '/products',
   path: '/products',
@@ -356,6 +363,11 @@ const ApiPublicIncompleteCheckoutRoute =
     path: '/api/public/incomplete-checkout',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPriceRequestRoute = ApiPublicPriceRequestRouteImport.update({
+  id: '/api/public/price-request',
+  path: '/api/public/price-request',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicServiceInquiryRoute = ApiPublicServiceInquiryRouteImport.update({
   id: '/api/public/service-inquiry',
   path: '/api/public/service-inquiry',
@@ -399,6 +411,7 @@ export interface FileRoutesByFullPath {
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/pages': typeof AdminPagesRoute
+  '/admin/price-requests': typeof AdminPriceRequestsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/returns': typeof AdminReturnsRoute
@@ -420,6 +433,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/api/public/customer-management': typeof ApiPublicCustomerManagementRoute
   '/api/public/incomplete-checkout': typeof ApiPublicIncompleteCheckoutRoute
+  '/api/public/price-request': typeof ApiPublicPriceRequestRoute
   '/api/public/service-inquiry': typeof ApiPublicServiceInquiryRoute
 }
 export interface FileRoutesByTo {
@@ -458,6 +472,7 @@ export interface FileRoutesByTo {
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/pages': typeof AdminPagesRoute
+  '/admin/price-requests': typeof AdminPriceRequestsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/returns': typeof AdminReturnsRoute
@@ -479,6 +494,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/api/public/customer-management': typeof ApiPublicCustomerManagementRoute
   '/api/public/incomplete-checkout': typeof ApiPublicIncompleteCheckoutRoute
+  '/api/public/price-request': typeof ApiPublicPriceRequestRoute
   '/api/public/service-inquiry': typeof ApiPublicServiceInquiryRoute
 }
 export interface FileRoutesById {
@@ -519,6 +535,7 @@ export interface FileRoutesById {
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/pages': typeof AdminPagesRoute
+  '/admin/price-requests': typeof AdminPriceRequestsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/returns': typeof AdminReturnsRoute
@@ -540,6 +557,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/api/public/customer-management': typeof ApiPublicCustomerManagementRoute
   '/api/public/incomplete-checkout': typeof ApiPublicIncompleteCheckoutRoute
+  '/api/public/price-request': typeof ApiPublicPriceRequestRoute
   '/api/public/service-inquiry': typeof ApiPublicServiceInquiryRoute
 }
 export interface FileRouteTypes {
@@ -581,6 +599,7 @@ export interface FileRouteTypes {
     | '/admin/notifications'
     | '/admin/orders'
     | '/admin/pages'
+    | '/admin/price-requests'
     | '/admin/products'
     | '/admin/reports'
     | '/admin/returns'
@@ -602,6 +621,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/public/customer-management'
     | '/api/public/incomplete-checkout'
+    | '/api/public/price-request'
     | '/api/public/service-inquiry'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -640,6 +660,7 @@ export interface FileRouteTypes {
     | '/admin/notifications'
     | '/admin/orders'
     | '/admin/pages'
+    | '/admin/price-requests'
     | '/admin/products'
     | '/admin/reports'
     | '/admin/returns'
@@ -661,6 +682,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/api/public/customer-management'
     | '/api/public/incomplete-checkout'
+    | '/api/public/price-request'
     | '/api/public/service-inquiry'
   id:
     | '__root__'
@@ -700,6 +722,7 @@ export interface FileRouteTypes {
     | '/admin/notifications'
     | '/admin/orders'
     | '/admin/pages'
+    | '/admin/price-requests'
     | '/admin/products'
     | '/admin/reports'
     | '/admin/returns'
@@ -721,6 +744,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/public/customer-management'
     | '/api/public/incomplete-checkout'
+    | '/api/public/price-request'
     | '/api/public/service-inquiry'
   fileRoutesById: FileRoutesById
 }
@@ -745,6 +769,7 @@ export interface RootRouteChildren {
   UploadsSplatRoute: typeof UploadsSplatRoute
   ApiPublicCustomerManagementRoute: typeof ApiPublicCustomerManagementRoute
   ApiPublicIncompleteCheckoutRoute: typeof ApiPublicIncompleteCheckoutRoute
+  ApiPublicPriceRequestRoute: typeof ApiPublicPriceRequestRoute
   ApiPublicServiceInquiryRoute: typeof ApiPublicServiceInquiryRoute
 }
 
@@ -1009,6 +1034,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPagesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/price-requests': {
+      id: '/admin/price-requests'
+      path: '/price-requests'
+      fullPath: '/admin/price-requests'
+      preLoaderRoute: typeof AdminPriceRequestsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/products': {
       id: '/admin/products'
       path: '/products'
@@ -1149,6 +1181,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIncompleteCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/price-request': {
+      id: '/api/public/price-request'
+      path: '/api/public/price-request'
+      fullPath: '/api/public/price-request'
+      preLoaderRoute: typeof ApiPublicPriceRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/service-inquiry': {
       id: '/api/public/service-inquiry'
       path: '/api/public/service-inquiry'
@@ -1186,6 +1225,7 @@ interface AdminRouteChildren {
   AdminNotificationsRoute: typeof AdminNotificationsRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminPagesRoute: typeof AdminPagesRoute
+  AdminPriceRequestsRoute: typeof AdminPriceRequestsRoute
   AdminProductsRoute: typeof AdminProductsRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminReturnsRoute: typeof AdminReturnsRoute
@@ -1226,6 +1266,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminNotificationsRoute: AdminNotificationsRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminPagesRoute: AdminPagesRoute,
+  AdminPriceRequestsRoute: AdminPriceRequestsRoute,
   AdminProductsRoute: AdminProductsRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminReturnsRoute: AdminReturnsRoute,
@@ -1262,6 +1303,7 @@ const rootRouteChildren: RootRouteChildren = {
   UploadsSplatRoute: UploadsSplatRoute,
   ApiPublicCustomerManagementRoute: ApiPublicCustomerManagementRoute,
   ApiPublicIncompleteCheckoutRoute: ApiPublicIncompleteCheckoutRoute,
+  ApiPublicPriceRequestRoute: ApiPublicPriceRequestRoute,
   ApiPublicServiceInquiryRoute: ApiPublicServiceInquiryRoute,
 }
 export const routeTree = rootRouteImport

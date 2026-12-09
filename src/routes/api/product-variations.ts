@@ -27,6 +27,6 @@ export const Route = createFileRoute('/api/product-variations')({
       return { name, label: g ? attributeLabel(g) : name, display: g?.display ?? 'buttons', values: used.map(value => ({ value, color: g?.terms.find(t => t.name.toLowerCase() === value.toLowerCase())?.color ?? '' })) };
     }).filter(a => a.values.length);
     const defaults = Array.isArray(p['default_attributes']) ? p['default_attributes'] : [];
-    return Response.json({ id: String(p['id']), name: String(p['name']), slug: String(p['slug']), image_url: p['image_url'] ?? '', brand: p['brand'] ?? '', category_id: p['category_id'] ?? '', stock: p['stock'] ?? 'in', variable: productVariations(p).length > 0, attributes, default_attributes: defaults, variations }, { headers });
+    return Response.json({ id: String(p['id']), name: String(p['name']), slug: String(p['slug']), price: Number(p['price']), price_on_request: p['price_on_request'] === true, image_url: p['image_url'] ?? '', brand: p['brand'] ?? '', category_id: p['category_id'] ?? '', stock: p['stock'] ?? 'in', variable: productVariations(p).length > 0, attributes, default_attributes: defaults, variations }, { headers });
   } } },
 });

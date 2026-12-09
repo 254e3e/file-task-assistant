@@ -58,7 +58,11 @@ export async function afterInsert(conn, table, row) {
     let data = setting?.data; if (typeof data === 'string') { try { data = JSON.parse(data); } catch { data = null; } }
     const prefs = await alertPrefs(conn);
     const officialEmail = prefs.business_email || (typeof data?.value?.email === 'string' ? data.value.email : '');
-    if (prefs.enabled && prefs.contact_alerts) afterCommit(conn, async () => {
+    if (String(row.subject).startsWith('Price Request —')) afterCommit(conn, async () => {
+      const { sendPriceRequestEmails } = await import('./price-request-mail.js');
+      await sendPriceRequestEmails(row, { officialEmail, kinds: prefs.enabled && prefs.contact_alerts ? ['admin', 'customer'] : ['customer'] });
+    });
+    else if (prefs.enabled && prefs.contact_alerts) afterCommit(conn, async () => {
       const { sendInquiryEmail } = await import('./inquiry-mail.js');
       await sendInquiryEmail(row, { officialEmail });
     });

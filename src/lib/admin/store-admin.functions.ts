@@ -41,7 +41,8 @@ function normalise(k: string, raw: Record<string, any>) {
   if (k === 'products') {
     Object.assign(d, validateProductSeo(d));
     sanitizeProductContent(d);
-    d['price'] = Number(d['price']); if (!(d['price'] >= 0)) throw new Error('Price must be a number.');
+    d['price_on_request'] = z.boolean().default(false).parse(d['price_on_request']);
+    d['price'] = d['price_on_request'] ? 0 : z.coerce.number().finite().min(0).max(100000000).parse(d['price']);
     d['old_price'] = d['old_price'] === '' || d['old_price'] == null ? null : Number(d['old_price']);
     if (!['in', 'low', 'out'].includes(d['stock'])) d['stock'] = 'in';
     if (!d['category_id']) throw new Error('Choose a category.');
