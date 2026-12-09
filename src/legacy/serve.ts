@@ -12,7 +12,7 @@ import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261209-price-request-v21";
+const ADDON_VERSION = "20261209-optimization-v22";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -50,7 +50,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     // Load the scoped slider styles and fallback settings before that navigation.
     settings['hero_slider'] = heroConfig;
     const variantMap = (settings['image_variants'] || {}) as Record<string, {url:string;width:number}[]>;
-    const heroSrcsets: Record<string,string> = Object.fromEntries(heroConfig.slides.filter(sl=>sl.image && Array.isArray(variantMap[sl.image]) && variantMap[sl.image]!.length).map(sl=>[sl.image,[...variantMap[sl.image]!].sort((a,b)=>a.width-b.width).map(v=>`${v.url} ${v.width}w`).join(', ')]));
+    const heroSrcsets: Record<string,string> = Object.fromEntries(heroConfig.slides.flatMap(sl=>{const variants=variantMap[sl.image];return sl.image && variants?.length ? [[sl.image,[...variants].sort((a,b)=>a.width-b.width).map(v=>`${v.url} ${v.width}w`).join(', ')]] : [];}));
     html = html.replace('</head>', `<link rel="stylesheet" href="/hero-slider.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineHeroDefault=${JSON.stringify(heroConfig).replace(/</g,'\\u003c')};window.CaptainMarineHeroSrcsets=${JSON.stringify(heroSrcsets).replace(/</g,'\\u003c')};</script></head>`);
     if(clean === '/') {
       html = html.replace(/<section class="marine-hero"[^]*?<\/section>/, heroSliderMarkup(heroConfig, heroSrcsets));
@@ -62,7 +62,19 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     if (clean === '/privacy-policy' && !settings['page_privacy']) settings['page_privacy'] = { values: {}, sections: [privacyDisclosure] };
     // Page SEO entries are applied on the server (applySeo) and are not needed in the page; leaving them out keeps every document small.
     const { seo: _seo, ...browserSettings } = settings;
-    const catalog = JSON.stringify({ categories: [...db.categories].sort((a: any, b: any) => a.sort_order - b.sort_order), settings: browserSettings }).replace(/</g, '\\u003c');
+    const filterCounts: Record<string, number> = {}, brandTotals: Record<string, number> = {};
+    const categoryParents = new Map(db.categories.map(c=>[c['id'], c['parent_id']]));
+    for (const p of db.products) {
+      if (p['hidden'] === true || p['_deleted']) continue;
+      const seen = new Set<string>();
+      for (const id of [p['category_id'], ...(p['category_ids'] || [])]) {
+        let current = id;
+        while (current && !seen.has(current)) { seen.add(current); current = categoryParents.get(current); }
+      }
+      for (const id of seen) filterCounts[id] = (filterCounts[id] || 0) + 1;
+      if (p['brand']) brandTotals[p['brand']] = (brandTotals[p['brand']] || 0) + 1;
+    }
+    const catalog = JSON.stringify({ categories: [...db.categories].sort((a: any, b: any) => a.sort_order - b.sort_order), brands: db.brands, filterCounts, brandTotals, settings: browserSettings }).replace(/</g, '\\u003c');
     const pageKey = (Object.keys(websitePages) as PageKey[]).find(k => websitePages[k].path === clean);
     if (pageKey) {
       const config = JSON.stringify({ key: pageKey, ...websitePages[pageKey] }).replace(/</g, '\\u003c');
@@ -74,7 +86,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
       .replace(/(<a class="fc-row" href=")https:\/\/wa.me\/8801828525386("[^>]*><span>☎<\/span>)\+880 1828 525386/g, (_, prefix, suffix) => prefix + `https://wa.me/${businessContact.whatsappDigits}` + suffix + escapeHtml(businessContact.whatsapp));
     html = html.replace(/8801828525386/g, businessContact.whatsappDigits).replace(/\+880 1828 525386/g, escapeHtml(businessContact.whatsapp));
     // The saved /shop document has an empty filter list; pre-fill it with the live catalog so the page doesn't jump when it loads.
-    if (clean === '/shop') html = prefillShopFilters(html, db).replace('</body>', `<script>(function(){var a=document.querySelector('aside.shop-filters');if(!a)return;var st=document.createElement('style');st.textContent='aside.shop-filters{min-height:'+Math.ceil(a.getBoundingClientRect().height)+'px}';document.head.appendChild(st);var done=function(){st.remove();};var dip=false;var mo=new MutationObserver(function(){var x=document.querySelector('aside.shop-filters');var c=x?x.querySelectorAll('a').length:0;if(c<=1){if(!dip)st.textContent+='aside.shop-filters>*{visibility:hidden}';dip=true;}else if(dip){mo.disconnect();requestAnimationFrame(done);}});mo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo.disconnect();done();},8000);})();</script></body>`);
+    if (clean === '/shop') html = prefillShopFilters(html, db, filterCounts, brandTotals);
     if (clean === '/shop') html = html.replace('<section class="shop-banner">', '<section class="shop-banner"><img src="/images/marine-yacht.webp" alt="" width="1920" height="800"/>');
     html = html.replace('</head>', `<script>window.CaptainMarineRecovery=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';window.CaptainMarineCatalog=${catalog};window.CaptainMarineCloud=${JSON.stringify({ url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] })};</script></head>`);
     html = html.replace('</head>', `<script src="/customer-oauth.js?v=${ADDON_VERSION}" defer></script></head>`);
@@ -85,7 +97,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-demo-reviews.css?v=${ADDON_VERSION}"/><script src="/storefront-demo-reviews.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-variations.css?v=${ADDON_VERSION}"/><link rel="stylesheet" href="/storefront-product-content.css?v=${ADDON_VERSION}"/><script src="/storefront-variations.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-short-description.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<script type="module" src="/storefront-chrome.js?v=${ADDON_VERSION}"></script></head>`);
-    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-price-request.css?v=${ADDON_VERSION}"/></head>`);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-price-request.css?v=${ADDON_VERSION}"/><link rel="stylesheet" href="/shop-brand-dropdown.css?v=${ADDON_VERSION}"/></head>`);
     html = html.replace('<script type="module" async="" src="/assets/index-XCDTPWL2.js">', '<script>if(window.$_TSR?.router){for(const m of window.$_TSR.router.matches||[]){if(m.l?.categories)m.l.categories=window.CaptainMarineCatalog.categories;if(m.l?.settings)m.l.settings=window.CaptainMarineCatalog.settings;}}</script><script type="module" async="" src="/assets/index-XCDTPWL2.js">');
     const notice = setting<{ enabled?: boolean; text?: string }>(db, 'announcement');
     if (notice?.enabled && notice.text) html = html.replace(/<body([^>]*)>/, (m) => `${m}<div class="cm-announcement" style="background:#f97316;color:#fff;text-align:center;padding:8px 12px;font:600 14px/1.4 system-ui">${notice.text?.replace(/[<>&]/g, '')}</div>`);
@@ -245,13 +257,13 @@ export async function serveData(request: Request): Promise<Response> {
 }
 
 const shopChevron = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>';
-function prefillShopFilters(html: string, db: Awaited<ReturnType<typeof loadCatalog>>) {
+function prefillShopFilters(html: string, db: Awaited<ReturnType<typeof loadCatalog>>, counts: Record<string, number>, brandTotals: Record<string, number>) {
   const products = db.products.filter((p: any) => !p._deleted && p.hidden !== true);
   const cats = db.categories.filter((c: any) => !c._deleted);
-  const count = (id: string) => { const ids = new Set([id]); return products.filter((p: any) => [p.category_id, ...(p.category_ids ?? [])].some((x: string) => ids.has(x))).length; };
+  const count = (id: string) => counts[id] || 0;
   const top = (cats as any[]).filter(c => !c.parent_id).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
   const links = top.map(c => `<a class="" href="/category/${escapeHtml(String(c.slug))}">${shopChevron} ${escapeHtml(String(c.name))} (${count(c.id)})</a>`).join('');
-  const brands = (db.brands as any[]).filter(b => !b._deleted).map(b => [b, products.filter((p: any) => p.brand_id === b.id || p.brand === b.name).length] as const).filter(([, n]) => n > 0);
-  const brandHtml = brands.length ? '<h3>Brand</h3>' + brands.map(([b, n]) => `<label><input type="checkbox"/> ${escapeHtml(String(b.name))} (${n})</label>`).join('') : '';
+  const brands = (db.brands as any[]).filter(b => !b._deleted).map(b => [b, brandTotals[b.name] || 0] as const).filter(([, n]) => n > 0);
+  const brandHtml = `<div class="cm-brand-dropdown"><span class="cm-brand-trigger">Brands <span class="cm-brand-total">${brands.length}</span></span></div>`;
   return html.replace(/(<aside class="shop-filters">[^]*?All \(<!-- -->)0(<!-- -->\)<\/a>)(<h3>Price)/, (_, a, b, c) => `${a}${products.length}${b}${links}${brandHtml}${c}`);
 }

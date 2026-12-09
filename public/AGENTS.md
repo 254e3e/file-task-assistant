@@ -1,3 +1,4 @@
 - Footer social icons (badge items named/imaged Instagram, TikTok, YouTube, LinkedIn, Facebook) fall back to the Contact setting links and show unlinked without an https link. Footer icon groups stay the stored ordered `badge_groups` (0 social, 1 payments, 2 shipping) edited on separate admin tabs; items with `enabled:false` and images that fail to load are not shown.
 - Related Products / Anchor Setup sliders use own `slider_settings` keys (`show`, `limit`, timing inherits `other_rails`); homepage main-category slider orders by category `home_order`, leaving `sort_order` alone.
 - Search (`CaptainMarineSearch.matches`, also used by Shop) matches SKUs/variation SKUs ignoring dashes and multi-word queries in any order.
+- Listing filters share memoized ancestor counts and a React factory dropdown using the archived runtime/Button; this avoids repeated full-catalog scans and duplicate React copies.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { categoryRoots, categoryProducts } from './shop-category-filter.js';
+import { categoryRoots, categoryProducts, catalogFilterIndex, brandCounts } from './shop-category-filter.js';
 
 const categories = [{id:'engines'}, {id:'outboards',parent_id:'engines'}, {id:'parts',parent_id:'outboards'}, {id:'lighting'}];
 const products = [{id:'motor',category_id:'outboards'}, {id:'spare',category_ids:['parts']}, {id:'lamp',category_id:'lighting'}];
@@ -15,4 +15,13 @@ test('subcategory excludes products outside its branch', () => {
 });
 test('All restores the complete product list', () => {
   assert.deepEqual(categoryProducts(products,categories,''), products);
+});
+test('indexed parent count includes descendants once even with multiple assignments', () => {
+  const index = catalogFilterIndex([...products,{id:'both',category_id:'outboards',category_ids:['parts','engines']}],categories);
+  assert.equal(index.counts.get('engines'),3);
+  assert.equal(index.counts.get('parts'),2);
+  assert.equal(index.counts.get('lighting'),1);
+});
+test('brand counts retain distinct selectable brands', () => {
+  assert.deepEqual([...brandCounts([{brand:'Sierra'},{brand:'Sierra'},{brand:'Rule'}])], [['Sierra',2],['Rule',1]]);
 });

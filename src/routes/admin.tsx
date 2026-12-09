@@ -28,7 +28,7 @@ export const Route = createFileRoute('/admin')({
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary' },
     { name: 'robots', content: 'noindex,nofollow' },
-  ], links: [{ rel: 'icon', href: '/images/captain-marine-logo.jpg' }] }),
+  ] }),
   component: AdminRoot,
 });
 

@@ -47,6 +47,16 @@
     if (img) warmSource(img.getAttribute('src'), true);
   }
   function syncProductSeo() {
+    var head = window.CaptainMarineHead;
+    if (head && location.pathname === head.path) {
+      if (document.title !== head.title) document.title = head.title;
+      [['description',head.description],['og:title',head.title],['og:description',head.description],['twitter:title',head.title],['twitter:description',head.description],['og:url',head.canonical]].forEach(function(pair){
+        var attr=pair[0].indexOf('og:')===0?'property':'name';
+        var element=document.head.querySelector('meta['+attr+'="'+pair[0]+'"]');
+        if(element && element.content!==pair[1]) element.content=pair[1];
+      });
+      return;
+    }
     if (!initialProduct || location.pathname !== '/product/' + initialProduct.slug) return;
     var title = initialProduct.seo_title || initialProduct.name + ' | Captain Marine UAE';
     if (document.title !== title) document.title = title;
@@ -98,7 +108,7 @@
     // Filtered reads, writes and later refreshes always go to the server.
     var table = url.pathname.split('/').pop(), bootstrap = window.CaptainMarineCatalog;
     if (read && bootstrap && Date.now() - bootstrapAt < 3000 && !bootstrapUsed.has(table) && url.pathname === '/local-sb/rest/v1/' + table && url.searchParams.get('select') === '*' && Array.from(url.searchParams.keys()).every(function (k) { return k === 'select' || k === 'order'; })) {
-      var rows = table === 'categories' ? bootstrap.categories : table === 'site_settings' ? Object.keys(bootstrap.settings || {}).map(function (key) { return { key: key, value: bootstrap.settings[key] }; }) : null;
+      var rows = table === 'categories' ? bootstrap.categories : table === 'brands' ? bootstrap.brands : table === 'site_settings' ? Object.keys(bootstrap.settings || {}).map(function (key) { return { key: key, value: bootstrap.settings[key] }; }) : null;
       if (rows) { bootstrapUsed.add(table); return Promise.resolve(new Response(JSON.stringify(rows), { headers: { 'Content-Type': 'application/json' } })); }
     }
     var key = url.href + '|' + ((init && init.headers && JSON.stringify(init.headers)) || '');
@@ -165,7 +175,6 @@
       var loading = location.pathname.indexOf('/product/') === 0 ? document.querySelector('.detail-loading') : document.querySelector('.product-skeleton, .cm-page-loading');
       if (loading) return;
       navigation = false;
-      if (!historyNavigation && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
       historyNavigation = false;
       finishPageTransition();
       count = 0; settled();
@@ -207,7 +216,7 @@
     transitionTimer = setTimeout(function () { root.classList.remove('cm-page-enter'); }, 500);
   }
   var push = history.pushState;
-  history.pushState = function () { var result = push.apply(this, arguments); if (!navigation && !historyNavigation && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' }); settled(); setTimeout(function () { if (navigation && document.querySelector('main h1') && !document.querySelector('.detail-loading, .product-skeleton')) { navigation = false; if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' }); count = 0; settled(); finishPageTransition(); } }, 250); return result; };
+  history.pushState = function () { var result = push.apply(this, arguments); settled(); setTimeout(function () { if (navigation && document.querySelector('main h1') && !document.querySelector('.detail-loading, .product-skeleton')) { navigation = false; count = 0; settled(); finishPageTransition(); } }, 250); return result; };
   window.addEventListener('popstate', function () { historyNavigation = true; navigation = true; pending(); setTimeout(function () { settled(); finishPageTransition(); }, 500); });
   window.addEventListener('pagehide', function () { count = 1; settled(); });
   window.addEventListener('pageshow', function () { count = 1; settled(); });

@@ -159,3 +159,10 @@
 - [x] Brand/category bulk Trash and restore; product brand/category filters. Two test brands and category parent/child Trash/restore verified through admin; original associations preserved; test data/access removed.
 - [x] Added five missing logos from the supplied reference screenshot (original downloads failed); linked product brand logo opens its brand's products. Logo decoding and zero horizontal overflow verified at 390/768/1280px.
 - [x] Image processing capped at 320px for logos; existing responsive product images/preload retained. 252 tests passed, preview build OK. Real visitor speed readings unavailable (0 readings in last seven days); existing archived React hydration warning remains tracked above. cPanel deployment and real checkout/email delivery not verified (no hosting access).
+
+## Dec 9 complete optimization
+- [x] Replace public/admin icons with official logo, including ICO/Apple/application icons; verified served head. Hosting badge removal refused (requires eligible plan/editor permission).
+- [x] Improve existing SEO/crawlability without URL or factual catalog changes; query pagination validation, request-price schema safety, live-head preservation and hidden sitemap exclusion.
+- [x] Compact searchable multi-brand dropdown; indexed/memoized counts and initial options; selection survives product/Back.
+- [x] Premium request-price presentation; removed content translation/blur/spinner/extra scroll resets; 51 viewport/page checks have no overflow. Existing archived React #418 warning remains (HTML/render mismatch), not hidden.
+- [x] 303 app + 6 category/brand + 29 cPanel mail tests passed. Complete sanitized development source ZIP v22 (4276 entries, integrity checked, catalog-only snapshot/uploads, no credentials/customer exports) prepared; not a prebuilt cPanel installer or warning-free production certification.
