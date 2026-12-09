@@ -1,0 +1,1 @@
+- Admin shows a fixed top progress bar (`.admin-route-progress`) while a section route is pending or a query has no data yet; background refetches never trigger it.
