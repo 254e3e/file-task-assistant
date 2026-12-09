@@ -48,3 +48,9 @@
   .navigation-inner .nav-chevron { transition: transform .25s ease; }
   .navigation-inner [aria-expanded="true"] .nav-chevron { transform: rotate(180deg); }
 }
+
+/* Phones keep the "hover" look on whatever sits under the finger after a tap, so a drawer item that was
+   never chosen looked selected. Only real mouse pointers get the hover background; the current page keeps its mark. */
+@media (hover: none) {
+  .store-menu .canvas-pages > a:not(.is-active):hover { background: transparent; }
+}
