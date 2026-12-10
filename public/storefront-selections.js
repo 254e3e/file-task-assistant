@@ -1,39 +1,54 @@
-// src/lib/catalog-selections.ts
 function topCategories(categories) {
   return categories.filter((c) => c.top_enabled ?? Boolean(c.parent_id)).sort((a, b) => (a.top_order ?? a.sort_order ?? 0) - (b.top_order ?? b.sort_order ?? 0));
 }
 function anchorProducts(product, products, categories) {
-  if (!product)
-    return [];
-  const selected = new Set(product.setup_category_ids ?? []);
-  const direct = new Set(product.setup_product_ids ?? []);
+  if (!product) return [];
   const byId = new Map(categories.map((c) => [c.id, c]));
+  const direct = new Set(product.setup_product_ids ?? []);
+  const chosen = product.setup_category_ids ?? [];
+  const selected = new Set(chosen.length || direct.size ? chosen : mainCategoryIds(product, categories));
   const matches = (id) => {
-    const visited = new Set;
+    const visited = /* @__PURE__ */ new Set();
     let current = id;
     while (current && !visited.has(current)) {
-      if (selected.has(current))
-        return true;
+      if (selected.has(current)) return true;
       visited.add(current);
       current = byId.get(current)?.parent_id;
     }
     return false;
   };
-  const seen = new Set;
+  const seen = /* @__PURE__ */ new Set();
   return products.filter((p) => {
-    if (p.id === product.id || seen.has(p.id))
-      return false;
+    if (p.id === product.id || seen.has(p.id)) return false;
     const match = direct.has(p.id) || [p.category_id, ...p.category_ids ?? []].some((id) => id && matches(id));
-    if (match)
-      seen.add(p.id);
+    if (match) seen.add(p.id);
     return match;
   });
 }
+function mainCategoryIds(product, categories) {
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const roots = /* @__PURE__ */ new Set();
+  for (const id of [product.category_id, ...product.category_ids ?? []]) {
+    const visited = /* @__PURE__ */ new Set();
+    let current = id ? byId.get(id) : void 0;
+    while (current?.parent_id && byId.has(current.parent_id) && !visited.has(current.id)) {
+      visited.add(current.id);
+      current = byId.get(current.parent_id);
+    }
+    if (current) roots.add(current.id);
+  }
+  return [...roots];
+}
+function defaultSetupCategoryIds(product, categories) {
+  const roots = mainCategoryIds(product, categories);
+  return categories.filter((c) => c.parent_id && roots.includes(c.parent_id)).map((c) => c.id);
+}
 export {
   anchorProducts,
+  defaultSetupCategoryIds,
+  mainCategoryIds,
   topCategories
 };
-
 export function homeProducts(products, categories, section, tab) {
   const source = section.tabs ? tab : section.source;
   const selected = new Set(section.category_ids || []);

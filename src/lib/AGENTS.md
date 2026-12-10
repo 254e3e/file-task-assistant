@@ -1,1 +1,2 @@
 - Cancelling an order returns its tracked stock once and reopening re-takes it, recorded in `stock_movements` (`order-stock.server.ts`); coupons are reserved with a compare-and-set on `used_count` before the order insert, so concurrent orders cannot exceed limits — both without schema changes so both hosting versions match.
+- Empty Anchor Setup = all products under the product's main category (`anchorProducts`); rebuild `public/storefront-selections.js` (esbuild + appended homeProducts) after edits. Archived `__cmRich` drops "Key Features" onward so cPanel databases match.

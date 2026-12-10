@@ -7,9 +7,11 @@ export function topCategories<T extends Category>(categories: T[]): T[] {
 
 export function anchorProducts<T extends Product>(product: Product | undefined, products: T[], categories: Category[]): T[] {
   if (!product) return [];
-  const selected = new Set(product.setup_category_ids ?? []);
-  const direct = new Set(product.setup_product_ids ?? []);
   const byId = new Map(categories.map(c => [c.id, c]));
+  const direct = new Set(product.setup_product_ids ?? []);
+  const chosen = product.setup_category_ids ?? [];
+  // Nothing chosen: every subcategory of the product's main category(ies) is its Anchor Setup.
+  const selected = new Set(chosen.length || direct.size ? chosen : mainCategoryIds(product, categories));
   const matches = (id: string) => {
     const visited = new Set<string>();
     let current: string | null | undefined = id;
@@ -27,4 +29,21 @@ export function anchorProducts<T extends Product>(product: Product | undefined, 
     if (match) seen.add(p.id);
     return match;
   });
+}
+export function mainCategoryIds(product: Product, categories: Category[]): string[] {
+  const byId = new Map(categories.map(c => [c.id, c]));
+  const roots = new Set<string>();
+  for (const id of [product.category_id, ...(product.category_ids ?? [])]) {
+    const visited = new Set<string>();
+    let current = id ? byId.get(id) : undefined;
+    while (current?.parent_id && byId.has(current.parent_id) && !visited.has(current.id)) { visited.add(current.id); current = byId.get(current.parent_id); }
+    if (current) roots.add(current.id);
+  }
+  return [...roots];
+}
+
+/** Subcategories of the product's main category(ies), used to prefill the admin Anchor Setup picker. */
+export function defaultSetupCategoryIds(product: Product, categories: Category[]): string[] {
+  const roots = mainCategoryIds(product, categories);
+  return categories.filter(c => c.parent_id && roots.includes(c.parent_id)).map(c => c.id);
 }

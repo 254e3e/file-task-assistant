@@ -16,3 +16,21 @@ it('handles empty and invalid saved selections without unrelated recommendations
   expect(anchorProducts({ id: 'self', setup_category_ids: ['missing'], setup_product_ids: ['missing'] }, products, categories)).toEqual([]);
 });
 it('preserves existing subcategory visibility until explicitly configured without using header-strip flags', () => expect(topCategories([{id:'sub',parent_id:'main'},{id:'main',parent_id:null},{id:'off',parent_id:'main',top_enabled:false}]).map(c=>c.id)).toEqual(['sub']));
+
+import { describe } from 'vitest';
+import { anchorProducts as anchorAuto, defaultSetupCategoryIds } from './catalog-selections';
+describe('anchor setup family default', () => {
+  const cats = [{ id: 'el' }, { id: 'bat', parent_id: 'el' }, { id: 'horn', parent_id: 'el' }, { id: 'deck' }, { id: 'cleat', parent_id: 'deck' }];
+  const first = { id: 'p1', category_id: 'bat' };
+  const products = [first, { id: 'p2', category_id: 'horn' }, { id: 'p3', category_id: 'bat' }, { id: 'p4', category_id: 'cleat' }];
+
+  it('shows every product of the main category subcategories when nothing is chosen', () => {
+    expect(anchorAuto(first, products, cats).map(p => p.id)).toEqual(['p2', 'p3']);
+  });
+  it('keeps manual choices when the owner picks some', () => {
+    expect(anchorAuto({ ...first, setup_category_ids: ['cleat'] }, products, cats).map(p => p.id)).toEqual(['p4']);
+  });
+  it('prefills the admin picker with sibling subcategories', () => {
+    expect(defaultSetupCategoryIds(first, cats)).toEqual(['bat', 'horn']);
+  });
+});

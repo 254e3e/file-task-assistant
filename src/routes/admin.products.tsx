@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { upsertInCatalog, refreshLater, removeFromCatalog } from '@/lib/admin/catalog-cache';
 import { z } from 'zod';
+import { defaultSetupCategoryIds } from '@/lib/catalog-selections';
 import { Search, Download, Eye, Star, Plus, Pencil, Trash2, RotateCcw, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save, Layers, ArrowLeft, Copy, ExternalLink } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -128,7 +129,7 @@ function Products() {
 }
 
 function ProductEditor({ value, globals, products, cats, path, brands, onClose, onSaved }: { value: Partial<CatProduct>; globals: GlobalAttribute[]; products:CatProduct[]; cats: CatCategory[]; path: (id: string) => string; brands: string[]; onClose: () => void; onSaved: (item?: Record<string, any>) => void }) {
-  const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:value['setup_category_ids']??[],setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,...initialVariable(value,globals),spec_rows:productSpecRows(value) });
+  const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:(value['setup_category_ids']?.length||value['setup_product_ids']?.length)?(value['setup_category_ids']??[]):defaultSetupCategoryIds({ id: String(value.id ?? ''), category_ids: productCategories(value) }, cats as any),setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,...initialVariable(value,globals),spec_rows:productSpecRows(value) });
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveCatalogItem);
   const setStock = useServerFn(adjustStock), untrack = useServerFn(stopStockTracking);
@@ -200,6 +201,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
           <ProductGallery value={f['gallery_urls']} onChange={v=>set('gallery_urls',v)}/>
           </EditorSection>
           <EditorSection id="setup" title="Anchor Setup" icon={Anchor}>
+          <p className="text-sm text-muted-foreground sm:col-span-2">Filled in from the product's main category: every subcategory under it is shown in “Complete Your Anchoring Setup”. Add or remove categories or products to change it.</p>
           <ProductSelections enhanced label="Anchor Setup categories" options={options} value={f['setup_category_ids']} onChange={setSetupCategories}/>
           <ProductSelections enhanced label="Anchor Setup products" options={setupProducts} value={f['setup_product_ids']} onChange={setSetupProducts}/>
           </EditorSection>
