@@ -1,5 +1,5 @@
-import { resolveChrome, safeChromeUrl, socialBadge } from './storefront-chrome-config.js';
-const saved=window.CaptainMarineCatalog?.settings?.header_footer;
+import { resolveChrome, safeChromeUrl, socialBadge } from './storefront-chrome-config.js?v=20261210';
+const saved=window.CaptainMarineCatalog?.settings?.header_footer||{};
 if(saved){
  const {header:h,footer:f}=resolveChrome(saved);
  const text=(el,value)=>{if(el&&typeof value==='string'&&el.textContent!==value)el.textContent=value;};

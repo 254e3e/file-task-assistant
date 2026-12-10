@@ -18,6 +18,7 @@ import { Route as GetAQuoteRouteImport } from './routes/get-a-quote'
 import { Route as OrderEmailPreviewRouteImport } from './routes/order-email-preview'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ServiceWarrantyRouteImport } from './routes/service-warranty'
+import { Route as ShippingDeliveryRouteImport } from './routes/shipping-delivery'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAccountsRouteImport } from './routes/admin.accounts'
@@ -113,6 +114,11 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const ServiceWarrantyRoute = ServiceWarrantyRouteImport.update({
   id: '/service-warranty',
   path: '/service-warranty',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingDeliveryRoute = ShippingDeliveryRouteImport.update({
+  id: '/shipping-delivery',
+  path: '/shipping-delivery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -384,6 +390,7 @@ export interface FileRoutesByFullPath {
   '/order-email-preview': typeof OrderEmailPreviewRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/service-warranty': typeof ServiceWarrantyRoute
+  '/shipping-delivery': typeof ShippingDeliveryRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
@@ -445,6 +452,7 @@ export interface FileRoutesByTo {
   '/order-email-preview': typeof OrderEmailPreviewRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/service-warranty': typeof ServiceWarrantyRoute
+  '/shipping-delivery': typeof ShippingDeliveryRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
@@ -508,6 +516,7 @@ export interface FileRoutesById {
   '/order-email-preview': typeof OrderEmailPreviewRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/service-warranty': typeof ServiceWarrantyRoute
+  '/shipping-delivery': typeof ShippingDeliveryRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/activity': typeof AdminActivityRoute
@@ -572,6 +581,7 @@ export interface FileRouteTypes {
     | '/order-email-preview'
     | '/robots.txt'
     | '/service-warranty'
+    | '/shipping-delivery'
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
@@ -633,6 +643,7 @@ export interface FileRouteTypes {
     | '/order-email-preview'
     | '/robots.txt'
     | '/service-warranty'
+    | '/shipping-delivery'
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
@@ -695,6 +706,7 @@ export interface FileRouteTypes {
     | '/order-email-preview'
     | '/robots.txt'
     | '/service-warranty'
+    | '/shipping-delivery'
     | '/sitemap.xml'
     | '/admin/accounts'
     | '/admin/activity'
@@ -758,6 +770,7 @@ export interface RootRouteChildren {
   OrderEmailPreviewRoute: typeof OrderEmailPreviewRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   ServiceWarrantyRoute: typeof ServiceWarrantyRoute
+  ShippingDeliveryRoute: typeof ShippingDeliveryRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiCheckoutRoute: typeof ApiCheckoutRoute
   ApiCouponRoute: typeof ApiCouponRoute
@@ -836,6 +849,13 @@ declare module '@tanstack/react-router' {
       path: '/service-warranty'
       fullPath: '/service-warranty'
       preLoaderRoute: typeof ServiceWarrantyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping-delivery': {
+      id: '/shipping-delivery'
+      path: '/shipping-delivery'
+      fullPath: '/shipping-delivery'
+      preLoaderRoute: typeof ShippingDeliveryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -1292,6 +1312,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrderEmailPreviewRoute: OrderEmailPreviewRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   ServiceWarrantyRoute: ServiceWarrantyRoute,
+  ShippingDeliveryRoute: ShippingDeliveryRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiCheckoutRoute: ApiCheckoutRoute,
   ApiCouponRoute: ApiCouponRoute,

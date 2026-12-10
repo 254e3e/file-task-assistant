@@ -1,6 +1,6 @@
 (function () {
   // Pages the saved storefront router does not know open as full documents.
-  var DOCUMENT_PAGES = ['/get-a-quote', '/service-warranty'];
+  var DOCUMENT_PAGES = ['/get-a-quote', '/service-warranty', '/shipping-delivery'];
   // Old addresses still linked from saved page content; open the real page directly.
   var ALIASES = { '/category/electronics-navigation': '/category/navigation', '/contact-us': '/contact' };
   document.addEventListener('click', function (event) {

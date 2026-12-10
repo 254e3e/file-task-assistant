@@ -16,7 +16,7 @@ import { reservedTopSliders } from '@/lib/home-products';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261209-motion-v26b";
+const ADDON_VERSION = "20261210-shipping-v27";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -26,6 +26,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
   const isQuote = clean === "/get-a-quote";
   const isService = clean === "/service-warranty";
   const isBrands = clean === "/brands";
+  const isShipping = clean === "/shipping-delivery";
   const catSlug = clean.startsWith("/category/") ? clean.slice(10) : "";
   // Old/alternate addresses still linked from saved pages (e.g. About Us) go to the real page instead of a 404.
   const aliasTarget = PATH_ALIASES[clean];
@@ -37,7 +38,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     if(renamed) return new Response(null,{status:301,headers:{Location:`/product/${renamed['slug']}`}});
   }
   const isExtraProduct = !!prodSlug && !PAGES[clean] && db.products.some((p: any) => p.slug === prodSlug);
-  let html = isExtraProduct ? PAGES["/product/anchor"] : isQuote || isService || isBrands ? PAGES["/about-us"] : isExtraCategory ? PAGES["/category/lighting"] : PAGES[clean];
+  let html = isExtraProduct ? PAGES["/product/anchor"] : isQuote || isService || isBrands || isShipping ? PAGES["/about-us"] : isExtraCategory ? PAGES["/category/lighting"] : PAGES[clean];
   if (html) {
     // Install before imported router scripts: these two documents use add-on forms.
     html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script><script src="/slider-settings.js?v=' + ADDON_VERSION + '"></script></head>');
@@ -118,12 +119,14 @@ export async function servePage(pathname: string, search = new URLSearchParams()
       .replace(/Discover Captain Marine UAE[^"]*/g, "Request a quote for genuine marine equipment and spare parts from Captain Marine UAE.");
     if (isService) html = html.replace(/About Us \| Captain Marine UAE/g, "Service / Warranty Request | Captain Marine UAE")
       .replace(/Discover Captain Marine UAE[^"]*/g, "Request service or submit a warranty claim for marine equipment from Captain Marine UAE.");
+    if (isShipping) html = html.replace(/About Us \| Captain Marine UAE/g, "Shipping & Delivery | Captain Marine UAE")
+      .replace(/Discover Captain Marine UAE[^"]*/g, "Store pickup, UAE delivery (free over AED 1,000) and international shipping by quotation from Captain Marine UAE.");
     if (isBrands) html = html.replace(/About Us \| Captain Marine UAE/g, "Our Brands | Captain Marine UAE")
       .replace(/Discover Captain Marine UAE[^"]*/g, "Browse every marine brand Captain Marine UAE supplies and shop products by brand.");
     // These pages reuse the About Us document. Switch the address before the saved storefront
     // router starts, so it never briefly shows its "Page not found" screen.
-    if (isQuote || isService || isBrands) html = html.replace(/<head([^>]*)>/, `<head$1><script>window.CaptainMarineHostedPath=${JSON.stringify(clean)};history.replaceState(history.state,"","/about-us"+location.search+location.hash);</script>`);
-    const extras = (isQuote ? '<link rel="stylesheet" href="/quote.css"/><script src="/quote.js" defer></script>' : '') + (isService ? '<link rel="stylesheet" href="/quote.css"/><link rel="stylesheet" href="/service.css"/><script src="/service.js" defer></script>' : '') + '<script src="/storefront-coupon.js" defer></script>';
+    if (isQuote || isService || isBrands || isShipping) html = html.replace(/<head([^>]*)>/, `<head$1><script>window.CaptainMarineHostedPath=${JSON.stringify(clean)};history.replaceState(history.state,"","/about-us"+location.search+location.hash);</script>`);
+    const extras = (isQuote ? '<link rel="stylesheet" href="/quote.css"/><script src="/quote.js" defer></script>' : '') + (isService ? '<link rel="stylesheet" href="/quote.css"/><link rel="stylesheet" href="/service.css"/><script src="/service.js" defer></script>' : '') + (isShipping ? '<script src="/shipping.js?v=' + ADDON_VERSION + '" defer></script>' : '') + '<script src="/storefront-coupon.js" defer></script>';
     html = html.replace("</head>", ('<link rel="stylesheet" href="/storefront-brands.css"/><script src="/storefront-brands.js?v=' + ADDON_VERSION + '" defer></script><link rel="stylesheet" href="/storefront-language.css"/><link rel="stylesheet" href="/storefront-search.css"/><link rel="stylesheet" href="/storefront-layout.css"/><script src="/storefront-topbar.js" defer></script><script src="/storefront-language.js" defer></script><script src="/storefront-search.js" defer></script>'+extras+'</head>').replace(/\.(css|js)"/g, `.$1?v=${ADDON_VERSION}"`));
     html = html.replace(/<img\b[^>]*>/g, tag => {
       const source = tag.match(/\bsrc="([^"]+)"/)?.[1];

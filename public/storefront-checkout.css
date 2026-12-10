@@ -209,7 +209,7 @@
  .order-success .cm-invoice-brand { gap: 8px; }
  .order-success .cm-invoice-brand > svg { width: 28px; height: 28px; }
  .order-success .cm-invoice-brand strong { font-size: 17px; }
- .order-success .cm-invoice-title strong { font-size: 22px; }
+ .order-success .cm-invoice-title strong { font-size: 17px; line-height: 1.15; max-width: 120px; margin-inline-start: auto; }
  .order-success .cm-invoice-title { flex-shrink: 0; }
  .order-success .cm-invoice-brand small { max-width: 130px; line-height: 1.6; }
  .order-success .order-meta { margin-inline: -18px; padding: 18px !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; gap: 18px 12px; }

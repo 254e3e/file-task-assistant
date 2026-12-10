@@ -24,7 +24,7 @@ async function prepare(invoice: HTMLElement) {
     await document.fonts.ready;
     await Promise.all(Array.from(stage.querySelectorAll('img')).map(img => img.decode().catch(() => undefined)));
     const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-    pdf.setProperties({ title: 'Captain Marine Order Invoice', subject: 'Order acknowledgement — payment pending' });
+    pdf.setProperties({ title: 'Captain Marine Proforma Invoice', subject: 'Order acknowledgement — payment pending' });
     const number = invoice.querySelector('.order-meta strong')?.textContent?.trim() || 'Order';
     filename = `Captain-Marine-${number.replace(/[^a-z0-9-]/gi, '')}.pdf`;
     let y = 12;
@@ -73,6 +73,9 @@ Object.assign(window, { CaptainMarineInvoice: { download } });
 let timer: ReturnType<typeof setTimeout> | undefined;
 function syncInvoice() {
   const invoice = document.querySelector<HTMLElement>('.order-success .order-details');
+  // Thank You page document is a proforma invoice (payment still pending); other order views keep their title.
+  const title = invoice?.querySelector('.cm-invoice-title strong');
+  if (title && title.textContent?.trim() === 'INVOICE') title.textContent = 'PROFORMA INVOICE';
   if (invoice === current) return;
   current = invoice; ready = null;
   clearTimeout(timer);
