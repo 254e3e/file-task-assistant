@@ -1,0 +1,30 @@
+/* Directory-only marine watermark; category tile artwork is unchanged. */
+.cm-category-header { position:relative; isolation:isolate; overflow:hidden; background:var(--accent)!important; color:var(--secondary)!important; border-bottom:4px solid var(--primary); }
+.cm-category-header::before { content:""; position:absolute; z-index:-1; inset:0; background:url('/images/marine-yacht.webp') right center / cover no-repeat; opacity:.22; }
+.cm-category-header::after { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,var(--accent) 15%,transparent 100%); }
+.cm-category-header h1,.cm-category-header p { color:var(--secondary)!important; }
+.about-page > .about-hero { display:none!important; }
+html { overflow-anchor:none; }
+@media (prefers-reduced-motion:no-preference) { html.cm-page-enter main { animation:cm-page-fade 240ms ease-out both; } }
+/* Only the Thank You document is redesigned. */
+.order-success .cm-proforma { background:var(--card); color:var(--secondary); border:1px solid var(--border); border-top:4px solid var(--primary); padding:28px; text-align:left; }
+.cm-proforma .pi-header { display:flex; justify-content:space-between; gap:20px; border-bottom:2px solid var(--secondary); padding-bottom:20px; }
+.cm-proforma .pi-brand img { width:160px; height:64px; object-fit:contain; object-position:left; }
+.cm-proforma h2 { font-size:25px; margin:0; line-height:1.2; }
+.cm-proforma p { font-size:12px; line-height:1.65; margin:5px 0; white-space:pre-line; overflow-wrap:anywhere; }
+.cm-proforma .pi-title { text-align:right; }
+.cm-proforma .pi-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; padding:20px 0; }
+.cm-proforma h3 { font-size:13px; text-transform:uppercase; margin:0 0 8px; color:var(--primary); }
+.cm-proforma .pi-table-wrap { overflow-x:auto; }
+.cm-proforma table { width:100%; border-collapse:collapse; font-size:12px; }
+.cm-proforma th { background:var(--secondary); color:var(--primary-foreground); text-align:left; padding:10px; }
+.cm-proforma td { border-bottom:1px solid var(--border); padding:12px 8px; vertical-align:top; }
+.cm-proforma td img { width:44px; height:44px; object-fit:contain; float:left; margin-right:10px; }
+.cm-proforma td small { display:block; margin-top:5px; }
+.cm-proforma th:not(:first-child),.cm-proforma td:not(:first-child) { text-align:right; white-space:nowrap; }
+.cm-proforma .pi-totals { margin:20px 0 20px auto; max-width:320px; }
+.cm-proforma .pi-total { display:flex; justify-content:space-between; gap:12px; padding:8px 0; font-size:13px; }
+.cm-proforma .pi-grand { border-top:2px solid var(--primary); font-weight:700; font-size:17px; }
+.cm-proforma .pi-notice { border-top:1px solid var(--border); padding-top:14px; }
+@media(max-width:600px) { .order-success .cm-proforma { padding:16px; } .cm-proforma .pi-header { flex-direction:column; } .cm-proforma .pi-title { text-align:left; } .cm-proforma .pi-grid { grid-template-columns:1fr; gap:12px; } .cm-proforma h2 { font-size:22px; } .cm-proforma td img { display:none; } .cm-proforma td,.cm-proforma th { padding:8px 4px; font-size:11px; } }
+@media print { @page { size:A4; margin:12mm; } .cm-proforma { print-color-adjust:exact; } .cm-proforma tr { break-inside:avoid; } }

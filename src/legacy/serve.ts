@@ -16,7 +16,7 @@ import { reservedTopSliders } from '@/lib/home-products';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261210-shipping-v27";
+const ADDON_VERSION = "20261210-proforma-v28";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -40,6 +40,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
   const isExtraProduct = !!prodSlug && !PAGES[clean] && db.products.some((p: any) => p.slug === prodSlug);
   let html = isExtraProduct ? PAGES["/product/anchor"] : isQuote || isService || isBrands || isShipping ? PAGES["/about-us"] : isExtraCategory ? PAGES["/category/lighting"] : PAGES[clean];
   if (html) {
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-document-refresh.css?v=${ADDON_VERSION}"/></head>`);
     // Install before imported router scripts: these two documents use add-on forms.
     html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script><script src="/slider-settings.js?v=' + ADDON_VERSION + '"></script></head>');
     const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
