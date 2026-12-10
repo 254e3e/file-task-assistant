@@ -25,6 +25,7 @@ const address = z.object({
   apartment: z.string().trim().max(200).default(''), city: z.string().trim().min(2).max(100),
   state: z.string().trim().max(100).default(''),
 });
+export const isUaeCountry = (c: string) => /^(ae|uae|united arab emirates|u\.a\.e\.?)$/i.test(c.trim());
 export const checkoutSchema = z.object({
   submission_id: z.string().guid(),
   billing: address.extend({ company: z.string().trim().max(150).default(''),
@@ -35,6 +36,11 @@ export const checkoutSchema = z.object({
   items: z.array(z.object({ id: z.string().min(1).max(100), qty: z.number().int().min(1).max(999) })).min(1).max(100),
 });
 export function calculateOrder(input: z.infer<typeof checkoutSchema>, db: Pick<Catalog, 'products' | 'site_settings'> = bundled as any, coupon?: Coupon | null) {
+  // UAE Delivery is only for UAE addresses; other countries need the international quotation.
+  const destination = (input.shipping_address ?? input.billing).country;
+  const inUae = isUaeCountry(destination);
+  if (input.shipping_method === 'delivery' && !inUae) throw new Error('UAE Delivery is only available for addresses in the United Arab Emirates. Please choose International Shipping.');
+  if (input.shipping_method === 'international' && inUae) throw new Error('International Shipping is for addresses outside the United Arab Emirates. Please choose UAE Delivery or Store Pickup.');
   const products = new Map(db.products.map((product: any) => [product.id, product]));
   const labels = attributeLabelMap(db.site_settings as any);
   const perVariation = new Map<string, number>();

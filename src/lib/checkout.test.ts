@@ -9,7 +9,7 @@ describe('checkout submission', () => {
   it('makes UAE shipping free at exactly AED 1000', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'delivery', items: [{ id: 'p-anchor', qty: 1 }, { id: 'p-cleat', qty: 2 }, { id: 'p-lifejacket', qty: 5 }] })).shipping_fee).toBe(0); });
   it('makes UAE shipping free above AED 1000', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'delivery', items: [{ id: 'p-anchor', qty: 4 }] })).shipping_fee).toBe(0); });
   it('keeps store pickup free', () => { expect(calculateOrder(checkoutSchema.parse(input)).shipping_fee).toBe(0); });
-  it('requires an international delivery quotation', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'international' })).quote_required).toBe(true); });
+  it('requires an international delivery quotation', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'international', billing: { ...input.billing, country: 'India' } })).quote_required).toBe(true); });
 });import { couponDiscount } from './checkout';
 const coupon = { code: 'SAVE10', kind: 'percent', value: 10, min_order: 0, starts_at: null, expires_at: null, max_uses: null, used_count: 0, active: true };
 describe('coupons', () => {
@@ -23,4 +23,6 @@ describe('tracked product stock', () => {
   const withStock = (n: number) => ({ ...(bundledCatalog as any), products: (bundledCatalog as any).products.map((p: any) => p.id === 'p-anchor' ? { ...p, stock: 'in', stock_quantity: n } : p) });
   it('accepts an order up to the available quantity', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, items: [{ id: 'p-anchor', qty: 10 }] }), withStock(10)).items[0]?.qty).toBe(10); });
   it('blocks one more than the available quantity', () => { expect(() => calculateOrder(checkoutSchema.parse({ ...input, items: [{ id: 'p-anchor', qty: 11 }] }), withStock(10))).toThrow('only 10'); });
+  it('refuses UAE Delivery for an address in India', () => { expect(() => calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'delivery', billing: { ...input.billing, country: 'India' } }))).toThrow(/only available/); });
+  it('refuses International Shipping for a UAE address', () => { expect(() => calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'international' }))).toThrow(/outside/); });
 });

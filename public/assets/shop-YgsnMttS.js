@@ -1,1 +1,1 @@
-import{r as e}from"./useRouter-WerVnHPr.js";import{t}from"./ProductBrowser-B8Njrcy6.js";import{r as n}from"./index-XCDTPWL2.js";var r=e();function i(){let{q:e,brand:i}=n.useSearch();return(0,r.jsx)(t,{q:e??``,initialBrand:i},`${i??``}`)}export{i as component};
+import{r as e}from"./useRouter-WerVnHPr.js";import{t}from"./ProductBrowser-Cm1e5Pr1.js";import{r as n}from"./index-XCDTPWL2.js";var r=e();function i(){let{q:e,brand:i}=n.useSearch();return(0,r.jsx)(t,{q:e??``,initialBrand:i},`${i??``}`)}export{i as component};

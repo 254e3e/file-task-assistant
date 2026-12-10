@@ -16,7 +16,7 @@ import { reservedTopSliders } from '@/lib/home-products';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261210-proforma-v28";
+const ADDON_VERSION = "20261210-fixes-v29";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -36,6 +36,11 @@ export async function servePage(pathname: string, search = new URLSearchParams()
   if (prodSlug && !db.products.some(p=>p['slug']===prodSlug)) {
     const renamed=db.products.find(p=>(p['previous_slugs']??[]).includes(prodSlug));
     if(renamed) return new Response(null,{status:301,headers:{Location:`/product/${renamed['slug']}`}});
+    // Old addresses with ″ or ² (any percent-encoding case) still reach the product's current page.
+    const norm=(v:unknown)=>{ try { return decodeURIComponent(String(v)).toLowerCase(); } catch { return String(v).toLowerCase(); } };
+    const want=norm(prodSlug);
+    const loose=db.products.find(p=>!p['_deleted'] && (norm(p['slug'])===want || (p['previous_slugs']??[]).some((x:unknown)=>norm(x)===want)));
+    if(loose) return new Response(null,{status:301,headers:{Location:`/product/${loose['slug']}`}});
   }
   const isExtraProduct = !!prodSlug && !PAGES[clean] && db.products.some((p: any) => p.slug === prodSlug);
   let html = isExtraProduct ? PAGES["/product/anchor"] : isQuote || isService || isBrands || isShipping ? PAGES["/about-us"] : isExtraCategory ? PAGES["/category/lighting"] : PAGES[clean];

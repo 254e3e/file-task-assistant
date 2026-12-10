@@ -7,3 +7,4 @@
 - Storefront hover backgrounds that mark a choice (drawer page links) apply only to real mouse pointers (`hover: none` reset in `storefront-motion.css`), because phones keep hover on the tapped spot and it looks like a selection.
 - Shipping & Delivery (/shipping-delivery) renders from `shipping.js` on the About Us document like Quote/Service; `resolveChrome` inserts its footer link after WhatsApp when saved settings lack it, and chrome add-on runs even without saved settings. Thank You page invoice title becomes PROFORMA INVOICE in `invoice-download` only (account order views and emails unchanged).
 - Directory banners and About hero visibility are scoped in storefront-document-refresh.css; marine watermarks never change category tile images, and transitions affect opacity only.
+- Product title sync compares whitespace-collapsed titles; raw comparison loops forever on double-spaced titles.

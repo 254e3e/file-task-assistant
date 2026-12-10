@@ -49,7 +49,9 @@
   function syncProductSeo() {
     var head = window.CaptainMarineHead;
     if (head && location.pathname === head.path) {
-      if (document.title !== head.title) document.title = head.title;
+      // The browser collapses spaces in titles, so compare the collapsed form or this sync re-triggers itself forever.
+      var headTitle = String(head.title || '').replace(/\s+/g, ' ').trim();
+      if (headTitle && document.title !== headTitle) document.title = headTitle;
       [['description',head.description],['og:title',head.title],['og:description',head.description],['twitter:title',head.title],['twitter:description',head.description],['og:url',head.canonical]].forEach(function(pair){
         var attr=pair[0].indexOf('og:')===0?'property':'name';
         var element=document.head.querySelector('meta['+attr+'="'+pair[0]+'"]');
@@ -59,6 +61,7 @@
     }
     if (!initialProduct || location.pathname !== '/product/' + initialProduct.slug) return;
     var title = initialProduct.seo_title || initialProduct.name + ' | Captain Marine UAE';
+    title = String(title).replace(/\s+/g, ' ').trim();
     if (document.title !== title) document.title = title;
     var description = String(initialProduct.meta_description || initialProduct.short_description || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
     ['description', 'og:description', 'twitter:description'].forEach(function (name) {
