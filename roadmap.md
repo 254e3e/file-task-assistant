@@ -1,3 +1,7 @@
+- [ ] Dec 11 v32: redesign editable price request form; all customer fields except comments required.
+- [ ] Dec 11 v32: real catalog collection artwork and full category links.
+- [ ] Dec 11 v32: shared related/anchor full lists and checked admin selections; automatic price ceiling and filter checks.
+- [ ] Dec 11 v32: evidence-based performance improvements, verification and cPanel ZIP.
 - [x] Dec 11 prompt 208: Anchor Setup View All uses the full shared selection, not a fixed Anchors category or slider limit. Verified all 84 light accessories across four pages, all seven Bruce Anchor accessories, mobile filters/refresh and manual selection; ordinary Shop unchanged. 38 focused tests and independent review passed. cPanel v31 packaging tracked below.
 - [x] Dec 11 prompt 208: cPanel v31 ZIP built with previous catalog-only snapshot and 1,649 product pictures; final modules, archive integrity, server dependencies and absence of customer data/credentials inspected.
 - [ ] Dec 11 prompt 208: real cPanel installation verification requires owner hosting access.

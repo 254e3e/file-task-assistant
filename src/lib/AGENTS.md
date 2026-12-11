@@ -1,2 +1,6 @@
 - Cancelling an order returns its tracked stock once and reopening re-takes it, recorded in `stock_movements` (`order-stock.server.ts`); coupons are reserved with a compare-and-set on `used_count` before the order insert, so concurrent orders cannot exceed limits — both without schema changes so both hosting versions match.
 - Empty Anchor Setup = all products under the product's main category (`anchorProducts`); rebuild `public/storefront-selections.js` (esbuild + appended homeProducts) after edits. Archived `__cmRich` drops "Key Features" onward so cPanel databases match.
+
+- Price request presentation and custom required fields share the existing `price_request_form` setting, validated on save and submission; customer details stay in contact_messages so both hosts keep the same inbox and notification hooks.
+- Related rails and full lists share exact assigned-subcategory/manual selections; Anchor Setup shares main-category families. Admin prefills the same checked category sets and catalog price sliders derive an uncapped ceiling from their visible base list.
+- Collection posters compose actual catalogue images from each configured category family and link to its category; bootstrap their presentation data in saved documents to avoid a late settings fetch.

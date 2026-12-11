@@ -3,7 +3,7 @@ import { priceRequestSchema, priceRequestMessage, requiresPriceRequest } from '.
 import { inquiryType } from './inquiries';
 import { calculateOrder, checkoutSchema } from './checkout';
 import bundled from '@/legacy/db.json';
-const input = { submission_id: '00000000-0000-4000-8000-000000000001', product_id: 'p-anchor', first_name: 'Test', last_name: 'Visitor', email: 'visitor@example.test', quantity: 2 };
+const input = { submission_id: '00000000-0000-4000-8000-000000000001', product_id: 'p-anchor', first_name: 'Test', last_name: 'Visitor', email: 'visitor@example.test', phone: '+971501234567', quantity: 2 };
 describe('price requests', () => {
   it('zero-price products require a request rather than cart', () => expect(requiresPriceRequest({ price: 0 })).toBe(true));
   it('explicit request mode overrides a positive price', () => expect(requiresPriceRequest({ price: 150, price_on_request: true })).toBe(true));
@@ -20,3 +20,6 @@ describe('price requests', () => {
     expect(() => calculateOrder(order, catalog)).toThrow('cannot be ordered online');
   });
 });
+import { validatePriceRequestFields } from "./price-request-config";
+it("requires a mobile number but allows empty comments",()=>{expect(priceRequestSchema.safeParse({...input,phone:""}).success).toBe(false);expect(priceRequestSchema.safeParse({...input,comments:""}).success).toBe(true);});
+it("requires every additional configured field",()=>{const config={fields:[{id:"company",label:"Company",type:"text"}]};expect(()=>validatePriceRequestFields({},config)).toThrow("Enter Company");expect(validatePriceRequestFields({company:"Marine"},config)).toEqual({company:"Marine"});});

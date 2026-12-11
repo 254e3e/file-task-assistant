@@ -92,7 +92,7 @@
   function mountHome() {
     var sec = document.querySelector("section.brand-heading");
     if (!sec || sec.querySelector(".cmb-root")) return;
-    Promise.all([loadWithCounts(),fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_brands").then(r=>r.json()).catch(()=>[]),import('/storefront-selections.js?v=20261205-brands24')]).then(function (res) {
+    Promise.all([loadWithCounts(),Promise.resolve([{value:window.CaptainMarineCatalog?.settings?.home_brands||{}}]),import('/storefront-selections.js?v=20261211-complete-v32')]).then(function (res) {
       var cfg=res[1]?.[0]?.value||{},list=res[2].homeBrands(res[0],cfg);
       if (!sec.isConnected || sec.querySelector(".cmb-root")) return;
       sec.classList.add("cmb-ready");
@@ -125,6 +125,7 @@
     if (!sec || document.getElementById("cmc-root")) return;
     if (!sec.querySelector(".cmb-root")) return;
     if (collectionsPending) return;
+    if (!collectionsP && window.CaptainMarineCollections) collectionsP = Promise.resolve([{value:window.CaptainMarineCollections}]);
     if (!collectionsP) collectionsP = fetch("/local-sb/rest/v1/site_settings?select=*&key=eq.home_collections").then(function (r) { if (!r.ok) throw new Error("Collections unavailable"); return r.json(); });
     collectionsPending = true;
     collectionsP.then(function (rows) {
@@ -134,7 +135,7 @@
         return '<div class="cmc-slide' + (i ? "" : " is-on") + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + list.length + '">' +
           '<div class="cmc-text"><span class="cmc-kicker">Featured Collection</span><h2>' + esc(c.title) + '</h2><p>' + esc(c.text || "") + '</p>' +
           '<a class="cmc-btn" href="' + esc(safeLink(c.link) || (c.product ? '/product/' + encodeURIComponent(c.product) : '/category/' + encodeURIComponent(c.category))) + '">' + esc(c.button || "View The Collection") + ' ' + arrow + '</a></div>' +
-          '<div class="cmc-media"><img class="cmc-blur" src="' + esc(c.image) + '" alt="" aria-hidden="true" loading="' + (i ? 'lazy' : 'eager') + '" decoding="async"/><img src="' + esc(c.image) + '" alt="' + esc(c.title) + '" loading="' + (i ? 'lazy' : 'eager') + '" decoding="async"/></div></div>';
+          '<div class="cmc-media cmc-real-products">' + (c.photos || []).map(function(photo,j){return '<figure class="cmc-product-shot"><img src="'+esc(photo.src)+'" alt="'+esc(photo.name)+'" width="400" height="400" loading="lazy" decoding="async"/><figcaption>'+esc(photo.name)+'</figcaption></figure>';}).join('') + '</div></div>';
       }).join("");
       var dots = list.map(function (_, i) { return '<button type="button" class="cmc-dot' + (i ? "" : " is-on") + '" aria-label="Go to slide ' + (i + 1) + '"></button>'; }).join("");
       sec.insertAdjacentHTML("afterend", '<section id="cmc-root" class="cmc store-container" aria-label="Featured collections"><div class="cmc-frame">' + slides +

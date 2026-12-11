@@ -1,3 +1,4 @@
+import { resolvePriceRequestConfig, validatePriceRequestFields } from './price-request-config';
 import { loadCatalog } from './catalog-store';
 import { priceRequestSchema, priceRequestMessage, requiresPriceRequest } from './price-request';
 import { productVariations, variationLabel } from './product-variations';
@@ -11,6 +12,8 @@ export async function submitPriceRequest(request: Request) {
     if (text.length > 16000) return new Response(null, { status: 413 });
     const input = priceRequestSchema.parse(JSON.parse(text));
     const catalog = await loadCatalog();
+    const config = resolvePriceRequestConfig(catalog.site_settings.find(s => s['key'] === 'price_request_form')?.['value']);
+    const fields = validatePriceRequestFields(input.fields, config);
     const product = catalog.products.find(p => p['id'] === input.product_id && !p['_deleted']);
     if (!product) return Response.json({ message: 'This product is no longer available.' }, { status: 400 });
     const variations = productVariations(product);
@@ -27,6 +30,7 @@ export async function submitPriceRequest(request: Request) {
     const allowed = await db.rpc('allow_submission', { _key: key });
     if (allowed.error || !allowed.data) return Response.json({ message: 'Please wait before sending another request.' }, { status: 429 });
     const row = priceRequestMessage(input, product, variation ? variationLabel(variation) : '');
+    for (const field of config.fields) row.message += `\n${field.label}: ${fields[field.id]}`;
     const inserted = await db.from('contact_messages').insert(row);
     if (inserted.error) {
       if (inserted.error.code === '23505') return Response.json({ saved: true });

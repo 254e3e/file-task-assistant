@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { upsertInCatalog, refreshLater, removeFromCatalog } from '@/lib/admin/catalog-cache';
 import { z } from 'zod';
-import { defaultSetupCategoryIds } from '@/lib/catalog-selections';
+import { defaultSetupCategoryIds, defaultRelatedCategoryIds } from '@/lib/catalog-selections';
 import { Search, Download, Eye, Star, Plus, Pencil, Trash2, RotateCcw, Loader2, Package, ImageIcon, FileText, Settings2, Tag, Anchor, Save, Layers, ArrowLeft, Copy, ExternalLink } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -129,7 +129,7 @@ function Products() {
 }
 
 function ProductEditor({ value, globals, products, cats, path, brands, onClose, onSaved }: { value: Partial<CatProduct>; globals: GlobalAttribute[]; products:CatProduct[]; cats: CatCategory[]; path: (id: string) => string; brands: string[]; onClose: () => void; onSaved: (item?: Record<string, any>) => void }) {
-  const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:(value['setup_category_ids']?.length||value['setup_product_ids']?.length)?(value['setup_category_ids']??[]):defaultSetupCategoryIds({ id: String(value.id ?? ''), category_ids: productCategories(value) }, cats as any),setup_product_ids:value['setup_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,...initialVariable(value,globals),spec_rows:productSpecRows(value) });
+  const [f, setF] = useState<Record<string, any>>({ ...value, category_ids:productCategories(value),gallery_urls:value['gallery_urls']??[],setup_category_ids:(value['setup_category_ids']?.length||value['setup_product_ids']?.length)?(value['setup_category_ids']??[]):defaultSetupCategoryIds({ id: String(value.id ?? ''), category_ids: productCategories(value) }, cats as any),setup_product_ids:value['setup_product_ids']??[],related_category_ids:value['related_configured']?value['related_category_ids']??[]:value['related_category_ids']?.length?value['related_category_ids']:defaultRelatedCategoryIds({id:String(value.id??''),category_ids:productCategories(value)}),related_product_ids:value['related_product_ids']??[],manual_review_count:value['manual_review_count']??0,manual_rating:value['manual_rating']??0,...initialVariable(value,globals),spec_rows:productSpecRows(value) });
   const [busy, setBusy] = useState(false);
   const save = useServerFn(saveCatalogItem);
   const setStock = useServerFn(adjustStock), untrack = useServerFn(stopStockTracking);
@@ -138,7 +138,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
   // Only a slug the server confirmed is linked, so an unsaved or failed save never shows a guessed address.
   const [savedSlug, setSavedSlug] = useState<string>(value.id ? String(value['slug'] ?? '') : '');
   const set = useCallback((k: string, v: unknown) => setF((x) => ({ ...x, [k]: v })), []);
-  const setCategories = useCallback((v: string[]) => setF(x => ({ ...x, category_ids: v, category_id: v[0] ?? '' })), []);
+  const setCategories = useCallback((v: string[]) => setF(x => ({ ...x, category_ids: v, category_id: v[0] ?? '', ...(!x['setup_configured'] ? {setup_category_ids:defaultSetupCategoryIds({id:String(x['id']??''),category_ids:v},cats as any)}:{}), ...(!x['related_configured']?{related_category_ids:v}:{}) })), [cats]);
   const setSetupCategories = useCallback((v: string[]) => set('setup_category_ids', v), [set]);
   const setSetupProducts = useCallback((v: string[]) => set('setup_product_ids', v), [set]);
   const submit = async (e: React.FormEvent) => {
@@ -160,7 +160,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
     catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   };
   const [activeSection, setActiveSection] = useState('basics');
-  const sections = [{id:'basics',title:'Product basics',icon:Package},{id:'pricing',title:'Pricing & stock',icon:Tag},{id:'variations',title:'Product type & variations',icon:Layers},{id:'images',title:'Product images',icon:ImageIcon},{id:'setup',title:'Anchor Setup',icon:Anchor},{id:'details',title:'Descriptions, specifications & reviews',icon:FileText},{id:'seo',title:'Search & visibility',icon:Settings2}];
+  const sections = [{id:'basics',title:'Product basics',icon:Package},{id:'pricing',title:'Pricing & stock',icon:Tag},{id:'variations',title:'Product type & variations',icon:Layers},{id:'images',title:'Product images',icon:ImageIcon},{id:'setup',title:'Related Products & Anchor Setup',icon:Anchor},{id:'details',title:'Descriptions, specifications & reviews',icon:FileText},{id:'seo',title:'Search & visibility',icon:Settings2}];
   const goTo = (id:string) => { setActiveSection(id); const section=document.getElementById('product-editor-'+id); if(!section)return; window.scrollTo({ top: window.scrollY+section.getBoundingClientRect().top-90, behavior:'smooth' }); };
   useEffect(() => { const onScroll = () => { const near = sections.filter(sec => { const el = document.getElementById('product-editor-'+sec.id); return el && el.getBoundingClientRect().top <= 140; }).at(-1); if (near) setActiveSection(near.id); }; window.addEventListener('scroll', onScroll, { passive: true }); return () => window.removeEventListener('scroll', onScroll); }, []);
   const options = useMemo(() => [...cats].sort((a, b) => path(a.id).localeCompare(path(b.id))).map(c => ({ id: c.id, name: path(c.id) })), [cats, path]);
@@ -200,8 +200,10 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
           <Field label="Main image" className="sm:col-span-2"><ImageUpload value={f['image_url'] ?? ''} onChange={(v) => set('image_url', v)} /></Field>
           <ProductGallery value={f['gallery_urls']} onChange={v=>set('gallery_urls',v)}/>
           </EditorSection>
-          <EditorSection id="setup" title="Anchor Setup" icon={Anchor}>
+          <EditorSection id="setup" title="Related Products & Anchor Setup" icon={Anchor}>
           <p className="text-sm text-muted-foreground sm:col-span-2">Filled in from the product's main category: every subcategory under it is shown in “Complete Your Anchoring Setup”. Add or remove categories or products to change it.</p>
+          <ProductSelections enhanced label="Related Products categories" options={options} value={f['related_category_ids']} onChange={v=>setF(x=>({...x,related_category_ids:v,related_configured:true}))}/>
+          <ProductSelections enhanced label="Related Products products" options={setupProducts} value={f['related_product_ids']} onChange={v=>setF(x=>({...x,related_product_ids:v,related_configured:true}))}/>
           <ProductSelections enhanced label="Anchor Setup categories" options={options} value={f['setup_category_ids']} onChange={setSetupCategories}/>
           <ProductSelections enhanced label="Anchor Setup products" options={setupProducts} value={f['setup_product_ids']} onChange={setSetupProducts}/>
           </EditorSection>

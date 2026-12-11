@@ -126,6 +126,7 @@
     pending(); return original.apply(this, arguments).finally(settled);
   };
   function enhance(image) {
+    if (image.closest('.cm-hero-slider')) return; // Hero owns its responsive sources and loading priorities.
     var path = image.getAttribute('src') || '', entry = images[path];
     var previousSource = image.dataset.cmSource;
     var galleryImage = image.closest('.gallery-main');
@@ -153,7 +154,7 @@
       warmGallery(image);
     }
     image.decoding = 'async';
-    if (image.closest('.gallery-main, .gallery-thumbnails, .hero, .shop-banner') || image.getAttribute('fetchpriority') === 'high') { image.loading = 'eager'; }
+    if (image.closest('.gallery-main, .hero, .shop-banner') || image.getAttribute('fetchpriority') === 'high') { image.loading = 'eager'; }
     else if (!image.hasAttribute('loading') && !image.closest('header, .ref-header')) image.loading = 'lazy';
     if (initialProduct && location.pathname === '/product/' + initialProduct.slug && image.closest('.gallery-main') && initialProduct.image_alt) image.alt = initialProduct.image_alt;
     if (image.dataset.cmWatched) return;

@@ -51,3 +51,6 @@
 
 /* Admin > Slider Settings: Manual navigation off hides arrows and dots (swipe still works). */
 .cm-manual-off .cm-hero-controls, .cm-manual-off .cm-hero-dots, .cm-manual-off .slider-controls, .cm-manual-off .cmc-arrow, .cm-manual-off .cmc-dots { display:none !important; }
+
+/* First paint must not wait for the slide entrance animation. */
+.cm-hero-initial .cm-hero-image img.is-active{animation:none;transition:none;transform:none}

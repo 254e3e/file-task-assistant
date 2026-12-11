@@ -32,7 +32,7 @@
   function prepare(el) {
     if (el.dataset.cmMotion) return;
     el.dataset.cmMotion = '1';
-    if (!ready && onScreen(el)) return; // first view: already painted, leave it
+    if (onScreen(el)) return; // first view: already painted, leave it
     el.classList.add('cm-rise');
     io.observe(el);
   }
@@ -50,8 +50,11 @@
   function start() {
     scan(document.body);
     ready = true;
+    var roots = new Set(), frame;
     new MutationObserver(function (list) {
-      list.forEach(function (m) { m.addedNodes.forEach(scan); });
+      list.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)roots.add(n);});});
+      if(frame)return;
+      frame=requestAnimationFrame(function(){frame=null;var all=Array.from(roots);roots.clear();all.forEach(function(root){if(root.isConnected&&!all.some(function(other){return other!==root&&other.contains(root);}))scan(root);});});
     }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

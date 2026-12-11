@@ -19,7 +19,7 @@ function anchorProducts(product, products, categories) {
   };
   const seen = /* @__PURE__ */ new Set();
   return products.filter((p) => {
-    if (p.id === product.id || seen.has(p.id)) return false;
+    if (p.hidden || p._deleted || p.id === product.id || seen.has(p.id)) return false;
     const match = direct.has(p.id) || [p.category_id, ...p.category_ids ?? []].some((id) => id && matches(id));
     if (match) seen.add(p.id);
     return match;
@@ -46,11 +46,29 @@ function defaultSetupCategoryIds(product, categories) {
   const roots = mainCategoryIds(product, categories);
   return categories.filter((c) => c.parent_id && roots.includes(c.parent_id)).map((c) => c.id);
 }
+function defaultRelatedCategoryIds(product) {
+  return [...new Set([product.category_id, ...product.category_ids ?? []].filter((id) => Boolean(id)))];
+}
+function relatedProducts(product, products, categories) {
+  if (!product) return [];
+  const selected = product.related_configured || product.related_category_ids?.length || product.related_product_ids?.length ? product.related_category_ids ?? [] : defaultRelatedCategoryIds(product);
+  return anchorProducts({ ...product, setup_category_ids: selected, setup_product_ids: product.related_product_ids ?? [] }, products, categories).filter((p) => (product.related_product_ids ?? []).includes(p.id) || [p.category_id, ...p.category_ids ?? []].some((id) => id && selected.includes(id)));
+}
+function relatedSetupProducts(sourceId, products, categories) {
+  return relatedProducts(products.find((p) => p.id === sourceId), products, categories);
+}
+function catalogPriceCeiling(products) {
+  return Math.max(50, Math.ceil(products.reduce((max, p) => Number.isFinite(Number(p.price)) ? Math.max(max, Number(p.price)) : max, 0) / 50) * 50);
+}
 export {
   anchorProducts,
   anchorSetupProducts,
+  catalogPriceCeiling,
+  defaultRelatedCategoryIds,
   defaultSetupCategoryIds,
   mainCategoryIds,
+  relatedProducts,
+  relatedSetupProducts,
   topCategories
 };
 export function homeProducts(products, categories, section, tab) {

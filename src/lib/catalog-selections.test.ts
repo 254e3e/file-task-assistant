@@ -44,3 +44,8 @@ describe('anchor setup family default', () => {
     expect(anchorSetupProducts('missing', products, cats)).toEqual([]);
   });
 });
+
+import {relatedProducts,relatedSetupProducts,catalogPriceCeiling} from './catalog-selections';
+it('related products use the exact subcategory, not sibling categories',()=>{const ps=[{id:'a',category_id:'sub'},{id:'b',category_id:'sub'},{id:'c',category_id:'deep'}];expect(relatedProducts(ps[0],ps,categories).map(p=>p.id)).toEqual(['b']);expect(relatedSetupProducts('a',ps,categories).map(p=>p.id)).toEqual(['b']);});
+it('manual related selections are shared by rail and full list',()=>{const ps=[{id:'a',category_id:'sub',related_category_ids:['other']},{id:'b',category_id:'other'},{id:'c',category_id:'sub'}];expect(relatedSetupProducts('a',ps,categories).map(p=>p.id)).toEqual(['b']);});
+it('price ceiling automatically includes products above AED 100000',()=>{expect(catalogPriceCeiling([{price:150025.5},{price:100}])).toBe(150050);expect(catalogPriceCeiling([{price:58895.25}])).toBe(58900);});

@@ -12,11 +12,12 @@ import { topbarHtml, topbarInnerHtml } from '@/lib/storefront-topbar';
 import { withBrandIcons } from '@/lib/brand-icons';
 import { resolveChrome } from '../../public/storefront-chrome-config.js';
 import { heroSliderMarkup } from '@/lib/hero-slider-markup';
+import { collectionPosters } from '@/lib/collection-posters';
 import { reservedTopSliders } from '@/lib/home-products';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261211-view-all-v31";
+const ADDON_VERSION = "20261211-complete-v32";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -49,6 +50,8 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     // Install before imported router scripts: these two documents use add-on forms.
     html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script><script src="/slider-settings.js?v=' + ADDON_VERSION + '"></script></head>');
     const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
+    const posters = collectionPosters(settings['home_collections'] || [], db.products, db.categories);
+    html = html.replace('</head>', `<script>window.CaptainMarineCollections=${JSON.stringify(posters).replace(/</g,'\\u003c')};</script></head>`);
     const hero = heroSliderSchema.safeParse(settings['hero_slider']);
     const heroBase = hero.success ? hero.data : defaultHeroSlider;
     // Admin > Slider Settings (slider_settings.hero) overrides the older hero autoplay fields.
@@ -151,7 +154,8 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     const productVariants = primary && prodSlug ? variantMap[primary] : undefined;
     const primarySet = clean==='/' && primary ? heroSrcsets[primary] : primary && prodSlug ? productVariants?.map(v=>`${v.url} ${v.width}w`).join(', ') || uploadedImageSourceSet(primary) || imageSourceSet(primary) : '';
     const primarySizes = prodSlug ? '(max-width: 768px) calc(100vw - 32px), 700px' : '(max-width:1280px) 100vw, 1240px';
-    if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="${primarySizes}"`:''} fetchpriority="high"/></head>`);
+    const mobilePrimary = clean === '/' ? heroConfig.slides.find(s=>s.enabled&&s.image)?.mobile_image : undefined;
+    if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${mobilePrimary?' media="(min-width:641px)"':''}${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="${primarySizes}"`:''} fetchpriority="high"/>${mobilePrimary?`<link rel="preload" as="image" href="${escapeHtml(mobilePrimary)}" media="(max-width:640px)" fetchpriority="high"/>`:''}</head>`);
     html = html.replace('</body>',crawlableCatalog(db,clean,search)+'</body>');
   }
   if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-CmSetupV31.js', `/assets/product._slug-CmSetupV31.js?v=${ADDON_VERSION}`);

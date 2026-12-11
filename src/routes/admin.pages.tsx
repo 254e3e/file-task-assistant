@@ -8,15 +8,17 @@ import { useSetting, SaveBar, TableSkeleton } from '@/components/admin/settings-
 import { ImageUpload } from '@/components/admin/image-upload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PriceRequestSettings } from '@/components/admin/price-request-settings';
 import { Textarea } from '@/components/ui/textarea';
 export const Route = createFileRoute('/admin/pages')({head:()=>({meta:[{title:'Website Pages | Captain Marine Admin'},{name:'description',content:'Manage Contact, About Us, Privacy Policy and Quotation pages.'},{property:'og:title',content:'Website Pages | Captain Marine Admin'},{property:'og:description',content:'Edit public page content and sales contacts.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:Pages});
 function Pages(){
+ const [priceForm,setPriceForm]=useState(false);
  const [page,setPage]=useState<PageKey>('contact');
  const [mode,setMode]=useState('content');
  return <div><PageHeader title="Website Pages" crumbs={[{label:'Website Pages'}]} actions={<Button asChild variant="outline"><a href={websitePages[page].path} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />View page</a></Button>} />
- <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Website pages">{(Object.keys(websitePages) as PageKey[]).map(k=><Button key={k} role="tab" aria-selected={page===k} variant={page===k?'default':'outline'} onClick={()=>{setPage(k);setMode('content');}}><FileText className="h-4 w-4 shrink-0" />{websitePages[k].title}</Button>)}</div>
- {page==='contact'&&<div className="mb-6 flex flex-wrap gap-2 border-b pb-4">{[{id:'content',title:'Page content',icon:FileText},{id:'details',title:'Contact details',icon:Phone},{id:'team',title:'Sales team',icon:Users}].map(x=><Button key={x.id} variant={mode===x.id?'secondary':'ghost'} onClick={()=>setMode(x.id)}><x.icon className="h-4 w-4" />{x.title}</Button>)}</div>}
- {page==='contact'&&mode!=='content'?<ContactDetails key={mode} view={mode} />:<PageEditor key={page} page={page} />}
+ <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3" role="tablist" aria-label="Website pages">{(Object.keys(websitePages) as PageKey[]).map((k,i)=><Button key={k} role="tab" aria-selected={!priceForm&&page===k} variant={!priceForm&&page===k?'default':'outline'} onClick={()=>{setPriceForm(false);setPage(k);setMode('content');}}><span>{i+1}.</span>{websitePages[k].title}</Button>)}<Button role="tab" aria-selected={priceForm} variant={priceForm?'default':'outline'} onClick={()=>setPriceForm(true)}>5. Price request form</Button></div>
+ {!priceForm&&page==='contact'&&<div className="mb-6 flex flex-wrap gap-2 border-b pb-4">{[{id:'content',title:'Page content',icon:FileText},{id:'details',title:'Contact details',icon:Phone},{id:'team',title:'Sales team',icon:Users}].map(x=><Button key={x.id} variant={mode===x.id?'secondary':'ghost'} onClick={()=>setMode(x.id)}><x.icon className="h-4 w-4" />{x.title}</Button>)}</div>}
+ {priceForm?<PriceRequestSettings/>:page==='contact'&&mode!=='content'?<ContactDetails key={mode} view={mode} />:<PageEditor key={page} page={page} />}
  </div>;
 }
 function PageEditor({page}:{page:PageKey}){
