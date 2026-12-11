@@ -2,6 +2,7 @@
 // A DB row with the same id replaces the bundled row; data._deleted hides it.
 import bundled from '@/legacy/db.json';
 import { reviewTotals } from './product-options';
+import { BUSINESS_CONTACT } from './business-contact';
 
 export type Row = Record<string, any>;
 export type Catalog = { products: Row[]; categories: Row[]; brands: Row[]; site_settings: Row[]; product_reviews: Row[] };
@@ -18,6 +19,11 @@ export function mergeCatalog(overrides: { kind: string; id: string; data: Row }[
   for (const kind of CATALOG_KINDS) {
     const map = new Map<string, Row>(starterOnly.has(kind) ? [] : base[kind].map((r) => [keyOf(kind, r), r]));
     for (const o of overrides) if (o.kind === kind) map.set(o.id, o.data);
+    // The starter contact (sample phone/email) is never shown: without a saved one, the real store contact applies.
+    if (kind === 'site_settings' && !overrides.some((o) => o.kind === kind && o.id === 'contact')) {
+      const starter = map.get('contact');
+      if (starter) map.set('contact', { ...starter, value: { ...(starter['value'] ?? {}), email: BUSINESS_CONTACT.email, whatsapp: BUSINESS_CONTACT.whatsapp, address: BUSINESS_CONTACT.address, phone: '+971 55 553 8760', team: '[]' } });
+    }
     out[kind] = [...map.values()].filter((r) => !r['_deleted']);
   }
   return out;

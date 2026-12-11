@@ -7,6 +7,11 @@ describe('mergeCatalog', () => {
     expect(c.products).toHaveLength(0);
     expect(c.brands).toHaveLength(0);
   });
+  it('uses the real store contact instead of the starter sample contact', () => {
+    const contact = mergeCatalog([]).site_settings.find((r) => r['key'] === 'contact')?.['value'];
+    expect(contact.email).toBe('info@captainmarineuae.com');
+    expect(JSON.stringify(contact)).not.toContain('genuine-marine');
+  });
   it('keeps real store products and hides deleted ones', () => {
     const c = mergeCatalog([
       { kind: 'products', id: 'real-1', data: { id: 'real-1', name: 'Real' } },
