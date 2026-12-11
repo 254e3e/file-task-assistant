@@ -18,6 +18,6 @@ export function collectionPosters(slides: Row[], products: Row[], categories: Ro
    for (const p of sorted) { const src = String(p['image_url']||''); if(!src||seen.has(src)||branches.has(p['category_id']))continue;seen.add(src);branches.add(p['category_id']);photos.push({src,name:String(p['name']),sku:String(p['sku']||'')});if(photos.length===5)break; }
    for(const p of sorted){const src=String(p['image_url']||'');if(photos.length===5)break;if(!src||seen.has(src))continue;seen.add(src);photos.push({src,name:String(p['name']),sku:String(p['sku']||'')});}
   }
-  return {...slide,category:category?.['slug']||'',link,photos};
+  return {...slide,category:category?.['slug']||'',link,photos,custom:false};
  });
 }
