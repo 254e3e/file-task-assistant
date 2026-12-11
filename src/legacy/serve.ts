@@ -12,6 +12,7 @@ import { topbarHtml, topbarInnerHtml } from '@/lib/storefront-topbar';
 import { withBrandIcons } from '@/lib/brand-icons';
 import { resolveChrome } from '../../public/storefront-chrome-config.js';
 import { heroSliderMarkup } from '@/lib/hero-slider-markup';
+import { catalogPriceCeiling } from '@/lib/catalog-selections';
 import { collectionPosters } from '@/lib/collection-posters';
 import { reservedTopSliders } from '@/lib/home-products';
 
@@ -108,7 +109,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
       .replace(/(<a class="fc-row" href=")https:\/\/wa.me\/8801828525386("[^>]*><span>☎<\/span>)\+880 1828 525386/g, (_, prefix, suffix) => prefix + `https://wa.me/${businessContact.whatsappDigits}` + suffix + escapeHtml(businessContact.whatsapp));
     html = html.replace(/8801828525386/g, businessContact.whatsappDigits).replace(/\+880 1828 525386/g, escapeHtml(businessContact.whatsapp));
     // The saved /shop document has an empty filter list; pre-fill it with the live catalog so the page doesn't jump when it loads.
-    if (clean === '/shop') html = prefillShopFilters(html, db, brandTotals);
+    if (clean === '/shop') { html = prefillShopFilters(html, db, brandTotals); const ceiling = catalogPriceCeiling(db.products.filter(p=>p['hidden']!==true)); html = html.replace(/(<input[^>]*type="range"[^>]*max=")\d+("[^>]*value=")\d+(")/, `$1${ceiling}$2${ceiling}$3`); }
     if (clean === '/shop') html = html.replace('<section class="shop-banner">', '<section class="shop-banner"><img src="/images/marine-yacht.webp" alt="" width="1920" height="800"/>');
     html = html.replace('</head>', `<script>window.CaptainMarineRecovery=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';window.CaptainMarineCatalog=${catalog};window.CaptainMarineCloud=${JSON.stringify({ url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] })};</script></head>`);
     html = html.replace('</head>', `<script src="/customer-oauth.js?v=${ADDON_VERSION}" defer></script></head>`);
@@ -158,7 +159,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${mobilePrimary?' media="(min-width:641px)"':''}${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="${primarySizes}"`:''} fetchpriority="high"/>${mobilePrimary?`<link rel="preload" as="image" href="${escapeHtml(mobilePrimary)}" media="(max-width:640px)" fetchpriority="high"/>`:''}</head>`);
     html = html.replace('</body>',crawlableCatalog(db,clean,search)+'</body>');
   }
-  if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-CmSetupV31.js', `/assets/product._slug-CmSetupV31.js?v=${ADDON_VERSION}`);
+  if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-CmCompleteV32.js', `/assets/product._slug-CmCompleteV32.js?v=${ADDON_VERSION}`);
   if (html) html=applySeo(html,clean,setting(db,'seo'),db.products.find(p=>`/product/${p['slug']}`===clean),db,search);
   // The page's own full product (long description, specifications) ships with the document, so the product page never waits for it.
   { const own = html && clean.startsWith('/product/') ? db.products.find(p => `/product/${p['slug']}` === clean && !p['_deleted']) : undefined; if (html && own) html = html.replace('</head>', `<script>window.__cmFullProducts=Object.assign(window.__cmFullProducts||{},${JSON.stringify({ [String(own['slug'])]: publicRow(own as Record<string, unknown>) }).replace(/</g, '\\u003c')});</script></head>`); }

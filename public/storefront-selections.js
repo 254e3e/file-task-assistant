@@ -43,8 +43,19 @@ function anchorSetupProducts(sourceId, products, categories) {
   return anchorProducts(products.find((p) => p.id === sourceId), products, categories);
 }
 function defaultSetupCategoryIds(product, categories) {
-  const roots = mainCategoryIds(product, categories);
-  return categories.filter((c) => c.parent_id && roots.includes(c.parent_id)).map((c) => c.id);
+  const roots = new Set(mainCategoryIds(product, categories));
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  return categories.filter((c) => {
+    if (!c.parent_id) return false;
+    let current = c.parent_id;
+    const seen = /* @__PURE__ */ new Set();
+    while (current && !seen.has(current)) {
+      if (roots.has(current)) return true;
+      seen.add(current);
+      current = byId.get(current)?.parent_id ?? "";
+    }
+    return false;
+  }).map((c) => c.id);
 }
 function defaultRelatedCategoryIds(product) {
   return [...new Set([product.category_id, ...product.category_ids ?? []].filter((id) => Boolean(id)))];

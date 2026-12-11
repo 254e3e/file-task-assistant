@@ -49,8 +49,9 @@ export function anchorSetupProducts<T extends Product>(sourceId: string, product
 
 /** Subcategories of the product's main category(ies), used to prefill the admin Anchor Setup picker. */
 export function defaultSetupCategoryIds(product: Product, categories: Category[]): string[] {
-  const roots = mainCategoryIds(product, categories);
-  return categories.filter(c => c.parent_id && roots.includes(c.parent_id)).map(c => c.id);
+  const roots = new Set(mainCategoryIds(product, categories));
+  const byId = new Map(categories.map(c=>[c.id,c]));
+  return categories.filter(c=>{if(!c.parent_id)return false;let current=c.parent_id;const seen=new Set<string>();while(current&&!seen.has(current)){if(roots.has(current))return true;seen.add(current);current=byId.get(current)?.parent_id??'';}return false;}).map(c=>c.id);
 }
 
 /** Related products stay in the exact assigned subcategories, unless manually selected. */

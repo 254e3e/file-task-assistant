@@ -10,7 +10,7 @@ export const ProductSelections = memo(function ProductSelections({label, options
   const selected = useMemo(() => new Set(value), [value]);
   const term = useDeferredValue(q.trim().toLowerCase());
   const matches = useMemo(() => options.filter(o=>`${o.name} ${o.sku ?? ''}`.toLowerCase().includes(term)), [options, term]);
-  const visible = enhanced ? matches.slice(0,limit) : matches;
+  const visible = enhanced ? [...matches].sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id))).slice(0,limit) : matches;
   return <fieldset className="space-y-3 sm:col-span-2"><legend className="text-sm font-medium">{label}</legend>
     {enhanced && value.length > 0 && <div className="grid gap-2 sm:grid-cols-2" aria-label={`Selected ${label}`}>{[...selected].map(id=>{const item=options.find(o=>o.id===id);return <div key={id} className="flex min-w-0 items-center gap-2 rounded-md border bg-secondary/40 p-2">{item?.image && <img src={item.image} alt="" className="h-9 w-9 shrink-0 rounded object-contain"/>}<span className="min-w-0 flex-1 break-words text-sm">{item?.name ?? 'Unavailable selection'}</span><Button type="button" size="icon" variant="ghost" className="h-8 w-8 shrink-0" aria-label={`Remove ${label}: ${item?.name ?? id}`} title={`Remove ${item?.name ?? 'selection'}`} onClick={()=>onChange(value.filter(v=>v!==id))}><X className="h-4 w-4"/></Button></div>;})}</div>}
     <Input aria-label={`Search ${label}`} placeholder={enhanced && options.some(o=>o.sku)?'Search name or SKU…':'Search…'} value={q} onChange={e=>{setQ(e.target.value);setLimit(24);}}/>

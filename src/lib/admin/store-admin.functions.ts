@@ -57,7 +57,7 @@ function normalise(k: string, raw: Record<string, any>) {
 }
 
 export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ kind, data: z.record(z.string(), z.any()) }).parse(i)).handler(async ({ data, context }) => {
-  const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? (String(data.data['key']).startsWith('page_') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : String(data.data['key']) === ATTRIBUTES_SETTING ? 'products' : 'settings') : data.kind);
+  const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? ((String(data.data['key']).startsWith('page_') || data.data['key'] === 'price_request_form') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : String(data.data['key']) === ATTRIBUTES_SETTING ? 'products' : 'settings') : data.kind);
   // Only product saves need the full catalog (SKU and link checks); brands, categories and settings read just their own small records.
   const cat = data.kind === 'products' ? await loadCatalog() : await loadCatalogKinds(data.kind === 'categories' ? ['categories'] : data.kind === 'site_settings' ? ['site_settings'] : ['brands']);
   if(data.kind==='site_settings' && data.data['key']==='home_products') data.data['value']=homeProductsSchema.parse(data.data['value']);
