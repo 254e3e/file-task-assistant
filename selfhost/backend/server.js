@@ -141,5 +141,16 @@ async function handle(req, res) {
   }
 }
 
+// Tell the owner in the cPanel log whether the store database is really connected (wrong/missing .env shows here).
+async function checkDatabase() {
+  try {
+    const { query } = await import('./sb/db.js');
+    const rows = await query(null, "SELECT COUNT(*) AS n FROM catalog_items WHERE kind='products'");
+    const n = Number(rows?.[0]?.n ?? 0);
+    if (n === 0) console.error('[startup] Database connected, but it has NO products. Check DB_NAME in .env (it must be your existing store database).');
+    else console.log(`[startup] Database connected: ${n} product records.`);
+  } catch (e) { console.error('[startup] DATABASE NOT CONNECTED - check DB_HOST/DB_NAME/DB_USER/DB_PASSWORD in .env:', e?.message || e); }
+}
+
 const port = process.env.PORT || 3000;
-server.listen(port, () => { console.log(`[startup] Captain Marine UAE running on port ${port}`); import('./sb/mail.js').then((m) => m.warmMail()).catch(() => {}); });
+server.listen(port, () => { console.log(`[startup] Captain Marine UAE running on port ${port}`); checkDatabase(); import('./sb/mail.js').then((m) => m.warmMail()).catch(() => {}); });

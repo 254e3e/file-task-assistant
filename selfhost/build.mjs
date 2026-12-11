@@ -11,6 +11,9 @@ const COPY = join(WORK, 'build');
 const OUT = join(WORK, 'captain-marine-cpanel');
 const APP = join(OUT, 'app');
 const sh = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', ...opts });
+// v34-v36 shipped without catalog data, so DB-referenced logos/images (public/cdn) were missing. Refuse such builds.
+if (!process.env.DATA_SQL || !existsSync(process.env.DATA_SQL)) throw new Error('[build] DATA_SQL (CATALOG_ONLY=1 export) is required: it lists the catalog images to package');
+if (!process.env.UPLOADS_SRC || !existsSync(process.env.UPLOADS_SRC)) throw new Error('[build] UPLOADS_SRC is required: uploaded product pictures must ship with the package');
 
 function patch(file, from, to, { all = false } = {}) {
   const p = join(COPY, file); const s = readFileSync(p, 'utf8');

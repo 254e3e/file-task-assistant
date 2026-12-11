@@ -13,8 +13,10 @@ const keyOf = (kind: string, row: Row) => String(kind === 'site_settings' ? row[
 export function mergeCatalog(overrides: { kind: string; id: string; data: Row }[]): Catalog {
   const base = bundled as unknown as Catalog;
   const out: Catalog = { ...base, products: [], categories: [], brands: [], site_settings: [] };
+  // The bundled products/brands are the original starter demo: an empty store database must not show them.
+  const starterOnly = new Set(['products', 'brands'].filter((k) => !overrides.some((o) => o.kind === k)));
   for (const kind of CATALOG_KINDS) {
-    const map = new Map<string, Row>(base[kind].map((r) => [keyOf(kind, r), r]));
+    const map = new Map<string, Row>(starterOnly.has(kind) ? [] : base[kind].map((r) => [keyOf(kind, r), r]));
     for (const o of overrides) if (o.kind === kind) map.set(o.id, o.data);
     out[kind] = [...map.values()].filter((r) => !r['_deleted']);
   }
@@ -24,6 +26,7 @@ export function mergeCatalog(overrides: { kind: string; id: string; data: Row }[
 let cache: { at: number; value: Catalog } | null = null;
 let pending: Promise<Catalog> | null = null;
 let generation = 0;
+let lastGood: Catalog | null = null;
 export function invalidateCatalog() { cache = null; pending = null; generation++; }
 
 export async function loadCatalog(): Promise<Catalog> {
@@ -56,10 +59,13 @@ async function readCatalog(current: number): Promise<Catalog> {
     for (const review of value.product_reviews) { const id = String(review['product_id']); const list = reviewsByProduct.get(id) ?? []; list.push(review); reviewsByProduct.set(id, list); }
     value.products=value.products.map(p=>{const level=stock.get(p['id']);const rs=reviewsByProduct.get(String(p['id'])) ?? [];const count=Number(p['manual_review_count']??p['reviews']??0),rating=Number(p['manual_rating']??p['rating']??0);return {...p,manual_review_count:count,manual_rating:rating,...(level?{stock:level.quantity===0?'out':level.quantity<=level.low_threshold?'low':'in',stock_quantity:level.quantity}:{}),...reviewTotals(count,rating,rs.map(r=>({rating:Number(r['rating'])})))};});
     if (generation === current) cache = { at: Date.now(), value };
+    lastGood = value;
     return value;
   } catch (e) {
-    console.error('Catalog overrides unavailable, using bundled catalog', e);
-    return bundled as unknown as Catalog;
+    // Never show the bundled starter (demo) catalog to visitors: keep the last real catalog, else fail visibly.
+    console.error('[catalog] live catalog unavailable', e);
+    if (lastGood) return lastGood;
+    throw new Error('Store catalog is temporarily unavailable');
   }
 }
 

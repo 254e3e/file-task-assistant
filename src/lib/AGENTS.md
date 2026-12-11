@@ -7,3 +7,4 @@
 - Maintenance uses the validated `site_settings/maintenance` catalog record and request middleware with a fresh single-row read; only visitor documents get uncached 503 responses, leaving staff, assets and external callbacks reachable on both hosts without schema changes.
 - Variation images join the public gallery at read time (`variationGallery` in serve `publicRow`), and `storefront-variations.js` selects the variation whose image is clicked; stored gallery_urls stay owner-controlled.
 - Admin attribute lists merge attributes already used by products (`withProductAttributes`), so imported per-product attributes show and become global on save.
+- `loadCatalog` never falls back to the bundled starter demo: a failed read serves the last good catalog or throws (error page), and a database with no product/brand rows shows none, because visitors once saw demo products when the self-hosted DB was unreachable.
