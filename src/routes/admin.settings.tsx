@@ -12,14 +12,16 @@ import { maintenanceDefaults, maintenanceSchema, renderMaintenance, type Mainten
 
 export const Route = createFileRoute('/admin/settings')({
   head: () => ({ meta: [{ title: 'Store Settings | Captain Marine Admin' }, { name: 'description', content: 'Contact details, home banner, announcement and collections.' }, { property: 'og:title', content: 'Store Settings | Captain Marine Admin' }, { property: 'og:description', content: 'Contact details, home banner, announcement and collections.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  validateSearch: (search: Record<string, unknown>): { tab?: string } => (typeof search['tab'] === 'string' && search['tab'] ? { tab: search['tab'] } : {}),
   component: Settings,
 });
 
 function Settings() {
+  const { tab } = Route.useSearch();
   return (
     <div>
       <PageHeader title="Store Settings" crumbs={[{ label: 'Store Settings' }]} />
-      <Tabs defaultValue="contact">
+      <Tabs key={tab ?? 'contact'} defaultValue={tab ?? 'contact'}>
         <TabsList className="mb-4 h-auto flex-wrap"><TabsTrigger value="contact">Contact & Email</TabsTrigger><TabsTrigger value="hero">Home banner</TabsTrigger><TabsTrigger value="announce">Announcement bar</TabsTrigger><TabsTrigger value="collections">Home collections</TabsTrigger><TabsTrigger value="maintenance">Maintenance</TabsTrigger></TabsList>
         <TabsContent value="contact"><Contact /></TabsContent>
         <TabsContent value="hero"><Hero /></TabsContent>

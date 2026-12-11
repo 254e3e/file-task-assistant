@@ -113,9 +113,16 @@
       }
     });
   }
+  // A gallery picture that belongs to a variation selects that variation.
+  function pathOf(u) { try { return decodeURIComponent(new URL(u, location.origin).pathname); } catch (_) { return String(u || ''); } }
+  function matchThumb(t) {
+    var holder = t.closest('button, a, [class*="thumb"]') || t; var im = t.tagName === 'IMG' ? t : holder.querySelector && holder.querySelector('img'); if (!im || !current) return null;
+    var srcs = [im.dataset && im.dataset.cmSource, im.getAttribute('src'), im.currentSrc].filter(Boolean).map(pathOf);
+    return (current.variations || []).find(function (v) { return v.enabled !== false && v.image_url && srcs.indexOf(pathOf(v.image_url)) >= 0; }) || null;
+  }
   document.addEventListener('click', function (e) {
     var t = e.target;
-    if (t && t.closest && current && t.closest('main.product-page .gallery-thumbs, main.product-page .gallery-main button:not(.gallery-zoom), main.product-page [class*="thumb"]')) { imageDismissed = true; var img = document.querySelector('.cm-var-image'); if (img) img.remove(); }
+    if (t && t.closest && current && t.closest('main.product-page .gallery-thumbs, main.product-page .gallery-main button:not(.gallery-zoom), main.product-page [class*="thumb"]')) { imageDismissed = true; var img = document.querySelector('.cm-var-image'); if (img) img.remove(); var hit = matchThumb(t); if (hit) { selected = {}; hit.attributes.forEach(function (x) { selected[x.name] = x.value; }); render(); } }
     var btn = t && t.closest && t.closest('button'); if (!btn) return;
     if (btn.classList.contains('detail-cart') && !btn.classList.contains('cm-request-price') && current && btn.closest('main.product-page')) {
       e.preventDefault(); e.stopImmediatePropagation();

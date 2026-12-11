@@ -70,3 +70,22 @@ export function attributeLabelMap(siteSettings: { key?: unknown; value?: unknown
   const raw = siteSettings?.find(s => s?.key === ATTRIBUTES_SETTING)?.value;
   return new Map(globalAttributes(raw).filter(a => (a.label ?? '').trim()).map(a => [a.name.toLowerCase(), attributeLabel(a)]));
 }
+
+const slugId = (v: string) => v.toLowerCase().replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'value';
+/** Attributes already used by products (imported or older per-product ones) appear in the global list, so the Attributes page and the editor show them; saving keeps them. */
+export function withProductAttributes(globals: GlobalAttribute[], products: Record<string, any>[]): GlobalAttribute[] {
+  const out = globals.map(g => ({ ...g, terms: [...g.terms] }));
+  const add = (name: unknown, value: unknown, attrId?: unknown) => {
+    const n = String(name ?? '').trim().slice(0, 80), v = String(value ?? '').trim().slice(0, 120);
+    if (!n) return;
+    let g = findAttribute(out, n);
+    if (!g) { let gid = typeof attrId === 'string' && /^[\w-]{1,60}$/.test(attrId) ? attrId : 'attr-' + slugId(n); while (out.some(x => x.id === gid)) gid += '-1'; g = { id: gid, name: n, label: '', description: '', display: 'buttons', terms: [] }; out.push(g); }
+    if (v && !g.terms.some(t => t.name.toLowerCase() === v.toLowerCase()) && g.terms.length < 500) { let tid = slugId(v); while (g.terms.some(t => t.id === tid)) tid += '-1'; g.terms.push({ id: tid, name: v, color: '' }); }
+  };
+  for (const p of products) {
+    if (p?.['_deleted']) continue;
+    for (const a of Array.isArray(p?.['product_attributes']) ? p['product_attributes'] : []) { add(a?.name, '', a?.id); for (const v of Array.isArray(a?.values) ? a.values : []) add(a?.name, v); }
+    for (const r of Array.isArray(p?.['variations']) ? p['variations'] : []) for (const a of Array.isArray(r?.attributes) ? r.attributes : []) add(a?.name, a?.value);
+  }
+  return out;
+}

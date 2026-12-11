@@ -125,3 +125,13 @@ export function resolveCartLine(products: Map<string, Record<string, any>>, line
 export function publicVariations(product: Record<string, any>) {
   return productVariations(product).filter(v => v.enabled).map(v => ({ id: v.id, sku: v.sku, regular_price: v.regular_price, price: v.price, stock: variationStock(v), attributes: v.attributes, image_url: v.image_url }));
 }
+
+/** Variation pictures join the product gallery (after the owner's own pictures, no duplicates), so every variation image is browsable. */
+export function variationGallery(product: Record<string, any>): string[] {
+  const main = String(product['image_url'] ?? '');
+  const own = (Array.isArray(product['gallery_urls']) ? product['gallery_urls'] : []).filter((u: unknown): u is string => typeof u === 'string' && !!u);
+  const seen = new Set([main, ...own].filter(Boolean));
+  const extra: string[] = [];
+  for (const v of storedVariations(product)) if (v.enabled && v.image_url && !seen.has(v.image_url)) { seen.add(v.image_url); extra.push(v.image_url); }
+  return [...own, ...extra];
+}

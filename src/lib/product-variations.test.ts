@@ -80,3 +80,8 @@ describe('attribute display names', () => {
     expect((order([{ id: 'p-can::v10', qty: 1 }]).items[0] as any).variation).toBe('Capacity: 10L');
   });
 });
+
+import { variationGallery } from './product-variations';
+it('variation images join the product gallery once', () => {
+  expect(variationGallery({ image_url: 'a.jpg', gallery_urls: ['b.jpg'], variations: [{ id: '1', attributes: [{ name: 'C', value: 'Red' }], regular_price: 5, image_url: 'r.jpg' }, { id: '2', attributes: [{ name: 'C', value: 'Blue' }], regular_price: 5, image_url: 'a.jpg' }] })).toEqual(['b.jpg', 'r.jpg']);
+});

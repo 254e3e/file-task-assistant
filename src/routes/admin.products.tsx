@@ -32,7 +32,7 @@ import { requiresPriceRequest } from '@/lib/price-request';
 import { RichTextEditor } from '@/components/admin/rich-text-editor';
 import { ProductSpecsEditor } from '@/components/admin/product-specs-editor';
 import { productSpecRows } from '@/lib/product-specs';
-import { ATTRIBUTES_SETTING, globalAttributes, type GlobalAttribute } from '@/lib/product-attributes';
+import { ATTRIBUTES_SETTING, globalAttributes, withProductAttributes, type GlobalAttribute } from '@/lib/product-attributes';
 
 export const Route = createFileRoute('/admin/products')({
   validateSearch: z.object({ stock: z.string().optional(), edit: z.string().optional() }),
@@ -88,7 +88,7 @@ function Products() {
   if (s.edit) {
     if (q.isLoading) return <TableSkeleton />;
     if (!edit) return <Panel><Empty title="Product not found" /><div className="mt-4 text-center"><Button variant="outline" onClick={() => setEdit(null)}><ArrowLeft className="h-4 w-4" />Back to products</Button></div></Panel>;
-    return <ProductEditor key={s.edit} value={edit} globals={globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING])} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={(item) => { upsertInCatalog(qc, 'products', item); refreshLater(qc, ['admin', 'catalog']); if (s.edit === 'new' && item?.['id']) void navigate({ to: '.', search: prev => ({ ...prev, edit: String(item['id']) }), replace: true }); }} />;
+    return <ProductEditor key={s.edit} value={edit} globals={withProductAttributes(globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING]), (q.data?.products ?? []) as Record<string, any>[])} products={q.data?.products??[]} cats={cats} path={path} brands={(q.data?.brands ?? []).map((b: any) => b.name)} onClose={() => setEdit(null)} onSaved={(item) => { upsertInCatalog(qc, 'products', item); refreshLater(qc, ['admin', 'catalog']); if (s.edit === 'new' && item?.['id']) void navigate({ to: '.', search: prev => ({ ...prev, edit: String(item['id']) }), replace: true }); }} />;
   }
   return (
     <div>

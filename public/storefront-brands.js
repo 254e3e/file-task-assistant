@@ -135,7 +135,7 @@
         return '<div class="cmc-slide' + (i ? "" : " is-on") + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + list.length + '">' +
           '<div class="cmc-text"><span class="cmc-kicker">Featured Collection</span><h2>' + esc(c.title) + '</h2><p>' + esc(c.text || "") + '</p>' +
           '<a class="cmc-btn" href="' + esc(safeLink(c.link) || (c.product ? '/product/' + encodeURIComponent(c.product) : '/category/' + encodeURIComponent(c.category))) + '">' + esc(c.button || "View The Collection") + ' ' + arrow + '</a></div>' +
-          '<div class="cmc-media cmc-real-products">' + (c.photos || []).map(function(photo,j){return '<figure class="cmc-product-shot"><img src="'+esc(photo.src)+'" alt="'+esc(photo.name)+'" width="400" height="400" loading="lazy" decoding="async"/><figcaption>'+esc(photo.name)+'</figcaption></figure>';}).join('') + '</div></div>';
+          '<div class="cmc-media cmc-real-products' + (c.custom ? ' cmc-custom' : '') + '">' + (c.photos || []).map(function(photo,j){return '<figure class="cmc-product-shot"><img src="'+esc(photo.src)+'" alt="'+esc(photo.name)+'" width="400" height="400" loading="lazy" decoding="async"/><figcaption>'+esc(photo.name)+'</figcaption></figure>';}).join('') + '</div></div>';
       }).join("");
       var dots = list.map(function (_, i) { return '<button type="button" class="cmc-dot' + (i ? "" : " is-on") + '" aria-label="Go to slide ' + (i + 1) + '"></button>'; }).join("");
       sec.insertAdjacentHTML("afterend", '<section id="cmc-root" class="cmc store-container" aria-label="Featured collections"><div class="cmc-frame">' + slides +

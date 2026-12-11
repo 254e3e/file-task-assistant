@@ -303,3 +303,29 @@ export const setCustomerPassword = createServerFn({ method: 'POST' }).middleware
   await log(db, context as Ctx, email, 'Customer password changed', user.data.user.email, { signed_out_sessions: data.sign_out });
   return { ok: true };
 });
+
+/** Permanently removes orders (Super Admin only). Reports and overview read checkout_orders, so their totals drop at once.
+ * Goods that never left (pending/confirmed/processing) get their tracked stock back; shipped or returned stock stays manual. */
+export const deleteOrders = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ ids: z.array(z.string().guid()).min(1).max(200), confirm: z.literal('DELETE') }).parse(i)).handler(async ({ data, context }) => {
+  const access = await authorize(context as Ctx, 'orders');
+  if ((access as any)?.role !== 'super_admin') throw new Error('Only a Super Admin can delete orders.');
+  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const email = String((context as Ctx).claims?.email ?? '');
+  const before = await db.from('checkout_orders').select('id,status,order_number').in('id', data.ids);
+  if (before.error) throw new Error('Could not load orders.');
+  const rows = (before.data ?? []) as { id: string; status: string; order_number: string }[];
+  if (!rows.length) return { deleted: 0 };
+  const ids = rows.map(r => r.id);
+  await (await import('@/lib/order-stock.server')).syncCancelledStock(db, rows.filter(r => ['pending', 'confirmed', 'processing'].includes(r.status)), 'cancelled');
+  const returns = await db.from('return_requests').select('id').in('order_id', ids);
+  const returnIds = (returns.data ?? []).map((r: any) => r.id as string);
+  if (returnIds.length) { await db.from('return_history').delete().in('return_id', returnIds); await db.from('return_requests').delete().in('id', returnIds); }
+  await db.from('order_status_history').delete().in('order_id', ids);
+  await db.from('incomplete_orders').update({ converted_order_id: null }).in('converted_order_id', ids);
+  await db.from('admin_notifications').delete().eq('section', 'orders').in('target', ids);
+  await db.from('catalog_items').delete().eq('kind', 'invoices').in('id', ids);
+  const res = await db.from('checkout_orders').delete().in('id', ids).select('id');
+  if (res.error) throw new Error('Could not delete the orders.');
+  await db.from('admin_activity').insert({ actor: context.userId, actor_email: email, action: 'Orders deleted', target: rows.map(r => r.order_number).join(', '), details: { count: res.data?.length ?? 0 } });
+  return { deleted: res.data?.length ?? 0 };
+});

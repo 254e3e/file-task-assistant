@@ -4,8 +4,8 @@ import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { Search, Download, Eye, Printer, Loader2, ShoppingBag, Phone, Mail, MapPin, StickyNote, FileText, Pencil } from 'lucide-react';
-import { listOrders, getOrder, updateOrderStatus, updateOrderDetails, ORDER_STATUSES } from '@/lib/admin/admin.functions';
+import { Search, Download, Eye, Printer, Loader2, ShoppingBag, Phone, Mail, MapPin, StickyNote, FileText, Pencil, Trash2 } from 'lucide-react';
+import { listOrders, getOrder, updateOrderStatus, deleteOrders, updateOrderDetails, ORDER_STATUSES } from '@/lib/admin/admin.functions';
 import { PageHeader, Panel, StatusBadge, Empty, TableSkeleton, aed, fmtDate, downloadCsv } from '@/components/admin/kit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +35,9 @@ function Orders() {
   const [bulk, setBulk] = useState('');
   useEffect(() => { setPage(1); setSel([]); }, [status, term, from, to]);
   const fn = useServerFn(listOrders); const upd = useServerFn(updateOrderStatus); const qc = useQueryClient();
+  const del = useServerFn(deleteOrders);
+  const delM = useMutation({ mutationFn: (ids: string[]) => del({ data: { ids, confirm: 'DELETE' } }), onSuccess: (r) => { toast.success(`${r.deleted} order${r.deleted === 1 ? '' : 's'} deleted`); setSel([]); qc.invalidateQueries({ queryKey: ['admin'] }); }, onError: (e: Error) => toast.error(e.message) });
+  const askDelete = (ids: string[]) => { if (ids.length && window.confirm(`Delete ${ids.length} order${ids.length === 1 ? '' : 's'} permanently? They will also disappear from Overview and Reports. This cannot be undone.`)) delM.mutate(ids); };
   const args = { status, q: term, page, from: from ? new Date(from).toISOString() : undefined, to: to ? new Date(to + 'T23:59:59').toISOString() : undefined };
   const query = useQuery({ queryKey: ['admin', 'orders', args], queryFn: () => fn({ data: args }), placeholderData: (p) => p });
   const rows = query.data?.rows ?? [];
@@ -63,6 +66,7 @@ function Orders() {
             <span className="font-semibold text-accent-foreground">{sel.length} selected</span>
             <Select value={bulk} onValueChange={setBulk}><SelectTrigger className="h-9 w-44 bg-card"><SelectValue placeholder="Change status to…" /></SelectTrigger><SelectContent>{ORDER_STATUSES.map((x) => <SelectItem key={x} value={x} className="capitalize">{x}</SelectItem>)}</SelectContent></Select>
             <Button size="sm" disabled={!bulk || bulkM.isPending} onClick={() => bulkM.mutate(bulk)}>{bulkM.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Apply</Button>
+            <Button size="sm" variant="destructive" disabled={delM.isPending} onClick={() => askDelete(sel)}>{delM.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}Delete</Button>
           </div>
         )}
         {query.isLoading ? <TableSkeleton /> : rows.length === 0 ? <Empty title="No orders found" text="Try another status, date range or search term." /> : (
@@ -80,7 +84,7 @@ function Orders() {
                   <td className="p-3"><StatusBadge status={o.status} /></td>
                   <td className="p-3"><StatusBadge status={o.payment_status} /></td>
                   <td className="whitespace-nowrap p-3 text-muted-foreground">{fmtDate(o.created_at)}</td>
-                  <td className="p-3 text-right"><Button size="sm" variant="outline" onClick={() => nav({ search: (p) => ({ ...p, open: o.id }) })}><Eye className="h-4 w-4" />View</Button></td>
+                  <td className="p-3 text-right"><Button size="sm" variant="outline" onClick={() => nav({ search: (p) => ({ ...p, open: o.id }) })}><Eye className="h-4 w-4" />View</Button> <Button size="sm" variant="ghost" className="text-destructive" aria-label={`Delete ${o.order_number}`} disabled={delM.isPending} onClick={() => askDelete([o.id])}><Trash2 className="h-4 w-4" /></Button></td>
                 </tr>))}</tbody>
             </table>
           </div>

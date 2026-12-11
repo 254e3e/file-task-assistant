@@ -13,7 +13,7 @@ import { AttributeDialog, ColorField, DisplayBadge, HelpTip, Swatch, ValueCompos
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ATTRIBUTES_SETTING, attributeLabel, globalAttributes, type AttributeTerm, type GlobalAttribute } from '@/lib/product-attributes';
+import { ATTRIBUTES_SETTING, attributeLabel, globalAttributes, withProductAttributes, type AttributeTerm, type GlobalAttribute } from '@/lib/product-attributes';
 import { storedVariations } from '@/lib/product-variations';
 
 export const Route = createFileRoute('/admin/attributes')({
@@ -32,7 +32,7 @@ function AttributesPage() {
   const save = useServerFn(saveCatalogItem);
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['admin', 'catalog'], queryFn: () => get(), staleTime: 10000 });
-  const saved = useMemo(() => globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING]), [q.data]);
+  const saved = useMemo(() => withProductAttributes(globalAttributes(q.data?.settings?.[ATTRIBUTES_SETTING]), (q.data?.products ?? []) as Record<string, any>[]), [q.data]);
   const [local, setLocal] = useState<GlobalAttribute[] | null>(null);
   const list = local ?? saved;
   const [busy, setBusy] = useState(false);

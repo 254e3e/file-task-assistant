@@ -14,11 +14,12 @@ import { resolveChrome } from '../../public/storefront-chrome-config.js';
 import { heroSliderMarkup } from '@/lib/hero-slider-markup';
 import { catalogPriceCeiling } from '@/lib/catalog-selections';
 import { collectionPosters } from '@/lib/collection-posters';
+import { variationGallery } from '@/lib/product-variations';
 import { reservedTopSliders } from '@/lib/home-products';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261211-complete-v32";
+const ADDON_VERSION = "20261211-fixes-v34";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -238,7 +239,7 @@ export function queryRows(rows: Record<string, unknown>[], search: URLSearchPara
 }
 
 // Exact stock counts stay private; the public catalog keeps only the in/low/out label.
-const publicRow = (row: Record<string, unknown>) => { const { stock_quantity: _hidden, ...rest } = row; if (Array.isArray(rest['variations'])) rest['variations'] = rest['variations'].map((v: any) => { if (!v || typeof v !== 'object' || !('stock_qty' in v)) return v; const { stock_qty: qty, ...publicVariation } = v; return v.manage_stock && Number(qty) <= 0 ? { ...publicVariation, stock: 'out' } : publicVariation; }); return rest; };
+const publicRow = (row: Record<string, unknown>) => { const { stock_quantity: _hidden, ...rest } = row; if (Array.isArray(rest['variations'])) rest['variations'] = rest['variations'].map((v: any) => { if (!v || typeof v !== 'object' || !('stock_qty' in v)) return v; const { stock_qty: qty, ...publicVariation } = v; return v.manage_stock && Number(qty) <= 0 ? { ...publicVariation, stock: 'out' } : publicVariation; }); if (Array.isArray(row['variations']) && row['variations'].length) rest['gallery_urls'] = variationGallery(row as Record<string, any>); return rest; };
 const LITE_DROPPED = ['description', 'seo_description', 'spec_rows', 'specifications', 'short_description', 'short_description_plain', 'meta_description', 'seo_title', 'source_url'];
 function isWholeList(search: URLSearchParams) {
   return [...search.keys()].every(k => ['select', 'order', 'limit', 'offset'].includes(k)) && (search.get('select') ?? '*') === '*';

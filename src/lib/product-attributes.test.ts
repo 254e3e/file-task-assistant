@@ -41,3 +41,12 @@ describe('global attributes', () => {
     expect(a?.terms[0]?.color).toBe('#123ABC');
   });
 });
+
+import { withProductAttributes } from './product-attributes';
+describe('attributes used by products', () => {
+  it('show on the Attributes page with their values', () => {
+    const list = withProductAttributes([], [{ product_attributes: [{ id: 'om-attr-1', name: 'Length', values: ['10 Inch'] }], variations: [{ attributes: [{ name: 'Length', value: '24 Inch' }] }] }]);
+    expect(list).toHaveLength(1);
+    expect(list[0]?.terms.map(t => t.name)).toEqual(['10 Inch', '24 Inch']);
+  });
+});
