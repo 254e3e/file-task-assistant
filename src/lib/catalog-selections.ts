@@ -42,6 +42,11 @@ export function mainCategoryIds(product: Product, categories: Category[]): strin
   return [...roots];
 }
 
+/** The View All page uses the same selection as the rail, without its display limit. */
+export function anchorSetupProducts<T extends Product>(sourceId: string, products: T[], categories: Category[]): T[] {
+  return anchorProducts(products.find(p => p.id === sourceId), products, categories);
+}
+
 /** Subcategories of the product's main category(ies), used to prefill the admin Anchor Setup picker. */
 export function defaultSetupCategoryIds(product: Product, categories: Category[]): string[] {
   const roots = mainCategoryIds(product, categories);

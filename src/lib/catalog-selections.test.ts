@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { anchorProducts, topCategories } from './catalog-selections';
+import { anchorProducts, anchorSetupProducts, topCategories } from './catalog-selections';
 
 const categories = [{ id: 'main', parent_id: null }, { id: 'sub', parent_id: 'main' }, { id: 'deep', parent_id: 'sub' }, { id: 'other', parent_id: null }];
 const products = [{ id: 'self', category_id: 'main' }, { id: 'anchor', category_id: 'deep' }, { id: 'chain', category_id: 'other' }];
@@ -32,5 +32,15 @@ describe('anchor setup family default', () => {
   });
   it('prefills the admin picker with sibling subcategories', () => {
     expect(defaultSetupCategoryIds(first, cats)).toEqual(['bat', 'horn']);
+  });
+  it('View All includes all 30 sibling accessories, not only Anchors or the slider limit', () => {
+    const accessories = Array.from({ length: 30 }, (_, i) => ({ id: `accessory-${i}`, category_id: i % 2 ? 'horn' : 'bat' }));
+    expect(anchorSetupProducts('p1', [first, ...accessories, { id: 'unrelated', category_id: 'cleat' }], cats).map(p => p.id)).toEqual(accessories.map(p => p.id));
+  });
+  it('View All combines every manually selected category and product', () => {
+    expect(anchorSetupProducts('p1', [{ ...first, setup_category_ids: ['cleat'], setup_product_ids: ['p2'] }, ...products.slice(1)], cats).map(p => p.id)).toEqual(['p2', 'p4']);
+  });
+  it('View All with an unknown source never shows unrelated products', () => {
+    expect(anchorSetupProducts('missing', products, cats)).toEqual([]);
   });
 });

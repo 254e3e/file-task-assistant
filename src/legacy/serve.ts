@@ -16,7 +16,7 @@ import { reservedTopSliders } from '@/lib/home-products';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261210-anchor-v30";
+const ADDON_VERSION = "20261211-view-all-v31";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -154,7 +154,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="${primarySizes}"`:''} fetchpriority="high"/></head>`);
     html = html.replace('</body>',crawlableCatalog(db,clean,search)+'</body>');
   }
-  if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-D13HCeFi.js', `/assets/product._slug-D13HCeFi.js?v=${ADDON_VERSION}`);
+  if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-CmSetupV31.js', `/assets/product._slug-CmSetupV31.js?v=${ADDON_VERSION}`);
   if (html) html=applySeo(html,clean,setting(db,'seo'),db.products.find(p=>`/product/${p['slug']}`===clean),db,search);
   // The page's own full product (long description, specifications) ships with the document, so the product page never waits for it.
   { const own = html && clean.startsWith('/product/') ? db.products.find(p => `/product/${p['slug']}` === clean && !p['_deleted']) : undefined; if (html && own) html = html.replace('</head>', `<script>window.__cmFullProducts=Object.assign(window.__cmFullProducts||{},${JSON.stringify({ [String(own['slug'])]: publicRow(own as Record<string, unknown>) }).replace(/</g, '\\u003c')});</script></head>`); }

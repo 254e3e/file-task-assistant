@@ -39,12 +39,16 @@ function mainCategoryIds(product, categories) {
   }
   return [...roots];
 }
+function anchorSetupProducts(sourceId, products, categories) {
+  return anchorProducts(products.find((p) => p.id === sourceId), products, categories);
+}
 function defaultSetupCategoryIds(product, categories) {
   const roots = mainCategoryIds(product, categories);
   return categories.filter((c) => c.parent_id && roots.includes(c.parent_id)).map((c) => c.id);
 }
 export {
   anchorProducts,
+  anchorSetupProducts,
   defaultSetupCategoryIds,
   mainCategoryIds,
   topCategories

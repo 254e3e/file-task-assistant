@@ -8,3 +8,4 @@
 - Shipping & Delivery (/shipping-delivery) renders from `shipping.js` on the About Us document like Quote/Service; `resolveChrome` inserts its footer link after WhatsApp when saved settings lack it, and chrome add-on runs even without saved settings. Thank You page invoice title becomes PROFORMA INVOICE in `invoice-download` only (account order views and emails unchanged).
 - Directory banners and About hero visibility are scoped in storefront-document-refresh.css; marine watermarks never change category tile images, and transitions affect opacity only.
 - Product title sync compares whitespace-collapsed titles; raw comparison loops forever on double-spaced titles.
+- Anchor Setup View All uses `/shop?anchor_setup=<source product ID>` and the shared complete selection, never a fixed Anchors category or the slider limit; ordinary category links remain unchanged.
