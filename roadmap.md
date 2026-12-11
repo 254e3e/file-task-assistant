@@ -1,5 +1,5 @@
 - [x] Dec 11 prompt 209: Settings Maintenance toggle and editable visitor page; fresh single-row request gate, uncached 503, staff/assets/callbacks preserved. On/save/reload/off checked as temporary admin, desktop/mobile and current product restored; 353 tests pass. cPanel v33 packaging tracked below.
-- [ ] Dec 11 prompt 209: cPanel v33 ZIP final rebuild/integrity check.
+- [x] Dec 11 prompt 209: cPanel v33 ZIP verified: 6935 entries, 1649 pictures, latest compiled/source Maintenance, server dependencies, catalog-only data and archive integrity passed.
 - [ ] Dec 11 prompt 209: actual cPanel installation and switch verification require owner hosting access.
 - [x] Dec 11 v32: redesign editable price request form; all customer fields except comments required.
 - [x] Dec 11 v32: real catalog collection artwork and full category links.
