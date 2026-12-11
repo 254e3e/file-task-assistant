@@ -3,7 +3,7 @@
 
 - Price request presentation and custom required fields share the existing `price_request_form` setting, validated on save and submission; customer details stay in contact_messages so both hosts keep the same inbox and notification hooks.
 - Related rails and full lists share exact assigned-subcategory/manual selections; Anchor Setup shares main-category families. Admin prefills the same checked category sets and catalog price sliders derive an uncapped ceiling from their visible base list.
-- Collection posters show the slide's uploaded image when set (owner choice wins), else actual catalogue images from the category family; every saved slide is published and its own link wins; bootstrap their presentation data in saved documents to avoid a late settings fetch.
+- Collection posters show the slide image (bundled `/media/collection-*` showcase posters, remapped in imported-media/image-assets, or owner uploads), else catalogue images from the category family; every saved slide is published and its own link wins; bootstrap presentation data in saved documents.
 - Maintenance uses the validated `site_settings/maintenance` catalog record and request middleware with a fresh single-row read; only visitor documents get uncached 503 responses, leaving staff, assets and external callbacks reachable on both hosts without schema changes.
 - Variation images join the public gallery at read time (`variationGallery` in serve `publicRow`), and `storefront-variations.js` selects the variation whose image is clicked; stored gallery_urls stay owner-controlled.
 - Admin attribute lists merge attributes already used by products (`withProductAttributes`), so imported per-product attributes show and become global on save.

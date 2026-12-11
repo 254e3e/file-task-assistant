@@ -4,4 +4,4 @@ it('collection posters use real images from all descendant categories and link t
 
 it('uploaded slide image and new slides without category are published',()=>{const r=collectionPosters([{title:'New collection',category:'',image:'/uploads/x.png',link:'/category/marine-lighting'}],[],[]);expect(r).toHaveLength(1);expect(r[0]?.photos[0]?.src).toBe('/uploads/x.png');expect(r[0]?.link).toBe('/category/marine-lighting');});
 
-it('bundled starter pictures still use real product photos',()=>{const r=collectionPosters([{category:'el',image:'/media/collection-lighting.jpg'}],[{id:'p',category_id:'el',image_url:'real.jpg',name:'X'}],[{id:'el',slug:'el'}]);expect(r[0]?.photos[0]?.src).toBe('real.jpg');});
+it('bundled showcase pictures are shown as the slide image',()=>{const r=collectionPosters([{category:'el',image:'/media/collection-lighting.jpg'}],[{id:'p',category_id:'el',image_url:'real.jpg',name:'X'}],[{id:'el',slug:'el'}]);expect(r[0]?.photos[0]?.src).toBe('/media/collection-lighting.jpg');expect(r[0]?.custom).toBe(true);});

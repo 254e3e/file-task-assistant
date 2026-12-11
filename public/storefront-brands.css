@@ -172,3 +172,4 @@ html[dir="rtl"] .cmc-dots { left: auto; right: 56px; }
 #cmc-root .cmc-product-shot:first-child::before{top:10px;left:10px;margin:0}
 #cmc-root .cmc-real-products:not(.cmc-custom) .cmc-product-shot img{filter:none;mix-blend-mode:multiply}
 @media(max-width:640px){#cmc-root .cmc-product-shot:first-child::before{left:auto;right:8px;top:8px}}
+#cmc-root .cmc-custom .cmc-product-shot{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}#cmc-root .cmc-custom .cmc-product-shot::before,#cmc-root .cmc-custom figcaption{display:none!important}#cmc-root .cmc-custom .cmc-product-shot img{mix-blend-mode:normal}

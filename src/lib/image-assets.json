@@ -575,58 +575,50 @@
   },
   "/media/collection-boat-care.jpg": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/d866f076-0ac2-438a-bc9c-1506af5412bd/media-collection-boat-care.jpg",
-      "width": 960,
-      "height": 600,
-      "bytes": 58150
+      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/9ed26a95-8ac1-4eab-9e78-10634afa7b1f/collection-boat-care-showcase.jpg",
+      "width": 1536,
+      "height": 960
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/d866f076-0ac2-438a-bc9c-1506af5412bd/media-collection-boat-care.jpg",
+      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/9ed26a95-8ac1-4eab-9e78-10634afa7b1f/collection-boat-care-showcase.jpg",
       "width": 320,
-      "height": 200,
-      "bytes": 13480
+      "height": 200
     }
   },
   "/media/collection-electrical.jpg": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/f82c4c1a-6bd0-42f0-ae9d-98baf2c32425/media-collection-electrical.jpg",
-      "width": 960,
-      "height": 600,
-      "bytes": 57604
+      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/e3143702-5ff3-4d00-84d4-e04af8431f2c/collection-electrical-showcase.jpg",
+      "width": 1536,
+      "height": 960
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/f82c4c1a-6bd0-42f0-ae9d-98baf2c32425/media-collection-electrical.jpg",
+      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/e3143702-5ff3-4d00-84d4-e04af8431f2c/collection-electrical-showcase.jpg",
       "width": 320,
-      "height": 200,
-      "bytes": 10588
+      "height": 200
     }
   },
   "/media/collection-lighting.jpg": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/14849b53-6709-4d9d-8dab-8586cb295692/media-collection-lighting.jpg",
-      "width": 960,
-      "height": 600,
-      "bytes": 46162
+      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/b8461f03-a3e9-4f97-9847-6985b9f1a622/collection-lighting-showcase.jpg",
+      "width": 1536,
+      "height": 960
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/14849b53-6709-4d9d-8dab-8586cb295692/media-collection-lighting.jpg",
+      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/b8461f03-a3e9-4f97-9847-6985b9f1a622/collection-lighting-showcase.jpg",
       "width": 320,
-      "height": 200,
-      "bytes": 9280
+      "height": 200
     }
   },
   "/media/collection-pumps.jpg": {
     "display": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/16f6c122-bccf-468f-b48f-ef8d4bb84d54/media-collection-pumps.jpg",
-      "width": 960,
-      "height": 600,
-      "bytes": 43716
+      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/4b651436-df08-49df-a600-c01c36cadca6/collection-pumps-showcase.jpg",
+      "width": 1536,
+      "height": 960
     },
     "thumb": {
-      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/16f6c122-bccf-468f-b48f-ef8d4bb84d54/media-collection-pumps.jpg",
+      "url": "https://id-preview--4ac382fc-b25e-4b40-b518-f3fab1ca3358.lovable.app/__l5e/assets-v1/4b651436-df08-49df-a600-c01c36cadca6/collection-pumps-showcase.jpg",
       "width": 320,
-      "height": 200,
-      "bytes": 9902
+      "height": 200
     }
   },
   "/media/compasses.jpg": {

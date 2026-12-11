@@ -7,8 +7,8 @@ export function collectionPosters(slides: Row[], products: Row[], categories: Ro
   const ownLink = String(slide['link']||'').trim();
   const link = ownLink || (slide['product'] ? '/product/'+encodeURIComponent(slide['product']) : category ? '/category/'+encodeURIComponent(category['slug']) : '/shop');
   const raw = String(slide['image']||'').trim();
-  // The bundled starter pictures (/media/collection-*) are replaced by real product photos; any picture the owner uploads is shown as-is.
-  const image = /^\/media\/collection-/.test(raw) ? '' : raw;
+  // The slide's picture (bundled product showcase or owner upload) is shown as-is.
+  const image = raw;
   if (image) return {...slide,category:category?.['slug']||'',link,photos:[{src:image,name:String(slide['title']||''),sku:''}],custom:true};
   const photos: {src:string;name:string;sku:string}[] = [];
   if (category) {
