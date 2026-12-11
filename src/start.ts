@@ -52,6 +52,11 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+const maintenanceGate = createMiddleware().server(async ({ next, request, pathname, handlerType }) => {
+  const { maintenanceResponse } = await import('./lib/maintenance.server');
+  return await maintenanceResponse(request, pathname, handlerType) ?? next();
+});
+
 // requestMiddleware runs on every request; functionMiddleware only on server functions, where
 // client sendContext is unvalidated input. Append to these arrays, never replace them.
 // Enabling Lovable Cloud adds functionMiddleware: [attachSupabaseAuth], the bearer token that
@@ -60,5 +65,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware, adminDeviceGate],
+  requestMiddleware: [errorMiddleware, csrfMiddleware, adminDeviceGate, maintenanceGate],
 }));

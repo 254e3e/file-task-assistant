@@ -13,6 +13,7 @@ import { validateProductOptions } from '@/lib/product-options';
 import { validateProductSeo } from '@/lib/product-seo';
 import { homeProductsSchema, homeBrandsSchema, homeCollectionsSchema } from '@/lib/home-products';
 import { priceRequestConfigSchema } from '@/lib/price-request-config';
+import { maintenanceSchema } from '@/lib/maintenance';
 import { heroSliderSchema } from '@/lib/hero-slider';
 import { HOME_DISPLAY_AREAS, HOME_DISPLAY_FIELD, HOME_DISPLAY_KIND } from '@/lib/homepage-display';
 
@@ -64,6 +65,7 @@ export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([re
   if(data.kind==='site_settings' && data.data['key']==='hero_slider') data.data['value']=heroSliderSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='home_brands') data.data['value']=homeBrandsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='price_request_form') data.data['value']=priceRequestConfigSchema.parse(data.data['value']);
+  if(data.kind==='site_settings' && data.data['key']==='maintenance') data.data['value']=maintenanceSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='home_collections') data.data['value']=homeCollectionsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']===ATTRIBUTES_SETTING) data.data['value']=attributesSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='contact') data.data['value']=contactSettingsSchema.parse(data.data['value']);

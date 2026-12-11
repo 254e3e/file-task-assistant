@@ -4,3 +4,4 @@
 - Price request presentation and custom required fields share the existing `price_request_form` setting, validated on save and submission; customer details stay in contact_messages so both hosts keep the same inbox and notification hooks.
 - Related rails and full lists share exact assigned-subcategory/manual selections; Anchor Setup shares main-category families. Admin prefills the same checked category sets and catalog price sliders derive an uncapped ceiling from their visible base list.
 - Collection posters compose actual catalogue images from each configured category family and link to its category; bootstrap their presentation data in saved documents to avoid a late settings fetch.
+- Maintenance uses the validated `site_settings/maintenance` catalog record and request middleware with a fresh single-row read; only visitor documents get uncached 503 responses, leaving staff, assets and external callbacks reachable on both hosts without schema changes.

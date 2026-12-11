@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BUSINESS_CONTACT } from '@/lib/business-contact';
 import { LoginSettings } from '@/components/admin/login-settings';
+import { maintenanceDefaults, maintenanceSchema, renderMaintenance, type MaintenanceSettings } from '@/lib/maintenance';
 
 export const Route = createFileRoute('/admin/settings')({
   head: () => ({ meta: [{ title: 'Store Settings | Captain Marine Admin' }, { name: 'description', content: 'Contact details, home banner, announcement and collections.' }, { property: 'og:title', content: 'Store Settings | Captain Marine Admin' }, { property: 'og:description', content: 'Contact details, home banner, announcement and collections.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
@@ -19,15 +20,29 @@ function Settings() {
     <div>
       <PageHeader title="Store Settings" crumbs={[{ label: 'Store Settings' }]} />
       <Tabs defaultValue="contact">
-        <TabsList className="mb-4 h-auto flex-wrap"><TabsTrigger value="contact">Contact & Email</TabsTrigger><TabsTrigger value="hero">Home banner</TabsTrigger><TabsTrigger value="announce">Announcement bar</TabsTrigger><TabsTrigger value="collections">Home collections</TabsTrigger></TabsList>
+        <TabsList className="mb-4 h-auto flex-wrap"><TabsTrigger value="contact">Contact & Email</TabsTrigger><TabsTrigger value="hero">Home banner</TabsTrigger><TabsTrigger value="announce">Announcement bar</TabsTrigger><TabsTrigger value="collections">Home collections</TabsTrigger><TabsTrigger value="maintenance">Maintenance</TabsTrigger></TabsList>
         <TabsContent value="contact"><Contact /></TabsContent>
         <TabsContent value="hero"><Hero /></TabsContent>
         <TabsContent value="announce"><Announcement /></TabsContent>
         <TabsContent value="collections"><Collections /></TabsContent>
+        <TabsContent value="maintenance"><Maintenance /></TabsContent>
       </Tabs>
       <div className="mt-6"><LoginSettings /></div>
     </div>
   );
+}
+
+function Maintenance() {
+  const s = useSetting<MaintenanceSettings>('maintenance', maintenanceDefaults);
+  if (s.loading || !s.value) return <TableSkeleton />;
+  const value = s.value;
+  return <div className="space-y-6"><Panel title="Website maintenance"><div className="space-y-5">
+    <div className="flex items-center justify-between gap-4 rounded-xl border p-4"><div><label htmlFor="maintenance-enabled" className="font-semibold">Enable Maintenance mode</label><p className="mt-1 text-sm text-muted-foreground">Visitors see the maintenance page. Admin stays open so you can turn it off.</p></div><Switch id="maintenance-enabled" checked={value.enabled} onCheckedChange={enabled => s.set('enabled', enabled)} /></div>
+    <p className="text-sm text-muted-foreground">Changes take effect only after Save changes. Existing orders, products and customer accounts are not changed.</p>
+    <Field label="Maintenance heading"><Input aria-label="Maintenance heading" maxLength={120} value={value.title} onChange={e => s.set('title', e.target.value)} /></Field>
+    <Field label="Maintenance message"><Textarea aria-label="Maintenance message" maxLength={600} rows={4} value={value.message} onChange={e => s.set('message', e.target.value)} /></Field>
+    <SaveBar busy={s.busy || !maintenanceSchema.safeParse(value).success} onSave={s.submit} />
+  </div></Panel><Panel title="Visitor page preview"><iframe title="Maintenance page preview" sandbox="" srcDoc={renderMaintenance(value)} className="h-[650px] w-full rounded-xl border" /></Panel></div>;
 }
 
 function Contact() {
