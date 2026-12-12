@@ -117,6 +117,8 @@ cpSync(join(PROJECT, 'selfhost/backend/sb'), join(APP, 'sb'), { recursive: true 
 cpSync(join(PROJECT, 'selfhost/backend/server.js'), join(APP, 'server.js'));
 cpSync(join(PROJECT, 'selfhost/backend/tools'), join(APP, 'tools'), { recursive: true });
 for (const f of ['package.json', 'package-lock.json', 'app.cjs', '.env.example', '.htaccess.example']) cpSync(join(PROJECT, 'selfhost/backend', f), join(APP, f));
+// Guard: a chunk still importing the pre-rename entry breaks that page (v39 checkout did) — refuse to package it.
+(function checkEntry(dir) { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) checkEntry(p); else if (textExt.has(extname(n)) && readFileSync(p, 'utf8').includes(oldEntry)) throw new Error('[build] ' + p + ' still imports ' + oldEntry); } })(join(APP, 'public'));
 mkdirSync(join(APP, 'uploads/catalog-images'), { recursive: true });
 mkdirSync(join(APP, 'database'), { recursive: true });
 cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(APP, 'database/schema.sql'));

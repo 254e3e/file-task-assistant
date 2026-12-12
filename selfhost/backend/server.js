@@ -5,6 +5,7 @@ import { readFileSync, existsSync, statSync, createReadStream } from 'node:fs';
 import { join, extname, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
+import { gzipSync, brotliCompressSync, constants as zc } from 'node:zlib';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -70,6 +71,18 @@ const { middleware } = await import('./server/index.mjs');
 const PUBLIC = resolve(ROOT, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json', '.pdf': 'application/pdf' };
 
+const COMPRESSIBLE = /^(text\/|application\/(json|xml|manifest\+json)|image\/svg\+xml|font\/ttf)/;
+const zcache = new Map();
+function pickEncoding(ae = '') { return /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : null; }
+function compressed(file, st, enc) {
+  const key = enc + ':' + file, hit = zcache.get(key);
+  if (hit && hit.m === st.mtimeMs) return hit.b;
+  const raw = readFileSync(file);
+  const b = enc === 'br' ? brotliCompressSync(raw, { params: { [zc.BROTLI_PARAM_QUALITY]: 9 } }) : gzipSync(raw, { level: 9 });
+  zcache.set(key, { m: st.mtimeMs, b });
+  return b;
+}
+
 function serveStatic(req, res, pathname) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
   let decoded;
@@ -79,7 +92,16 @@ function serveStatic(req, res, pathname) {
   let st; try { st = statSync(file); } catch { return false; }
   if (!st.isFile()) return false;
   const immutable = decoded.startsWith('/assets/') || decoded.startsWith('/cdn/') || /[?&]v=/.test(req.url);
-  res.writeHead(200, { 'content-type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream', 'content-length': st.size, 'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=3600', 'x-content-type-options': 'nosniff' });
+  const type = TYPES[extname(file).toLowerCase()] || 'application/octet-stream';
+  const cache = immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
+  // Text files (scripts, styles, fonts metadata) are compressed once and kept in memory: cPanel proxies do not compress Node responses.
+  const enc = st.size > 1024 && COMPRESSIBLE.test(type) ? pickEncoding(req.headers['accept-encoding']) : null;
+  if (enc) {
+    const body = compressed(file, st, enc);
+    res.writeHead(200, { 'content-type': type, 'content-encoding': enc, vary: 'Accept-Encoding', 'content-length': body.length, 'cache-control': cache, 'x-content-type-options': 'nosniff' });
+    return res.end(req.method === 'HEAD' ? undefined : body), true;
+  }
+  res.writeHead(200, { 'content-type': type, 'content-length': st.size, 'cache-control': cache, vary: 'Accept-Encoding', 'x-content-type-options': 'nosniff' });
   if (req.method === 'HEAD') return res.end(), true;
   createReadStream(file).pipe(res);
   return true;
