@@ -18,6 +18,8 @@ import { adminLogin } from '@/lib/admin/login.functions';
 import { requestAdminRecovery } from '@/lib/admin/recovery.functions';
 import { ResponsiveTables } from '@/components/admin/responsive-tables';
 import captainMarineLogo from '@/assets/imported/images-captain-marine-logo.jpg.asset.json';
+import { toast } from 'sonner';
+import { newOrderNotices } from '@/lib/admin/live-notifications';
 
 export const Route = createFileRoute('/admin')({
   head: () => ({ meta: [
@@ -251,7 +253,16 @@ function Shell({ email, role, access }: { email: string; role?: string | undefin
   const navigate = useNavigate();
   const notificationFn=useServerFn(getNotifications);
   const sessionLog=useServerFn(logSession);
-  const notices=useQuery({queryKey:['admin','notifications'],queryFn:()=>notificationFn(),select:data=>data.unread??0,refetchInterval:30000});
+  const notices=useQuery({queryKey:['admin','notifications'],queryFn:()=>notificationFn(),refetchInterval:5000,refetchOnWindowFocus:'always',enabled:permits(access,'dashboard')});
+  const seenNotices = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!notices.data) return;
+    const fresh = newOrderNotices(notices.data.rows, seenNotices.current);
+    seenNotices.current = new Set(notices.data.rows.map(row => row.id));
+    if (!fresh.length) return;
+    for (const row of fresh) toast.success(row.title, { duration: 10000, action: { label: 'View orders', onClick: () => { void navigate({ to: '/admin/orders' }); } } });
+    for (const section of ['orders','dashboard','reports']) void qc.invalidateQueries({ queryKey: ['admin',section] });
+  }, [notices.data, qc, navigate]);
   useEffect(()=>{if(!sessionStorage.getItem('cm-admin-login-logged')){sessionLog({data:'login'}).then(()=>sessionStorage.setItem('cm-admin-login-logged','1')).catch(()=>undefined);}},[]);
   const [search, setSearch] = useState('');
   const initials = (email[0] ?? 'A').toUpperCase();
@@ -268,7 +279,7 @@ function Shell({ email, role, access }: { email: string; role?: string | undefin
             </form>
             <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
               <Button variant="ghost" size="icon" asChild title="Open store"><a href="/" target="_blank" rel="noreferrer"><ExternalLink className="h-5 w-5" /></a></Button>
-              <Button variant="ghost" size="icon" asChild title="Pending orders"><Link to="/admin/notifications"><Bell className="h-5 w-5" />{(notices.data??0)>0&&<span className="text-xs text-primary">{notices.data}</span>}</Link></Button>
+              <Button variant="ghost" size="icon" asChild title="Pending orders"><Link to="/admin/notifications"><Bell className="h-5 w-5" />{(notices.data?.unread??0)>0&&<span className="text-xs text-primary">{notices.data?.unread}</span>}</Link></Button>
               <div className="flex shrink-0 items-center gap-2 rounded-xl border px-1 py-1 sm:px-2">
                 <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground sm:flex">{initials}</span>
                 <div className="hidden leading-tight xl:block"><p className="max-w-[160px] truncate text-sm font-semibold">{email}</p><p className="text-[11px] capitalize text-muted-foreground">{(role ?? 'admin').replace('_', ' ')}</p></div>

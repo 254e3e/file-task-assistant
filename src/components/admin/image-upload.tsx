@@ -15,7 +15,7 @@ export function ImageUpload({ value, onChange, allowLink = true, emptyNote, logo
   const [over, setOver] = useState(false);
   const pick = async (f?: File) => {
     if (!f) return;
-    if (f.size > 5 * 1024 * 1024) { toast.error('Image must be under 5 MB.'); return; }
+    if (f.size > 20 * 1024 * 1024) { toast.error('Image must be under 20 MB.'); return; }
     setBusy(true);
     try { const r = await up({ data: await prepareImageUpload(logo ? await normalizeLogo(f).catch(() => f) : f) }); onChange(r.url); toast.success('Image uploaded'); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Upload failed'); } finally { setBusy(false); if (ref.current) ref.current.value = ''; }
@@ -39,10 +39,10 @@ export function ImageUpload({ value, onChange, allowLink = true, emptyNote, logo
       </div>
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => ref.current?.click()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}{value ? 'Replace' : 'Upload'}</Button>
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => ref.current?.click()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}{busy ? 'Optimizing & uploading…' : value ? 'Replace' : 'Upload'}</Button>
           {value && <Button type="button" variant="ghost" size="sm" onClick={() => onChange('')}><X className="h-4 w-4" />Remove</Button>}
         </div>
-        {allowLink ? <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="drag an image here, or paste image link" className="h-8 text-xs" /> : <p className="text-xs text-muted-foreground">{!value && emptyNote ? emptyNote : 'Drag an image here or press ' + (value ? 'Replace' : 'Upload') + '. JPG, PNG, WEBP or GIF up to 5 MB.'}</p>}
+        {allowLink ? <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="drag an image here, or paste image link" className="h-8 text-xs" /> : <p className="text-xs text-muted-foreground">{!value && emptyNote ? emptyNote : 'Drag an image here or press ' + (value ? 'Replace' : 'Upload') + '. JPG, PNG or WEBP up to 20 MB; GIF up to 5 MB. Photos are optimized before upload.'}</p>}
       </div>
       <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={(e) => pick(e.target.files?.[0])} />
     </div>

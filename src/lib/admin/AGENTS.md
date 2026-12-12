@@ -18,3 +18,5 @@
 - Invoice logo and ordered custom company fields live in the existing invoice setting and shared renderer; cPanel notification HTML uses a presentation-only email-layout helper so routing, SMTP and independent receipts stay unchanged.
 - Admin login blocks and single-use recovery links reuse `submission_limits` keys (`admin-login-block:<ip>`, `admin-recovery-used:<nonce>`) and HMAC links signed with the service key; recovery mail goes to the Contact `email` through the self-hosted `send-admin-recovery-email` SMTP function, so both hosting versions work without schema changes.
 - Order deletion (`deleteOrders`) is Super Admin only, removes dependent history/returns/invoice overrides/notifications, unlinks incomplete checkouts, and returns tracked stock only for pending/confirmed/processing orders; reports read checkout_orders so totals drop at once.
+
+- Admin order alerts poll existing authenticated notifications every five seconds and invalidate order/dashboard/report queries; this matches cPanel without new channels or tables.

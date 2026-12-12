@@ -8,3 +8,5 @@
 - Variation images join the public gallery at read time (`variationGallery` in serve `publicRow`), and `storefront-variations.js` selects the variation whose image is clicked; stored gallery_urls stay owner-controlled.
 - Admin attribute lists merge attributes already used by products (`withProductAttributes`), so imported per-product attributes show and become global on save.
 - `loadCatalog` never falls back to the bundled starter demo: a failed read serves the last good catalog or throws (error page), and a database with no product/brand rows shows none, because visitors once saw demo products when the self-hosted DB was unreachable.
+
+- Photo uploads optimize the main image to at most 2700px WebP before transfer, preserve GIF animation, and reject oversized output.

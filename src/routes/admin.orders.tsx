@@ -39,7 +39,7 @@ function Orders() {
   const delM = useMutation({ mutationFn: (ids: string[]) => del({ data: { ids, confirm: 'DELETE' } }), onSuccess: (r) => { toast.success(`${r.deleted} order${r.deleted === 1 ? '' : 's'} deleted`); setSel([]); qc.invalidateQueries({ queryKey: ['admin'] }); }, onError: (e: Error) => toast.error(e.message) });
   const askDelete = (ids: string[]) => { if (ids.length && window.confirm(`Delete ${ids.length} order${ids.length === 1 ? '' : 's'} permanently? They will also disappear from Overview and Reports. This cannot be undone.`)) delM.mutate(ids); };
   const args = { status, q: term, page, from: from ? new Date(from).toISOString() : undefined, to: to ? new Date(to + 'T23:59:59').toISOString() : undefined };
-  const query = useQuery({ queryKey: ['admin', 'orders', args], queryFn: () => fn({ data: args }), placeholderData: (p) => p });
+  const query = useQuery({ queryKey: ['admin', 'orders', args], queryFn: () => fn({ data: args }), placeholderData: (p) => p, refetchInterval: 15000 });
   const rows = query.data?.rows ?? [];
   const pages = Math.max(1, Math.ceil((query.data?.total ?? 0) / (query.data?.pageSize ?? 20)));
   const bulkM = useMutation({ mutationFn: (st: string) => upd({ data: { ids: sel, status: st as any, note: 'Bulk update' } }), onSuccess: (r) => { toast.success(`${r.updated} orders updated`); setSel([]); setBulk(''); qc.invalidateQueries({ queryKey: ['admin'] }); }, onError: (e: Error) => toast.error(e.message) });

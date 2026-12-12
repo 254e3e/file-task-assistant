@@ -9,3 +9,6 @@
 - Directory banners and About hero visibility are scoped in storefront-document-refresh.css; marine watermarks never change category tile images, and transitions affect opacity only.
 - Product title sync compares whitespace-collapsed titles; raw comparison loops forever on double-spaced titles.
 - Anchor Setup View All uses `/shop?anchor_setup=<source product ID>` and the shared complete selection, never a fixed Anchors category or the slider limit; ordinary category links remain unchanged.
+
+- Shop listing URLs are the source of truth via shop-filter-state.js (all filters, pagination, collection context); never restore hidden session-only filters.
+- Checkout auto-selects a valid method only when its effective country changes, preserving later manual choice.

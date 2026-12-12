@@ -14,3 +14,5 @@ Error generating stack: `+e.message+`
 
 /* Captain Marine: cart lines "<product>::<variation>" read the chosen variation's name, image, price, SKU and stock (the server prices them again at checkout). */
 function __cmCartLine(d,id){if(!d)return;var x=d.find(function(t){return t.id===id});if(x)return x;var k=String(id).split('::');if(k.length!==2)return;var p=d.find(function(t){return t.id===k[0]});if(!p||!Array.isArray(p.variations)||p.product_type==='simple')return;var v=p.variations.find(function(v,j){return String(v&&v.id!=null?v.id:'v'+(j+1))===k[1]});if(!v||v.enabled===false)return;var at=Array.isArray(v.attributes)&&v.attributes.length?v.attributes:v.attribute?[{name:v.attribute,value:v.option}]:[];var reg=Number(v.regular_price!=null?v.regular_price:v.price||0),pr=v.price===''||v.price==null?reg:Number(v.price);return{id:id,name:p.name+' \u2013 '+at.map(function(a){return a.name+': '+a.value}).join(', '),image_url:v.image_url||p.image_url,price:pr,sku:v.sku||p.sku,stock:p.stock==='out'||v.stock==='out'?'out':v.stock||'in'}}
+
+export {ze as cmShipping};
