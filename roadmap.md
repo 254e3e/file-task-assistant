@@ -1,8 +1,9 @@
 # Current work — December 13
+- [ ] Rebrand all eight supplied collection images with the official Captain Marine logo, preserve products, add category copy/links, verify phone/tablet/desktop and prepare the next cPanel ZIP; waiting on six missing source images (Garmin and Outboard received).
 - [x] cPanel v43 ZIP built (catalog-only data, watermark filter), integrity/private-data scan, local MySQL smoke run (home/shop/checkout/admin, 725 products, resized images).
 - [ ] Owner installs v43 on cPanel and presses Save changes on Watermark Filter; waits on hosting/admin access.
 - [x] Global Watermark Filter percentage (5–100%), automatic save-and-apply and darker 48% default; authenticated admin save verified, 387 tests pass, review clean.
-- [ ] Finish the active 1,595-image 48% browser processing run, verify completion and a served product image; task runs under /tmp/browser/watermark-filter.
+- [ ] The owner stopped the 1,595-image 48% browser processing run; do not restart without a request. Completion remains unverified.
 - [x] Editable header/mobile menus, ordered links, safe save validation and category/brand dropdowns.
 - [x] Slightly darker default watermark; existing automatic product switch and private originals preserved.
 - [x] Intent route-code preparation, remove forced minimum pending delay, parallel stock/review reads; no commerce cache extension.
