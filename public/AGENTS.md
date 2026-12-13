@@ -12,3 +12,5 @@
 
 - Shop listing URLs are the source of truth via shop-filter-state.js (all filters, pagination, collection context); never restore hidden session-only filters.
 - Checkout auto-selects a valid method only when its effective country changes, preserving later manual choice.
+
+- Archived storefront links preload route code on intent and do not impose a minimum pending delay; never cache checkout/customer data to speed navigation.

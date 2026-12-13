@@ -1,0 +1,6 @@
+import {it,expect} from 'vitest';
+import {resolveChrome} from '../../public/storefront-chrome-config.js';
+import {headerNavigationMarkup} from './header-navigation';
+const inner='<button class="canvas-trigger"><span>Menu</span></button><a class="nav is-active" href="/" aria-current="page"><svg></svg><span>Home</span></a><a class="nav" href="/shop"><svg></svg><span>Shop</span></a><button class="nav"><span>Categories</span></button><button class="nav"><span>Brands</span></button>';
+it('renders the saved menu in order before hydration and keeps dropdown buttons',()=>{const h=resolveChrome().header;h.navigation=[{label:'Contact & support',url:'/contact',header:true,menu:true},h.navigation[2]!];const html=headerNavigationMarkup(inner,h,'/contact');expect(html).toContain('href="/contact"');expect(html).toContain('Contact &amp; support');expect(html).toContain('<button class="nav"><span>Shop by Category');expect(html).not.toContain('href="/shop"');expect(html).toContain('aria-current="page"');});
+it('keeps only the open-menu control when all header links are removed',()=>{const h=resolveChrome().header;h.navigation=[];expect(headerNavigationMarkup(inner,h,'/')).toBe('<button class="canvas-trigger"><span>Menu</span></button>');});

@@ -1,3 +1,4 @@
+import { headerNavigationMarkup } from '@/lib/header-navigation';
 // Serves the original Captain Marine site exactly as built (saved page HTML + catalog data).
 import pages from "./pages.json";
 import { websitePages, privacyDisclosure, type PageKey } from "@/lib/page-content";
@@ -19,7 +20,7 @@ import { reservedTopSliders } from '@/lib/home-products';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261213-watermark-v41";
+const ADDON_VERSION = "20261213-menu-speed-v42";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -80,6 +81,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace(/sales@genuine-marine\.com|captainmarinedmc@gmail\.com/g, escapeHtml(businessContact.email));
     // The top bar is final in the first paint: the same markup is reused by the archived header (SiteChrome), so nothing is inserted or moved after load.
     const chromeHeader = resolveChrome(settings['header_footer']).header;
+    html = html.replace(/(<div class="store-container navigation-inner">)([^]*?)(<\/div>)/,(_,open,inner,close)=>open+headerNavigationMarkup(inner,chromeHeader,clean)+close);
     const topbarHeader = { ...chromeHeader, shipping: String(chromeHeader.shipping || '⚓ Free shipping on orders above 1,000 AED! ⚓'), show_topbar: chromeHeader.show_topbar !== false };
     const topbarState = { html: topbarInnerHtml(topbarHeader, businessContact), hidden: !topbarHeader.show_topbar, shipping: topbarHeader.shipping };
     html = html.replace(/<div class="top-strip">[^]*?(?=<div class="store-container main-header")/, topbarHtml(topbarHeader, businessContact));

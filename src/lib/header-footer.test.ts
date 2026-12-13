@@ -31,3 +31,10 @@ describe('social links typed without https', () => {
     expect(socialBadge({ label: 'Facebook', image: '/footer-icons/facebook.svg', url: '' }, { facebook: 'www.facebook.com/cm' }).url).toBe('https://www.facebook.com/cm');
   });
 });
+
+describe('editable header navigation',()=>{
+ it('keeps the original menus when no navigation list was saved',()=>{const h=resolveChrome().header;expect(h.navigation.filter(x=>x.header).map(x=>x.label)).toEqual(['Home','Shop','Shop by Category','Shop by Brand']);});
+ it('supports adding, ordering and removing links without restoring removed pages',()=>{const h=resolveChrome().header;h.navigation=[{label:'Contact us',url:'/contact',header:true,menu:true},{label:'Our store',url:'/shop',header:true,menu:false}];const v=resolveChrome({header:h});expect(v.header.navigation.map(x=>x.url)).toEqual(['/contact','/shop']);expect(validChrome(v)).toBe(true);h.navigation=[];expect(resolveChrome({header:h}).header.navigation).toEqual([]);});
+ it('rejects an unsafe or unnamed menu link',()=>{const v=resolveChrome();v.header={...v.header,navigation:[{label:'Unsafe',url:'javascript:alert(1)',header:true,menu:true}]};expect(validChrome(v)).toBe(false);v.header.navigation=[{label:'',url:'/contact',header:true,menu:true}];expect(validChrome(v)).toBe(false);});
+ it('preserves old custom menu labels and dropdown behavior',()=>{const h={...chromeDefaults.header,home_label:'Start'};delete (h as Partial<typeof h>).navigation;const v=resolveChrome({header:h});expect(v.header.navigation[0]?.label).toBe('Start');expect(v.header.navigation[2]?.kind).toBe('categories');});
+});

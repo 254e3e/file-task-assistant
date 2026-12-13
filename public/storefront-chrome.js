@@ -1,4 +1,4 @@
-import { resolveChrome, safeChromeUrl, socialBadge } from './storefront-chrome-config.js?v=20261210';
+import { resolveChrome, safeChromeUrl, socialBadge } from './storefront-chrome-config.js?v=20261213-menu-speed-v42';
 const saved=window.CaptainMarineCatalog?.settings?.header_footer||{};
 if(saved){
  const {header:h,footer:f}=resolveChrome(saved);
@@ -20,7 +20,7 @@ if(saved){
    const search=root.querySelector('.search-form input');if(search&&search.placeholder!==h.search)search.placeholder=h.search;
    text(root.querySelector('.cm-tb-ship span'),h.shipping);text(root.querySelector('.cm-tb-wa span'),h.whatsapp_label);text(root.querySelector('.cm-tb-quote span'),h.quote_label);
    const quote=root.querySelector('.cm-tb-quote');if(quote&&safeChromeUrl(h.quote_link)&&quote.getAttribute('href')!==h.quote_link)quote.setAttribute('href',h.quote_link);
-   const nav=root.querySelector('.navigation-inner');if(nav){const items=Array.from(nav.children).filter(e=>!e.classList.contains('canvas-trigger'));[h.home_label,h.shop_label,h.categories_label,h.brands_label].forEach((label,i)=>text(items[i]?.querySelector('span'),label));}
+   // Navigation labels and links are rendered by the archived React header from the same setting.
   }
   const footer=document.querySelector('.ref-footer');if(!footer)return;
   image(footer.querySelector('.brand img'),f.logo||h.logo,h.logo_alt);text(footer.querySelector('.footer-brand p'),f.description);

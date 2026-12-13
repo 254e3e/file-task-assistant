@@ -46,3 +46,5 @@ describe('watermark settings and layout', () => {
     expect(smaller.tiles.length).toBeGreaterThan(tiles.length);
   });
 });
+
+it('keeps the approved layout and makes the default watermark slightly darker',()=>{expect(watermarkDefaults).toEqual({enabled:true,opacity:0.36,size:11,spacing:160,rotation:0});});

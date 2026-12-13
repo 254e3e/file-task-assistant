@@ -12,3 +12,6 @@
 - Photo uploads optimize the main image to at most 2700px WebP before transfer, preserve GIF animation, and reject oversized output.
 - Product image watermarks are drawn in the admin's browser (`watermark-render.ts`, Worker has no image library) from the private original, saved as `catalog-images/wm/<path>`, and tracked per file in `catalog_items(kind='watermark_files')` with a settings version; `/uploads/<path>` serves the wm copy when the `watermark` setting is ON. URLs, product rows and originals never change, nothing stacks, backups export originals, and both hosts work without schema changes.
 - `catalog_items.kind` has a CHECK list in Lovable Cloud (none on cPanel MySQL); add any new kind to it, because the watermark progress rows were silently rejected until `watermark_files` was added.
+
+- Header/mobile navigation uses the ordered `header_footer.header.navigation` list with legacy-label fallback, server first-paint markup and archived React links; validate on settings saves and preserve category/brand dropdown controls. Removing a link never deletes a page.
+- Store catalog inventory/review reads start alongside catalog pagination; keep short freshness, invalidation and server checkout validation so acceleration never extends stock staleness.

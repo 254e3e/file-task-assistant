@@ -1,3 +1,4 @@
+import { resolveChrome, validChrome } from '../../../public/storefront-chrome-config.js';
 import { watermarkSchema } from '@/lib/watermark';
 import { createServerFn } from '@tanstack/react-start';
 import { validateVariations, validateVariableSettings, storedVariations } from '@/lib/product-variations';
@@ -65,6 +66,7 @@ export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([re
   // Only product saves need the full catalog (SKU and link checks); brands, categories and settings read just their own small records.
   const cat = data.kind === 'products' ? await loadCatalog() : await loadCatalogKinds(data.kind === 'categories' ? ['categories'] : data.kind === 'site_settings' ? ['site_settings'] : ['brands']);
   if(data.kind==='site_settings' && data.data['key']==='home_products') data.data['value']=homeProductsSchema.parse(data.data['value']);
+  if(data.kind==='site_settings' && data.data['key']==='header_footer') { const value=resolveChrome(data.data['value']); if(!validChrome(value)) throw new Error('Add a menu name and a secure https:// or local / link.'); data.data['value']=value; }
   if(data.kind==='site_settings' && data.data['key']==='hero_slider') data.data['value']=heroSliderSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='home_brands') data.data['value']=homeBrandsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='price_request_form') data.data['value']=priceRequestConfigSchema.parse(data.data['value']);

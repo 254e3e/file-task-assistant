@@ -48,6 +48,7 @@ export async function loadCatalog(): Promise<Catalog> {
 async function readCatalog(current: number): Promise<Catalog> {
   try {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const ancillary = Promise.all([supabaseAdmin.from('inventory_levels').select('product_id,quantity,low_threshold'),supabaseAdmin.from('product_reviews').select('id,product_id,customer_name,rating,review_text,created_at').eq('status','approved')]);
     const rows: { kind: string; id: string; data: Row }[] = [];
     // Explicit ranges avoid the API's default row cap as the catalog grows.
     for (let offset = 0; ; offset += 1000) {
@@ -57,7 +58,7 @@ async function readCatalog(current: number): Promise<Catalog> {
       if ((res.data?.length ?? 0) < 1000) break;
     }
     const value = mergeCatalog(rows);
-    const [levels,reviews]=await Promise.all([supabaseAdmin.from('inventory_levels').select('product_id,quantity,low_threshold'),supabaseAdmin.from('product_reviews').select('id,product_id,customer_name,rating,review_text,created_at').eq('status','approved')]);
+    const [levels,reviews]=await ancillary;
     if(levels.error||reviews.error) throw new Error('Catalog management records unavailable');
     const stock=new Map((levels.data??[]).map(r=>[r.product_id,r]));
     value.product_reviews=(reviews.data??[]).map(r=>({...r,approved:true,status:'approved',content:r.review_text,comment:r.review_text,user_name:r.customer_name}));
