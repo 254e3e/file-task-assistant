@@ -15,3 +15,4 @@
 
 - Header/mobile navigation uses the ordered `header_footer.header.navigation` list with legacy-label fallback, server first-paint markup and archived React links; validate on settings saves and preserve category/brand dropdown controls. Removing a link never deletes a page.
 - Store catalog inventory/review reads start alongside catalog pagination; keep short freshness, invalidation and server checkout validation so acceleration never extends stock staleness.
+- Branded collection posters live in `collection-presets.ts` as bundled `/media/collection-cm-*` images (asset-mapped in imported-media/image-assets); Admin's one-click preset writes them into `home_collections`, so a cPanel database gets them without data imports. Custom slide images use contain on a light backdrop so no product is cut on any screen.

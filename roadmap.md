@@ -1,5 +1,8 @@
 # Current work — December 13
-- [ ] Rebrand all eight supplied collection images with the official Captain Marine logo, preserve products, add category copy/links, verify phone/tablet/desktop and prepare the next cPanel ZIP; waiting on six missing source images (Garmin and Outboard received).
+- [x] Six supplied collection posters rebranded (official logo, products unchanged), category names/descriptions/View All Collection links, phone/tablet/desktop checked, Admin one-click preset for cPanel.
+- [ ] Two more collection pictures only if the owner sends them (six received of the eight mentioned).
+- [x] Leftover "Genuine Marine" wording on the homepage heading and in page titles after in-app navigation replaced with Captain Marine.
+- [ ] cPanel v44 ZIP build and local smoke test.
 - [x] cPanel v43 ZIP built (catalog-only data, watermark filter), integrity/private-data scan, local MySQL smoke run (home/shop/checkout/admin, 725 products, resized images).
 - [ ] Owner installs v43 on cPanel and presses Save changes on Watermark Filter; waits on hosting/admin access.
 - [x] Global Watermark Filter percentage (5–100%), automatic save-and-apply and darker 48% default; authenticated admin save verified, 387 tests pass, review clean.
