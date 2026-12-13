@@ -10,5 +10,17 @@ export function heroImageLink(slide) {
 export const HERO_SIZES = '(max-width:1280px) 100vw, 1240px';
 export function heroSrcSet(image, map) {
   const source = map || (typeof window !== 'undefined' ? window.CaptainMarineHeroSrcsets : null) || {};
-  return (image && source[image]) || '';
+  if (image && source[image]) return source[image];
+  // Uploads without stored copies still get server-resized sizes, so phones never download the full picture.
+  return isUpload(image) ? `${image}?w=400 400w, ${image}?w=700 700w, ${image}?w=1200 1200w` : '';
+}
+const isUpload = (image) => typeof image === 'string' && /^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(image);
+export const HERO_MOBILE_SIZES = '100vw';
+/** Blurred backdrop never needs more than a small copy. */
+export function heroBackdrop(image) {
+  return isUpload(image) ? `${image}?w=400` : image;
+}
+/** Only the shown, requested and next slides load; the others wait until they come close. */
+export function heroSlideNear(i, current, requested, count) {
+  return i === current || i === requested || i === (current + 1) % Math.max(1, count);
 }

@@ -25,7 +25,7 @@ def lit(v, kind):
 
 CATALOG_ONLY = os.environ.get('CATALOG_ONLY') == '1'
 SAFE_TABLES = {'catalog_items', 'inventory_levels', 'coupons'}
-PRIVATE_KINDS = "('private_settings','admin_devices','invoices','inquiries')"
+PRIVATE_KINDS = "('private_settings','admin_devices','invoices','inquiries','watermark_files')"  # watermark progress belongs to each host's own processed copies
 lines = ['-- Captain Marine UAE — catalog and website settings only (no customer data).' if CATALOG_ONLY else '-- Captain Marine UAE — data exported from the previous backend. PRIVATE: contains customer data.', 'SET NAMES utf8mb4;', 'SET FOREIGN_KEY_CHECKS=0;', '']
 counts = {}
 users = [] if CATALOG_ONLY else run("select id, email, encrypted_password, email_confirmed_at, raw_user_meta_data, raw_app_meta_data, last_sign_in_at, created_at, updated_at, banned_until from auth.users")

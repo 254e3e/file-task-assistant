@@ -3,7 +3,7 @@ import { memo, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import type { Session } from '@supabase/supabase-js';
-import { LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog, Eye, EyeOff, ArrowRight, LockKeyhole, ChevronDown, UserRound, FileText, Mail, ArrowLeft, Tags, Layers, Star, Boxes, Images, DatabaseBackup, Wrench } from 'lucide-react';
+import { Droplets, LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog, Eye, EyeOff, ArrowRight, LockKeyhole, ChevronDown, UserRound, FileText, Mail, ArrowLeft, Tags, Layers, Star, Boxes, Images, DatabaseBackup, Wrench } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getAdminMe, listOrders } from '@/lib/admin/admin.functions';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuBadge, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
@@ -56,6 +56,7 @@ const groups = [
   { label: 'Stock & files', icon: Boxes, tone: 'orange', items: [
     { title: 'Inventory / Stock', to: '/admin/inventory', icon: Boxes, tone: 'orange' },
     { title: 'Media Library', to: '/admin/media', icon: Images, tone: 'yellow' },
+    { title: 'Product Image Watermark', to: '/admin/watermark', icon: Droplets, tone: 'blue' },
     { title: 'Backup & Restore', to: '/admin/backups', icon: DatabaseBackup, tone: 'orange' },
   ] },
   { label: 'Website & homepage', icon: FileText, tone: 'green', items: [
@@ -214,7 +215,7 @@ const Nav = memo(function Nav({access}:{access:Access|null}) {
     const activeGroup = groups.find(groupContainsPath);
     if (activeGroup) setCollapsedGroups(previous => previous.includes(activeGroup.label) ? previous.filter(label => label !== activeGroup.label) : previous);
   }, [path]);
-  const visibleItem = (it: typeof groups[number]['items'][number]) => it.to === '/admin/homepage-display' ? permits(access, 'products') || permits(access, 'categories') : permits(access, it.to === '/admin' ? 'dashboard' : ({'price-requests':'messages','incomplete-orders':'incomplete',attributes:'products',invoices:'orders',subcategories:'categories','home-products':'settings','hero-slider':'settings','header-footer':'settings','slider-settings':'settings',inquiries:'messages',communication:'settings','notification-settings':'settings',devices:'accounts'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''));
+  const visibleItem = (it: typeof groups[number]['items'][number]) => it.to === '/admin/homepage-display' ? permits(access, 'products') || permits(access, 'categories') : permits(access, it.to === '/admin' ? 'dashboard' : ({watermark:'products','price-requests':'messages','incomplete-orders':'incomplete',attributes:'products',invoices:'orders',subcategories:'categories','home-products':'settings','hero-slider':'settings','header-footer':'settings','slider-settings':'settings',inquiries:'messages',communication:'settings','notification-settings':'settings',devices:'accounts'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''));
   const lo = useServerFn(listOrders);
   const pending = useQuery({ queryKey: ['admin', 'orders', 'badge'], queryFn: () => lo({ data: { status: 'pending', q: '', page: 1 } }), select: data => data.byStatus?.['pending'] ?? 0, refetchInterval: 60000, enabled:permits(access,'orders') });
   const count = pending.data ?? 0;

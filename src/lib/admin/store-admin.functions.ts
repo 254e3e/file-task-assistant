@@ -1,3 +1,4 @@
+import { watermarkSchema } from '@/lib/watermark';
 import { createServerFn } from '@tanstack/react-start';
 import { validateVariations, validateVariableSettings, storedVariations } from '@/lib/product-variations';
 import { sanitizeProductContent } from '@/lib/product-content';
@@ -41,6 +42,8 @@ function normalise(k: string, raw: Record<string, any>) {
   if (k !== 'brands') d['slug'] = slugify(String(d['slug'] || d['name']));
   if (!d['id']) d['id'] = `${k === 'products' ? 'p' : k === 'categories' ? 'cat' : 'brand'}-${slugify(d['name']).slice(0, 40)}-${crypto.randomUUID().slice(0, 6)}`;
   if (k === 'products') {
+    // Product Image Watermark switch: ON unless explicitly switched off.
+    d['watermark'] = d['watermark'] !== false;
     Object.assign(d, validateProductSeo(d));
     sanitizeProductContent(d);
     d['price_on_request'] = z.boolean().default(false).parse(d['price_on_request']);
@@ -58,13 +61,14 @@ function normalise(k: string, raw: Record<string, any>) {
 }
 
 export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ kind, data: z.record(z.string(), z.any()) }).parse(i)).handler(async ({ data, context }) => {
-  const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? ((String(data.data['key']).startsWith('page_') || data.data['key'] === 'price_request_form') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : String(data.data['key']) === ATTRIBUTES_SETTING ? 'products' : 'settings') : data.kind);
+  const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? ((String(data.data['key']).startsWith('page_') || data.data['key'] === 'price_request_form') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : (String(data.data['key']) === ATTRIBUTES_SETTING || data.data['key'] === 'watermark') ? 'products' : 'settings') : data.kind);
   // Only product saves need the full catalog (SKU and link checks); brands, categories and settings read just their own small records.
   const cat = data.kind === 'products' ? await loadCatalog() : await loadCatalogKinds(data.kind === 'categories' ? ['categories'] : data.kind === 'site_settings' ? ['site_settings'] : ['brands']);
   if(data.kind==='site_settings' && data.data['key']==='home_products') data.data['value']=homeProductsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='hero_slider') data.data['value']=heroSliderSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='home_brands') data.data['value']=homeBrandsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='price_request_form') data.data['value']=priceRequestConfigSchema.parse(data.data['value']);
+  if(data.kind==='site_settings' && data.data['key']==='watermark') data.data['value']=watermarkSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='maintenance') data.data['value']=maintenanceSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']==='home_collections') data.data['value']=homeCollectionsSchema.parse(data.data['value']);
   if(data.kind==='site_settings' && data.data['key']===ATTRIBUTES_SETTING) data.data['value']=attributesSchema.parse(data.data['value']);

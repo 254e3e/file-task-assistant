@@ -9,7 +9,7 @@ export const watermarkSchema = z.object({
   rotation: z.number().min(-90).max(90),
 });
 export type WatermarkSettings = z.infer<typeof watermarkSchema>;
-export const watermarkDefaults: WatermarkSettings = { enabled: true, opacity: 0.2, size: 30, spacing: 60, rotation: -30 };
+export const watermarkDefaults: WatermarkSettings = { enabled: true, opacity: 0.22, size: 16, spacing: 120, rotation: 0 };
 export const WATERMARK_LOGO = '/watermark-logo.png';
 /** Bump when the drawing code changes so every image is redrawn once. */
 export const WATERMARK_RENDER_REV = 1;
@@ -74,7 +74,7 @@ export function watermarkPlan(
 }
 
 export type Tile = { x: number; y: number };
-/** Logo centres in the rotated frame (origin at image centre), staggered rows covering the whole image. */
+/** Staggered rows put the logos on diagonals (like the owner's reference) even at 0° rotation. Logo centres in the rotated frame (origin at image centre), staggered rows covering the whole image. */
 export function watermarkTiles(width: number, height: number, logoRatio: number, s: WatermarkSettings) {
   const logoW = Math.max(24, (Math.min(width, height) * s.size) / 100);
   const logoH = logoW * logoRatio;

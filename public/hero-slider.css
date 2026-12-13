@@ -60,3 +60,6 @@
 .cm-hero-image img{animation:none!important;transform:scale(1.015);transition:opacity var(--cm-hero-ms,700ms) cubic-bezier(.4,0,.2,1),transform calc(var(--cm-hero-ms,700ms) * 1.6) cubic-bezier(.22,.8,.26,1);will-change:opacity,transform;backface-visibility:hidden}
 .cm-hero-image img.is-active{transform:none;z-index:1}
 @media (prefers-reduced-motion:reduce){.cm-hero-image img,.cm-hero-image img.is-active{transition:none;transform:none}}
+
+/* Slides further away load only when they come close; an image without a source stays invisible. */
+.cm-hero-image img:not([src]){visibility:hidden}

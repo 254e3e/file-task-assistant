@@ -40,9 +40,9 @@ describe('watermark settings and layout', () => {
   });
   it('repeats logos across the whole image with the chosen size', () => {
     const { logoW, tiles } = watermarkTiles(1000, 1000, 0.33, watermarkDefaults);
-    expect(logoW).toBe(300);
+    expect(logoW).toBe(160);
     expect(tiles.length).toBeGreaterThan(8);
-    const smaller = watermarkTiles(1000, 1000, 0.33, { ...watermarkDefaults, size: 15 });
+    const smaller = watermarkTiles(1000, 1000, 0.33, { ...watermarkDefaults, size: 10 });
     expect(smaller.tiles.length).toBeGreaterThan(tiles.length);
   });
 });

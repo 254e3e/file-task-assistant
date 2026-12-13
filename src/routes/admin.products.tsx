@@ -12,6 +12,8 @@ import { saveCatalogItem } from '@/lib/admin/store-admin.functions';
 import { adjustStock, stopStockTracking } from '@/lib/admin/management.functions';
 import { Field } from '@/components/admin/kit';
 import { ImageUpload } from '@/components/admin/image-upload';
+import { getWatermarkPlan, getWatermarkSource, removeWatermarkedImages, saveWatermarkedImage } from '@/lib/admin/watermark.functions';
+import { runWatermarkJobs } from '@/lib/admin/watermark-runner';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import type { CatProduct, CatCategory } from '@/lib/admin/admin.functions';
@@ -141,6 +143,17 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
   const setCategories = useCallback((v: string[]) => setF(x => ({ ...x, category_ids: v, category_id: v[0] ?? '', ...(!x['setup_configured'] ? {setup_category_ids:defaultSetupCategoryIds({id:String(x['id']??''),category_ids:v},cats as any)}:{}), ...(!x['related_configured']?{related_category_ids:v}:{}) })), [cats]);
   const setSetupCategories = useCallback((v: string[]) => set('setup_category_ids', v), [set]);
   const setSetupProducts = useCallback((v: string[]) => set('setup_product_ids', v), [set]);
+  const wmPlan = useServerFn(getWatermarkPlan), wmSource = useServerFn(getWatermarkSource), wmSave = useServerFn(saveWatermarkedImage), wmRemove = useServerFn(removeWatermarkedImages);
+  const syncWatermark = async (id: string) => {
+    try {
+      const plan = await wmPlan({ data: { productId: id } });
+      const todo = plan.files.filter(x => x.state === 'pending' || x.state === 'remove');
+      if (!todo.length) return;
+      const r = await runWatermarkJobs(todo, plan.settings, plan.version, { source: wmSource, save: wmSave, remove: wmRemove });
+      if (r.failed.length) toast.error(`${r.failed.length} product images could not be watermarked. Retry from Product Image Watermark.`);
+      else toast.success(r.processed ? `Watermark applied to ${r.processed} images` : 'Watermark removed from this product');
+    } catch { toast.error('Watermark was not updated. Retry from Product Image Watermark.'); }
+  };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true);
     const variable = f['product_type'] === 'variable';
@@ -156,6 +169,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
         if (id && !track && savedQty != null) { await untrack({ data: { product_id: id } }); if (item) delete item['stock_quantity']; }
       } catch (err) { toast.error(`Product saved, but stock was not updated: ${(err as Error).message}`); }
       toast.success('Product saved — the website shows it now'); onSaved(item);
+      if (id) void syncWatermark(id);
     }
     catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   };
@@ -197,6 +211,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
           <ProductVariations value={f as VariableForm} onChange={p=>setF(x=>({...x,...p}))} globals={globals} mainImage={String(f['image_url']??'')} basePrice={Number(f['price']) || 0} priceOnRequest={f['price_on_request'] === true} />
           </EditorSection>
           <EditorSection id="images" title="Product images" icon={ImageIcon}>
+          <label className="flex items-center gap-3 rounded-lg border p-3 sm:col-span-2"><Switch aria-label="Product Image Watermark" checked={f['watermark'] !== false} onCheckedChange={(v) => set('watermark', v)} /><span className="text-sm font-medium">Product Image Watermark: {f['watermark'] !== false ? 'ON' : 'OFF'}<span className="block text-xs font-normal text-muted-foreground">ON adds the Captain Marine logo to the main, gallery and variation images when you save. OFF shows them without a watermark.</span></span></label>
           <Field label="Main image" className="sm:col-span-2"><ImageUpload value={f['image_url'] ?? ''} onChange={(v) => set('image_url', v)} /></Field>
           <ProductGallery value={f['gallery_urls']} onChange={v=>set('gallery_urls',v)}/>
           </EditorSection>

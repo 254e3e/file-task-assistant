@@ -1,3 +1,10 @@
+## Current request — Dec 13 / watermark + speed brief
+- [x] Watermark system: official logo, staggered small logos like the reference, light/dark halo, global settings page with preview and batch progress, per-product switch (ON default), originals kept private, no stacking, backups use originals.
+- [ ] Owner must open Admin > Product Image Watermark and press Process images (runs in the browser; ~1,595 product photos plus listing copies).
+- [x] Speed (measured live with Lighthouse; PageSpeed API quota exhausted): before mobile home 33 / shop 67, desktop 95 / 96. Fixed cPanel full-size listing images (sharp resize + disk cache), hero mobile sizes and lazy far slides, small blurred backdrop, font preconnect. After-scores need the v41 install.
+- [ ] Remaining speed limits: archived main script (~4s CPU on throttled mobile), Google Fonts stylesheet, large brand-logo PNGs.
+- [ ] cPanel v41 package with the watermark system.
+
 ## Current request — Dec 12 / v39
 - [x] Shareable shop filters, reload and Back/Forward.
 - [x] Automatic admin new-order notification and list refresh on both hosts.

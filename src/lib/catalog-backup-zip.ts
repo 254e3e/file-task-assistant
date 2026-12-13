@@ -9,7 +9,8 @@ const enc = new TextEncoder();
 type Progress = (done: number, total: number, label: string) => void;
 
 export type ExportScope = 'products' | 'full';
-export async function exportBackup(full: BackupCatalog, onProgress: Progress, scope: ExportScope = 'products') {
+/** readOriginal returns the private unwatermarked upload so backups never carry (and later re-stack) a watermark. */
+export async function exportBackup(full: BackupCatalog, onProgress: Progress, scope: ExportScope = 'products', readOriginal?: (path: string) => Promise<Blob>) {
   // Products only: categories are kept as name/web-address references (no images) so restore can find them again.
   const source: BackupCatalog = scope === 'products' ? { ...full, categories: full.categories.map(categoryReference) } : full;
   const backupId = `${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}-${crypto.randomUUID().slice(0, 8)}`;
@@ -37,10 +38,15 @@ export async function exportBackup(full: BackupCatalog, onProgress: Progress, sc
       const { url, group } = wanted[i]!;
       onProgress(i, wanted.length, `Saving image ${i + 1} of ${wanted.length}`);
       try {
-        const res = await fetch(url, { credentials: 'same-origin' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const blob = await res.blob();
-        const type = (blob.type || res.headers.get('content-type') || '').split(';')[0]!.trim();
+        const upload = /^\/uploads\/([\w-]+\/[\w-]+\.(?:jpe?g|png|webp|gif))$/.exec(url)?.[1];
+        let blob: Blob, header = '';
+        if (upload && readOriginal) blob = await readOriginal(upload);
+        else {
+          const res = await fetch(url, { credentials: 'same-origin' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          blob = await res.blob(); header = res.headers.get('content-type') || '';
+        }
+        const type = (blob.type || header).split(';')[0]!.trim();
         if (!type.startsWith('image/')) throw new Error('not an image');
         const bytes = new Uint8Array(await blob.arrayBuffer());
         counters[group] = (counters[group] ?? 0) + 1;

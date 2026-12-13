@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
+import { getWatermarkSource } from '@/lib/admin/watermark.functions';
 import { toast } from 'sonner';
 import { Archive, CheckCircle2, Download, FolderTree, ImageIcon, Layers, Loader2, Package, RotateCcw, ShieldAlert, Upload, XCircle } from 'lucide-react';
 import { PageHeader, Panel, StatCard, Empty, fmtDate } from '@/components/admin/kit';
@@ -35,7 +36,7 @@ function BackupPage() {
 function useHistory() { const fn = useServerFn(listBackupHistory); return useQuery({ queryKey: ['admin', 'backup-history'], queryFn: () => fn() }); }
 
 function ExportTab() {
-  const src = useServerFn(getBackupSource), log = useServerFn(logBackupEvent), qc = useQueryClient();
+  const src = useServerFn(getBackupSource), log = useServerFn(logBackupEvent), original = useServerFn(getWatermarkSource), qc = useQueryClient();
   const q = useQuery({ queryKey: ['admin', 'backup-source'], queryFn: () => src() });
   const history = useHistory();
   const last = history.data?.find(h => h.action === 'backup.export');
@@ -48,7 +49,7 @@ function ExportTab() {
     try {
       const fresh = await src();
       const { exportBackup } = await import('@/lib/catalog-backup-zip');
-      const r = await exportBackup(fresh, (done, total, label) => setProg({ done, total, label }), scope);
+      const r = await exportBackup(fresh, (done, total, label) => setProg({ done, total, label }), scope, async (path) => { const o = await original({ data: { path } }); return new Blob([Uint8Array.from(atob(o.base64), c => c.charCodeAt(0))], { type: o.type }); });
       if (!r) return;
       setResult(r);
       await log({ data: { action: 'backup.export', target: r.filename, details: { status: r.missing.length ? 'completed with warnings' : 'completed', size: r.size, products: r.products, images: r.images, missing_images: r.missing.length, backup_id: r.backupId, scope } } });

@@ -4,3 +4,4 @@
 
 - `build.mjs` refuses to run without DATA_SQL (CATALOG_ONLY export) and UPLOADS_SRC, because v34–v36 shipped without them and lost every DB-referenced logo/image under `public/cdn`.
 - Never patch files into a built ZIP by hand: `build.mjs` renames the archived entry chunk and fails if any public file still imports `index-XCDTPWL2.js` (a hand-copied checkout chunk broke v39 checkout). Static text files are served brotli/gzip from an in-memory cache.
+- Self-hosted `?w=` listing sizes come from `/storage/v1/render/image` in `sb/storage.js` using optional `sharp` (one thread, no cache, disk cache under `uploads/.resized`, cleared on overwrite/delete); without sharp or with `IMAGE_RESIZE=off` it 404s and the site falls back to full pictures, because cPanel listings were downloading full-size photos.

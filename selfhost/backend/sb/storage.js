@@ -17,9 +17,50 @@ function safePath(bucket, name) {
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const fail = (status, msg) => json(status, { statusCode: String(status), error: msg, message: msg });
 
+// Smaller listing copies (?w=200|400|700 on /uploads). Uses the optional `sharp` add-on when the host
+// can load it and caches results on disk; without it the website falls back to the full picture as before.
+const RESIZE_WIDTHS = [200, 400, 700, 1200];
+const resizedPath = (bucket, name, w) => resolve(root(), '.resized', bucket, `${name}.w${w}.webp`);
+let sharpModule;
+async function loadSharp() {
+  if (process.env.IMAGE_RESIZE === 'off') return null;
+  if (sharpModule === undefined) {
+    try { const m = (await import('sharp')).default; m.concurrency(1); m.cache(false); sharpModule = m; }
+    catch { sharpModule = null; console.warn('[storage] image resizing unavailable (sharp not installed); serving full pictures'); }
+  }
+  return sharpModule;
+}
+const resizing = new Map();
+async function renderResized(bucket, name, width) {
+  const file = safePath(bucket, name), out = resizedPath(bucket, name, width);
+  try { return await readFile(out); } catch {}
+  const sharp = await loadSharp();
+  if (!sharp) return null;
+  const key = out;
+  if (!resizing.has(key)) resizing.set(key, (async () => {
+    const [row] = await query(null, 'SELECT mime FROM storage_objects WHERE bucket=? AND name=?', [bucket, name]);
+    if (!row || row.mime === 'image/gif') return null;
+    const data = await sharp(await readFile(file), { limitInputPixels: 60e6 }).rotate().resize({ width, withoutEnlargement: true, fit: 'inside' }).webp({ quality: 75 }).toBuffer();
+    await mkdir(dirname(out), { recursive: true });
+    await writeFile(out, data, { mode: 0o644 });
+    return data;
+  })().catch(() => null).finally(() => resizing.delete(key)));
+  return resizing.get(key);
+}
+async function dropResized(bucket, name) { for (const w of RESIZE_WIDTHS) await unlink(resizedPath(bucket, name, w)).catch(() => {}); }
+
 export async function handleStorage(req, path, ctx) {
   const service = ctx.role === 'service';
   let m;
+  if ((m = path.match(/^\/render\/image\/(?:authenticated\/|public\/)?([a-z0-9-]+)\/(.+)$/)) && req.method === 'GET') {
+    if (!service) return fail(403, 'Unauthorized');
+    const width = Number(new URL(req.url).searchParams.get('width'));
+    if (!RESIZE_WIDTHS.includes(width)) return fail(400, 'Unsupported size');
+    const name = decodeURIComponent(m[2]);
+    safePath(m[1], name);
+    const data = await renderResized(m[1], name, width);
+    return data ? new Response(data, { headers: { 'content-type': 'image/webp' } }) : fail(404, 'Object not found');
+  }
   if ((m = path.match(/^\/object\/list\/([a-z0-9-]+)$/)) && req.method === 'POST') {
     if (!service) return fail(403, 'Unauthorized');
     const b = await req.json().catch(() => ({}));
@@ -62,6 +103,7 @@ export async function handleStorage(req, path, ctx) {
       if (exists && req.method === 'POST' && req.headers.get('x-upsert') !== 'true') return fail(409, 'The resource already exists');
       await mkdir(dirname(file), { recursive: true });
       await writeFile(file, bytes, { mode: 0o644 });
+      await dropResized(bucket, key);
       await query(null, 'INSERT INTO storage_objects (bucket, name, mime, size, created_at) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE mime=VALUES(mime), size=VALUES(size)', [bucket, key, mime, bytes.length, nowDb()]);
       return json(200, { Key: `${bucket}/${key}`, Id: key, path: key, id: key, fullPath: `${bucket}/${key}` });
     }
@@ -73,7 +115,7 @@ export async function handleStorage(req, path, ctx) {
     for (const p of Array.isArray(b.prefixes) ? b.prefixes : []) {
       const file = safePath(m[1], String(p));
       const r = await query(null, 'DELETE FROM storage_objects WHERE bucket=? AND name=?', [m[1], String(p)]);
-      if (r.affectedRows) { await unlink(file).catch(() => {}); out.push({ name: String(p), bucket_id: m[1] }); }
+      if (r.affectedRows) { await unlink(file).catch(() => {}); await dropResized(m[1], String(p)); out.push({ name: String(p), bucket_id: m[1] }); }
     }
     return json(200, out);
   }

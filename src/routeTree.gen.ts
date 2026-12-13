@@ -58,6 +58,7 @@ import { Route as AdminShippingRouteImport } from './routes/admin.shipping'
 import { Route as AdminSliderSettingsRouteImport } from './routes/admin.slider-settings'
 import { Route as AdminSubcategoriesRouteImport } from './routes/admin.subcategories'
 import { Route as AdminTaxRouteImport } from './routes/admin.tax'
+import { Route as AdminWatermarkRouteImport } from './routes/admin.watermark'
 import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
 import { Route as ApiCouponRouteImport } from './routes/api/coupon'
 import { Route as ApiCustomerRouteImport } from './routes/api/customer'
@@ -317,6 +318,11 @@ const AdminTaxRoute = AdminTaxRouteImport.update({
   path: '/tax',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminWatermarkRoute = AdminWatermarkRouteImport.update({
+  id: '/watermark',
+  path: '/watermark',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiCheckoutRoute = ApiCheckoutRouteImport.update({
   id: '/api/checkout',
   path: '/api/checkout',
@@ -429,6 +435,7 @@ export interface FileRoutesByFullPath {
   '/admin/slider-settings': typeof AdminSliderSettingsRoute
   '/admin/subcategories': typeof AdminSubcategoriesRoute
   '/admin/tax': typeof AdminTaxRoute
+  '/admin/watermark': typeof AdminWatermarkRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
@@ -491,6 +498,7 @@ export interface FileRoutesByTo {
   '/admin/slider-settings': typeof AdminSliderSettingsRoute
   '/admin/subcategories': typeof AdminSubcategoriesRoute
   '/admin/tax': typeof AdminTaxRoute
+  '/admin/watermark': typeof AdminWatermarkRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
@@ -555,6 +563,7 @@ export interface FileRoutesById {
   '/admin/slider-settings': typeof AdminSliderSettingsRoute
   '/admin/subcategories': typeof AdminSubcategoriesRoute
   '/admin/tax': typeof AdminTaxRoute
+  '/admin/watermark': typeof AdminWatermarkRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
@@ -620,6 +629,7 @@ export interface FileRouteTypes {
     | '/admin/slider-settings'
     | '/admin/subcategories'
     | '/admin/tax'
+    | '/admin/watermark'
     | '/api/checkout'
     | '/api/coupon'
     | '/api/customer'
@@ -682,6 +692,7 @@ export interface FileRouteTypes {
     | '/admin/slider-settings'
     | '/admin/subcategories'
     | '/admin/tax'
+    | '/admin/watermark'
     | '/api/checkout'
     | '/api/coupon'
     | '/api/customer'
@@ -745,6 +756,7 @@ export interface FileRouteTypes {
     | '/admin/slider-settings'
     | '/admin/subcategories'
     | '/admin/tax'
+    | '/admin/watermark'
     | '/api/checkout'
     | '/api/coupon'
     | '/api/customer'
@@ -1131,6 +1143,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminTaxRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/watermark': {
+      id: '/admin/watermark'
+      path: '/watermark'
+      fullPath: '/admin/watermark'
+      preLoaderRoute: typeof AdminWatermarkRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/checkout': {
       id: '/api/checkout'
       path: '/api/checkout'
@@ -1256,6 +1275,7 @@ interface AdminRouteChildren {
   AdminSliderSettingsRoute: typeof AdminSliderSettingsRoute
   AdminSubcategoriesRoute: typeof AdminSubcategoriesRoute
   AdminTaxRoute: typeof AdminTaxRoute
+  AdminWatermarkRoute: typeof AdminWatermarkRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -1297,6 +1317,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSliderSettingsRoute: AdminSliderSettingsRoute,
   AdminSubcategoriesRoute: AdminSubcategoriesRoute,
   AdminTaxRoute: AdminTaxRoute,
+  AdminWatermarkRoute: AdminWatermarkRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

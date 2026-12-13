@@ -10,3 +10,4 @@
 - `loadCatalog` never falls back to the bundled starter demo: a failed read serves the last good catalog or throws (error page), and a database with no product/brand rows shows none, because visitors once saw demo products when the self-hosted DB was unreachable.
 
 - Photo uploads optimize the main image to at most 2700px WebP before transfer, preserve GIF animation, and reject oversized output.
+- Product image watermarks are drawn in the admin's browser (`watermark-render.ts`, Worker has no image library) from the private original, saved as `catalog-images/wm/<path>`, and tracked per file in `catalog_items(kind='watermark_files')` with a settings version; `/uploads/<path>` serves the wm copy when the `watermark` setting is ON. URLs, product rows and originals never change, nothing stacks, backups export originals, and both hosts work without schema changes.
