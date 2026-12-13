@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { productImagePaths, readWatermarkSettings, watermarkDefaults, watermarkPlan, watermarkTiles, watermarkVersion } from './watermark';
+
+const v = watermarkVersion(watermarkDefaults);
+
+describe('watermark plan', () => {
+  it('covers main, gallery, variation images and their listing copies', () => {
+    const p = { id: 'a', image_url: '/uploads/2026-01-01/main.webp', gallery_urls: ['/uploads/2026-01-01/g1.jpg'], variations: [{ image_url: '/uploads/2026-01-01/var.png?x=1' }] };
+    const plan = watermarkPlan([p], { '/uploads/2026-01-01/main.webp': [{ url: '/uploads/2026-01-01/main-320w.webp' }] }, {}, v);
+    expect(plan.map(f => f.path)).toEqual(['2026-01-01/g1.jpg', '2026-01-01/main-320w.webp', '2026-01-01/main.webp', '2026-01-01/var.png']);
+    expect(plan.every(f => f.state === 'pending')).toBe(true);
+  });
+  it('treats products without the switch as ON and skips already processed files', () => {
+    const plan = watermarkPlan([{ image_url: '/uploads/d/a.webp' }], {}, { 'd/a.webp': v }, v);
+    expect(plan).toEqual([{ path: 'd/a.webp', state: 'done' }]);
+  });
+  it('redraws files made with an older look instead of stacking a second watermark', () => {
+    expect(watermarkPlan([{ image_url: '/uploads/d/a.webp' }], {}, { 'd/a.webp': 'old' }, v)[0]?.state).toBe('pending');
+  });
+  it('removes watermarks from products switched OFF, unless another ON product shares the image', () => {
+    expect(watermarkPlan([{ watermark: false, image_url: '/uploads/d/a.webp' }], {}, { 'd/a.webp': v }, v)[0]?.state).toBe('remove');
+    expect(watermarkPlan([{ watermark: false, image_url: '/uploads/d/a.webp' }, { image_url: '/uploads/d/a.webp' }], {}, {}, v)[0]?.state).toBe('pending');
+    expect(watermarkPlan([{ watermark: false, image_url: '/uploads/d/b.webp' }], {}, {}, v)[0]?.state).toBe('skip');
+  });
+  it('leaves animated GIFs and non-upload links alone', () => {
+    expect(productImagePaths({ a: '/media/x.jpg', b: 'https://x.com/y.png', c: '/uploads/../x.png' })).toEqual([]);
+    expect(watermarkPlan([{ image_url: '/uploads/d/a.gif' }], {}, {}, v)[0]?.state).toBe('skip');
+  });
+});
+
+describe('watermark settings and layout', () => {
+  it('falls back to defaults for missing or invalid values', () => {
+    expect(readWatermarkSettings(undefined)).toEqual(watermarkDefaults);
+    expect(readWatermarkSettings({ opacity: 5 })).toEqual(watermarkDefaults);
+    expect(readWatermarkSettings({ enabled: false }).enabled).toBe(false);
+  });
+  it('changes version when the look changes but not when only switched off', () => {
+    expect(watermarkVersion({ ...watermarkDefaults, opacity: 0.3 })).not.toBe(v);
+    expect(watermarkVersion({ ...watermarkDefaults, enabled: false })).toBe(v);
+  });
+  it('repeats logos across the whole image with the chosen size', () => {
+    const { logoW, tiles } = watermarkTiles(1000, 1000, 0.33, watermarkDefaults);
+    expect(logoW).toBe(300);
+    expect(tiles.length).toBeGreaterThan(8);
+    const smaller = watermarkTiles(1000, 1000, 0.33, { ...watermarkDefaults, size: 15 });
+    expect(smaller.tiles.length).toBeGreaterThan(tiles.length);
+  });
+});
