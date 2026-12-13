@@ -35,12 +35,12 @@ describe('watermark settings and layout', () => {
     expect(readWatermarkSettings({ enabled: false }).enabled).toBe(false);
   });
   it('changes version when the look changes but not when only switched off', () => {
-    expect(watermarkVersion({ ...watermarkDefaults, opacity: 0.3 })).not.toBe(v);
+    expect(watermarkVersion({ ...watermarkDefaults, opacity: 0.4 })).not.toBe(v);
     expect(watermarkVersion({ ...watermarkDefaults, enabled: false })).toBe(v);
   });
   it('repeats logos across the whole image with the chosen size', () => {
     const { logoW, tiles } = watermarkTiles(1000, 1000, 0.33, watermarkDefaults);
-    expect(logoW).toBe(160);
+    expect(logoW).toBe(110);
     expect(tiles.length).toBeGreaterThan(8);
     const smaller = watermarkTiles(1000, 1000, 0.33, { ...watermarkDefaults, size: 10 });
     expect(smaller.tiles.length).toBeGreaterThan(tiles.length);
