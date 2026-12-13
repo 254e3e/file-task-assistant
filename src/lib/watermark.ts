@@ -3,13 +3,13 @@ import { z } from 'zod';
 /** Owner-tuned watermark look; saved as the `watermark` site setting. */
 export const watermarkSchema = z.object({
   enabled: z.boolean(),
-  opacity: z.number().min(0.05).max(0.6),
+  opacity: z.number().min(0.05).max(1),
   size: z.number().min(8).max(60),
   spacing: z.number().min(10).max(300),
   rotation: z.number().min(-90).max(90),
 });
 export type WatermarkSettings = z.infer<typeof watermarkSchema>;
-export const watermarkDefaults: WatermarkSettings = { enabled: true, opacity: 0.36, size: 11, spacing: 160, rotation: 0 };
+export const watermarkDefaults: WatermarkSettings = { enabled: true, opacity: 0.48, size: 11, spacing: 160, rotation: 0 };
 export const WATERMARK_LOGO = '/watermark-logo.png';
 /** Bump when the drawing code changes so every image is redrawn once. */
 export const WATERMARK_RENDER_REV = 1;

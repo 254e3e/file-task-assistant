@@ -1,4 +1,6 @@
 # Current work — December 13
+- [x] Global Watermark Filter percentage (5–100%), automatic save-and-apply and darker 48% default; authenticated admin save verified, 387 tests pass, review clean.
+- [ ] Finish the active 1,595-image 48% browser processing run, verify completion and a served product image; task runs under /tmp/browser/watermark-filter.
 - [x] Editable header/mobile menus, ordered links, safe save validation and category/brand dropdowns.
 - [x] Slightly darker default watermark; existing automatic product switch and private originals preserved.
 - [x] Intent route-code preparation, remove forced minimum pending delay, parallel stock/review reads; no commerce cache extension.

@@ -13,6 +13,7 @@ import { Progress } from '@/components/ui/progress';
 import { WATERMARK_LOGO, watermarkDefaults, watermarkSchema, watermarkVersion, type WatermarkFile, type WatermarkSettings } from '@/lib/watermark';
 import { getWatermarkPlan, getWatermarkSource, logWatermarkRun, removeWatermarkedImages, saveWatermarkedImage } from '@/lib/admin/watermark.functions';
 import { runWatermarkJobs, type RunResult } from '@/lib/admin/watermark-runner';
+import { saveCatalogItem } from '@/lib/admin/store-admin.functions';
 
 export const Route = createFileRoute('/admin/watermark')({
   head: () => ({ meta: [{ title: 'Product Image Watermark | Captain Marine Admin' }, { name: 'description', content: 'Watermark settings and processing for product images.' }, { property: 'og:title', content: 'Product Image Watermark | Captain Marine Admin' }, { property: 'og:description', content: 'Watermark settings and processing for product images.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
@@ -20,7 +21,7 @@ export const Route = createFileRoute('/admin/watermark')({
 });
 
 const SLIDERS: { key: 'opacity' | 'size' | 'spacing' | 'rotation'; label: string; min: number; max: number; step: number; show: (v: number) => string }[] = [
-  { key: 'opacity', label: 'Opacity', min: 0.05, max: 0.6, step: 0.01, show: v => `${Math.round(v * 100)}%` },
+  { key: 'opacity', label: 'Watermark darkness (%)', min: 0.05, max: 1, step: 0.01, show: v => `${Math.round(v * 100)}%` },
   { key: 'size', label: 'Logo size', min: 8, max: 60, step: 1, show: v => `${v}% of image` },
   { key: 'spacing', label: 'Spacing', min: 10, max: 300, step: 5, show: v => `${v}%` },
   { key: 'rotation', label: 'Rotation', min: -90, max: 90, step: 1, show: v => `${v}°` },
@@ -28,6 +29,8 @@ const SLIDERS: { key: 'opacity' | 'size' | 'spacing' | 'rotation'; label: string
 
 function WatermarkPage() {
   const s = useSetting<WatermarkSettings>('watermark', watermarkDefaults);
+  const saveSettings = useServerFn(saveCatalogItem);
+  const [applying, setApplying] = useState(false);
   const planFn = useServerFn(getWatermarkPlan), source = useServerFn(getWatermarkSource), save = useServerFn(saveWatermarkedImage), remove = useServerFn(removeWatermarkedImages), log = useServerFn(logWatermarkRun);
   const qc = useQueryClient();
   const plan = useQuery({ queryKey: ['admin', 'watermark-plan'], queryFn: () => planFn({ data: {} }) });
@@ -46,17 +49,31 @@ function WatermarkPage() {
   const percent = total ? Math.round((processedNow / total) * 100) : 100;
   const dirty = !!s.value && !!plan.data && watermarkVersion(s.value) !== plan.data.version || (!!s.value && !!plan.data && s.value.enabled !== plan.data.settings.enabled);
 
-  const start = async (list: WatermarkFile[]) => {
-    if (!plan.data) return;
+  const start = async (list: WatermarkFile[], saved = plan.data) => {
+    if (!saved) return;
     stop.current = false; setRunning(true); setRun({ processed: 0, failed: [], removed: 0 });
     try {
-      const r = await runWatermarkJobs(list, plan.data.settings, plan.data.version, { source, save, remove }, { onStep: setRun, shouldStop: () => stop.current });
+      const r = await runWatermarkJobs(list, saved.settings, saved.version, { source, save, remove }, { onStep: setRun, shouldStop: () => stop.current });
       setRun(r);
       if (r.processed || r.failed.length || r.removed) await log({ data: { processed: r.processed, failed: r.failed.length, removed: r.removed } }).catch(() => {});
       if (stop.current) toast.info('Paused — press Resume to continue where it stopped.');
       else if (r.failed.length) toast.error(`${r.failed.length} images could not be processed. Use Retry failed.`);
-      else toast.success('All product images are watermarked.');
+      else toast.success('Watermark filter applied to all enabled product images.');
     } finally { setRunning(false); await qc.invalidateQueries({ queryKey: ['admin', 'watermark-plan'] }); }
+  };
+  const applyFilter = async () => {
+    if (!s.value) return;
+    setApplying(true);
+    try {
+      const settings = watermarkSchema.parse(s.value);
+      await saveSettings({ data: { kind: 'site_settings', data: { key: 'watermark', value: settings } } });
+      await qc.invalidateQueries({ queryKey: ['admin', 'catalog'] });
+      const saved = await planFn({ data: {} });
+      qc.setQueryData(['admin', 'watermark-plan'], saved);
+      await start(saved.files, saved);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Could not apply the watermark filter.');
+    } finally { setApplying(false); }
   };
   // Retry uses the refreshed plan so a failed removal stays a removal.
   const retryList = useMemo(() => { const failedSet = new Set(run?.failed ?? []); return files.filter(f => failedSet.has(f.path)); }, [run, files]);
@@ -67,23 +84,24 @@ function WatermarkPage() {
     <div className="space-y-6">
       <PageHeader title="Product Image Watermark" subtitle="The official Captain Marine logo is drawn into every public product picture. Originals stay private for later changes." crumbs={[{ label: 'Product Image Watermark' }]} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Watermark settings" icon={<Droplets className="h-4 w-4" />}>
-          <div className="space-y-5">
+        <Panel title="Watermark Filter" icon={<Droplets className="h-4 w-4" />}>
+          <fieldset disabled={applying || running} className="space-y-5">
+            <p className="text-sm text-muted-foreground">Choose a percentage: lower is lighter, higher is darker. Save changes automatically applies the filter to all watermark-enabled product images across the website. Keep this page open until processing finishes.</p>
             <div className="flex items-center justify-between gap-4 rounded-xl border p-4">
               <div><label htmlFor="wm-enabled" className="font-semibold">Global watermark</label><p className="mt-1 text-sm text-muted-foreground">OFF shows the original pictures on the website. Processed copies are kept, so turning it back ON is instant.</p></div>
-              <Switch id="wm-enabled" checked={value.enabled} onCheckedChange={v => s.set('enabled', v)} />
+              <Switch id="wm-enabled" disabled={applying || running} checked={value.enabled} onCheckedChange={v => s.set('enabled', v)} />
             </div>
             <div className="rounded-xl border bg-[repeating-conic-gradient(#e5e7eb_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] p-4"><img src={WATERMARK_LOGO} alt="Captain Marine watermark logo" className="mx-auto h-16 w-auto" /></div>
             {SLIDERS.map(c => (
               <div key={c.key} className="space-y-2">
                 <div className="flex justify-between text-sm"><span className="font-medium">{c.label}</span><span className="text-muted-foreground">{c.show(value[c.key])}</span></div>
-                <Slider aria-label={c.label} min={c.min} max={c.max} step={c.step} value={[value[c.key]]} onValueChange={([v]) => { if (v !== undefined) s.set(c.key, v); }} />
+                <Slider aria-label={c.label} disabled={applying || running} min={c.min} max={c.max} step={c.step} value={[value[c.key]]} onValueChange={([v]) => { if (v !== undefined) s.set(c.key, v); }} />
               </div>
             ))}
-            <SaveBar busy={s.busy || running || !watermarkSchema.safeParse(value).success} onSave={async () => { await s.submit(); await qc.invalidateQueries({ queryKey: ['admin', 'watermark-plan'] }); }}>
+            <SaveBar busy={applying || running || !watermarkSchema.safeParse(value).success} onSave={() => { void applyFilter(); }}>
               <Button type="button" variant="outline" onClick={() => s.setValue({ ...watermarkDefaults, enabled: value.enabled })}><RotateCcw className="h-4 w-4" />Default look</Button>
             </SaveBar>
-          </div>
+          </fieldset>
         </Panel>
         <Preview settings={value} files={wanted} source={source} />
       </div>
@@ -94,14 +112,14 @@ function WatermarkPage() {
           </dl>
           <Progress value={percent} aria-label="Watermark progress" />
           {removals > 0 && <p className="text-sm text-muted-foreground">{removals} images belong only to products with the watermark switched OFF; the next run restores their originals.</p>}
-          {dirty && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Save the settings first — images are processed with the saved look.</p>}
+          {dirty && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Save changes to apply this filter to all product images automatically.</p>}
           {!value.enabled && !dirty && <p className="text-sm text-muted-foreground">The global watermark is OFF: you can still process images, but visitors see originals until it is ON.</p>}
           <div className="flex flex-wrap gap-2">
             {running
               ? <Button type="button" variant="outline" onClick={() => { stop.current = true; }}><Pause className="h-4 w-4" />Pause</Button>
-              : <Button type="button" disabled={dirty || (!pending && !removals)} onClick={() => start(files)}><Play className="h-4 w-4" />{done && pending ? 'Resume processing' : 'Process images'} ({pending + removals})</Button>}
-            <Button type="button" variant="outline" disabled={running || dirty || !failed} onClick={() => start(retryList)}><RefreshCw className="h-4 w-4" />Retry failed</Button>
-            <Button type="button" variant="outline" disabled={running || dirty || !total} onClick={() => { if (confirm('Redraw every product image from its original? Nothing is drawn twice.')) void start(wanted.map(f => ({ ...f, state: 'pending' }))); }}><RotateCcw className="h-4 w-4" />Reprocess existing images</Button>
+              : <Button type="button" disabled={applying || dirty || (!pending && !removals)} onClick={() => start(files)}><Play className="h-4 w-4" />{done && pending ? 'Resume processing' : 'Process images'} ({pending + removals})</Button>}
+            <Button type="button" variant="outline" disabled={applying || running || dirty || !failed} onClick={() => start(retryList)}><RefreshCw className="h-4 w-4" />Retry failed</Button>
+            <Button type="button" variant="outline" disabled={applying || running || dirty || !total} onClick={() => { if (confirm('Redraw every product image from its original? Nothing is drawn twice.')) void start(wanted.map(f => ({ ...f, state: 'pending' }))); }}><RotateCcw className="h-4 w-4" />Reprocess existing images</Button>
             {running && <span className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Keep this page open while it works.</span>}
           </div>
           {failed > 0 && !running && <details className="text-sm"><summary className="cursor-pointer">Failed images</summary><ul className="mt-2 max-h-40 overflow-auto font-mono text-xs">{run?.failed.map(p => <li key={p}>{p}</li>)}</ul></details>}

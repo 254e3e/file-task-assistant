@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('@/lib/watermark-render', () => ({ canWatermark: (t: string) => t !== 'image/gif', drawWatermark: async (b: Blob) => b }));
+vi.mock('@/lib/watermark-render', () => ({ canWatermark: (t: string) => t !== 'image/gif', drawWatermark: vi.fn(async (b: Blob) => b) }));
+import { drawWatermark } from '@/lib/watermark-render';
 import { runWatermarkJobs } from './watermark-runner';
 import { watermarkDefaults } from '@/lib/watermark';
 
@@ -23,5 +24,15 @@ describe('watermark batch runner', () => {
     const r = await runWatermarkJobs([{ path: 'd/a.webp', state: 'pending' }], watermarkDefaults, 'v', f, { shouldStop: () => true });
     expect(r.processed).toBe(0);
     expect(f.source).not.toHaveBeenCalled();
+  });
+  it('draws every pending product image with the selected percentage and saved version', async () => {
+    vi.mocked(drawWatermark).mockClear();
+    const f = fns();
+    const settings = { ...watermarkDefaults, opacity: 0.75 };
+    await runWatermarkJobs([{ path: 'd/a.webp', state: 'pending' }, { path: 'd/b.webp', state: 'pending' }], settings, 'selected-version', f);
+    expect(drawWatermark).toHaveBeenCalledTimes(2);
+    expect(drawWatermark).toHaveBeenNthCalledWith(1, expect.any(Blob), settings, 'image/webp');
+    expect(drawWatermark).toHaveBeenNthCalledWith(2, expect.any(Blob), settings, 'image/webp');
+    expect(f.save).toHaveBeenCalledWith({ data: expect.objectContaining({ version: 'selected-version' }) });
   });
 });

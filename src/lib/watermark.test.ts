@@ -47,4 +47,13 @@ describe('watermark settings and layout', () => {
   });
 });
 
-it('keeps the approved layout and makes the default watermark slightly darker',()=>{expect(watermarkDefaults).toEqual({enabled:true,opacity:0.36,size:11,spacing:160,rotation:0});});
+it('keeps the approved layout and makes the default watermark darker',()=>{expect(watermarkDefaults).toEqual({enabled:true,opacity:0.48,size:11,spacing:160,rotation:0});});
+
+it('accepts lighter and darker percentages and replans all enabled images', () => {
+  const old = watermarkVersion({ ...watermarkDefaults, opacity: 0.3 });
+  for (const opacity of [0.05, 0.48, 1]) {
+    const settings = readWatermarkSettings({ opacity });
+    expect(settings.opacity).toBe(opacity);
+    expect(watermarkPlan([{ image_url: '/uploads/d/a.png' }, { image_url: '/uploads/d/b.png' }], {}, { 'd/a.png': old, 'd/b.png': old }, watermarkVersion(settings)).every(f => f.state === 'pending')).toBe(true);
+  }
+});
