@@ -20,7 +20,7 @@ import { reservedTopSliders } from '@/lib/home-products';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261213-menu-speed-v42";
+const ADDON_VERSION = "20261213-watermark-filter-v43";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
