@@ -169,8 +169,10 @@ export async function servePage(pathname: string, search = new URLSearchParams()
   // The page's own full product (long description, specifications) ships with the document, so the product page never waits for it.
   { const own = html && clean.startsWith('/product/') ? db.products.find(p => `/product/${p['slug']}` === clean && !p['_deleted']) : undefined; if (html && own) html = html.replace('</head>', `<script>window.__cmFullProducts=Object.assign(window.__cmFullProducts||{},${JSON.stringify({ [String(own['slug'])]: publicRow(own as Record<string, unknown>) }).replace(/</g, '\\u003c')});</script></head>`); }
   // Unknown addresses still get the official icons and a branded, non-indexed title (never the archived defaults).
-  const missing = html ? '' : withBrandIcons(String(PAGES["/"]))
+  // Built from the processed Home document, so its contact details, branding and settings are the official ones (the raw archive still has the old retailer's).
+  const missing = html ? '' : withBrandIcons(await (await servePage('/')).text())
     .replace(/<title>[^<]*<\/title>/, '<title>Page not found | Captain Marine UAE</title>')
+    .replace(/<link\b[^>]*rel="canonical"[^>]*>/gi, '')
     .replace(/<meta\b[^>]*name="robots"[^>]*>/gi, '')
     .replace('</head>', '<meta name="robots" content="noindex,follow"/></head>');
   return new Response(html ?? missing, {
