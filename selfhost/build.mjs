@@ -125,6 +125,8 @@ cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(APP, 'database/schema
 if (process.env.DATA_SQL) cpSync(process.env.DATA_SQL, join(APP, 'database/data.sql'));
 // Optional: product pictures already uploaded to the current store (UPLOADS_SRC/<bucket>/<file>) so a fresh install shows them.
 if (process.env.UPLOADS_SRC) cpSync(process.env.UPLOADS_SRC, join(APP, 'uploads'), { recursive: true });
+// Server-side caches (listing sizes, live watermark looks) are rebuilt on the host; never ship them.
+for (const d of ['.resized', '.wm-live', '.order-mail']) rmSync(join(APP, 'uploads', d), { recursive: true, force: true });
 writeFileSync(join(APP, 'uploads/README.txt'), 'Admin-uploaded product images are saved here. Keep this folder when updating the site.\n');
 
 // download hosted media

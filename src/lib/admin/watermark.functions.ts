@@ -45,12 +45,14 @@ export const getWatermarkPlan = createServerFn({ method: 'POST' }).middleware([r
     const version = watermarkVersion(settings, sizes);
     const otherImages = productImagePaths([catalog.site_settings.filter(s => s['key'] !== 'image_variants'), catalog.brands, catalog.categories]);
     // Always plan across every product so an image shared with an ON product keeps its watermark.
-    let files = watermarkPlan(products, variants, await processedFiles(db), version, { sizes, otherImages });
+    // Set by the cPanel server when it draws the current watermark look itself on every request.
+    const live = process.env['CM_LIVE_WATERMARK'] === '1';
+    let files = watermarkPlan(products, variants, await processedFiles(db), version, { sizes, otherImages, anyLook: live });
     if (data.productId) {
       const own = new Set(watermarkPlan(products.filter(p => String(p['id']) === data.productId), variants, {}, version, { sizes }).map(f => f.path));
       files = files.filter(f => own.has(f.path));
     }
-    return { settings, version, sizes, files };
+    return { settings, version, sizes, live, files };
   });
 
 /** Original (never public once watermarked) for drawing in the admin's browser. */

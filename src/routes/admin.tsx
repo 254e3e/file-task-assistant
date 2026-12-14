@@ -82,6 +82,7 @@ const groups = [
   { label: 'Store settings', icon: Settings, tone: 'slate', items: [
     { title: 'General Settings', to: '/admin/settings', icon: Settings, tone: 'slate' },
     { title: 'Maintenance Mode', to: '/admin/settings', search: { tab: 'maintenance' }, icon: Wrench, tone: 'red' },
+    { title: 'Watermark Settings', to: '/admin/settings', search: { tab: 'watermark' }, icon: Droplets, tone: 'blue' },
     { title: 'Contact & Communication', to: '/admin/communication', icon: Mail, tone: 'green' },
     { title: 'Shipping', to: '/admin/shipping', icon: Truck, tone: 'blue' },
     { title: 'Tax / VAT', to: '/admin/tax', icon: TicketPercent, tone: 'orange' },
@@ -216,7 +217,7 @@ const Nav = memo(function Nav({access}:{access:Access|null}) {
     const activeGroup = groups.find(groupContainsPath);
     if (activeGroup) setCollapsedGroups(previous => previous.includes(activeGroup.label) ? previous.filter(label => label !== activeGroup.label) : previous);
   }, [path]);
-  const visibleItem = (it: typeof groups[number]['items'][number]) => it.to === '/admin/homepage-display' ? permits(access, 'products') || permits(access, 'categories') : permits(access, it.to === '/admin' ? 'dashboard' : ({watermark:'products','price-requests':'messages','incomplete-orders':'incomplete',attributes:'products',invoices:'orders',subcategories:'categories','home-products':'settings','hero-slider':'settings','header-footer':'settings','slider-settings':'settings',inquiries:'messages',communication:'settings','notification-settings':'settings',devices:'accounts'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''));
+  const visibleItem = (it: typeof groups[number]['items'][number]) => 'search' in it && it.search.tab === 'watermark' ? permits(access, 'products') : it.to === '/admin/homepage-display' ? permits(access, 'products') || permits(access, 'categories') : permits(access, it.to === '/admin' ? 'dashboard' : ({watermark:'products','price-requests':'messages','incomplete-orders':'incomplete',attributes:'products',invoices:'orders',subcategories:'categories','home-products':'settings','hero-slider':'settings','header-footer':'settings','slider-settings':'settings',inquiries:'messages',communication:'settings','notification-settings':'settings',devices:'accounts'}[it.to.split('/').at(-1)??'']??it.to.split('/').at(-1)??''));
   const lo = useServerFn(listOrders);
   const pending = useQuery({ queryKey: ['admin', 'orders', 'badge'], queryFn: () => lo({ data: { status: 'pending', q: '', page: 1 } }), select: data => data.byStatus?.['pending'] ?? 0, refetchInterval: 60000, enabled:permits(access,'orders') });
   const count = pending.data ?? 0;
@@ -230,7 +231,7 @@ const Nav = memo(function Nav({access}:{access:Access|null}) {
             <SidebarGroupLabel className="h-auto p-0"><Button type="button" variant="ghost" className="admin-nav-group-toggle" data-current={groupContainsPath(g)} aria-expanded={!collapsedGroups.includes(g.label)} aria-controls={'admin-group-' + g.label.replaceAll(' ', '-')} onClick={() => setCollapsedGroups(v => v.includes(g.label) ? v.filter(x => x !== g.label) : [...v, g.label])}><Tone tone={g.tone} className="admin-nav-group-icon"><g.icon className="h-4 w-4" aria-hidden="true" /></Tone><span className="admin-nav-group-title">{g.label}</span><ChevronDown className={collapsedGroups.includes(g.label) ? 'admin-nav-group-chevron -rotate-90' : 'admin-nav-group-chevron'} aria-hidden="true" /></Button></SidebarGroupLabel>
             <div className="admin-nav-group-content" data-open={state === 'collapsed' || !collapsedGroups.includes(g.label)} inert={state !== 'collapsed' && collapsedGroups.includes(g.label) ? true : undefined} id={'admin-group-' + g.label.replaceAll(' ', '-')}><SidebarGroupContent className="overflow-hidden"><SidebarMenu>
               {g.items.filter(visibleItem).map((it) => {
-                const wantTab = 'search' in it ? it.search.tab : ''; const base = 'exact' in it ? path === it.to || path === it.to + '/' : path.startsWith(it.to); const active = base && (it.to !== '/admin/settings' || (wantTab ? tab === wantTab : tab !== 'maintenance'));
+                const wantTab = 'search' in it ? it.search.tab : ''; const base = 'exact' in it ? path === it.to || path === it.to + '/' : path.startsWith(it.to); const active = base && (it.to !== '/admin/settings' || (wantTab ? tab === wantTab : tab !== 'maintenance' && tab !== 'watermark'));
                 return (
                   <SidebarMenuItem key={it.title}>
                     <SidebarMenuButton asChild isActive={active} tooltip={it.title} className="h-auto min-h-10 py-1.5">

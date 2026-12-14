@@ -70,7 +70,8 @@ export function watermarkPlan(
   variants: Record<string, unknown>,
   done: Record<string, string>,
   version: string,
-  opts: { sizes?: boolean; otherImages?: string[] } = {},
+  /** anyLook: the host draws the current look on request (cPanel live watermark), so any earlier copy counts as done. */
+  opts: { sizes?: boolean; otherImages?: string[]; anyLook?: boolean } = {},
 ): WatermarkFile[] {
   const wanted = new Map<string, boolean>();
   for (const p of products) {
@@ -89,7 +90,7 @@ export function watermarkPlan(
   return [...wanted].map(([path, on]): WatermarkFile => {
     if (/\.gif$/.test(path)) return { path, state: 'skip' };
     // A copy that also carries listing sizes is a superset, so it counts as done where the host resizes by itself.
-    if (on) return { path, state: done[path] === version || done[path] === `${version}-${SIZE_ONLY_VERSION}` ? 'done' : 'pending' };
+    if (on) return { path, state: done[path] === version || done[path] === `${version}-${SIZE_ONLY_VERSION}` || (opts.anyLook && !!done[path] && done[path] !== SIZE_ONLY_VERSION) ? 'done' : 'pending' };
     return done[path] && done[path] !== SIZE_ONLY_VERSION ? { path, state: 'remove' } : sizeOnly(path);
   }).sort((a, b) => a.path.localeCompare(b.path));
 }

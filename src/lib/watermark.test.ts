@@ -89,3 +89,17 @@ describe('watermark colour', () => {
     expect(watermarkVersion({ ...watermarkDefaults, tone: 'dark' })).not.toBe(watermarkVersion(watermarkDefaults));
   });
 });
+
+describe('servers that draw the watermark live (cPanel)', () => {
+  const products = [{ id: 'a', image_url: '/uploads/p/a.jpg' }, { id: 'b', image_url: '/uploads/p/b.jpg' }, { id: 'c', image_url: '/uploads/p/c.jpg', watermark: false }];
+  const done = { 'p/a.jpg': 'r2-0.3-11-160-0-light', 'p/c.jpg': 'r2-0.3-11-160-0-light' };
+  const v = watermarkVersion(watermarkDefaults);
+  it('a settings change needs no re-drawing; only new photos and switched-off products need work', () => {
+    expect(watermarkPlan(products, {}, done, v, { anyLook: true })).toEqual([
+      { path: 'p/a.jpg', state: 'done' }, { path: 'p/b.jpg', state: 'pending' }, { path: 'p/c.jpg', state: 'remove' },
+    ]);
+  });
+  it('elsewhere a settings change still redraws every photo', () => {
+    expect(watermarkPlan(products, {}, done, v).find(f => f.path === 'p/a.jpg')?.state).toBe('pending');
+  });
+});

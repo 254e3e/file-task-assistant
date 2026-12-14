@@ -12,7 +12,8 @@ import { runWatermarkJobs } from '@/lib/admin/watermark-runner';
 type Progress = { done: number; total: number };
 
 export function WatermarkAutoRunner({ enabled }: { enabled: boolean }) {
-  const onPage = useRouterState({ select: r => r.location.pathname === '/admin/watermark' });
+  // Both places that show the watermark panel run their own visible processing.
+  const onPage = useRouterState({ select: r => r.location.pathname === '/admin/watermark' || (r.location.pathname.replace(/\/$/, '') === '/admin/settings' && (r.location.search as Record<string, unknown>)['tab'] === 'watermark') });
   const planFn = useServerFn(getWatermarkPlan), source = useServerFn(getWatermarkSource), save = useServerFn(saveWatermarkedImage), remove = useServerFn(removeWatermarkedImages), log = useServerFn(logWatermarkRun);
   const qc = useQueryClient();
   const [progress, setProgress] = useState<Progress | null>(null);

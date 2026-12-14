@@ -1,4 +1,8 @@
 # Current work — December 14
+- [x] Watermark controls also under Store settings → Watermark Settings (Store Settings "Watermark" tab).
+- [x] cPanel draws the watermark live with the current settings, so Admin changes show on the website within seconds (tested on a local cPanel copy).
+- [x] cPanel v50 ZIP built; admin Watermark tab save changed live photos on a local cPanel copy.
+- [ ] Lovable preview still re-draws photos in the admin's browser after a change (no image tool on that host).
 - [x] Watermark easy to find (Products & catalog) and auto-processing whenever an admin is open; cPanel listing sizes drawn in the browser because the host cannot resize.
 - [x] Collection slider light strips filled with navy, picture at the edge; phone width overflow fixed.
 - [x] Admin sidebar bottom room so System & access is fully visible.

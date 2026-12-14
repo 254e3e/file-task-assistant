@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { WatermarkPanel } from '@/components/admin/watermark-panel';
 import { BUSINESS_CONTACT } from '@/lib/business-contact';
 import { LoginSettings } from '@/components/admin/login-settings';
 import { maintenanceDefaults, maintenanceSchema, renderMaintenance, type MaintenanceSettings } from '@/lib/maintenance';
@@ -22,12 +23,13 @@ function Settings() {
     <div>
       <PageHeader title="Store Settings" crumbs={[{ label: 'Store Settings' }]} />
       <Tabs key={tab ?? 'contact'} defaultValue={tab ?? 'contact'}>
-        <TabsList className="mb-4 h-auto flex-wrap"><TabsTrigger value="contact">Contact & Email</TabsTrigger><TabsTrigger value="hero">Home banner</TabsTrigger><TabsTrigger value="announce">Announcement bar</TabsTrigger><TabsTrigger value="collections">Home collections</TabsTrigger><TabsTrigger value="maintenance">Maintenance</TabsTrigger></TabsList>
+        <TabsList className="mb-4 h-auto flex-wrap"><TabsTrigger value="contact">Contact & Email</TabsTrigger><TabsTrigger value="hero">Home banner</TabsTrigger><TabsTrigger value="announce">Announcement bar</TabsTrigger><TabsTrigger value="collections">Home collections</TabsTrigger><TabsTrigger value="maintenance">Maintenance</TabsTrigger><TabsTrigger value="watermark">Watermark</TabsTrigger></TabsList>
         <TabsContent value="contact"><Contact /></TabsContent>
         <TabsContent value="hero"><Hero /></TabsContent>
         <TabsContent value="announce"><Announcement /></TabsContent>
         <TabsContent value="collections"><Collections /></TabsContent>
         <TabsContent value="maintenance"><Maintenance /></TabsContent>
+        <TabsContent value="watermark"><WatermarkPanel showHeader={false} /></TabsContent>
       </Tabs>
       <div className="mt-6"><LoginSettings /></div>
     </div>
