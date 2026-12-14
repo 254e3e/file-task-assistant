@@ -61,3 +61,17 @@ export async function drawWatermark(source: Blob, s: WatermarkSettings, type: En
     return out;
   } finally { bmp.close(); }
 }
+
+/** Smaller WebP copy for listings, or null when the picture is already small (or the browser cannot make WebP). */
+export async function resizeImage(source: Blob, width: number): Promise<Blob | null> {
+  const bmp = await createImageBitmap(source);
+  try {
+    if (bmp.width <= width) return null;
+    const c = document.createElement('canvas'); c.width = width; c.height = Math.max(1, Math.round((bmp.height * width) / bmp.width));
+    const ctx = c.getContext('2d'); if (!ctx) return null;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    const out = await new Promise<Blob | null>(r => c.toBlob(r, 'image/webp', 0.78));
+    return out && out.type === 'image/webp' ? out : null;
+  } finally { bmp.close(); }
+}

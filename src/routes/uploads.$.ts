@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { UPLOAD_PATH, WATERMARK_PREFIX } from '@/lib/watermark';
+import { UPLOAD_PATH, WATERMARK_PREFIX, sizedKey } from '@/lib/watermark';
 
 // Public image delivery for admin-uploaded catalog images (private bucket, read via server).
 // When the watermark is on, the watermarked copy is served at the same URL and the original stays private.
@@ -15,6 +15,8 @@ export const Route = createFileRoute('/uploads/$')({
     const width = [200, 400, 700, 1200].includes(w) ? w : 0;
     const read = async (key: string) => {
       let res = width ? await bucket.download(key, { transform: { width, quality: 75, resize: 'contain' } }) : null;
+      // Hosts without on-the-fly resizing use the listing copy drawn once in the admin's browser.
+      if (width && (!res || res.error || !res.data)) res = await bucket.download(sizedKey(width, key));
       if (!res || res.error || !res.data) res = await bucket.download(key);
       return res.error || !res.data ? null : res.data;
     };

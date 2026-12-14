@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { productImagePaths, readWatermarkSettings, watermarkDefaults, watermarkPlan, watermarkTiles, watermarkVersion } from './watermark';
+import { SIZE_ONLY_VERSION, productImagePaths, readWatermarkSettings, watermarkDefaults, watermarkPlan, watermarkTiles, watermarkVersion } from './watermark';
 
 const v = watermarkVersion(watermarkDefaults);
 
@@ -56,4 +56,24 @@ it('accepts lighter and darker percentages and replans all enabled images', () =
     expect(settings.opacity).toBe(opacity);
     expect(watermarkPlan([{ image_url: '/uploads/d/a.png' }, { image_url: '/uploads/d/b.png' }], {}, { 'd/a.png': old, 'd/b.png': old }, watermarkVersion(settings)).every(f => f.state === 'pending')).toBe(true);
   }
+});
+
+describe('listing sizes for hosts that cannot resize', () => {
+  const vs = watermarkVersion(watermarkDefaults, true);
+  it('redraws every picture once on such hosts and keeps the normal version elsewhere', () => {
+    expect(vs).not.toBe(v);
+    expect(watermarkPlan([{ image_url: '/uploads/d/a.webp' }], {}, { 'd/a.webp': v }, vs, { sizes: true })[0]?.state).toBe('pending');
+  });
+  it('gives switched-off products and other site pictures listing sizes only, once', () => {
+    const plan = watermarkPlan([{ watermark: false, image_url: '/uploads/d/off.webp' }], {}, {}, vs, { sizes: true, otherImages: ['d/slide.png', 'd/anim.gif'] });
+    expect(plan).toEqual([{ path: 'd/anim.gif', state: 'skip' }, { path: 'd/off.webp', state: 'pending', sizeOnly: true }, { path: 'd/slide.png', state: 'pending', sizeOnly: true }]);
+    const again = watermarkPlan([{ watermark: false, image_url: '/uploads/d/off.webp' }], {}, { 'd/off.webp': SIZE_ONLY_VERSION }, vs, { sizes: true });
+    expect(again).toEqual([{ path: 'd/off.webp', state: 'done', sizeOnly: true }]);
+  });
+  it('still removes the watermark from a product switched off', () => {
+    expect(watermarkPlan([{ watermark: false, image_url: '/uploads/d/a.webp' }], {}, { 'd/a.webp': vs }, vs, { sizes: true })[0]?.state).toBe('remove');
+  });
+  it('ignores other pictures where the host resizes by itself', () => {
+    expect(watermarkPlan([], {}, {}, v, { otherImages: ['d/slide.png'] })).toEqual([]);
+  });
 });

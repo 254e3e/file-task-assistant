@@ -248,4 +248,26 @@
   }
   var queued = false;
   new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; split(document); }); }).observe(document.documentElement, { childList: true, subtree: true });
+
+  // Accessibility touch-ups for the archived storefront markup (names match the visible words, no repeated alt text).
+  var a11yQueued = false;
+  function a11y() {
+    a11yQueued = false;
+    document.querySelectorAll('.count-action').forEach(function (el) {
+      var label = el.querySelector('.action-label'), count = el.querySelector('.action-icon i');
+      if (!label || !label.textContent.trim()) return;
+      if (count && count.getAttribute('aria-hidden') !== 'true') count.setAttribute('aria-hidden', 'true');
+      var n = count ? count.textContent.trim() : '';
+      var name = label.textContent.trim() + (n ? ', ' + n + (n === '1' ? ' item' : ' items') : '');
+      if (el.getAttribute('aria-label') !== name) el.setAttribute('aria-label', name);
+    });
+    // Category picture tiles: the name is already written under the picture.
+    document.querySelectorAll('a img[data-cm-source^="/media/"][alt]:not([alt=""])').forEach(function (img) {
+      var link = img.closest('a');
+      if (link && link.textContent.toLowerCase().indexOf(img.alt.trim().toLowerCase()) >= 0) img.alt = '';
+    });
+  }
+  function queueA11y() { if (!a11yQueued) { a11yQueued = true; requestAnimationFrame(a11y); } }
+  queueA11y();
+  new MutationObserver(queueA11y).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 })();

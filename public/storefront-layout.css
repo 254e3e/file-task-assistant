@@ -470,3 +470,11 @@ a.view-all:hover svg{transform:translateX(3px)}
   .home-category-slider .home-cat { flex:0 0 calc((100% - 12px) / 2) !important; padding:12px 8px 10px !important; }
 }
 .home-category-slider .home-category-arrow { align-self:center !important; margin-top:0 !important; margin-bottom:0 !important; }
+/* Slider dots: same small look, but a finger-sized (24px) tap area. */
+.sub-dots button,.cmc-dot{position:relative;background:transparent!important;width:24px!important;height:24px!important;padding:0;border-radius:0}
+.sub-dots button::before,.cmc-dot::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:999px;background:var(--border);transform:translate(-50%,-50%);transition:width .3s,background .3s}
+.sub-dots button.active,.cmc-dot.is-on{width:34px!important}
+.sub-dots button.active::before{width:26px;background:var(--primary)}
+.cmc-dot::before{width:10px;height:10px;background:color-mix(in oklab,var(--secondary-foreground) 40%,transparent)}
+.cmc-dot.is-on::before{width:30px;background:var(--primary)}
+.sub-dots,.cmc-dots{gap:0!important}

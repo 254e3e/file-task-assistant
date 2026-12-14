@@ -46,10 +46,11 @@ export async function tx(fn) {
     try { await conn.rollback(); } catch { /* ignore */ }
     throw e;
   } finally { conn.release(); }
-  // Failures must not turn a successfully saved order into a checkout error.
-  await Promise.all(effects.map(async (task) => {
-    try { await task(); } catch (e) { console.error('[post-commit] notification failed', e.code || 'NOTIFICATION_FAILED'); }
-  }));
+  // Notifications start the moment the data is saved but run beside the reply, so the visitor never waits for the
+  // mail server (and a slow or retrying mail server never holds the checkout page). Failures are logged only.
+  for (const task of effects) {
+    Promise.resolve().then(task).catch((e) => console.error('[post-commit] notification failed', e?.code || 'NOTIFICATION_FAILED'));
+  }
   return out;
 }
 

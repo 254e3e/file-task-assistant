@@ -47,13 +47,13 @@ function WatermarkPage() {
   const processedNow = done + (running ? run?.processed ?? 0 : 0);
   const total = wanted.length;
   const percent = total ? Math.round((processedNow / total) * 100) : 100;
-  const dirty = !!s.value && !!plan.data && watermarkVersion(s.value) !== plan.data.version || (!!s.value && !!plan.data && s.value.enabled !== plan.data.settings.enabled);
+  const dirty = !!s.value && !!plan.data && watermarkVersion(s.value, plan.data.sizes) !== plan.data.version || (!!s.value && !!plan.data && s.value.enabled !== plan.data.settings.enabled);
 
   const start = async (list: WatermarkFile[], saved = plan.data) => {
     if (!saved) return;
     stop.current = false; setRunning(true); setRun({ processed: 0, failed: [], removed: 0 });
     try {
-      const r = await runWatermarkJobs(list, saved.settings, saved.version, { source, save, remove }, { onStep: setRun, shouldStop: () => stop.current });
+      const r = await runWatermarkJobs(list, saved.settings, saved.version, { source, save, remove }, { onStep: setRun, shouldStop: () => stop.current, sizes: saved.sizes });
       setRun(r);
       if (r.processed || r.failed.length || r.removed) await log({ data: { processed: r.processed, failed: r.failed.length, removed: r.removed } }).catch(() => {});
       if (stop.current) toast.info('Paused — press Resume to continue where it stopped.');

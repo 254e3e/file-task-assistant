@@ -40,7 +40,8 @@ export function orderMessage(order, kind, env = process.env, officialEmail = '')
 }
 
 // Failures where the mail server never received the message are retried later (nothing can be sent twice); the rest stay logged for manual follow-up.
-export const RETRY_DELAYS_MS = [15000, 60000, 300000];
+// Short first waits: most failures are a mail-server connection that closed while idle and work again at once.
+export const RETRY_DELAYS_MS = [3000, 15000, 60000];
 export async function sendOrderEmails(order, { send = sendMail, env = process.env, receiptDir, logger = console, officialEmail = '', kinds = ['admin', 'customer'], retryDelays = RETRY_DELAYS_MS, schedule = (fn, ms) => { const t = setTimeout(fn, ms); t.unref?.(); } } = {}) {
   if (!/^[a-zA-Z0-9-]{1,100}$/.test(String(order.id || ''))) throw new Error('Invalid order receipt ID');
   const root = receiptDir || join(resolve(env.UPLOADS_DIR || join(appRoot, 'uploads')), '.order-mail');

@@ -149,7 +149,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
       const plan = await wmPlan({ data: { productId: id } });
       const todo = plan.files.filter(x => x.state === 'pending' || x.state === 'remove');
       if (!todo.length) return;
-      const r = await runWatermarkJobs(todo, plan.settings, plan.version, { source: wmSource, save: wmSave, remove: wmRemove });
+      const r = await runWatermarkJobs(todo, plan.settings, plan.version, { source: wmSource, save: wmSave, remove: wmRemove }, { sizes: plan.sizes });
       if (r.failed.length) toast.error(`${r.failed.length} product images could not be watermarked. Retry from Product Image Watermark.`);
       else toast.success(r.processed ? `Watermark applied to ${r.processed} images` : 'Watermark removed from this product');
     } catch { toast.error('Watermark was not updated. Retry from Product Image Watermark.'); }

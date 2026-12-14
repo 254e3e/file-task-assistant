@@ -144,6 +144,21 @@ for (const [path, url] of Object.entries(media)) {
   const target = join(APP, 'public', path); const source = join(APP, 'public', url);
   if (url.startsWith('/cdn/') && existsSync(source) && !existsSync(target)) { mkdirSync(dirname(target), { recursive: true }); cpSync(source, target); }
 }
+// Bundled pictures (brand logos, banners) shrink once here: cPanel hosts usually cannot resize them on request.
+try { sh(`python3 ${JSON.stringify(join(PROJECT, 'selfhost/tools/optimize_media.py'))} ${JSON.stringify(join(APP, 'public/cdn'))}`); }
+catch { console.warn('[build] picture optimisation skipped (python3 with Pillow not available)'); }
+// LiteSpeed/Apache serve app/public directly on many cPanel hosts and ignore the Node.js cache headers; give them the same rules.
+writeFileSync(join(APP, 'public/.htaccess'), [
+  '# Captain Marine: browser caching for website files (fingerprinted names change on every update).',
+  '<IfModule mod_headers.c>',
+  '  <FilesMatch "\\.(js|css)$">',
+  '    Header set Cache-Control "public, max-age=86400, stale-while-revalidate=604800"',
+  '  </FilesMatch>',
+  '  <FilesMatch "\\.(woff2?|ttf|png|jpe?g|webp|gif|svg|ico|mp4)$">',
+  '    Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=604800"',
+  '  </FilesMatch>',
+  '</IfModule>',
+  'Options -Indexes', ''].join('\n'));
 console.log('[build] app ready at', APP);
 
 // 5b) safety scan of everything that ships: no secrets, no live backend address, no customer data in data.sql

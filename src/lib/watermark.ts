@@ -16,6 +16,12 @@ export const WATERMARK_RENDER_REV = 1;
 export const UPLOAD_PATH = /^[\w-]+\/[\w-]+\.(jpe?g|png|webp|gif)$/;
 export const WATERMARK_PREFIX = 'wm/';
 export const WATERMARK_KIND = 'watermark_files';
+/** Listing sizes the storefront asks for with ?w=. Hosts that cannot resize on the fly (cPanel without the
+ *  image add-on) get these drawn once in the admin's browser and stored under `sz/<width>/<key>`. */
+export const LISTING_WIDTHS = [200, 400, 700] as const;
+export const sizedKey = (width: number, key: string) => `sz/${width}/${key}`;
+/** Progress marker for pictures that only needed listing sizes (no watermark). */
+export const SIZE_ONLY_VERSION = 'sz1';
 
 export function readWatermarkSettings(value: unknown): WatermarkSettings {
   const raw = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -24,8 +30,8 @@ export function readWatermarkSettings(value: unknown): WatermarkSettings {
 }
 
 /** Identifies the look an image was drawn with; the global switch is not part of it. */
-export function watermarkVersion(s: WatermarkSettings): string {
-  return `r${WATERMARK_RENDER_REV}-${s.opacity}-${s.size}-${s.spacing}-${s.rotation}`;
+export function watermarkVersion(s: WatermarkSettings, sizes = false): string {
+  return `r${WATERMARK_RENDER_REV}-${s.opacity}-${s.size}-${s.spacing}-${s.rotation}${sizes ? '-' + SIZE_ONLY_VERSION : ''}`;
 }
 
 /** Products without the field were created before the switch existed and count as ON. */
@@ -46,7 +52,7 @@ export function productImagePaths(product: unknown): string[] {
 }
 
 export type WatermarkFileState = 'done' | 'pending' | 'remove' | 'skip';
-export type WatermarkFile = { path: string; state: WatermarkFileState };
+export type WatermarkFile = { path: string; state: WatermarkFileState; sizeOnly?: boolean };
 
 /**
  * Every public file of each product (originals plus their smaller listing copies) with what it still needs.
@@ -57,6 +63,7 @@ export function watermarkPlan(
   variants: Record<string, unknown>,
   done: Record<string, string>,
   version: string,
+  opts: { sizes?: boolean; otherImages?: string[] } = {},
 ): WatermarkFile[] {
   const wanted = new Map<string, boolean>();
   for (const p of products) {
@@ -67,10 +74,16 @@ export function watermarkPlan(
       for (const f of all) wanted.set(f, (wanted.get(f) ?? false) || on);
     }
   }
-  return [...wanted].map(([path, on]): WatermarkFile => ({
-    path,
-    state: /\.gif$/.test(path) ? 'skip' : on ? (done[path] === version ? 'done' : 'pending') : done[path] ? 'remove' : 'skip',
-  })).sort((a, b) => a.path.localeCompare(b.path));
+  // Pictures outside products (collection slides, banners, logos) only get listing sizes, and only where needed.
+  if (opts.sizes) for (const f of opts.otherImages ?? []) if (!wanted.has(f)) wanted.set(f, false);
+  const sizeOnly = (path: string): WatermarkFile => opts.sizes
+    ? (done[path] === SIZE_ONLY_VERSION ? { path, state: 'done', sizeOnly: true } : { path, state: 'pending', sizeOnly: true })
+    : { path, state: 'skip' };
+  return [...wanted].map(([path, on]): WatermarkFile => {
+    if (/\.gif$/.test(path)) return { path, state: 'skip' };
+    if (on) return { path, state: done[path] === version ? 'done' : 'pending' };
+    return done[path] && done[path] !== SIZE_ONLY_VERSION ? { path, state: 'remove' } : sizeOnly(path);
+  }).sort((a, b) => a.path.localeCompare(b.path));
 }
 
 export type Tile = { x: number; y: number };

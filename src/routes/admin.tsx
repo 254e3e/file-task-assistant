@@ -20,6 +20,7 @@ import { ResponsiveTables } from '@/components/admin/responsive-tables';
 import captainMarineLogo from '@/assets/imported/images-captain-marine-logo.jpg.asset.json';
 import { toast } from 'sonner';
 import { newOrderNotices } from '@/lib/admin/live-notifications';
+import { WatermarkAutoRunner } from '@/components/admin/watermark-auto';
 
 export const Route = createFileRoute('/admin')({
   head: () => ({ meta: [
@@ -51,12 +52,12 @@ const groups = [
     { title: 'Subcategories', to: '/admin/subcategories', icon: FolderTree, tone: 'yellow' },
     { title: 'Brands', to: '/admin/brands', icon: Tags, tone: 'blue' },
     { title: 'Attributes & Variations', to: '/admin/attributes', icon: Layers, tone: 'blue' },
+    { title: 'Product Image Watermark', to: '/admin/watermark', icon: Droplets, tone: 'blue' },
     { title: 'Product Reviews', to: '/admin/reviews', icon: Star, tone: 'yellow' },
   ] },
   { label: 'Stock & files', icon: Boxes, tone: 'orange', items: [
     { title: 'Inventory / Stock', to: '/admin/inventory', icon: Boxes, tone: 'orange' },
     { title: 'Media Library', to: '/admin/media', icon: Images, tone: 'yellow' },
-    { title: 'Product Image Watermark', to: '/admin/watermark', icon: Droplets, tone: 'blue' },
     { title: 'Backup & Restore', to: '/admin/backups', icon: DatabaseBackup, tone: 'orange' },
   ] },
   { label: 'Website & homepage', icon: FileText, tone: 'green', items: [
@@ -222,7 +223,8 @@ const Nav = memo(function Nav({access}:{access:Access|null}) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b px-4 py-4"><Brand /></SidebarHeader>
-      <SidebarContent>
+      {/* Bottom room so the last group (System & access) can always scroll fully into view. */}
+      <SidebarContent className="pb-[calc(6rem+env(safe-area-inset-bottom))]">
         {groups.filter(g => g.items.some(visibleItem)).map((g) => (
           <SidebarGroup key={g.label}>
             <SidebarGroupLabel className="h-auto p-0"><Button type="button" variant="ghost" className="admin-nav-group-toggle" data-current={groupContainsPath(g)} aria-expanded={!collapsedGroups.includes(g.label)} aria-controls={'admin-group-' + g.label.replaceAll(' ', '-')} onClick={() => setCollapsedGroups(v => v.includes(g.label) ? v.filter(x => x !== g.label) : [...v, g.label])}><Tone tone={g.tone} className="admin-nav-group-icon"><g.icon className="h-4 w-4" aria-hidden="true" /></Tone><span className="admin-nav-group-title">{g.label}</span><ChevronDown className={collapsedGroups.includes(g.label) ? 'admin-nav-group-chevron -rotate-90' : 'admin-nav-group-chevron'} aria-hidden="true" /></Button></SidebarGroupLabel>
@@ -289,6 +291,7 @@ function Shell({ email, role, access }: { email: string; role?: string | undefin
             </div>
           </header>
           <main className="admin-content min-w-0 flex-1 p-3 sm:p-4 lg:p-6"><ResponsiveTables /><AdminSection /></main>
+          <WatermarkAutoRunner enabled={permits(access, 'products')} />
         </div>
       </div>
     </SidebarProvider>

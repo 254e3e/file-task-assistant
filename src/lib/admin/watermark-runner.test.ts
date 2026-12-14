@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('@/lib/watermark-render', () => ({ canWatermark: (t: string) => t !== 'image/gif', drawWatermark: vi.fn(async (b: Blob) => b) }));
+vi.mock('@/lib/watermark-render', () => ({ canWatermark: (t: string) => t !== 'image/gif', drawWatermark: vi.fn(async (b: Blob) => b), resizeImage: vi.fn(async (b: Blob, w: number) => (w === 700 ? null : b)) }));
 import { drawWatermark } from '@/lib/watermark-render';
 import { runWatermarkJobs } from './watermark-runner';
 import { watermarkDefaults } from '@/lib/watermark';
@@ -34,5 +34,23 @@ describe('watermark batch runner', () => {
     expect(drawWatermark).toHaveBeenNthCalledWith(1, expect.any(Blob), settings, 'image/webp');
     expect(drawWatermark).toHaveBeenNthCalledWith(2, expect.any(Blob), settings, 'image/webp');
     expect(f.save).toHaveBeenCalledWith({ data: expect.objectContaining({ version: 'selected-version' }) });
+  });
+});
+
+describe('listing sizes', () => {
+  it('stores watermarked and original listing sizes when the host cannot resize', async () => {
+    const f = fns();
+    await runWatermarkJobs([{ path: 'd/a.webp', state: 'pending' }], watermarkDefaults, 'v', f, { sizes: true });
+    const sent = (f.save.mock.calls[0] as unknown as [{ data: { sizes: { w: number; wm: boolean }[]; base64: string } }])[0].data;
+    expect(sent.base64).toBeTruthy();
+    expect(sent.sizes.map(s => `${s.w}-${s.wm}`)).toEqual(['200-true', '400-true', '200-false', '400-false']);
+  });
+  it('sends only sizes, no watermark, for size-only pictures', async () => {
+    vi.mocked(drawWatermark).mockClear();
+    const f = fns();
+    await runWatermarkJobs([{ path: 'd/slide.png', state: 'pending', sizeOnly: true }], watermarkDefaults, 'v', f, { sizes: true });
+    expect(drawWatermark).not.toHaveBeenCalled();
+    expect(f.save).toHaveBeenCalledWith({ data: expect.objectContaining({ path: 'd/slide.png', version: 'sz1', sizes: expect.any(Array) }) });
+    expect((f.save.mock.calls[0] as unknown as [{ data: { base64?: string } }])[0].data.base64).toBeUndefined();
   });
 });

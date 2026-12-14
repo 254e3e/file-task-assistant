@@ -275,6 +275,7 @@
   function attach(input) {
     if (input.dataset.searchSuggestions === 'ready') return;
     input.dataset.searchSuggestions = 'ready';
+    input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-expanded', 'false');
     input.addEventListener('input', onInput);
