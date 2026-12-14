@@ -1,4 +1,13 @@
-# Current work — December 13
+# Current work — December 14
+- [x] Watermark easy to find (Products & catalog) and auto-processing whenever an admin is open; cPanel listing sizes drawn in the browser because the host cannot resize.
+- [x] Collection slider light strips filled with navy, picture at the edge; phone width overflow fixed.
+- [x] Admin sidebar bottom room so System & access is fully visible.
+- [x] Accessibility: search combobox role, header button names, category alt text, 24px slider dots. Orange contrast waits on the owner's colour choice (current colour kept meanwhile).
+- [x] cPanel notifications no longer wait for the checkout reply; shorter retry gaps. Real mailbox timing unverified.
+- [ ] cPanel v45 build + local smoke test with admin login and auto watermark run.
+- [ ] Mobile 90+ on live not verified; needs v45 installed and the owner's PageSpeed run.
+
+# Earlier work — December 13
 - [x] Six supplied collection posters rebranded (official logo, products unchanged), category names/descriptions/View All Collection links, phone/tablet/desktop checked, Admin one-click preset for cPanel.
 - [x] Owner confirmed six collection pictures is the full set.
 - [x] Leftover "Genuine Marine" wording on the homepage heading and in page titles after in-app navigation replaced with Captain Marine.

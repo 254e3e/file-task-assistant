@@ -20,3 +20,5 @@
 - Order deletion (`deleteOrders`) is Super Admin only, removes dependent history/returns/invoice overrides/notifications, unlinks incomplete checkouts, and returns tracked stock only for pending/confirmed/processing orders; reports read checkout_orders so totals drop at once.
 
 - Admin order alerts poll existing authenticated notifications every five seconds and invalidate order/dashboard/report queries; this matches cPanel without new channels or tables.
+- Watermark work also runs automatically from the admin shell (`WatermarkAutoRunner`, one tab via Web Locks, paused on /admin/watermark), because owners never found the page and cPanel images stayed unwatermarked.
+- Hosts that cannot resize on request (cPanel without sharp; detected once by a transform probe in `getWatermarkPlan`) get listing sizes drawn in the admin's browser under `sz/<w>/<key>`, which `/uploads?w=` reads before the full file; the version gains `-sz1` only there, so Cloud never reprocesses for it.
