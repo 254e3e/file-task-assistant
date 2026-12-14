@@ -47,7 +47,7 @@ describe('watermark settings and layout', () => {
   });
 });
 
-it('keeps the approved layout and makes the default watermark darker',()=>{expect(watermarkDefaults).toEqual({enabled:true,opacity:0.6,size:11,spacing:160,rotation:0});});
+it('keeps the approved layout and makes the default watermark darker',()=>{expect(watermarkDefaults).toEqual({enabled:true,opacity:0.6,size:11,spacing:160,rotation:0,tone:'medium'});});
 
 it('accepts lighter and darker percentages and replans all enabled images', () => {
   const old = watermarkVersion({ ...watermarkDefaults, opacity: 0.3 });
@@ -79,8 +79,12 @@ describe('listing sizes for hosts that cannot resize', () => {
 });
 
 describe('watermark colour', () => {
-  it('gray redraws images, colourful keeps the existing look', () => {
-    expect(watermarkVersion({ ...watermarkDefaults, tone: 'gray' })).not.toBe(v);
-    expect(watermarkVersion({ ...watermarkDefaults, tone: 'color' })).toBe(v);
+  it('is always monochrome: old colourful or grey settings read as medium grey', () => {
+    expect(readWatermarkSettings({ tone: 'color' }).tone).toBe('medium');
+    expect(readWatermarkSettings({ tone: 'gray' }).tone).toBe('medium');
+    expect(readWatermarkSettings({}).tone).toBe('medium');
+  });
+  it('a different grey tone redraws every image', () => {
+    expect(watermarkVersion({ ...watermarkDefaults, tone: 'dark' })).not.toBe(watermarkVersion(watermarkDefaults));
   });
 });

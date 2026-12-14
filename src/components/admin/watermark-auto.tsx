@@ -18,6 +18,8 @@ export function WatermarkAutoRunner({ enabled }: { enabled: boolean }) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const paused = useRef(false);
   const [pausedView, setPausedView] = useState(false);
+  const [tick, setTick] = useState(0);
+  const busy = useRef(false);
 
   useEffect(() => {
     // The watermark page runs its own visible processing; never both at once.
@@ -37,14 +39,16 @@ export function WatermarkAutoRunner({ enabled }: { enabled: boolean }) {
       await qc.invalidateQueries({ queryKey: ['admin', 'watermark-plan'] });
     };
     const timer = setTimeout(() => {
-      const run = () => go().catch(() => {}).finally(() => { if (!cancelled) setProgress(null); });
+      const run = () => { busy.current = true; return go().catch(() => {}).finally(() => { busy.current = false; if (!cancelled) setProgress(null); }); };
       // One tab at a time when the admin has several open.
       const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
       if (locks) void locks.request('cm-watermark-auto', { ifAvailable: true }, async lock => { if (lock) await run(); });
       else void run();
     }, 3000);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [enabled, onPage, planFn, source, save, remove, log, qc]);
+    // New or replaced product photos get their watermark within about half a minute while the admin is open.
+    const again = setInterval(() => { if (!cancelled && !busy.current && !paused.current && document.visibilityState === 'visible') setTick(t => t + 1); }, 30000);
+    return () => { cancelled = true; clearTimeout(timer); clearInterval(again); };
+  }, [tick, enabled, onPage, planFn, source, save, remove, log, qc]);
 
   if (!progress || onPage || pausedView) return null;
   return (

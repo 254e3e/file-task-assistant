@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+/** Monochrome tones only; the owner never wants the colourful logo on product photos. */
+export const WATERMARK_TONES = ['light', 'medium', 'dark', 'white', 'black'] as const;
+export type WatermarkTone = typeof WATERMARK_TONES[number];
+export const TONE_COLORS: Record<WatermarkTone, string> = { light: '#9ca3af', medium: '#6b7280', dark: '#374151', white: '#ffffff', black: '#000000' };
+
 /** Owner-tuned watermark look; saved as the `watermark` site setting. */
 export const watermarkSchema = z.object({
   enabled: z.boolean(),
@@ -7,14 +12,14 @@ export const watermarkSchema = z.object({
   size: z.number().min(8).max(60),
   spacing: z.number().min(10).max(300),
   rotation: z.number().min(-90).max(90),
-  /** 'color' = official logo colours, 'gray' = neutral grey logo. Optional so older saved settings stay valid. */
-  tone: z.enum(['color', 'gray']).optional(),
+  /** Always monochrome. Older saved values ('color', 'gray' or missing) read as medium grey. */
+  tone: z.preprocess(v => (WATERMARK_TONES as readonly unknown[]).includes(v) ? v : 'medium', z.enum(['light', 'medium', 'dark', 'white', 'black'])),
 });
 export type WatermarkSettings = z.infer<typeof watermarkSchema>;
-export const watermarkDefaults: WatermarkSettings = { enabled: true, opacity: 0.6, size: 11, spacing: 160, rotation: 0 };
+export const watermarkDefaults: WatermarkSettings = { enabled: true, opacity: 0.6, size: 11, spacing: 160, rotation: 0, tone: 'medium' };
 export const WATERMARK_LOGO = '/watermark-logo.png';
 /** Bump when the drawing code changes so every image is redrawn once. */
-export const WATERMARK_RENDER_REV = 1;
+export const WATERMARK_RENDER_REV = 2;
 export const UPLOAD_PATH = /^[\w-]+\/[\w-]+\.(jpe?g|png|webp|gif)$/;
 export const WATERMARK_PREFIX = 'wm/';
 export const WATERMARK_KIND = 'watermark_files';
@@ -33,7 +38,7 @@ export function readWatermarkSettings(value: unknown): WatermarkSettings {
 
 /** Identifies the look an image was drawn with; the global switch is not part of it. */
 export function watermarkVersion(s: WatermarkSettings, sizes = false): string {
-  return `r${WATERMARK_RENDER_REV}-${s.opacity}-${s.size}-${s.spacing}-${s.rotation}${s.tone === 'gray' ? '-gray' : ''}${sizes ? '-' + SIZE_ONLY_VERSION : ''}`;
+  return `r${WATERMARK_RENDER_REV}-${s.opacity}-${s.size}-${s.spacing}-${s.rotation}-${s.tone}${sizes ? '-' + SIZE_ONLY_VERSION : ''}`;
 }
 
 /** Products without the field were created before the switch existed and count as ON. */

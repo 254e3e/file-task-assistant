@@ -101,10 +101,10 @@ function WatermarkPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <span className="text-sm font-medium">Watermark colour</span>
+              <span className="text-sm font-medium">Watermark tone (monochrome only)</span>
               <div className="flex flex-wrap gap-2">
-                {([['color', 'Colourful (official logo colours)'], ['gray', 'Gray']] as const).map(([t, label]) => (
-                  <Button key={t} type="button" size="sm" aria-pressed={(value.tone ?? 'color') === t} variant={(value.tone ?? 'color') === t ? 'default' : 'outline'} onClick={() => s.set('tone', t)}>{label}</Button>
+                {([['light', 'Light grey'], ['medium', 'Medium grey'], ['dark', 'Dark grey'], ['white', 'White'], ['black', 'Black']] as const).map(([t, label]) => (
+                  <Button key={t} type="button" size="sm" aria-pressed={(value.tone ?? 'medium') === t} variant={(value.tone ?? 'medium') === t ? 'default' : 'outline'} onClick={() => s.set('tone', t)}>{label}</Button>
                 ))}
               </div>
             </div>
