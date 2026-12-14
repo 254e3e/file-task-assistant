@@ -35,3 +35,37 @@ export async function normalizeLogo(file: File): Promise<File> {
   if (!blob) return file;
   return new File([blob], file.name.replace(/\.\w+$/, '') + '.png', { type: 'image/png' });
 }
+
+// Product, gallery and variation photos: trim empty margins and centre on one square white
+// canvas so every product picture has the same professional size, whatever was uploaded.
+export const PRODUCT_CANVAS = { size: 1200, padding: 60 };
+
+export function productFit(box: { w: number; h: number }) {
+  const { size, padding } = PRODUCT_CANVAS;
+  const scale = Math.min((size - padding * 2) / box.w, (size - padding * 2) / box.h);
+  const w = Math.round(box.w * scale), h = Math.round(box.h * scale);
+  return { w, h, x: Math.round((size - w) / 2), y: Math.round((size - h) / 2) };
+}
+
+export async function normalizeProductImage(file: File): Promise<File> {
+  if (file.type === 'image/gif') return file;
+  const bitmap = await createImageBitmap(file);
+  const src = document.createElement('canvas');
+  src.width = bitmap.width; src.height = bitmap.height;
+  const sctx = src.getContext('2d', { willReadFrequently: true });
+  if (!sctx) return file;
+  sctx.drawImage(bitmap, 0, 0);
+  const box = contentBox(sctx.getImageData(0, 0, src.width, src.height).data, src.width, src.height);
+  const { size } = PRODUCT_CANVAS;
+  const fit = productFit(box);
+  const out = document.createElement('canvas');
+  out.width = size; out.height = size;
+  const ctx = out.getContext('2d');
+  if (!ctx) return file;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, box.x, box.y, box.w, box.h, fit.x, fit.y, fit.w, fit.h);
+  const blob = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/jpeg', 0.9));
+  if (!blob) return file;
+  return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+}

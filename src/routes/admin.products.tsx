@@ -212,7 +212,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
           </EditorSection>
           <EditorSection id="images" title="Product images" icon={ImageIcon}>
           <label className="flex items-center gap-3 rounded-lg border p-3 sm:col-span-2"><Switch aria-label="Product Image Watermark" checked={f['watermark'] !== false} onCheckedChange={(v) => set('watermark', v)} /><span className="text-sm font-medium">Product Image Watermark: {f['watermark'] !== false ? 'ON' : 'OFF'}<span className="block text-xs font-normal text-muted-foreground">ON adds the Captain Marine logo to the main, gallery and variation images when you save. OFF shows them without a watermark.</span></span></label>
-          <Field label="Main image" className="sm:col-span-2"><ImageUpload value={f['image_url'] ?? ''} onChange={(v) => set('image_url', v)} /></Field>
+          <Field label="Main image" className="sm:col-span-2"><ImageUpload product value={f['image_url'] ?? ''} onChange={(v) => set('image_url', v)} /></Field>
           <ProductGallery value={f['gallery_urls']} onChange={v=>set('gallery_urls',v)}/>
           </EditorSection>
           <EditorSection id="setup" title="Related Products & Anchor Setup" icon={Anchor}>

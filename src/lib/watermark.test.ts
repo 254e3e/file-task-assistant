@@ -47,7 +47,7 @@ describe('watermark settings and layout', () => {
   });
 });
 
-it('keeps the approved layout and makes the default watermark darker',()=>{expect(watermarkDefaults).toEqual({enabled:true,opacity:0.48,size:11,spacing:160,rotation:0});});
+it('keeps the approved layout and makes the default watermark darker',()=>{expect(watermarkDefaults).toEqual({enabled:true,opacity:0.6,size:11,spacing:160,rotation:0});});
 
 it('accepts lighter and darker percentages and replans all enabled images', () => {
   const old = watermarkVersion({ ...watermarkDefaults, opacity: 0.3 });

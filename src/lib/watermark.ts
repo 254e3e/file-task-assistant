@@ -9,7 +9,7 @@ export const watermarkSchema = z.object({
   rotation: z.number().min(-90).max(90),
 });
 export type WatermarkSettings = z.infer<typeof watermarkSchema>;
-export const watermarkDefaults: WatermarkSettings = { enabled: true, opacity: 0.48, size: 11, spacing: 160, rotation: 0 };
+export const watermarkDefaults: WatermarkSettings = { enabled: true, opacity: 0.6, size: 11, spacing: 160, rotation: 0 };
 export const WATERMARK_LOGO = '/watermark-logo.png';
 /** Bump when the drawing code changes so every image is redrawn once. */
 export const WATERMARK_RENDER_REV = 1;

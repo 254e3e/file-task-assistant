@@ -330,7 +330,7 @@ export function ProductVariations({ value, onChange, globals: initialGlobals, ma
                   <div id={`variation-${r.id}`} className="grid min-w-0 gap-4 border-t bg-secondary/30 p-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="min-w-0 sm:col-span-2 lg:col-span-4">
                       <p className="mb-2 flex items-center gap-2 text-xs font-semibold">Variation image {!r.image_url && <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-muted-foreground">Using main product image</span>}</p>
-                      <ImageUpload value={r.image_url} onChange={v => patchRow(r.id, { image_url: v })} allowLink={false} emptyNote={mainImage ? 'No own image — customers see the main product image. Upload one to show this option.' : 'No image yet. Upload one, or add a main product image.'} />
+                      <ImageUpload product value={r.image_url} onChange={v => patchRow(r.id, { image_url: v })} allowLink={false} emptyNote={mainImage ? 'No own image — customers see the main product image. Upload one to show this option.' : 'No image yet. Upload one, or add a main product image.'} />
                     </div>
                     <label className="min-w-0 space-y-1 text-xs font-semibold">Regular price (AED)<Input aria-label={`Regular price for ${label}`} className="bg-card" type="number" min="0" step="0.01" value={r.regular_price} onChange={e => patchRow(r.id, { regular_price: e.target.value })} /></label>
                     <label className="min-w-0 space-y-1 text-xs font-semibold">Sale price (AED, optional)<Input aria-label={`Sale price for ${label}`} className="bg-card" type="number" min="0" step="0.01" value={r.price} onChange={e => patchRow(r.id, { price: e.target.value })} /></label>

@@ -4,11 +4,11 @@ import { ImagePlus, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { uploadCatalogImage } from '@/lib/admin/store-admin.functions';
 import { prepareImageUpload } from '@/lib/image-upload';
-import { normalizeLogo } from '@/lib/logo-normalize';
+import { normalizeLogo, normalizeProductImage } from '@/lib/logo-normalize';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-export function ImageUpload({ value, onChange, allowLink = true, emptyNote, logo = false }: { value: string; onChange: (url: string) => void; allowLink?: boolean; emptyNote?: string; logo?: boolean }) {
+export function ImageUpload({ value, onChange, allowLink = true, emptyNote, logo = false, product = false }: { value: string; onChange: (url: string) => void; allowLink?: boolean; emptyNote?: string; logo?: boolean; product?: boolean }) {
   const up = useServerFn(uploadCatalogImage);
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -17,7 +17,7 @@ export function ImageUpload({ value, onChange, allowLink = true, emptyNote, logo
     if (!f) return;
     if (f.size > 20 * 1024 * 1024) { toast.error('Image must be under 20 MB.'); return; }
     setBusy(true);
-    try { const r = await up({ data: await prepareImageUpload(logo ? await normalizeLogo(f).catch(() => f) : f) }); onChange(r.url); toast.success('Image uploaded'); }
+    try { const r = await up({ data: await prepareImageUpload(logo ? await normalizeLogo(f).catch(() => f) : product ? await normalizeProductImage(f).catch(() => f) : f) }); onChange(r.url); toast.success('Image uploaded'); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Upload failed'); } finally { setBusy(false); if (ref.current) ref.current.value = ''; }
   };
   return (
