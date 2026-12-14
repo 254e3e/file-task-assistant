@@ -88,7 +88,8 @@ export function watermarkPlan(
     : { path, state: 'skip' };
   return [...wanted].map(([path, on]): WatermarkFile => {
     if (/\.gif$/.test(path)) return { path, state: 'skip' };
-    if (on) return { path, state: done[path] === version ? 'done' : 'pending' };
+    // A copy that also carries listing sizes is a superset, so it counts as done where the host resizes by itself.
+    if (on) return { path, state: done[path] === version || done[path] === `${version}-${SIZE_ONLY_VERSION}` ? 'done' : 'pending' };
     return done[path] && done[path] !== SIZE_ONLY_VERSION ? { path, state: 'remove' } : sizeOnly(path);
   }).sort((a, b) => a.path.localeCompare(b.path));
 }

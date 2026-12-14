@@ -16,6 +16,7 @@ describe('watermark plan', () => {
   });
   it('redraws files made with an older look instead of stacking a second watermark', () => {
     expect(watermarkPlan([{ image_url: '/uploads/d/a.webp' }], {}, { 'd/a.webp': 'old' }, v)[0]?.state).toBe('pending');
+    expect(watermarkPlan([{ image_url: '/uploads/d/a.webp' }], {}, { 'd/a.webp': `${v}-${SIZE_ONLY_VERSION}` }, v)[0]?.state).toBe('done');
   });
   it('removes watermarks from products switched OFF, unless another ON product shares the image', () => {
     expect(watermarkPlan([{ watermark: false, image_url: '/uploads/d/a.webp' }], {}, { 'd/a.webp': v }, v)[0]?.state).toBe('remove');
