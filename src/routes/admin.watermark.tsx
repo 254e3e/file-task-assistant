@@ -92,6 +92,22 @@ function WatermarkPage() {
               <Switch id="wm-enabled" disabled={applying || running} checked={value.enabled} onCheckedChange={v => s.set('enabled', v)} />
             </div>
             <div className="rounded-xl border bg-[repeating-conic-gradient(#e5e7eb_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] p-4"><img src={WATERMARK_LOGO} alt="Captain Marine watermark logo" className="mx-auto h-16 w-auto" /></div>
+            <div className="space-y-2">
+              <span className="text-sm font-medium">Quick darkness</span>
+              <div className="flex flex-wrap gap-2">
+                {([['Light', 0.3], ['Medium', 0.6], ['Dark', 0.85]] as const).map(([label, v]) => (
+                  <Button key={label} type="button" size="sm" variant={Math.abs(value.opacity - v) < 0.005 ? 'default' : 'outline'} onClick={() => s.set('opacity', v)}>{label} ({Math.round(v * 100)}%)</Button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <span className="text-sm font-medium">Watermark colour</span>
+              <div className="flex flex-wrap gap-2">
+                {([['color', 'Colourful (official logo colours)'], ['gray', 'Gray']] as const).map(([t, label]) => (
+                  <Button key={t} type="button" size="sm" aria-pressed={(value.tone ?? 'color') === t} variant={(value.tone ?? 'color') === t ? 'default' : 'outline'} onClick={() => s.set('tone', t)}>{label}</Button>
+                ))}
+              </div>
+            </div>
             {SLIDERS.map(c => (
               <div key={c.key} className="space-y-2">
                 <div className="flex justify-between text-sm"><span className="font-medium">{c.label}</span><span className="text-muted-foreground">{c.show(value[c.key])}</span></div>

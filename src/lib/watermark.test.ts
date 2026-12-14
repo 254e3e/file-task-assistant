@@ -77,3 +77,10 @@ describe('listing sizes for hosts that cannot resize', () => {
     expect(watermarkPlan([], {}, {}, v, { otherImages: ['d/slide.png'] })).toEqual([]);
   });
 });
+
+describe('watermark colour', () => {
+  it('gray redraws images, colourful keeps the existing look', () => {
+    expect(watermarkVersion({ ...watermarkDefaults, tone: 'gray' })).not.toBe(v);
+    expect(watermarkVersion({ ...watermarkDefaults, tone: 'color' })).toBe(v);
+  });
+});

@@ -1,7 +1,7 @@
 // Browser-only: draws the repeated official logo into the image pixels (never a CSS overlay).
 import { WATERMARK_LOGO, watermarkTiles, type WatermarkSettings } from './watermark';
 
-type Logo = { img: ImageBitmap; light: HTMLCanvasElement; dark: HTMLCanvasElement };
+type Logo = { img: ImageBitmap; light: HTMLCanvasElement; dark: HTMLCanvasElement; gray: HTMLCanvasElement };
 let logo: Promise<Logo> | null = null;
 
 function silhouette(img: ImageBitmap, color: string) {
@@ -12,7 +12,7 @@ function silhouette(img: ImageBitmap, color: string) {
 }
 export function loadWatermarkLogo(): Promise<Logo> {
   logo ??= fetch(WATERMARK_LOGO).then(r => { if (!r.ok) throw new Error('Watermark logo missing'); return r.blob(); }).then(b => createImageBitmap(b))
-    .then(img => ({ img, light: silhouette(img, '#ffffff'), dark: silhouette(img, '#0b1f3a') }))
+    .then(img => ({ img, light: silhouette(img, '#ffffff'), dark: silhouette(img, '#0b1f3a'), gray: silhouette(img, '#6b7280') }))
     .catch(e => { logo = null; throw e; });
   return logo;
 }
@@ -22,7 +22,7 @@ export type EncodableType = typeof ENCODABLE[number];
 export const canWatermark = (type: string): type is EncodableType => (ENCODABLE as readonly string[]).includes(type);
 
 export async function drawWatermark(source: Blob, s: WatermarkSettings, type: EncodableType): Promise<Blob> {
-  const [{ img, light, dark }, bmp] = await Promise.all([loadWatermarkLogo(), createImageBitmap(source)]);
+  const [{ img, light, dark, gray }, bmp] = await Promise.all([loadWatermarkLogo(), createImageBitmap(source)]);
   try {
     const W = bmp.width, H = bmp.height;
     const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
@@ -53,7 +53,7 @@ export async function drawWatermark(source: Blob, s: WatermarkSettings, type: En
       ctx.drawImage(l < 0.55 ? light : dark, x - halo, y - halo, logoW + halo * 2, logoH + halo * 2);
       ctx.filter = 'none';
       ctx.globalAlpha = s.opacity;
-      ctx.drawImage(img, x, y, logoW, logoH);
+      ctx.drawImage(s.tone === 'gray' ? gray : img, x, y, logoW, logoH);
     }
     ctx.restore();
     const out = await new Promise<Blob | null>(r => canvas.toBlob(r, type, 0.9));

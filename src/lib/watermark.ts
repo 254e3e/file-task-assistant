@@ -7,6 +7,8 @@ export const watermarkSchema = z.object({
   size: z.number().min(8).max(60),
   spacing: z.number().min(10).max(300),
   rotation: z.number().min(-90).max(90),
+  /** 'color' = official logo colours, 'gray' = neutral grey logo. Optional so older saved settings stay valid. */
+  tone: z.enum(['color', 'gray']).optional(),
 });
 export type WatermarkSettings = z.infer<typeof watermarkSchema>;
 export const watermarkDefaults: WatermarkSettings = { enabled: true, opacity: 0.6, size: 11, spacing: 160, rotation: 0 };
@@ -31,7 +33,7 @@ export function readWatermarkSettings(value: unknown): WatermarkSettings {
 
 /** Identifies the look an image was drawn with; the global switch is not part of it. */
 export function watermarkVersion(s: WatermarkSettings, sizes = false): string {
-  return `r${WATERMARK_RENDER_REV}-${s.opacity}-${s.size}-${s.spacing}-${s.rotation}${sizes ? '-' + SIZE_ONLY_VERSION : ''}`;
+  return `r${WATERMARK_RENDER_REV}-${s.opacity}-${s.size}-${s.spacing}-${s.rotation}${s.tone === 'gray' ? '-gray' : ''}${sizes ? '-' + SIZE_ONLY_VERSION : ''}`;
 }
 
 /** Products without the field were created before the switch existed and count as ON. */
