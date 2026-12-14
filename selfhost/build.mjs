@@ -202,6 +202,6 @@ console.log('[build] package ready at', OUT);
 const ZIP = join(WORK, 'captain-marine-cpanel.zip');
 rmSync(ZIP, { force: true });
 sh(`zip -qr ${JSON.stringify(ZIP)} captain-marine-cpanel -x 'captain-marine-cpanel/app/node_modules/*' 'captain-marine-cpanel/app/.env' 'captain-marine-cpanel/app/.runtime-secrets'`, { cwd: WORK });
-const entries = execSync(`unzip -Z1 ${JSON.stringify(ZIP)}`, { encoding: 'utf8' });
+const entries = execSync(`unzip -Z1 ${JSON.stringify(ZIP)}`, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 if (!entries.includes('captain-marine-cpanel/app/server/node_modules/')) throw new Error('ZIP is missing app/server/node_modules');
 console.log('[build] zip ready at', ZIP);
