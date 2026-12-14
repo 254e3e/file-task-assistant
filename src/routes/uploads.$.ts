@@ -22,7 +22,8 @@ export const Route = createFileRoute('/uploads/$')({
     };
     const file = ((await watermarkDeliveryEnabled(supabaseAdmin)) ? await read(WATERMARK_PREFIX + path) : null) ?? await read(path);
     if (!file) return new Response('Not found', { status: 404 });
-    // One day + background refresh so watermark changes reach returning visitors without slowing pages.
-    return new Response(file, { headers: { 'content-type': file.type || 'image/jpeg', 'cache-control': 'public, max-age=86400, stale-while-revalidate=604800', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" } });
+    // Versioned listing addresses (?v=watermark version) may be kept a day; plain addresses only 10 minutes, so watermark changes show quickly.
+    const versioned = new URL(request.url).searchParams.has('v');
+    return new Response(file, { headers: { 'content-type': file.type || 'image/jpeg', 'cache-control': versioned ? 'public, max-age=86400' : 'public, max-age=600, stale-while-revalidate=600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" } });
   } } },
 });

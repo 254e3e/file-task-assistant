@@ -18,7 +18,7 @@
       var entry = images[source];
       next.srcset = (entry.thumb ? entry.thumb.url + ' ' + entry.thumb.width + 'w, ' : '') + entry.display.url + ' ' + entry.display.width + 'w';
     } else if (/^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(source)) {
-      next.srcset = source + '?w=200 200w, ' + source + '?w=400 400w, ' + source + '?w=700 700w';
+      next.srcset = cmSizes(source);
     }
     next.sizes = '(max-width: 768px) calc(100vw - 32px), 700px';
     next.src = source;
@@ -125,6 +125,8 @@
     }
     pending(); return original.apply(this, arguments).finally(settled);
   };
+  // The watermark version in each listing address makes browsers fetch the new copy after a watermark change.
+  function cmSizes(p) { var v = window.CaptainMarineWmV ? '&v=' + window.CaptainMarineWmV : ''; return p + '?w=200' + v + ' 200w, ' + p + '?w=400' + v + ' 400w, ' + p + '?w=700' + v + ' 700w'; }
   function enhance(image) {
     if (image.closest('.cm-hero-slider')) return; // Hero owns its responsive sources and loading priorities.
     var path = image.getAttribute('src') || '', entry = images[path];
@@ -138,7 +140,7 @@
     }
     else if (!entry && /^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(path) && image.dataset.cmSource !== path) {
       image.dataset.cmSource = path;
-      image.srcset = path + '?w=200 200w, ' + path + '?w=400 400w, ' + path + '?w=700 700w';
+      image.srcset = cmSizes(path);
       image.sizes = image.closest('.gallery-thumbnails, .cmb-filter-logo') ? '80px' : galleryImage ? '(max-width: 768px) calc(100vw - 32px), 700px' : image.closest('.product-card, .category-card, .cmb-tile, .top-cat-card, .sub-card') ? '(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 300px' : '(max-width: 768px) 100vw, 700px';
     } else if (!entry && previousSource && previousSource !== path) {
       image.removeAttribute('srcset'); image.removeAttribute('sizes'); image.dataset.cmSource = path;

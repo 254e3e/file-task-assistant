@@ -10,6 +10,7 @@ describe('safe public content', () => {
   });
   it('preloads the same resized catalog candidates used by the gallery, not the full original', () => {
     expect(uploadedImageSourceSet('/uploads/restored-2026-12-01/photo.jpeg')).toBe('/uploads/restored-2026-12-01/photo.jpeg?w=200 200w, /uploads/restored-2026-12-01/photo.jpeg?w=400 400w, /uploads/restored-2026-12-01/photo.jpeg?w=700 700w');
+    expect(uploadedImageSourceSet('/uploads/a/b.jpg', 'r2-x')).toBe('/uploads/a/b.jpg?w=200&v=r2-x 200w, /uploads/a/b.jpg?w=400&v=r2-x 400w, /uploads/a/b.jpg?w=700&v=r2-x 700w');
     expect(uploadedImageSourceSet('https://example.com/photo.jpeg')).toBeUndefined();
   });
 });

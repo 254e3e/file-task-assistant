@@ -17,10 +17,11 @@ import { catalogPriceCeiling } from '@/lib/catalog-selections';
 import { collectionPosters } from '@/lib/collection-posters';
 import { variationGallery } from '@/lib/product-variations';
 import { reservedTopSliders } from '@/lib/home-products';
+import { readWatermarkSettings, watermarkVersion } from '@/lib/watermark';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261214-watermark-mono-v47";
+const ADDON_VERSION = "20261214-watermark-fresh-v48";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -150,15 +151,18 @@ export async function servePage(pathname: string, search = new URLSearchParams()
       const size = source.includes('logo') ? '180px' : source.startsWith('/media/') && !source.includes('captain-marine') ? '(max-width: 640px) 48vw, 300px' : '100vw';
       return tag.replace(/\/?\>$/, ` srcset="${srcset}" sizes="${size}" decoding="async"/>`).replace(/ decoding="async"(.*) decoding="async"/, ' decoding="async"$1');
     });
+    const wm = readWatermarkSettings(settings['watermark']);
+    // Changes whenever watermark settings change, so listing images are re-fetched instead of served from old browser copies.
+    const wmv = (wm.enabled ? watermarkVersion(wm) : 'off').replace(/[^\w.-]/g, '');
     const uploaded = settings['image_variants'] || {};
     const dynamicImages = Object.fromEntries(Object.entries(uploaded).map(([url,variants])=>{const list=(variants as any[]).sort((a,b)=>a.width-b.width);return [url,{display:list.at(-1),thumb:list[0]}];}));
-    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-performance.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineImages=${JSON.stringify({...imageAssets,...dynamicImages}).replace(/</g, '\\u003c')};window.CaptainMarineProductSeo=${JSON.stringify(db.products.find(p=>p['slug']===prodSlug)??null).replace(/</g,'\\u003c')};</script><script src="/storefront-performance.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-invoice-loader.js?v=${ADDON_VERSION}" defer></script><link rel="stylesheet" href="/storefront-motion.css?v=${ADDON_VERSION}"/><script src="/storefront-motion.js?v=${ADDON_VERSION}" defer></script></head>`);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-performance.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineWmV=${JSON.stringify(wmv)};window.CaptainMarineImages=${JSON.stringify({...imageAssets,...dynamicImages}).replace(/</g, '\\u003c')};window.CaptainMarineProductSeo=${JSON.stringify(db.products.find(p=>p['slug']===prodSlug)??null).replace(/</g,'\\u003c')};</script><script src="/storefront-performance.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-invoice-loader.js?v=${ADDON_VERSION}" defer></script><link rel="stylesheet" href="/storefront-motion.css?v=${ADDON_VERSION}"/><script src="/storefront-motion.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<script type="module" src="/storefront-autoplay.js?v=${ADDON_VERSION}"></script></head>`);
     // Do not preload below-fold product tiles or the small header logo ahead of the main image.
     html = html.replace(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g,'');
     const primary = prodSlug ? db.products.find(p=>p['slug']===prodSlug)?.['image_url'] : clean==='/'?heroConfig.slides.find(s=>s.enabled&&s.image)?.image:clean==='/shop'?'/images/marine-yacht.webp':undefined;
     const productVariants = primary && prodSlug ? variantMap[primary] : undefined;
-    const primarySet = clean==='/' && primary ? heroSrcsets[primary] : primary && prodSlug ? productVariants?.map(v=>`${v.url} ${v.width}w`).join(', ') || uploadedImageSourceSet(primary) || imageSourceSet(primary) : '';
+    const primarySet = clean==='/' && primary ? heroSrcsets[primary] : primary && prodSlug ? productVariants?.map(v=>`${v.url} ${v.width}w`).join(', ') || uploadedImageSourceSet(primary, wmv) || imageSourceSet(primary) : '';
     const primarySizes = prodSlug ? '(max-width: 768px) calc(100vw - 32px), 700px' : '(max-width:1280px) 100vw, 1240px';
     const mobilePrimary = clean === '/' ? heroConfig.slides.find(s=>s.enabled&&s.image)?.mobile_image : undefined;
     if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${mobilePrimary?' media="(min-width:641px)"':''}${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="${primarySizes}"`:''} fetchpriority="high"/>${mobilePrimary?`<link rel="preload" as="image" href="${escapeHtml(mobilePrimary)}" media="(max-width:640px)" fetchpriority="high"/>`:''}</head>`);

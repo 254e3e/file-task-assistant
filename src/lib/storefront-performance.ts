@@ -9,9 +9,9 @@ export function imageSourceSet(path: string): string | undefined {
 }
 
 /** Only catalog uploads support this width query; other URLs must stay untouched. */
-export function uploadedImageSourceSet(path: string): string | undefined {
+export function uploadedImageSourceSet(path: string, version = ''): string | undefined {
   if (!/^\/uploads\/[\w-]+\/[\w-]+\.(jpe?g|png|webp)$/.test(path)) return;
-  return [200, 400, 700].map(width => `${path}?w=${width} ${width}w`).join(', ');
+  return [200, 400, 700].map(width => `${path}?w=${width}${version ? `&v=${version}` : ''} ${width}w`).join(', ');
 }
 
 export const storefrontSecurityHeaders = {
