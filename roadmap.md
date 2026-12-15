@@ -1,3 +1,8 @@
+# Current request — standalone text test
+- [x] Greet the owner’s separate “hi” message; it adds no new task.
+- [x] Create public read-only site text storage with the `text_edit_test` value.
+- [x] Load and render that value on `/text-edit-test`, with no homepage link; verified in Chromium with no browser errors.
+
 # Current request — customer registration
 - [x] cPanel registration code: immediate activation, no session, duplicate/private-order rules tested; success/Back to Login verified in browser with a simulated cPanel reply.
 - [x] Informational welcome SMTP after commit with private receipts and safe retries; failure handling tested.
