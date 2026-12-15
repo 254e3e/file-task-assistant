@@ -7,6 +7,9 @@ import { sendMail, mailConfigured } from './mail.js';
 import { emailLayout, escapeMail } from './email-layout.js';
 
 const ACCESS_TTL = 3600;
+const REFRESH_REUSE_MS = 60e3;
+const recentRefresh = new Map();
+setInterval(() => { const old = Date.now() - REFRESH_REUSE_MS; for (const [k, v] of recentRefresh) if (v.at < old) recentRefresh.delete(k); }, 60e3).unref();
 const b64u = (b) => Buffer.from(b).toString('base64url');
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 const secret = () => { const s = process.env.JWT_SECRET; if (!s || s.length < 32) throw new Error('JWT_SECRET must be at least 32 characters'); return s; };
@@ -51,7 +54,7 @@ export function userJson(u) {
     last_sign_in_at: fromDbTime(u.last_sign_in_at),
     app_metadata: { provider: 'email', providers: ['email'], ...parseJson(u.raw_app_meta_data) },
     user_metadata: parseJson(u.raw_user_meta_data),
-    identities: [], created_at: fromDbTime(u.created_at), updated_at: fromDbTime(u.updated_at), is_anonymous: false,
+    identities: [{ id: u.id, user_id: u.id, identity_id: u.id, provider: 'email', identity_data: { sub: u.id, email: u.email, email_verified: !!u.email_confirmed_at }, created_at: fromDbTime(u.created_at), updated_at: fromDbTime(u.updated_at) }], created_at: fromDbTime(u.created_at), updated_at: fromDbTime(u.updated_at), is_anonymous: false,
   };
 }
 async function findUser(conn, where, val) {
@@ -128,6 +131,8 @@ export async function handleAuth(req, path, ctx) {
       const email = normEmail(body.email);
       const existing = await findUser(conn, 'email', email);
       if (existing && requireConfirm && !existing.email_confirmed_at) { await sendLink(conn, existing, 'signup', url.searchParams.get('redirect_to')); return json(200, userJson(existing)); }
+      // Like the hosted service: an address that already has an account gets an empty identities list, so the website says "please log in".
+      if (existing) return json(200, { ...userJson(existing), identities: [] });
       const u = await createUser(conn, { email, password: body.password, meta: body.data || {}, confirmed: !requireConfirm });
       if (requireConfirm) { await sendLink(conn, u, 'signup', url.searchParams.get('redirect_to')); return json(200, userJson(u)); }
       await query(conn, 'UPDATE auth_users SET last_sign_in_at=? WHERE id=?', [nowDb(), u.id]);
@@ -157,18 +162,34 @@ export async function handleAuth(req, path, ctx) {
     if (grant === 'refresh_token') {
       limit(ctx, 'refresh', 120, 15 * 60e3);
       return tx(async (conn) => {
-        const [t] = await query(conn, 'SELECT * FROM auth_refresh_tokens WHERE token_hash=? FOR UPDATE', [sha256(String(body.refresh_token || ''))]);
+        const presented = sha256(String(body.refresh_token || ''));
+        const [t] = await query(conn, 'SELECT * FROM auth_refresh_tokens WHERE token_hash=? FOR UPDATE', [presented]);
+        // Two tabs, or a reply lost on a weak connection, may send the same token twice: hand back the session just issued instead of signing the customer out.
+        const recent = recentRefresh.get(presented);
+        if (t && Number(t.revoked) && recent && recent.at > Date.now() - REFRESH_REUSE_MS) {
+          const u = await findUser(conn, 'id', t.user_id);
+          if (u) return json(200, await issueSession(conn, u, t.session_id));
+        }
         if (!t || Number(t.revoked)) {
           if (t) await query(conn, 'UPDATE auth_refresh_tokens SET revoked=1 WHERE session_id=?', [t.session_id]); // reuse detected
           return json(400, { code: 'refresh_token_not_found', error: 'invalid_grant', error_description: 'Invalid Refresh Token: Refresh Token Not Found', msg: 'Invalid Refresh Token' });
         }
         await query(conn, 'UPDATE auth_refresh_tokens SET revoked=1 WHERE token_hash=?', [t.token_hash]);
+        recentRefresh.set(presented, { at: Date.now() });
         const u = await findUser(conn, 'id', t.user_id);
         if (!u) return json(400, { code: 'user_not_found', error: 'invalid_grant', msg: 'User not found' });
         return json(200, await issueSession(conn, u, t.session_id));
       });
     }
     return json(400, { code: 'unsupported_grant_type', error: 'unsupported_grant_type', msg: 'Unsupported grant type' });
+  }
+
+  if (path === '/resend' && req.method === 'POST') {
+    limit(ctx, 'resend', 5, 3600e3);
+    if (body.type === 'signup' && mailConfigured()) {
+      await tx(async (conn) => { const u = await findUser(conn, 'email', normEmail(body.email)); if (u && !u.email_confirmed_at) await sendLink(conn, u, 'signup', body.options?.email_redirect_to || url.searchParams.get('redirect_to')); });
+    }
+    return json(200, {});
   }
 
   if (path === '/recover' && req.method === 'POST') {

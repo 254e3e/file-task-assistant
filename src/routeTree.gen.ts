@@ -62,6 +62,7 @@ import { Route as AdminWatermarkRouteImport } from './routes/admin.watermark'
 import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
 import { Route as ApiCouponRouteImport } from './routes/api/coupon'
 import { Route as ApiCustomerRouteImport } from './routes/api/customer'
+import { Route as ApiCustomerAvatarRouteImport } from './routes/api/customer-avatar'
 import { Route as ApiProductVariationsRouteImport } from './routes/api/product-variations'
 import { Route as ImagesSplatRouteImport } from './routes/images.$'
 import { Route as LocalSbSplatRouteImport } from './routes/local-sb/$'
@@ -338,6 +339,11 @@ const ApiCustomerRoute = ApiCustomerRouteImport.update({
   path: '/api/customer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCustomerAvatarRoute = ApiCustomerAvatarRouteImport.update({
+  id: '/api/customer-avatar',
+  path: '/api/customer-avatar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiProductVariationsRoute = ApiProductVariationsRouteImport.update({
   id: '/api/product-variations',
   path: '/api/product-variations',
@@ -439,6 +445,7 @@ export interface FileRoutesByFullPath {
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
+  '/api/customer-avatar': typeof ApiCustomerAvatarRoute
   '/api/product-variations': typeof ApiProductVariationsRoute
   '/images/$': typeof ImagesSplatRoute
   '/local-sb/$': typeof LocalSbSplatRoute
@@ -502,6 +509,7 @@ export interface FileRoutesByTo {
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
+  '/api/customer-avatar': typeof ApiCustomerAvatarRoute
   '/api/product-variations': typeof ApiProductVariationsRoute
   '/images/$': typeof ImagesSplatRoute
   '/local-sb/$': typeof LocalSbSplatRoute
@@ -567,6 +575,7 @@ export interface FileRoutesById {
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
+  '/api/customer-avatar': typeof ApiCustomerAvatarRoute
   '/api/product-variations': typeof ApiProductVariationsRoute
   '/images/$': typeof ImagesSplatRoute
   '/local-sb/$': typeof LocalSbSplatRoute
@@ -633,6 +642,7 @@ export interface FileRouteTypes {
     | '/api/checkout'
     | '/api/coupon'
     | '/api/customer'
+    | '/api/customer-avatar'
     | '/api/product-variations'
     | '/images/$'
     | '/local-sb/$'
@@ -696,6 +706,7 @@ export interface FileRouteTypes {
     | '/api/checkout'
     | '/api/coupon'
     | '/api/customer'
+    | '/api/customer-avatar'
     | '/api/product-variations'
     | '/images/$'
     | '/local-sb/$'
@@ -760,6 +771,7 @@ export interface FileRouteTypes {
     | '/api/checkout'
     | '/api/coupon'
     | '/api/customer'
+    | '/api/customer-avatar'
     | '/api/product-variations'
     | '/images/$'
     | '/local-sb/$'
@@ -787,6 +799,7 @@ export interface RootRouteChildren {
   ApiCheckoutRoute: typeof ApiCheckoutRoute
   ApiCouponRoute: typeof ApiCouponRoute
   ApiCustomerRoute: typeof ApiCustomerRoute
+  ApiCustomerAvatarRoute: typeof ApiCustomerAvatarRoute
   ApiProductVariationsRoute: typeof ApiProductVariationsRoute
   ImagesSplatRoute: typeof ImagesSplatRoute
   LocalSbSplatRoute: typeof LocalSbSplatRoute
@@ -1171,6 +1184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCustomerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/customer-avatar': {
+      id: '/api/customer-avatar'
+      path: '/api/customer-avatar'
+      fullPath: '/api/customer-avatar'
+      preLoaderRoute: typeof ApiCustomerAvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/product-variations': {
       id: '/api/product-variations'
       path: '/api/product-variations'
@@ -1338,6 +1358,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCheckoutRoute: ApiCheckoutRoute,
   ApiCouponRoute: ApiCouponRoute,
   ApiCustomerRoute: ApiCustomerRoute,
+  ApiCustomerAvatarRoute: ApiCustomerAvatarRoute,
   ApiProductVariationsRoute: ApiProductVariationsRoute,
   ImagesSplatRoute: ImagesSplatRoute,
   LocalSbSplatRoute: LocalSbSplatRoute,
