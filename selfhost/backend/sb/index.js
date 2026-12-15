@@ -39,6 +39,16 @@ export async function handleSb(req, { internal = false, ip = 'unknown' } = {}) {
       if (path.startsWith('/rest/v1')) res = await handleRest(req, path.slice(8), ctx);
       else if (path.startsWith('/auth/v1')) res = await handleAuth(req, path.slice(8), ctx);
       else if (path.startsWith('/storage/v1')) res = await handleStorage(req, path.slice(11), ctx);
+      else if (path === '/functions/v1/register-customer' && req.method === 'POST' && ctx.role === 'service') {
+        const body = await req.json();
+        try {
+          const response = await handleAuth(new Request(new URL('/sb/auth/v1/signup', req.url), { method: 'POST', body: JSON.stringify(body) }), '/signup', ctx);
+          const data = await response.json();
+          res = Response.json({ created: true, email_status: data.email_status });
+        } catch (e) {
+          res = Response.json({ message: e.status ? e.message : 'Registration unavailable. Please try again.' }, { status: e.status || 500 });
+        }
+      }
       else if (path === '/functions/v1/send-invoice-email' && req.method === 'POST' && ctx.role === 'service') {
         const { sendInvoiceEmail } = await import('./invoice-mail.js');
         res = new Response(JSON.stringify(await sendInvoiceEmail(await req.json().catch(() => null))), { status: 200, headers: { 'content-type': 'application/json' } });

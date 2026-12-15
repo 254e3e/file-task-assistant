@@ -5,6 +5,9 @@ import { ApiError, query, tx, uuid, nowDb, fromDbTime, insertRow } from './db.js
 import { afterUserCreated, claimOrders } from './hooks.js';
 import { sendMail, mailConfigured } from './mail.js';
 import { emailLayout, escapeMail } from './email-layout.js';
+import { afterCommit } from './transaction-effects.js';
+import { sendRegistrationEmail } from './registration-mail.js';
+import { registerAccount } from './registration.js';
 
 const ACCESS_TTL = 3600;
 const REFRESH_REUSE_MS = 60e3;
@@ -88,15 +91,15 @@ function safeRedirect(target, fallback = '/') {
   return (base || '') + fallback;
 }
 
-export async function createUser(conn, { email, password, meta = {}, confirmed }) {
+export async function createUser(conn, { email, password, meta = {}, appMeta = {}, confirmed }) {
   email = normEmail(email);
   if (!validEmail(email)) throw err400('validation_failed', 'Unable to validate email address: invalid format', 400);
   if (await findUser(conn, 'email', email)) throw err400('user_already_exists', 'User already registered', 422);
   const id = uuid(); const now = nowDb();
   await query(conn, 'INSERT INTO auth_users (id, email, encrypted_password, email_confirmed_at, raw_user_meta_data, raw_app_meta_data, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)',
-    [id, email, password ? await bcrypt.hash(password, 10) : null, confirmed ? now : null, JSON.stringify(meta || {}), JSON.stringify({ provider: 'email', providers: ['email'] }), now, now]);
+    [id, email, password ? await bcrypt.hash(password, 10) : null, confirmed ? now : null, JSON.stringify(meta || {}), JSON.stringify({ provider: 'email', providers: ['email'], ...appMeta }), now, now]);
   const u = await findUser(conn, 'id', id);
-  await afterUserCreated(conn, { ...u, raw_user_meta_data: meta || {}, email_confirmed_at: u.email_confirmed_at });
+  await afterUserCreated(conn, { ...u, raw_user_meta_data: meta || {}, raw_app_meta_data: appMeta, email_confirmed_at: u.email_confirmed_at });
   return u;
 }
 
@@ -128,15 +131,13 @@ export async function handleAuth(req, path, ctx) {
     limit(ctx, 'signup', 10, 3600e3);
     checkPassword(body.password);
     return tx(async (conn) => {
-      const email = normEmail(body.email);
-      const existing = await findUser(conn, 'email', email);
-      if (existing && requireConfirm && !existing.email_confirmed_at) { await sendLink(conn, existing, 'signup', url.searchParams.get('redirect_to')); return json(200, userJson(existing)); }
-      // Like the hosted service: an address that already has an account gets an empty identities list, so the website says "please log in".
-      if (existing) return json(200, { ...userJson(existing), identities: [] });
-      const u = await createUser(conn, { email, password: body.password, meta: body.data || {}, confirmed: !requireConfirm });
-      if (requireConfirm) { await sendLink(conn, u, 'signup', url.searchParams.get('redirect_to')); return json(200, userJson(u)); }
-      await query(conn, 'UPDATE auth_users SET last_sign_in_at=? WHERE id=?', [nowDb(), u.id]);
-      return json(200, await issueSession(conn, await findUser(conn, 'id', u.id)));
+      const u = await registerAccount(body, {
+        findUser: email => findUser(conn, 'email', email),
+        createUser: input => createUser(conn, input),
+        queueEmail: user => afterCommit(conn, () => sendRegistrationEmail(user)),
+      });
+      // No access/refresh token is issued: the customer explicitly returns to Login.
+      return json(200, { ...userJson(u), registration_complete: true, email_status: mailConfigured() ? 'queued' : 'not_configured' });
     });
   }
 

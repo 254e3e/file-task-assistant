@@ -18,6 +18,7 @@ const missing = required.filter((k) => !process.env[k]);
 if (missing.length) { console.error(`[startup] Missing settings in .env: ${missing.join(', ')}`); }
 if (!process.env.UPLOADS_DIR) process.env.UPLOADS_DIR = join(ROOT, 'uploads');
 process.env.NODE_ENV = 'production';
+process.env.CM_REGISTRATION_FLOW = '1';
 
 // Public website address. cPanel (Passenger/Apache) ends HTTPS before Node.js, so Node only sees plain http.
 // The real scheme comes from SITE_URL (your own setting), never from visitor-supplied headers.

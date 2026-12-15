@@ -1,3 +1,10 @@
+# Current request — customer registration
+- [x] cPanel registration code: immediate activation, no session, duplicate/private-order rules tested; success/Back to Login verified in browser with a simulated cPanel reply.
+- [x] Informational welcome SMTP after commit with private receipts and safe retries; failure handling tested.
+- [ ] Real cPanel signup/login/email delivery remain unverified; require a local hosting copy or owner's hosting/mailbox access.
+- [ ] Cloud immediate activation is blocked: migration tool snapshot collision prevents historical guest-order protection; existing Cloud registration must remain unchanged.
+- [ ] Cloud welcome email waits for owner domain setup; real cPanel SMTP delivery needs hosting/mailbox access.
+
 # Current work — December 14
 - [x] Watermark controls also under Store settings → Watermark Settings (Store Settings "Watermark" tab).
 - [x] cPanel draws the watermark live with the current settings, so Admin changes show on the website within seconds (tested on a local cPanel copy).

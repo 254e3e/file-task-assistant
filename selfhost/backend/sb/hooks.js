@@ -1,3 +1,4 @@
+import { canClaimHistoricalOrders } from './registration.js';
 // Re-implementation of the original database triggers. Every function runs inside the caller's transaction.
 import { ApiError, insertRow, query, selectOne, updateRows, nowDb, fromDb, q } from './db.js';
 import { afterCommit } from './transaction-effects.js';
@@ -124,6 +125,7 @@ export async function afterUserCreated(conn, user) {
   if (user.email_confirmed_at) await claimOrders(conn, user);
 }
 export async function claimOrders(conn, user) {
+  if (!canClaimHistoricalOrders(user)) return;
   await query(conn, "UPDATE checkout_orders SET user_id=? WHERE user_id IS NULL AND LOWER(JSON_UNQUOTE(JSON_EXTRACT(billing,'$.email')))=LOWER(?)", [user.id, user.email]);
 }
 export { fromDb, q };

@@ -63,6 +63,7 @@ import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
 import { Route as ApiCouponRouteImport } from './routes/api/coupon'
 import { Route as ApiCustomerRouteImport } from './routes/api/customer'
 import { Route as ApiCustomerAvatarRouteImport } from './routes/api/customer-avatar'
+import { Route as ApiCustomerRegistrationRouteImport } from './routes/api/customer-registration'
 import { Route as ApiProductVariationsRouteImport } from './routes/api/product-variations'
 import { Route as ImagesSplatRouteImport } from './routes/images.$'
 import { Route as LocalSbSplatRouteImport } from './routes/local-sb/$'
@@ -344,6 +345,11 @@ const ApiCustomerAvatarRoute = ApiCustomerAvatarRouteImport.update({
   path: '/api/customer-avatar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCustomerRegistrationRoute = ApiCustomerRegistrationRouteImport.update({
+  id: '/api/customer-registration',
+  path: '/api/customer-registration',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiProductVariationsRoute = ApiProductVariationsRouteImport.update({
   id: '/api/product-variations',
   path: '/api/product-variations',
@@ -446,6 +452,7 @@ export interface FileRoutesByFullPath {
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
   '/api/customer-avatar': typeof ApiCustomerAvatarRoute
+  '/api/customer-registration': typeof ApiCustomerRegistrationRoute
   '/api/product-variations': typeof ApiProductVariationsRoute
   '/images/$': typeof ImagesSplatRoute
   '/local-sb/$': typeof LocalSbSplatRoute
@@ -510,6 +517,7 @@ export interface FileRoutesByTo {
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
   '/api/customer-avatar': typeof ApiCustomerAvatarRoute
+  '/api/customer-registration': typeof ApiCustomerRegistrationRoute
   '/api/product-variations': typeof ApiProductVariationsRoute
   '/images/$': typeof ImagesSplatRoute
   '/local-sb/$': typeof LocalSbSplatRoute
@@ -576,6 +584,7 @@ export interface FileRoutesById {
   '/api/coupon': typeof ApiCouponRoute
   '/api/customer': typeof ApiCustomerRoute
   '/api/customer-avatar': typeof ApiCustomerAvatarRoute
+  '/api/customer-registration': typeof ApiCustomerRegistrationRoute
   '/api/product-variations': typeof ApiProductVariationsRoute
   '/images/$': typeof ImagesSplatRoute
   '/local-sb/$': typeof LocalSbSplatRoute
@@ -643,6 +652,7 @@ export interface FileRouteTypes {
     | '/api/coupon'
     | '/api/customer'
     | '/api/customer-avatar'
+    | '/api/customer-registration'
     | '/api/product-variations'
     | '/images/$'
     | '/local-sb/$'
@@ -707,6 +717,7 @@ export interface FileRouteTypes {
     | '/api/coupon'
     | '/api/customer'
     | '/api/customer-avatar'
+    | '/api/customer-registration'
     | '/api/product-variations'
     | '/images/$'
     | '/local-sb/$'
@@ -772,6 +783,7 @@ export interface FileRouteTypes {
     | '/api/coupon'
     | '/api/customer'
     | '/api/customer-avatar'
+    | '/api/customer-registration'
     | '/api/product-variations'
     | '/images/$'
     | '/local-sb/$'
@@ -800,6 +812,7 @@ export interface RootRouteChildren {
   ApiCouponRoute: typeof ApiCouponRoute
   ApiCustomerRoute: typeof ApiCustomerRoute
   ApiCustomerAvatarRoute: typeof ApiCustomerAvatarRoute
+  ApiCustomerRegistrationRoute: typeof ApiCustomerRegistrationRoute
   ApiProductVariationsRoute: typeof ApiProductVariationsRoute
   ImagesSplatRoute: typeof ImagesSplatRoute
   LocalSbSplatRoute: typeof LocalSbSplatRoute
@@ -1191,6 +1204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCustomerAvatarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/customer-registration': {
+      id: '/api/customer-registration'
+      path: '/api/customer-registration'
+      fullPath: '/api/customer-registration'
+      preLoaderRoute: typeof ApiCustomerRegistrationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/product-variations': {
       id: '/api/product-variations'
       path: '/api/product-variations'
@@ -1359,6 +1379,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCouponRoute: ApiCouponRoute,
   ApiCustomerRoute: ApiCustomerRoute,
   ApiCustomerAvatarRoute: ApiCustomerAvatarRoute,
+  ApiCustomerRegistrationRoute: ApiCustomerRegistrationRoute,
   ApiProductVariationsRoute: ApiProductVariationsRoute,
   ImagesSplatRoute: ImagesSplatRoute,
   LocalSbSplatRoute: LocalSbSplatRoute,

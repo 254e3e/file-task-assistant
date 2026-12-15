@@ -1,2 +1,3 @@
 - Admin shows a fixed top progress bar (`.admin-route-progress`) while a section route is pending or a query has no data yet; background refetches never trigger it.
 - Customer photos: `/api/customer-avatar` stores `catalog-images/avatars/` and sets user metadata `avatar_url`; no schema change.
+- `/api/customer-registration` is same-origin, validates all form fields, returns no account/session data and delegates to the cPanel service-only registration handler; unsupported hosts keep existing registration, because automatic activation there requires historical-order protection first.
