@@ -68,8 +68,11 @@ export function calculateOrder(input: z.infer<typeof checkoutSchema>, db: Pick<C
     if ('error' in r) throw new CouponError(r.error);
     discount = r.discount;
   }
-  const fee = Number(config?.['delivery_fee'] ?? 35), free = Number(config?.['free_delivery_threshold'] ?? 1000);
-  const shipping_fee = input.shipping_method === 'delivery' && subtotal < free ? fee : input.shipping_method === 'pickup' ? Number(config?.['pickup_fee'] ?? 0) : 0;
+  const fee = Number(config?.['delivery_fee'] ?? 35), free = Number(config?.['free_delivery_threshold'] ?? 500);
+  if (input.shipping_method === 'delivery' && config?.['delivery_enabled'] === false) throw new Error('UAE Delivery is currently unavailable. Please choose another shipping method.');
+  if (input.shipping_method === 'pickup' && config?.['pickup_enabled'] === false) throw new Error('Store Pickup is currently unavailable. Please choose another shipping method.');
+  if (input.shipping_method === 'international' && config?.['international_enabled'] === false) throw new Error('International Shipping is currently unavailable. Please contact us for delivery options.');
+  const shipping_fee = input.shipping_method === 'delivery' && (config?.['free_delivery_enabled'] === false || subtotal < free) ? fee : input.shipping_method === 'pickup' ? Number(config?.['pickup_fee'] ?? 0) : 0;
   const {vat_rate,vat_amount,total}=taxTotals(subtotal-discount+shipping_fee,Number(config?.['vat_rate']??5),config?.['tax_enabled']!==false,config?.['tax_inclusive']===true);
   const shipping = input.shipping_address ?? input.billing;
   return { submission_id: input.submission_id, billing: input.billing, shipping_address: shipping,

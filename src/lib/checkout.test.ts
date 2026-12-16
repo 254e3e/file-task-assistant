@@ -1,13 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { calculateOrder, checkoutSchema } from './checkout';
+import bundled from '@/legacy/db.json';
 const input = { submission_id: '00000000-0000-4000-8000-000000000001', billing: { first_name: 'Test', last_name: 'Customer', country: 'United Arab Emirates', address: 'Test street 123', city: 'Dubai', phone: '501234567', email: 'test@example.com' }, shipping_method: 'pickup', payment_method: 'cod', items: [{ id: 'p-anchor', qty: 1 }] };
 describe('checkout submission', () => {
   it('accepts the actual catalog product identifiers', () => { expect(checkoutSchema.parse(input).items[0]?.id).toBe('p-anchor'); });
   it('uses catalog prices instead of a supplied price', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, items: [{ id: 'p-anchor', qty: 2, price: 1 }] })).subtotal).toBe(600); });
   it('preserves the different shipping address', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_address: { first_name: 'Delivery', last_name: 'Customer', country: 'Bangladesh', address: 'Other street 456', city: 'Dhaka' } })).shipping_address.city).toBe('Dhaka'); });
-  it('charges AED 35 for UAE orders below AED 1000', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'delivery' })).shipping_fee).toBe(35); });
-  it('makes UAE shipping free at exactly AED 1000', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'delivery', items: [{ id: 'p-anchor', qty: 1 }, { id: 'p-cleat', qty: 2 }, { id: 'p-lifejacket', qty: 5 }] })).shipping_fee).toBe(0); });
-  it('makes UAE shipping free above AED 1000', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'delivery', items: [{ id: 'p-anchor', qty: 4 }] })).shipping_fee).toBe(0); });
+  const withShipping = (config: Record<string, unknown> = {}) => ({ ...(bundled as any), site_settings: (bundled as any).site_settings.map((s: any) => s.key === 'shipping' ? { ...s, value: { ...s.value, free_delivery_threshold: 500, ...config } } : s) });
+  const orderAt = (subtotal: number, config: Record<string, unknown> = {}) => {
+    const catalog = withShipping(config);
+    (catalog as any).products = (catalog as any).products.map((p: any) => p.id === 'p-anchor' ? { ...p, price: subtotal } : p);
+    return calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'delivery' }), catalog);
+  };
+  it('charges configured UAE shipping at AED 300 and AED 499', () => { expect(orderAt(300).shipping_fee).toBe(35); expect(orderAt(499).shipping_fee).toBe(35); });
+  it('makes UAE shipping free at exactly AED 500 and above', () => { expect(orderAt(500).shipping_fee).toBe(0); expect(orderAt(750).shipping_fee).toBe(0); });
+  it('can disable threshold-based free UAE shipping', () => { expect(orderAt(750, { free_delivery_enabled: false }).shipping_fee).toBe(35); });
+  it('applies configured threshold and fee values', () => { expect(orderAt(499, { free_delivery_threshold: 400, delivery_fee: 22 }).shipping_fee).toBe(0); expect(orderAt(300, { delivery_fee: 22 }).shipping_fee).toBe(22); });
   it('keeps store pickup free', () => { expect(calculateOrder(checkoutSchema.parse(input)).shipping_fee).toBe(0); });
   it('requires an international delivery quotation', () => { expect(calculateOrder(checkoutSchema.parse({ ...input, shipping_method: 'international', billing: { ...input.billing, country: 'India' } })).quote_required).toBe(true); });
 });import { couponDiscount } from './checkout';
