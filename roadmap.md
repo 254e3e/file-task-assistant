@@ -3,7 +3,7 @@
 - [x] Gallery: swipe/drag on the main photo, direction-aware slide, chosen thumbnail glides into view, arrow keys; gallery box size unchanged.
 - [x] Gallery photos no longer download the full originals as well (about 2.0 MB -> 0.66 MB desktop, 1.6 MB -> 0.3 MB phone on the test product).
 - [ ] Quantity after a real admin edit and a real order on the cPanel MySQL site needs checking on the hosting itself.
-- [ ] cPanel v52 ZIP.
+- [x] cPanel v52 ZIP built and saved.
 
 # Current request — admin security and independent OTP recovery
 - [x] Persistent Device Access protection switch (default ON), server gates and Super Admin authorization; existing device/history rows preserved.
