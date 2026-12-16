@@ -1,0 +1,7 @@
+/* Product gallery motion only: sizes, gaps, cropping and thumbnail design stay as they are. */
+.gallery-thumbnails { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.gallery-thumbnails.cm-dragging { scroll-behavior: auto; cursor: grabbing; }
+.gallery-thumb { transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
+.gallery-main .detail-media { touch-action: pan-y pinch-zoom; }
+.gallery-main img.zoomable { -webkit-user-drag: none; user-select: none; backface-visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .gallery-thumbnails { scroll-behavior: auto; } .gallery-thumb { transition: none; } }

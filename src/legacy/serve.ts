@@ -18,10 +18,11 @@ import { collectionPosters } from '@/lib/collection-posters';
 import { variationGallery } from '@/lib/product-variations';
 import { reservedTopSliders } from '@/lib/home-products';
 import { readWatermarkSettings, watermarkVersion } from '@/lib/watermark';
+import { publicStockQuantity } from '@/lib/stock-display';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261216-perf-contact-v52";
+const ADDON_VERSION = "20261216-stock-gallery-v53";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -140,7 +141,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-management.css?v=${ADDON_VERSION}"/><script src="/storefront-management.js?v=${ADDON_VERSION}"></script></head>`);
     html = html.replace('</head>', `<script src="/storefront-consent.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-demo-reviews.css?v=${ADDON_VERSION}"/><script src="/storefront-demo-reviews.js?v=${ADDON_VERSION}" defer></script></head>`);
-    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-variations.css?v=${ADDON_VERSION}"/><link rel="stylesheet" href="/storefront-product-content.css?v=${ADDON_VERSION}"/><script src="/storefront-variations.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-short-description.js?v=${ADDON_VERSION}" defer></script></head>`);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-variations.css?v=${ADDON_VERSION}"/><link rel="stylesheet" href="/storefront-product-content.css?v=${ADDON_VERSION}"/><script src="/storefront-variations.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-short-description.js?v=${ADDON_VERSION}" defer></script><link rel="stylesheet" href="/storefront-gallery.css?v=${ADDON_VERSION}"/><script src="/storefront-gallery.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<script type="module" src="/storefront-chrome.js?v=${ADDON_VERSION}"></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-price-request.css?v=${ADDON_VERSION}"/><link rel="stylesheet" href="/shop-brand-dropdown.css?v=${ADDON_VERSION}"/></head>`);
     html = html.replace('<script type="module" async="" src="/assets/index-XCDTPWL2.js">', '<script>if(window.$_TSR?.router){for(const m of window.$_TSR.router.matches||[]){if(m.l?.categories)m.l.categories=window.CaptainMarineCatalog.categories;if(m.l?.settings)m.l.settings=window.CaptainMarineCatalog.settings;}}</script><script type="module" async="" src="/assets/index-XCDTPWL2.js">');
@@ -270,8 +271,8 @@ export function queryRows(rows: Record<string, unknown>[], search: URLSearchPara
   return out;
 }
 
-// Exact stock counts stay private; the public catalog keeps only the in/low/out label.
-const publicRow = (row: Record<string, unknown>) => { const { stock_quantity: _hidden, ...rest } = row; if (Array.isArray(rest['variations'])) rest['variations'] = rest['variations'].map((v: any) => { if (!v || typeof v !== 'object' || !('stock_qty' in v)) return v; const { stock_qty: qty, ...publicVariation } = v; return v.manage_stock && Number(qty) <= 0 ? { ...publicVariation, stock: 'out' } : publicVariation; }); if (Array.isArray(row['variations']) && row['variations'].length) rest['gallery_urls'] = variationGallery(row as Record<string, any>); return rest; };
+// Tracked products publish their available quantity for the stock badge; variation counts stay private.
+const publicRow = (row: Record<string, unknown>) => { const { stock_quantity: _hidden, ...rest } = row; const shownQty = publicStockQuantity(row); if (shownQty !== undefined) rest['stock_quantity'] = shownQty; if (Array.isArray(rest['variations'])) rest['variations'] = rest['variations'].map((v: any) => { if (!v || typeof v !== 'object' || !('stock_qty' in v)) return v; const { stock_qty: qty, ...publicVariation } = v; return v.manage_stock && Number(qty) <= 0 ? { ...publicVariation, stock: 'out' } : publicVariation; }); if (Array.isArray(row['variations']) && row['variations'].length) rest['gallery_urls'] = variationGallery(row as Record<string, any>); return rest; };
 const LITE_DROPPED = ['description', 'seo_description', 'spec_rows', 'specifications', 'short_description', 'short_description_plain', 'meta_description', 'seo_title', 'source_url'];
 function isWholeList(search: URLSearchParams) {
   return [...search.keys()].every(k => ['select', 'order', 'limit', 'offset'].includes(k)) && (search.get('select') ?? '*') === '*';
@@ -303,7 +304,6 @@ export async function serveData(request: Request): Promise<Response> {
   }
   const DB = (await loadCatalog()) as unknown as Record<string, Record<string, unknown>[]>;
   const rows = DB[m[1] ?? ""] ?? [];
-  // Exact stock counts stay private; the public catalog keeps only the in/low/out label.
   let result = queryRows(rows, url.searchParams).map(publicRow);
   if (m[1] === 'site_settings') result = result.filter(row => row['key'] !== 'seo');
   // The whole-catalog list (every page loads it) leaves out long page-only text; the product page fetches its own full row by slug.

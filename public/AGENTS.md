@@ -14,3 +14,4 @@
 - Checkout auto-selects a valid method only when its effective country changes, preserving later manual choice.
 
 - Archived storefront links preload route code on intent and do not impose a minimum pending delay; never cache checkout/customer data to speed navigation.
+- Product gallery motion lives in `public/storefront-gallery.js/.css` (swipe/drag, direction via `data-cm-dir`, thumbnail reveal) and presses the archived prev/next buttons; the archived bundle's `cmImg` gives gallery images their srcset at render, because adding it afterwards downloaded every original photo as well.

@@ -153,7 +153,9 @@
       image.fetchPriority = 'high';
       if (previousSource && previousSource !== path && image.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         image.getAnimations().forEach(function (animation) { animation.cancel(); });
-        var slide = function () { image.animate([{ transform: 'translateX(12px)', opacity: 0.75 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 180, easing: 'ease-out' }); };
+        // Slides in from the side the visitor moved towards (set by the gallery add-on); a finger drag continues from where it was released.
+        var layout = image.closest('.gallery-layout'), dir = layout && layout.dataset.cmDir === 'prev' ? -1 : 1;
+        var slide = function () { image.style.transition = 'none'; image.style.transform = ''; image.animate([{ transform: 'translateX(' + dir * 22 + 'px)', opacity: 0.55 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,.61,.36,1)' }); };
         // A photo that is still downloading slides in once it is ready instead of popping in mid-animation.
         if (image.complete) slide(); else image.addEventListener('load', slide, { once: true });
       }

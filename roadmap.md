@@ -1,3 +1,10 @@
+# Current request — stock quantity badge, smooth gallery, faster product images
+- [x] Product page badge shows the tracked quantity ("12 In Stock"); untracked keeps "In Stock"; zero shows "Out of Stock". Checked on desktop and phone with simulated quantities (no product in this database has tracking on).
+- [x] Gallery: swipe/drag on the main photo, direction-aware slide, chosen thumbnail glides into view, arrow keys; gallery box size unchanged.
+- [x] Gallery photos no longer download the full originals as well (about 2.0 MB -> 0.66 MB desktop, 1.6 MB -> 0.3 MB phone on the test product).
+- [ ] Quantity after a real admin edit and a real order on the cPanel MySQL site needs checking on the hosting itself.
+- [ ] cPanel v52 ZIP.
+
 # Current request — admin security and independent OTP recovery
 - [x] Persistent Device Access protection switch (default ON), server gates and Super Admin authorization; existing device/history rows preserved.
 - [x] Separate username/password OTP recovery; original account identity retained, hashed OTP, five-minute expiry, sixty-second cooldown, five wrong attempts, session/operation binding, one-time verification.
