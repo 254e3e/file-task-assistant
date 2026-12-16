@@ -3736,12 +3736,12 @@
     {
       "key": "contact",
       "value": {
-        "address": "Al Jaddaf Marine Area, Dubai, United Arab Emirates",
-        "whatsapp": "+971 50 123 4567",
-        "email": "sales@genuine-marine.com",
+        "address": "Shop# W-177, Nearby Gate#2, Dubai Maritime City (DMC), Dubai, United Arab Emirates (U.A.E.)",
+        "whatsapp": "+971 50 591 3094",
+        "email": "info@captainmarineuae.com",
         "hours": "Sat \u2013 Thu: 8:00 AM \u2013 7:00 PM\nFriday: Closed",
-        "phone": "+971 4 123 4567",
-        "team": "[{\"id\": \"t1\", \"name\": \"Ahmed Hassan\", \"role\": \"Sales Manager\", \"phone\": \"+971 50 111 2233\", \"email\": \"ahmed@genuine-marine.com\", \"photo\": \"\"}, {\"id\": \"t2\", \"name\": \"Rahim Uddin\", \"role\": \"Marine Equipment Specialist\", \"phone\": \"+971 55 222 3344\", \"email\": \"rahim@genuine-marine.com\", \"photo\": \"\"}, {\"id\": \"t3\", \"name\": \"Sara Khan\", \"role\": \"Customer Support\", \"phone\": \"+971 52 333 4455\", \"email\": \"support@genuine-marine.com\", \"photo\": \"\"}, {\"id\": \"t4\", \"name\": \"Omar Farooq\", \"role\": \"Technical Advisor\", \"phone\": \"+971 56 444 5566\", \"email\": \"omar@genuine-marine.com\", \"photo\": \"\"}]"
+        "phone": "+971 50 591 3094",
+        "team": "[]"
       },
       "updated_at": "2026-10-29T00:00:00.000Z"
     },
@@ -3752,13 +3752,13 @@
         "pickup_description": "Collect your order from our store. No delivery charge.",
         "pickup_fee": 0,
         "delivery_label": "UAE Delivery",
-        "delivery_description": "AED 35 within UAE. Free delivery on orders of AED 500 or more.",
+        "delivery_description": "AED 35 within UAE. Free delivery on orders of AED 1,000 or more.",
         "delivery_fee": 35,
         "international_label": "International Shipping",
         "international_description": "Delivery charge agreed by quotation before dispatch.",
         "international_fee": 0,
         "vat_rate": 5,
-        "free_delivery_threshold": 500
+        "free_delivery_threshold": 1000
       },
       "updated_at": "2026-10-29T00:00:00.000Z"
     },

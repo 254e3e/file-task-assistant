@@ -140,8 +140,12 @@ let n = 0; const failed = [];
 for (const [key, url] of assets) {
   const dest = join(APP, 'public/cdn', key);
   mkdirSync(dirname(dest), { recursive: true });
-  try { sh(`curl -sSfL --retry 3 -o ${JSON.stringify(dest)} ${JSON.stringify(url)}`, { stdio: 'pipe' }); }
-  catch { failed.push(url); }
+  const localHit = process.env.CDN_SRC ? join(process.env.CDN_SRC, key) : '';
+  if (localHit && existsSync(localHit)) { cpSync(localHit, dest); }
+  else {
+    try { sh(`curl -sSfL --retry 3 -o ${JSON.stringify(dest)} ${JSON.stringify(url)}`, { stdio: 'pipe' }); }
+    catch { failed.push(url); }
+  }
   if (++n % 100 === 0) console.log(`[build] downloaded ${n}/${assets.size}`);
 }
 console.log(`[build] downloaded ${n - failed.length} files`);

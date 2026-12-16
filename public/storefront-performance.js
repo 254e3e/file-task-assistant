@@ -110,9 +110,13 @@
     // Reuse the public category/settings data already shipped in this document once.
     // Filtered reads, writes and later refreshes always go to the server.
     var table = url.pathname.split('/').pop(), bootstrap = window.CaptainMarineCatalog;
-    if (read && bootstrap && Date.now() - bootstrapAt < 3000 && !bootstrapUsed.has(table) && url.pathname === '/local-sb/rest/v1/' + table && url.searchParams.get('select') === '*' && Array.from(url.searchParams.keys()).every(function (k) { return k === 'select' || k === 'order'; })) {
+    if (read && bootstrap && Date.now() - bootstrapAt < 15000 && !bootstrapUsed.has(table) && url.pathname === '/local-sb/rest/v1/' + table && url.searchParams.get('select') === '*' && Array.from(url.searchParams.keys()).every(function (k) { return k === 'select' || k === 'order'; })) {
       var rows = table === 'categories' ? bootstrap.categories : table === 'brands' ? bootstrap.brands : table === 'site_settings' ? Object.keys(bootstrap.settings || {}).map(function (key) { return { key: key, value: bootstrap.settings[key] }; }) : null;
       if (rows) { bootstrapUsed.add(table); return Promise.resolve(new Response(JSON.stringify(rows), { headers: { 'Content-Type': 'application/json' } })); }
+    }
+    if (read && table === 'products' && window.__cmProductsEarly && url.pathname === '/local-sb/rest/v1/products' && url.searchParams.get('select') === '*' && url.searchParams.get('order') === 'created_at.desc' && Array.from(url.searchParams.keys()).length === 2) {
+      var early = window.__cmProductsEarly; window.__cmProductsEarly = null;
+      return early.then(function (r) { return r.clone(); });
     }
     var key = url.href + '|' + ((init && init.headers && JSON.stringify(init.headers)) || '');
     if (read && /^\/local-sb\/rest/.test(url.pathname)) {

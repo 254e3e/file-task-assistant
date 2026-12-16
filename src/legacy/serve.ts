@@ -21,7 +21,7 @@ import { readWatermarkSettings, watermarkVersion } from '@/lib/watermark';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261216-email-otp-v51";
+const ADDON_VERSION = "20261216-perf-contact-v52";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -88,6 +88,20 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace(/<div class="top-strip">[^]*?(?=<div class="store-container main-header")/, topbarHtml(topbarHeader, businessContact));
     html = html.replace('</head>', `<script>window.CaptainMarineTopbar=${JSON.stringify(topbarState).replace(/</g, '\\u003c')};</script></head>`);
     html = html.replace('</head>', `<script>window.CaptainMarineBusinessContact=${JSON.stringify(businessContact).replace(/</g, '\\u003c')};</script><script src="/storefront-contact.js?v=${ADDON_VERSION}" defer></script></head>`);
+    // Start fetching the catalog product list in parallel with JS bundles on listing pages and reuse embedded catalog tables before async bundles run.
+    if (clean === '/' || clean === '/shop' || clean.startsWith('/category/')) {
+      html = html.replace('</head>', `<script>window.__cmProductsEarly=fetch('/local-sb/rest/v1/products?select=*&order=created_at.desc',{headers:{accept:'application/json'}});</script></head>`);
+    }
+    html = html.replace('</head>', `<script>(function(){var o=window.fetch,at=Date.now(),used={};window.fetch=function(i,n){try{var u=new URL(typeof i==='string'||i instanceof URL?i:i.url,location.href);var m=String((n&&n.method)||(i instanceof Request?i.method:'GET')).toUpperCase();if(m==='GET'&&u.origin===location.origin&&u.pathname.indexOf('/local-sb/rest/v1/')===0){var t=u.pathname.slice(18),b=window.CaptainMarineCatalog;if(t==='products'&&window.__cmProductsEarly&&u.searchParams.get('select')==='*'&&u.searchParams.get('order')==='created_at.desc'){var e=window.__cmProductsEarly;window.__cmProductsEarly=null;return e.then(function(r){return r.clone();});}if(b&&Date.now()-at<15000&&!used[t]&&u.searchParams.get('select')==='*'&&Array.from(u.searchParams.keys()).every(function(k){return k==='select'||k==='order';})){var rows=t==='categories'?b.categories:t==='brands'?b.brands:t==='site_settings'?Object.keys(b.settings||{}).map(function(k){return{key:k,value:b.settings[k]};}):null;if(rows){used[t]=1;return Promise.resolve(new Response(JSON.stringify(rows),{headers:{'Content-Type':'application/json'}}));}}}}catch(_){}return o.apply(this,arguments);};})();</script></head>`);
+    const variableSlugs = db.products.filter((p: any) => p.hidden !== true && !p._deleted && p.product_type === 'variable' && Array.isArray(p.variations) && p.variations.some((v: any) => v && v.enabled !== false)).map((p: any) => p.slug);
+    html = html.replace('</head>', `<script>window.CaptainMarineVariableSlugs=${JSON.stringify(variableSlugs).replace(/</g, '\\u003c')};</script></head>`);
+    // Hide the static Contact page Sales Team section before hydration when no team members are configured.
+    if (clean === '/contact') {
+      const rawTeam = (settings['contact'] as any)?.team;
+      let hasTeam = false;
+      try { const parsed = typeof rawTeam === 'string' ? JSON.parse(rawTeam) : rawTeam; hasTeam = Array.isArray(parsed) && parsed.length > 0; } catch {}
+      if (!hasTeam) html = html.replace(/<section class="contact-team home-section">[^]*?<\/section>/, '');
+    }
     if (clean === '/privacy-policy' && !settings['page_privacy']) settings['page_privacy'] = { values: {}, sections: [privacyDisclosure] };
     // Page SEO entries are applied on the server (applySeo) and are not needed in the page; leaving them out keeps every document small.
     const { seo: _seo, ...browserSettings } = settings;
@@ -149,9 +163,15 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace(/<img\b[^>]*>/g, tag => {
       const source = tag.match(/\bsrc="([^"]+)"/)?.[1];
       const srcset = source && imageSourceSet(source);
-      if (!srcset || tag.includes('srcset=')) return tag;
-      const size = source.includes('logo') ? '180px' : source.startsWith('/media/') && !source.includes('captain-marine') ? '(max-width: 640px) 48vw, 300px' : '100vw';
-      return tag.replace(/\/?\>$/, ` srcset="${srcset}" sizes="${size}" decoding="async"/>`).replace(/ decoding="async"(.*) decoding="async"/, ' decoding="async"$1');
+      let next = tag;
+      if (srcset && !next.includes('srcset=')) {
+        const size = source.includes('logo') ? '180px' : source.startsWith('/media/') && !source.includes('captain-marine') ? '(max-width: 640px) 48vw, 300px' : '100vw';
+        next = next.replace(/\/?\>$/, ` srcset="${srcset}" sizes="${size}" decoding="async"/>`).replace(/ decoding="async"(.*) decoding="async"/, ' decoding="async"$1');
+      }
+      if (clean === '/' && !next.includes('loading=') && !next.includes('fetchpriority="high"') && !source?.includes('captain-marine-logo')) {
+        next = next.replace(/\/?\>$/, ' loading="lazy" decoding="async"/>').replace(/ decoding="async"(.*) decoding="async"/, ' decoding="async"$1');
+      }
+      return next;
     });
     const wm = readWatermarkSettings(settings['watermark']);
     // Changes whenever watermark settings change, so listing images are re-fetched instead of served from old browser copies.
@@ -170,7 +190,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${mobilePrimary?' media="(min-width:641px)"':''}${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="${primarySizes}"`:''} fetchpriority="high"/>${mobilePrimary?`<link rel="preload" as="image" href="${escapeHtml(mobilePrimary)}" media="(max-width:640px)" fetchpriority="high"/>`:''}</head>`);
     html = html.replace('</body>',crawlableCatalog(db,clean,search)+'</body>');
   }
-  if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-CmCompleteV32.js', `/assets/product._slug-CmCompleteV32.js?v=${ADDON_VERSION}`);
+  if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-CmCompleteV32.js', `/assets/product._slug-CmCompleteV32.js?v=${ADDON_VERSION}`).replaceAll('/assets/contact-Cwsgq2rT.js', `/assets/contact-Cwsgq2rT.js?v=${ADDON_VERSION}`);
   if (html) html=applySeo(html,clean,setting(db,'seo'),db.products.find(p=>`/product/${p['slug']}`===clean),db,search);
   // The page's own full product (long description, specifications) ships with the document, so the product page never waits for it.
   { const own = html && clean.startsWith('/product/') ? db.products.find(p => `/product/${p['slug']}` === clean && !p['_deleted']) : undefined; if (html && own) html = html.replace('</head>', `<script>window.__cmFullProducts=Object.assign(window.__cmFullProducts||{},${JSON.stringify({ [String(own['slug'])]: publicRow(own as Record<string, unknown>) }).replace(/</g, '\\u003c')});</script></head>`); }

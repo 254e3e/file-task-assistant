@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { StorefrontDocument } from '@/components/storefront-document';
 import { servePage } from '@/legacy/serve';
 
-const description = 'Store pickup, UAE delivery (free on orders of AED 500 or more) and international shipping by quotation from Captain Marine UAE.';
+const description = 'Store pickup, UAE delivery (free on orders of AED 1,000 or more) and international shipping by quotation from Captain Marine UAE.';
 
 export const Route = createFileRoute('/shipping-delivery')({
   component: StorefrontDocument,

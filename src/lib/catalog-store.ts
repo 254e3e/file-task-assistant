@@ -3,6 +3,7 @@
 import bundled from '@/legacy/db.json';
 import { reviewTotals } from './product-options';
 import { BUSINESS_CONTACT } from './business-contact';
+import { invalidateWatermarkCache } from './watermark.server';
 
 export type Row = Record<string, any>;
 export type Catalog = { products: Row[]; categories: Row[]; brands: Row[]; site_settings: Row[]; product_reviews: Row[] };
@@ -22,7 +23,7 @@ export function mergeCatalog(overrides: { kind: string; id: string; data: Row }[
     // The starter contact (sample phone/email) is never shown: without a saved one, the real store contact applies.
     if (kind === 'site_settings' && !overrides.some((o) => o.kind === kind && o.id === 'contact')) {
       const starter = map.get('contact');
-      if (starter) map.set('contact', { ...starter, value: { ...(starter['value'] ?? {}), email: BUSINESS_CONTACT.email, whatsapp: BUSINESS_CONTACT.whatsapp, address: BUSINESS_CONTACT.address, phone: '+971 55 553 8760', team: '[]' } });
+      if (starter) map.set('contact', { ...starter, value: { ...(starter['value'] ?? {}), email: BUSINESS_CONTACT.email, whatsapp: BUSINESS_CONTACT.whatsapp, address: BUSINESS_CONTACT.address, phone: BUSINESS_CONTACT.whatsapp, team: '[]' } });
     }
     out[kind] = [...map.values()].filter((r) => !r['_deleted']);
   }
@@ -33,7 +34,7 @@ let cache: { at: number; value: Catalog } | null = null;
 let pending: Promise<Catalog> | null = null;
 let generation = 0;
 let lastGood: Catalog | null = null;
-export function invalidateCatalog() { cache = null; pending = null; generation++; }
+export function invalidateCatalog() { cache = null; pending = null; generation++; invalidateWatermarkCache(); }
 
 export async function loadCatalog(): Promise<Catalog> {
   if (cache && Date.now() - cache.at < 3000) return cache.value;

@@ -32,7 +32,7 @@ function Communication() {
       <p className="text-sm text-muted-foreground">Form notifications: {status.isLoading ? 'checking…' : status.data?.smtp ? <Badge>Email sending is set up</Badge> : <Badge variant="outline">Sent from your cPanel website (its email account) — not available in this preview</Badge>}</p>
     </div></Panel>
     <Panel title="WhatsApp" icon={<MessageCircle className="h-4 w-4" />}><div className="grid gap-4">
-      <Field label="WhatsApp number" hint="UAE local (0555538760) or international (+971555538760)."><Input aria-label="WhatsApp number" value={v['whatsapp'] ?? ''} onChange={e => s.set('whatsapp', e.target.value)} /></Field>
+      <Field label="WhatsApp number" hint="UAE local (0505913094) or international (+971 50 591 3094)."><Input aria-label="WhatsApp number" value={v['whatsapp'] ?? ''} onChange={e => s.set('whatsapp', e.target.value)} /></Field>
       <Toggle label="Floating WhatsApp button" hint="Round button fixed at the bottom of every page." checked={v['whatsapp_float_enabled'] !== false} onChange={x => s.set('whatsapp_float_enabled', x)} />
       <Toggle label="Popup message" hint="Small message bubble next to the button." checked={v['whatsapp_popup_enabled'] !== false} onChange={x => s.set('whatsapp_popup_enabled', x)} />
       <Field label="Button position" hint="Which bottom corner of the screen the button sits in."><div className="flex gap-2">{(['right', 'left'] as const).map(pos => <Button key={pos} type="button" size="sm" variant={(v['whatsapp_position'] ?? 'right') === pos ? 'default' : 'outline'} onClick={() => s.set('whatsapp_position', pos)}>{pos === 'right' ? 'Bottom right' : 'Bottom left'}</Button>)}</div></Field>

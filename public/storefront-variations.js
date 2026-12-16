@@ -9,7 +9,17 @@
   var colors = { blue: '#2563eb', 'warm white': '#fff1cc', 'warm-white': '#fff1cc', 'cool white': '#f0f8ff', white: '#ffffff', black: '#111111', red: '#dc2626', green: '#16a34a', yellow: '#facc15', silver: '#c0c0c0', grey: '#808080', gray: '#808080', 'navy blue': '#1e3a8a', 'light blue': '#93c5fd', 'dark blue': '#1e3a8a' };
   function cartApi() { return store || (store = import('/assets/category-tree-B1Sz1nV8.js').then(function (m) { return m.s; })); }
   function slugOf(path) { var m = /^\/product\/([^/?#]+)/.exec(path || ''); return m ? decodeURIComponent(m[1]) : ''; }
-  function loadSlugs() { if (!variableSlugs) variableSlugs = fetch('/api/product-variations').then(function (r) { return r.json(); }).then(function (d) { return new Set(d.slugs || []); }).catch(function () { return new Set(); }); return variableSlugs; }
+  function loadSlugs() {
+    if (!variableSlugs) {
+      if (Array.isArray(window.CaptainMarineVariableSlugs)) {
+        var preset = new Set(window.CaptainMarineVariableSlugs);
+        variableSlugs = Promise.resolve(preset); variableSlugs.__set = preset;
+      } else {
+        variableSlugs = fetch('/api/product-variations').then(function (r) { return r.json(); }).then(function (d) { return new Set(d.slugs || []); }).catch(function () { return new Set(); });
+      }
+    }
+    return variableSlugs;
+  }
   function loadProduct(slug) { if (!cache[slug]) cache[slug] = fetch('/api/product-variations?slug=' + encodeURIComponent(slug)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { cache[slug] = null; return null; }); return cache[slug]; }
   function attrs(p) {
     if (p.attributes && p.attributes.length) return p.attributes;

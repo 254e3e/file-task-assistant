@@ -3,9 +3,9 @@ import { z } from 'zod';
 // Defaults shared by the archived public contact adapters; saved settings take priority.
 export const BUSINESS_CONTACT = {
   email: 'info@captainmarineuae.com',
-  whatsapp: '0555538760',
-  whatsappDigits: '971555538760',
-  address: 'Dubai Maritime City\nShop No.: W100C\nWarehouse No.: W177\nDubai, United Arab Emirates\nPostal Code: 32111',
+  whatsapp: '+971 50 591 3094',
+  whatsappDigits: '971505913094',
+  address: 'Shop# W-177, Nearby Gate#2, Dubai Maritime City (DMC), Dubai, United Arab Emirates (U.A.E.)',
   public_url: 'https://captainmarineuae.com',
 };
 

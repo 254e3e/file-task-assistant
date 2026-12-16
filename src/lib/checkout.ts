@@ -68,7 +68,7 @@ export function calculateOrder(input: z.infer<typeof checkoutSchema>, db: Pick<C
     if ('error' in r) throw new CouponError(r.error);
     discount = r.discount;
   }
-  const fee = Number(config?.['delivery_fee'] ?? 35), free = Number(config?.['free_delivery_threshold'] ?? 500);
+  const fee = Number(config?.['delivery_fee'] ?? 35), free = Number(config?.['free_delivery_threshold'] ?? 1000);
   if (input.shipping_method === 'delivery' && config?.['delivery_enabled'] === false) throw new Error('UAE Delivery is currently unavailable. Please choose another shipping method.');
   if (input.shipping_method === 'pickup' && config?.['pickup_enabled'] === false) throw new Error('Store Pickup is currently unavailable. Please choose another shipping method.');
   if (input.shipping_method === 'international' && config?.['international_enabled'] === false) throw new Error('International Shipping is currently unavailable. Please contact us for delivery options.');

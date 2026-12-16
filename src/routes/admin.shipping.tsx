@@ -11,7 +11,7 @@ export const Route = createFileRoute('/admin/shipping')({
 
 const methods = [['delivery', 'UAE Delivery'], ['pickup', 'Store Pickup'], ['international', 'International Shipping']] as const;
 function Shipping() {
-  const s = useSetting<Record<string, any>>('shipping', { delivery_fee: 35, free_delivery_threshold: 500, free_delivery_enabled: true, delivery_enabled: true, pickup_enabled: true, international_enabled: true, international_fee: 0, pickup_fee: 0, vat_rate: 5 });
+  const s = useSetting<Record<string, any>>('shipping', { delivery_fee: 35, free_delivery_threshold: 1000, free_delivery_enabled: true, delivery_enabled: true, pickup_enabled: true, international_enabled: true, international_fee: 0, pickup_fee: 0, vat_rate: 5 });
   if (s.loading) return <TableSkeleton />;
   const v = s.value;
   if (!v) return <TableSkeleton />;

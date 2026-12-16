@@ -25,6 +25,14 @@
         if (href !== next.href) a.setAttribute('href', next.href);
         if (/^[☎\s+\d()-]+$/.test(a.textContent)) text(a, contact.whatsapp);
       }
+      if (/^tel:/i.test(href) && contact.whatsappDigits) {
+        var telTarget = 'tel:+' + contact.whatsappDigits;
+        if (href !== telTarget) a.setAttribute('href', telTarget);
+        if (/^[☎\s+\d()-]+$/.test(a.textContent)) text(a, contact.whatsapp);
+      }
+    });
+    document.querySelectorAll('section.contact-team').forEach(function (sec) {
+      if (!sec.querySelector('.sales-card')) sec.remove();
     });
     document.querySelectorAll('.footer-contact p.fc-row:not(:has(.lucide-clock)), .contact-details > div:first-child p, .contact-map p').forEach(function (p) {
       // Only the footer location row, not visiting hours or other footer copy.

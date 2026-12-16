@@ -56,7 +56,7 @@ export function applySeo(html: string, path: string, seo: any, product?: any, ca
   const schemas: any[] = [];
   if (path === '/' && base) {
     const contact = resolveBusinessContact(catalog?.site_settings?.find((r: any) => r.key === 'contact')?.value);
-    schemas.push({'@context':'https://schema.org','@type':['Store','Organization'],'@id':base+'/#organization',name:'Captain Marine',url:base,logo:base+'/images/captain-marine-logo.jpg',email:contact.email,telephone:contact.whatsapp,address:{'@type':'PostalAddress',streetAddress:contact.address,addressLocality:'Dubai',addressCountry:'AE'}});
+    schemas.push({'@context':'https://schema.org','@type':['Store','LocalBusiness','Organization'],'@id':base+'/#organization',name:'Captain Marine',url:base,logo:base+'/images/captain-marine-logo.jpg',email:contact.email,telephone:contact.whatsapp,address:{'@type':'PostalAddress',streetAddress:contact.address,addressLocality:'Dubai',addressCountry:'AE'}});
     schemas.push({'@context':'https://schema.org','@type':'WebSite','@id':base+'/#website',name:'Captain Marine',url:base,publisher:{'@id':base+'/#organization'}});
   }
   if (product && base) {

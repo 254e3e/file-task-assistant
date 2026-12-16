@@ -3,11 +3,11 @@ import { BUSINESS_CONTACT, resolveBusinessContact, contactSettingsSchema, whatsa
 describe('official business contact routing', () => {
   it('uses the requested owner inbox', () => expect(BUSINESS_CONTACT.email).toBe('info@captainmarineuae.com'));
   it('routes the local WhatsApp number internationally', () => {
-    expect(BUSINESS_CONTACT.whatsapp).toBe('0555538760');
-    expect(BUSINESS_CONTACT.whatsappDigits).toBe('971555538760');
+    expect(BUSINESS_CONTACT.whatsapp).toBe('+971 50 591 3094');
+    expect(BUSINESS_CONTACT.whatsappDigits).toBe('971505913094');
   });
-  it('retains the supplied shop, warehouse and postal code', () => {
-    expect(BUSINESS_CONTACT.address.split('\n')).toEqual(['Dubai Maritime City','Shop No.: W100C','Warehouse No.: W177','Dubai, United Arab Emirates','Postal Code: 32111']);
+  it('uses the official Dubai Maritime City business address', () => {
+    expect(BUSINESS_CONTACT.address).toBe('Shop# W-177, Nearby Gate#2, Dubai Maritime City (DMC), Dubai, United Arab Emirates (U.A.E.)');
   });
   it('uses saved admin contact settings instead of defaults', () => {
     const contact = resolveBusinessContact({email:'updated@example.com', whatsapp:'0501234567', address:'Updated office address'});
@@ -24,9 +24,9 @@ describe('official business contact routing', () => {
     expect(contactSettingsSchema.safeParse({...BUSINESS_CONTACT,public_url:'javascript:alert(1)'}).success).toBe(false);
     expect(contactSettingsSchema.safeParse({...BUSINESS_CONTACT,public_url:'https://captainmarineuae.com'}).success).toBe(true);
   });
-  it('opens WhatsApp chats at wa.me/971555538760', () => {
-    expect(whatsappLink(resolveBusinessContact({}).whatsappDigits)).toBe('https://wa.me/971555538760');
-    expect(whatsappLink('971555538760', 'Hi there')).toBe('https://wa.me/971555538760?text=Hi%20there');
+  it('opens WhatsApp chats at wa.me/971505913094', () => {
+    expect(whatsappLink(resolveBusinessContact({}).whatsappDigits)).toBe('https://wa.me/971505913094');
+    expect(whatsappLink('971505913094', 'Hi there')).toBe('https://wa.me/971505913094?text=Hi%20there');
   });
   it('shows the floating WhatsApp button and popup unless the admin turns them off', () => {
     const on = resolveBusinessContact({});

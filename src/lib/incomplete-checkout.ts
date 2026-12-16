@@ -30,7 +30,7 @@ export function priceSnapshot(input: IncompleteSnapshot, catalog: Pick<Catalog,'
   if (input.shipping_method === 'pickup' && config?.pickup_enabled === false) throw new Error('Store Pickup is currently unavailable. Please choose another shipping method.');
   if (input.shipping_method === 'international' && config?.international_enabled === false) throw new Error('International Shipping is currently unavailable. Please contact us for delivery options.');
   const subtotal = Math.round(items.reduce((sum,line) => sum+line.price*line.qty,0)*100)/100;
-  const shipping_fee = input.shipping_method==='delivery' && (config?.free_delivery_enabled === false || subtotal<Number(config?.free_delivery_threshold ?? 500)) ? Number(config?.delivery_fee ?? 35) : input.shipping_method==='pickup' ? Number(config?.pickup_fee ?? 0) : 0;
+  const shipping_fee = input.shipping_method==='delivery' && (config?.free_delivery_enabled === false || subtotal<Number(config?.free_delivery_threshold ?? 1000)) ? Number(config?.delivery_fee ?? 35) : input.shipping_method==='pickup' ? Number(config?.pickup_fee ?? 0) : 0;
   const {vat_amount,total}=taxTotals(subtotal+shipping_fee,Number(config?.vat_rate??5),config?.tax_enabled!==false,config?.tax_inclusive===true);
   return { ...input, items, subtotal, shipping_fee, vat_amount, total, quote_required: input.shipping_method==='international' };
 }
