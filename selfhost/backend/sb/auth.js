@@ -6,7 +6,7 @@ import { afterUserCreated, claimOrders } from './hooks.js';
 import { sendMail, mailConfigured } from './mail.js';
 import { emailLayout, escapeMail } from './email-layout.js';
 import { afterCommit } from './transaction-effects.js';
-import { registerAccount, requiresEmailVerification } from './registration.js';
+import { registerAccount, requiresEmailVerification, isAlreadyVerified } from './registration.js';
 
 const ACCESS_TTL = 3600;
 const REFRESH_REUSE_MS = 60e3;
@@ -202,7 +202,7 @@ export async function handleAuth(req, path, ctx) {
     const outcome = await tx(async (conn) => {
       const u = await findUser(conn, 'email', email);
       if (!u) return { status: 400, message: 'The code is incorrect or has expired.' };
-      if (u.email_confirmed_at) return { status: 409, message: 'This email is already verified. Please log in.' };
+      if (isAlreadyVerified(u)) return { status: 409, message: 'This email is already verified. Please log in.' };
       const [row] = await query(conn, 'SELECT * FROM auth_email_otps WHERE user_id=? FOR UPDATE', [u.id]);
       if (!row) return { status: 400, message: 'The code is incorrect or has expired.' };
       if (Number(row.attempts) >= 5) return { status: 429, message: 'Too many incorrect codes. Request a new code to continue.' };

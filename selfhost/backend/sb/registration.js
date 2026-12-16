@@ -34,3 +34,7 @@ export function requiresEmailVerification(user) {
   const appMeta = typeof user?.raw_app_meta_data === 'string' ? JSON.parse(user.raw_app_meta_data) : (user?.raw_app_meta_data || {});
   return !user?.email_confirmed_at || appMeta.registration_without_verification === true || appMeta.email_otp_pending === true;
 }
+
+export function isAlreadyVerified(user) {
+  return Boolean(user?.email_confirmed_at) && !requiresEmailVerification(user);
+}

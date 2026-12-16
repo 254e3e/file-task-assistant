@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerAccount, canClaimHistoricalOrders, requiresEmailVerification } from './registration.js';
+import { registerAccount, canClaimHistoricalOrders, requiresEmailVerification, isAlreadyVerified } from './registration.js';
 
 const body = { email: ' Customer@example.test ', password: 'Marine-Safe-123', data: { full_name: 'Customer', phone: '+971501234567' } };
 const deps = (overrides = {}) => ({
@@ -63,4 +63,7 @@ test('OTP-verified customer can claim guest orders while legacy no-verification 
   assert.equal(canClaimHistoricalOrders({ raw_app_meta_data: { provider: 'email' } }), true);
   assert.equal(requiresEmailVerification({ email_confirmed_at: null, raw_app_meta_data: {} }), true);
   assert.equal(requiresEmailVerification({ email_confirmed_at: '2026-01-01', raw_app_meta_data: {} }), false);
+  assert.equal(isAlreadyVerified({ email_confirmed_at: '2026-01-01', raw_app_meta_data: {} }), true);
+  assert.equal(isAlreadyVerified({ email_confirmed_at: '2026-01-01', raw_app_meta_data: { registration_without_verification: true } }), false);
+  assert.equal(isAlreadyVerified({ email_confirmed_at: null, raw_app_meta_data: {} }), false);
 });

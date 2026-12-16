@@ -35,6 +35,9 @@ writeFileSync(join(COPY, '.env'), 'VITE_SUPABASE_URL=http://selfhost.internal/sb
 // browser talks to /sb on the same domain; server code uses the internal address
 patch('src/integrations/supabase/client.ts', "import.meta.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL']", "(typeof window !== 'undefined' ? window.location.origin + '/sb' : process.env['SUPABASE_URL'])");
 patch('src/legacy/serve.ts', "window.CaptainMarineCloud=${JSON.stringify({ url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] })};", "window.CaptainMarineCloud={url:location.origin+'/sb',key:'selfhost-public-key'};");
+// Preview OTP demos are never enabled in the cPanel browser bundle, even if a preview flag is injected.
+patch('public/storefront-customer-otp.js', 'const demo = window.CaptainMarineOtpDemo === true;', 'const demo = false;');
+patch('public/storefront-customer-otp.js', "const demoCode = String(window.CaptainMarineOtpDemoCode || '');", "const demoCode = '';", { all: true });
 // Telegram: telegram-notify.ts already uses TELEGRAM_BOT_TOKEN (or the Admin bot token) directly; no patch needed.
 // Google sign-in needs the old platform's sign-in broker: hide the button (email + password stays)
 writeFileSync(join(COPY, 'public/storefront-checkout.css'), readFileSync(join(COPY, 'public/storefront-checkout.css'), 'utf8') + '\n/* self-hosted: email + password sign-in only */\n.cm-social-login{display:none!important}\n');
