@@ -44,7 +44,7 @@ export async function handleSb(req, { internal = false, ip = 'unknown' } = {}) {
         try {
           const response = await handleAuth(new Request(new URL('/sb/auth/v1/signup', req.url), { method: 'POST', body: JSON.stringify(body) }), '/signup', ctx);
           const data = await response.json();
-          res = Response.json({ created: true, email_status: data.email_status });
+          res = Response.json({ created: true, otp_required: data.registration_pending === true, email_status: data.email_status });
         } catch (e) {
           res = Response.json({ message: e.status ? e.message : 'Registration unavailable. Please try again.' }, { status: e.status || 500 });
         }

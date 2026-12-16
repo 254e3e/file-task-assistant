@@ -33,7 +33,7 @@ export async function registerCustomer(request: Request) {
     }
     if (result.data?.created !== true) return Response.json({ message: 'Registration unavailable. Please try again.' }, { status: 503, headers });
     // Never expose account details, passwords or session tokens in this reply.
-    return Response.json({ created: true, email_status: result.data.email_status === 'queued' ? 'queued' : 'not_configured' }, { headers });
+    return Response.json({ created: true, otp_required: result.data.otp_required === true, email_status: result.data.email_status === 'queued' ? 'queued' : 'not_configured' }, { headers });
   } catch {
     return Response.json({ message: 'Please check your details and try again.' }, { status: 400, headers });
   }

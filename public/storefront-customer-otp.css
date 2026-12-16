@@ -1,0 +1,19 @@
+.cm-otp-panel[hidden]{display:none!important}
+.cm-otp-panel{animation:cm-otp-in .2s ease-out}
+.cm-otp-badge{display:inline-flex;align-items:center;margin:0 0 12px;padding:5px 9px;border:1px solid var(--border);border-radius:999px;color:var(--primary);font-size:11px;font-weight:800;letter-spacing:.08em}
+.cm-otp-demo-note,.cm-otp-note{margin:14px 0;padding:11px 13px;border:1px solid var(--border);border-radius:var(--radius,8px);background:var(--muted);color:var(--foreground);font-size:13px;line-height:1.5}
+.cm-otp-demo-note strong{letter-spacing:.12em}
+.cm-otp-inputs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:20px 0 12px}
+.cm-otp-inputs input{width:100%;height:54px;border:1px solid var(--border);border-radius:var(--radius,8px);background:var(--background);color:var(--foreground);text-align:center;font-size:23px;font-weight:700;outline:none}
+.cm-otp-inputs input:focus{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 22%,transparent)}
+.cm-otp-error{margin:8px 0;color:var(--destructive);font-size:13px}
+.cm-otp-time{margin:8px 0 14px;color:var(--muted-foreground);font-size:13px;text-align:center}
+.cm-otp-verify,.cm-otp-login{width:100%;min-height:42px;border:0;border-radius:var(--radius,6px);background:var(--primary);color:var(--primary-foreground);font-weight:700;cursor:pointer}
+.cm-otp-verify:disabled,.cm-otp-resend:disabled{cursor:not-allowed;opacity:.6}
+.cm-otp-resend-row{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:16px 0;color:var(--muted-foreground);font-size:13px}
+.cm-otp-resend,.cm-otp-back{border:0;background:transparent;color:var(--primary);font:inherit;font-weight:700;cursor:pointer}
+.cm-otp-back{display:block;margin:10px auto 0;font-size:13px}
+.cm-otp-success-icon{display:grid;place-items:center;width:68px;height:68px;margin:8px auto 18px;border-radius:50%;background:var(--success,var(--chart-2,var(--primary)));color:var(--success-foreground,var(--primary-foreground));font-size:42px;font-weight:800}
+.cm-otp-panel:has(.cm-otp-success-icon){text-align:center}
+@keyframes cm-otp-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:420px){.cm-otp-inputs{gap:5px}.cm-otp-inputs input{height:48px;font-size:20px}}

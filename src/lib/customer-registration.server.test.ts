@@ -21,8 +21,8 @@ it('unsupported Cloud keeps its original registration without unsafe activation'
 });
 it('successful registration returns no account data or session and works without a mail sender', async () => {
   vi.stubEnv('CM_REGISTRATION_FLOW', '1');
-  invoke.mockResolvedValue({ data: { created: true, email_status: 'not_configured', user: { id: 'private' }, access_token: 'must-not-return' }, error: null });
-  expect(await (await registerCustomer(request(input))).json()).toEqual({ created: true, email_status: 'not_configured' });
+  invoke.mockResolvedValue({ data: { created: true, otp_required: true, email_status: 'not_configured', user: { id: 'private' }, access_token: 'must-not-return' }, error: null });
+  expect(await (await registerCustomer(request(input))).json()).toEqual({ created: true, otp_required: true, email_status: 'not_configured' });
   expect(invoke).toHaveBeenCalledWith('register-customer', { body: { email: input.email, password: input.password, data: { full_name: input.full_name, phone: input.phone } } });
 });
 it('duplicate rejection remains an error, not a success screen', async () => {

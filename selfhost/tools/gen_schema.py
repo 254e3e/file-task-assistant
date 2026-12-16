@@ -67,6 +67,16 @@ ddl += ['''CREATE TABLE IF NOT EXISTS `auth_users` (
   PRIMARY KEY (`id`), UNIQUE KEY `auth_users_email` (`email`),
   KEY `auth_users_recovery` (`recovery_token_hash`), KEY `auth_users_confirm` (`confirmation_token_hash`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;''',
+'''CREATE TABLE IF NOT EXISTS `auth_email_otps` (
+  `user_id` char(36) NOT NULL,
+  `otp_hash` char(64) NOT NULL,
+  `expires_at` datetime(6) NOT NULL,
+  `attempts` smallint unsigned NOT NULL DEFAULT 0,
+  `last_sent_at` datetime(6) NOT NULL,
+  `created_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`user_id`),
+  CONSTRAINT `auth_email_otps_user_fk` FOREIGN KEY (`user_id`) REFERENCES `auth_users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;''',
 '''CREATE TABLE IF NOT EXISTS `auth_refresh_tokens` (
   `token_hash` char(64) NOT NULL,
   `user_id` char(36) NOT NULL,

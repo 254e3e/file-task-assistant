@@ -21,7 +21,7 @@ import { readWatermarkSettings, watermarkVersion } from '@/lib/watermark';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261214-live-watermark-v50";
+const ADDON_VERSION = "20261216-email-otp-v51";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -119,6 +119,8 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     if (clean === '/shop') html = html.replace('<section class="shop-banner">', '<section class="shop-banner"><img src="/images/marine-yacht.webp" alt="" width="1920" height="800"/>');
     html = html.replace('</head>', `<script>window.CaptainMarineRecovery=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';window.CaptainMarineCatalog=${catalog};window.CaptainMarineCloud=${JSON.stringify({ url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] })};</script></head>`);
     html = html.replace('</head>', `<script src="/customer-oauth.js?v=${ADDON_VERSION}" defer></script></head>`);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-customer-otp.css?v=${ADDON_VERSION}"/><script src="/storefront-customer-otp.js?v=${ADDON_VERSION}" defer></script></head>`);
+    if (import.meta.env.DEV) html = html.replace('</head>', '<script>window.CaptainMarineOtpDemo=true;window.CaptainMarineOtpDemoCode=String(Math.floor(100000+Math.random()*900000));</script></head>');
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-checkout.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineInvoiceScript='/invoice-download.js?v=${ADDON_VERSION}';</script></head>`);
     html = html.replace('</head>', `<script src="/storefront-incomplete.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-management.css?v=${ADDON_VERSION}"/><script src="/storefront-management.js?v=${ADDON_VERSION}"></script></head>`);

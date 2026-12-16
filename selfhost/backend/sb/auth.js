@@ -1,13 +1,12 @@
 // Self-hosted replacement for the sign-in service (subset of the GoTrue API used by @supabase/supabase-js).
-import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHmac, createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { ApiError, query, tx, uuid, nowDb, fromDbTime, insertRow } from './db.js';
 import { afterUserCreated, claimOrders } from './hooks.js';
 import { sendMail, mailConfigured } from './mail.js';
 import { emailLayout, escapeMail } from './email-layout.js';
 import { afterCommit } from './transaction-effects.js';
-import { sendRegistrationEmail } from './registration-mail.js';
-import { registerAccount } from './registration.js';
+import { registerAccount, requiresEmailVerification } from './registration.js';
 
 const ACCESS_TTL = 3600;
 const REFRESH_REUSE_MS = 60e3;
@@ -117,6 +116,42 @@ async function sendLink(conn, u, type, redirectTo) {
   });
 }
 
+const otpDigest = (userId, code) => createHmac('sha256', secret()).update(`${userId}:${code}`).digest('hex');
+async function sendEmailOtp(user, code) {
+  await sendMail({
+    to: user.email,
+    subject: 'Verify Your Email - Captain Marine UAE',
+    text: `Hello,\n\nThank you for registering with us.\n\nYour email verification code is: ${code}\n\nThis code will expire in 5 minutes. Please do not share this code with anyone.\n\nThank you,\nCaptain Marine UAE`,
+    html: emailLayout({ title: 'Verify Your Email', site: siteUrl(), content: `<p>Hello,</p><p>Thank you for registering with us.</p><p>Your email verification code is:</p><p style="font-size:32px;font-weight:700;letter-spacing:8px">${code}</p><p>This code will expire in 5 minutes.</p><p>Please do not share this code with anyone.</p><p>Thank you,<br/>Captain Marine UAE</p>` }),
+  });
+}
+async function issueEmailOtp(conn, user) {
+  const [previous] = await query(conn, 'SELECT last_sent_at FROM auth_email_otps WHERE user_id=? FOR UPDATE', [user.id]);
+  if (previous?.last_sent_at) {
+    const sentAt = new Date(String(previous.last_sent_at).replace(' ', 'T') + 'Z').getTime();
+    const left = 60000 - (Date.now() - sentAt);
+    if (left > 0) {
+      const error = err400('otp_cooldown', `Please wait ${Math.ceil(left / 1000)} seconds before requesting another code.`, 429);
+      error.retryAfter = Math.ceil(left / 1000);
+      throw error;
+    }
+  }
+  const code = String(randomInt(0, 1000000)).padStart(6, '0');
+  const now = new Date();
+  const expires = new Date(now.getTime() + 5 * 60e3);
+  await query(conn, `INSERT INTO auth_email_otps (user_id, otp_hash, expires_at, attempts, last_sent_at, created_at)
+    VALUES (?,?,?,0,?,?) ON DUPLICATE KEY UPDATE otp_hash=VALUES(otp_hash), expires_at=VALUES(expires_at), attempts=0, last_sent_at=VALUES(last_sent_at), created_at=VALUES(created_at)`, [user.id, otpDigest(user.id, code), nowDb(expires), nowDb(now), nowDb(now)]);
+  const appMeta = parseJson(user.raw_app_meta_data);
+  if (appMeta.registration_without_verification === true) {
+    await query(conn, 'UPDATE auth_users SET confirmation_token_hash=NULL, email_confirmed_at=NULL WHERE id=?', [user.id]);
+  } else await query(conn, 'UPDATE auth_users SET confirmation_token_hash=NULL WHERE id=?', [user.id]);
+  afterCommit(conn, async () => {
+    try { await sendEmailOtp(user, code); }
+    catch (e) { console.error('[email-otp] delivery failed', String(e?.code || 'MAIL_FAILED').replace(/[^A-Z0-9_]/gi, '')); }
+  });
+  return code;
+}
+
 // ---------- request handler ----------
 export async function handleAuth(req, path, ctx) {
   const url = new URL(req.url);
@@ -130,15 +165,67 @@ export async function handleAuth(req, path, ctx) {
   if (path === '/signup' && req.method === 'POST') {
     limit(ctx, 'signup', 10, 3600e3);
     checkPassword(body.password);
+    let resendAfterSeconds = 60;
     return tx(async (conn) => {
-      const u = await registerAccount(body, {
+      const { user: u } = await registerAccount(body, {
         findUser: email => findUser(conn, 'email', email),
         createUser: input => createUser(conn, input),
-        queueEmail: user => afterCommit(conn, () => sendRegistrationEmail(user)),
+        issueOtp: async (user) => {
+          try { await issueEmailOtp(conn, user); }
+          catch (e) {
+            if (e.code !== 'otp_cooldown') throw e;
+            resendAfterSeconds = e.retryAfter || 60;
+          }
+        },
       });
-      // No access/refresh token is issued: the customer explicitly returns to Login.
-      return json(200, { ...userJson(u), registration_complete: true, email_status: mailConfigured() ? 'queued' : 'not_configured' });
+      // Pending accounts receive no session; activation is only possible through /otp/verify.
+      return json(200, { ...userJson(u), registration_pending: true, email_status: mailConfigured() ? 'queued' : 'not_configured', resend_after_seconds: resendAfterSeconds });
     });
+  }
+
+  if (path === '/otp/resend' && req.method === 'POST') {
+    limit(ctx, 'otp-resend', 5, 3600e3);
+    const email = normEmail(body.email);
+    if (!validEmail(email)) return json(400, { message: 'Enter a valid email address.' });
+    await tx(async (conn) => {
+      const u = await findUser(conn, 'email', email);
+      if (u && requiresEmailVerification(u) && u.encrypted_password) await issueEmailOtp(conn, u);
+    });
+    return json(200, { sent: true });
+  }
+
+  if (path === '/otp/verify' && req.method === 'POST') {
+    limit(ctx, 'otp-verify', 20, 15 * 60e3);
+    const email = normEmail(body.email);
+    const code = String(body.code || body.token || '');
+    if (!validEmail(email) || !/^\d{6}$/.test(code)) return json(400, { message: 'Enter the six-digit verification code.' });
+    const outcome = await tx(async (conn) => {
+      const u = await findUser(conn, 'email', email);
+      if (!u) return { status: 400, message: 'The code is incorrect or has expired.' };
+      if (u.email_confirmed_at) return { status: 409, message: 'This email is already verified. Please log in.' };
+      const [row] = await query(conn, 'SELECT * FROM auth_email_otps WHERE user_id=? FOR UPDATE', [u.id]);
+      if (!row) return { status: 400, message: 'The code is incorrect or has expired.' };
+      if (Number(row.attempts) >= 5) return { status: 429, message: 'Too many incorrect codes. Request a new code to continue.' };
+      const expiresAt = new Date(String(row.expires_at).replace(' ', 'T') + 'Z').getTime();
+      if (expiresAt <= Date.now()) {
+        await query(conn, 'DELETE FROM auth_email_otps WHERE user_id=?', [u.id]);
+        return { status: 400, message: 'This code has expired. Request a new code.' };
+      }
+      const expected = Buffer.from(String(row.otp_hash), 'hex');
+      const actual = Buffer.from(otpDigest(u.id, code), 'hex');
+      if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+        await query(conn, 'UPDATE auth_email_otps SET attempts=attempts+1 WHERE user_id=?', [u.id]);
+        return { status: 400, message: 'That code is incorrect. Check it and try again.' };
+      }
+      const appMeta = parseJson(u.raw_app_meta_data);
+      delete appMeta.email_otp_pending;
+      delete appMeta.registration_without_verification;
+      await query(conn, 'UPDATE auth_users SET email_confirmed_at=?, raw_app_meta_data=?, updated_at=? WHERE id=?', [nowDb(), JSON.stringify(appMeta), nowDb(), u.id]);
+      await query(conn, 'DELETE FROM auth_email_otps WHERE user_id=?', [u.id]);
+      await claimOrders(conn, await findUser(conn, 'id', u.id));
+      return { status: 200, message: 'verified' };
+    });
+    return outcome.status === 200 ? json(200, { verified: true }) : json(outcome.status, { message: outcome.message });
   }
 
   if (path === '/token' && req.method === 'POST') {
@@ -154,7 +241,7 @@ export async function handleAuth(req, path, ctx) {
         const hash = String(u.encrypted_password || '').trim();
         const ok = /^\$2[abxy]\$\d\d\$/.test(hash) && await bcrypt.compare(String(body.password || ''), hash);
         if (!ok) { why(hash ? 'wrong password' : 'account has no password (run create-admin)'); return json(400, { code: 'invalid_credentials', error: 'invalid_grant', error_description: 'Invalid login credentials', msg: 'Invalid login credentials' }); }
-        if (!u.email_confirmed_at) { why('email not confirmed'); return json(400, { code: 'email_not_confirmed', error: 'invalid_grant', error_description: 'Email not confirmed', msg: 'Email not confirmed' }); }
+        if (requiresEmailVerification(u)) { why('email not confirmed'); return json(400, { code: 'email_not_confirmed', error: 'invalid_grant', error_description: 'Email not confirmed', msg: 'Email not confirmed' }); }
         if (u.banned_until && new Date(String(u.banned_until).replace(' ', 'T') + 'Z') > new Date()) { why('account is blocked'); return json(400, { code: 'user_banned', msg: 'User is banned' }); }
         await query(conn, 'UPDATE auth_users SET last_sign_in_at=? WHERE id=?', [nowDb(), u.id]);
         return json(200, await issueSession(conn, await findUser(conn, 'id', u.id)));
@@ -169,6 +256,7 @@ export async function handleAuth(req, path, ctx) {
         const recent = recentRefresh.get(presented);
         if (t && Number(t.revoked) && recent && recent.at > Date.now() - REFRESH_REUSE_MS) {
           const u = await findUser(conn, 'id', t.user_id);
+          if (u && requiresEmailVerification(u)) return json(400, { code: 'email_not_confirmed', error: 'invalid_grant', error_description: 'Email not confirmed', msg: 'Email not confirmed' });
           if (u) return json(200, await issueSession(conn, u, t.session_id));
         }
         if (!t || Number(t.revoked)) {
@@ -179,6 +267,7 @@ export async function handleAuth(req, path, ctx) {
         recentRefresh.set(presented, { at: Date.now() });
         const u = await findUser(conn, 'id', t.user_id);
         if (!u) return json(400, { code: 'user_not_found', error: 'invalid_grant', msg: 'User not found' });
+        if (requiresEmailVerification(u)) return json(400, { code: 'email_not_confirmed', error: 'invalid_grant', error_description: 'Email not confirmed', msg: 'Email not confirmed' });
         return json(200, await issueSession(conn, u, t.session_id));
       });
     }
@@ -187,8 +276,19 @@ export async function handleAuth(req, path, ctx) {
 
   if (path === '/resend' && req.method === 'POST') {
     limit(ctx, 'resend', 5, 3600e3);
-    if (body.type === 'signup' && mailConfigured()) {
-      await tx(async (conn) => { const u = await findUser(conn, 'email', normEmail(body.email)); if (u && !u.email_confirmed_at) await sendLink(conn, u, 'signup', body.options?.email_redirect_to || url.searchParams.get('redirect_to')); });
+    if (body.type === 'signup') {
+      const email = normEmail(body.email);
+      let pending = false;
+      let retryAfter = 60;
+      if (validEmail(email)) await tx(async (conn) => {
+        const u = await findUser(conn, 'email', email);
+        if (u && requiresEmailVerification(u) && u.encrypted_password) {
+          try { await issueEmailOtp(conn, u); }
+          catch (e) { if (e.code !== 'otp_cooldown') throw e; retryAfter = e.retryAfter || 60; }
+          pending = true;
+        }
+      });
+      return json(200, { otp_required: pending, email_status: mailConfigured() ? 'queued' : 'not_configured', resend_after_seconds: retryAfter });
     }
     return json(200, {});
   }
@@ -203,6 +303,7 @@ export async function handleAuth(req, path, ctx) {
   if (path === '/verify' && req.method === 'GET') {
     const type = url.searchParams.get('type'); const token = url.searchParams.get('token') || '';
     const redirect = safeRedirect(url.searchParams.get('redirect_to') || siteUrl() + '/my-account');
+    if (type === 'signup') return new Response(null, { status: 303, headers: { location: `${siteUrl()}/my-account` } });
     return tx(async (conn) => {
       const col = type === 'signup' ? 'confirmation_token_hash' : 'recovery_token_hash';
       const u = token ? await findUser(conn, col, sha256(token)) : null;
