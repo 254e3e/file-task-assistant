@@ -3752,13 +3752,13 @@
         "pickup_description": "Collect your order from our store. No delivery charge.",
         "pickup_fee": 0,
         "delivery_label": "UAE Delivery",
-        "delivery_description": "AED 35 within UAE. Free delivery on orders of AED 1,000 or more.",
+        "delivery_description": "AED 35 within UAE. Free delivery on orders of AED 500 or more.",
         "delivery_fee": 35,
         "international_label": "International Shipping",
         "international_description": "Delivery charge agreed by quotation before dispatch.",
         "international_fee": 0,
         "vat_rate": 5,
-        "free_delivery_threshold": 1000
+        "free_delivery_threshold": 500
       },
       "updated_at": "2026-10-29T00:00:00.000Z"
     },

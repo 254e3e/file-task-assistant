@@ -3,6 +3,13 @@
 - [x] Create public read-only site text storage with the `text_edit_test` value.
 - [x] Load and render that value on `/text-edit-test`, with no homepage link; verified in Chromium with no browser errors.
 
+# Current request — complete storefront bug-fix implementation
+- [x] Set the default UAE free-delivery threshold to AED 500; AED 300/499 charge AED 35 and AED 500/750 are free.
+- [x] Expose shipping method availability, fees and threshold controls in Admin > Shipping & Tax; checkout and incomplete-checkout pricing enforce availability.
+- [x] Preserve new-order pricing snapshots; changing delivery settings only affects new orders.
+- [x] Full automated suite: 407 tests passed; production build completed.
+- [ ] Live host, real customer accounts, SMTP/Telegram delivery and real customer-submitted order flows were not exercised in this sandbox.
+
 # Current request — customer registration
 - [x] cPanel registration code: immediate activation, no session, duplicate/private-order rules tested; success/Back to Login verified in browser with a simulated cPanel reply.
 - [x] Informational welcome SMTP after commit with private receipts and safe retries; failure handling tested.
