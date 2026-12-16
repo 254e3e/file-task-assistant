@@ -187,3 +187,5 @@ html[dir="rtl"] #cmc-root .cmc-custom .cmc-product-shot img{object-position:left
 @media(max-width:640px){#cmc-root .cmc-custom .cmc-product-shot img,html[dir="rtl"] #cmc-root .cmc-custom .cmc-product-shot img{object-position:center}}
 @media(max-width:640px){#cmc-root .cmc-slide{grid-template-columns:minmax(0,1fr)}#cmc-root .cmc-media{min-width:0}}
 @media(max-width:640px){#cmc-root .cmc-slide .cmc-media{width:100%;max-width:100%}}
+/* The all-brands grid fills a moment after the page heading; keep its space so the footer never jumps into view. */
+#cmb-page .cmb-grid-all:empty { min-height: 100vh; }

@@ -61,11 +61,16 @@
     '<p style="margin:18px 0 4px">Or email us at</p><a class="gq-mail" href="mailto:' + EMAIL + '">' + EMAIL + "</a></div></aside>" +
     "</div></section>";
 
+  // On slow phones the saved app redraws the page after this form was placed and removes it; put it back whenever
+  // that happens (only while this page is open), otherwise the visitor is left with an empty page.
+  var mounted = false;
+  new MutationObserver(function () { if (active && mounted && !document.getElementById("gq-root")) mount(); }).observe(document.documentElement, { childList: true, subtree: true });
   function mount() {
     if (!active || document.getElementById("gq-root")) return;
     var main = document.querySelector("main.about-page");
     if (!main) return;
     main.insertAdjacentHTML("afterend", html);
+    mounted = true;
     document.title = "Get A Quote | Captain Marine UAE";
     if (location.pathname === HOST) History.prototype.replaceState.call(history, history.state, "", Q);
     var form = document.getElementById("gq-form");

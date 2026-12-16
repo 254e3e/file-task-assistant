@@ -70,11 +70,16 @@
     '<p class="sw-after">After submission of this request you will be contacted by our service department for further coordination. Need help now? <a target="_blank" rel="noopener" href="https://wa.me/' + WA + '">Chat on WhatsApp</a></p>' +
     "</form></div></section>";
 
+  // On slow phones the saved app redraws the page after this form was placed and removes it; put it back whenever
+  // that happens (only while this page is open), otherwise the visitor is left with an empty page.
+  var mounted = false;
+  new MutationObserver(function () { if (active && mounted && !document.getElementById("sw-root")) mount(); }).observe(document.documentElement, { childList: true, subtree: true });
   function mount() {
     if (!active || document.getElementById("sw-root")) return;
     var main = document.querySelector("main.about-page");
     if (!main) return;
     main.insertAdjacentHTML("afterend", html);
+    mounted = true;
     document.title = "Service / Warranty Request | Captain Marine UAE";
     if (location.pathname === HOST) History.prototype.replaceState.call(history, history.state, "", Q);
     var form = document.getElementById("sw-form");
