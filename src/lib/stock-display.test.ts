@@ -22,7 +22,7 @@ describe('stock badge quantity', () => {
     expect(publicStockQuantity({ stock_quantity: 7, product_type: 'variable', variations: [{ id: 'v1' }] })).toBeUndefined();
   });
   it('the product page bundle uses the same rule', () => {
-    const bundle = readFileSync('public/assets/product._slug-CmCompleteV32.js', 'utf8');
+    const bundle = readFileSync('public/assets/product._slug-CmSpeedV54.js', 'utf8');
     expect(bundle).toContain('a.stock==="out"?"Out of Stock":a.stock_quantity>0?Math.floor(a.stock_quantity)+" In Stock":a.stock==="low"?"Low Stock":"In Stock"');
   });
 });

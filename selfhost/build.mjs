@@ -110,6 +110,31 @@ function versionEntry(dir) {
 versionEntry(join(COPY, 'src')); versionEntry(join(COPY, 'public'));
 renameSync(entryFile, join(COPY, 'public/assets', newEntry));
 
+// 3b) Archived script chunks import each other by file name, and browsers keep them for days. A chunk whose text changed
+// under an unchanged name (every chunk that imports the renamed entry does) would be loaded from an old browser copy and
+// pull in the previous entry: two routers, or a missing file. So all chunks move together into a folder named after their
+// combined content: one update = one new folder, no old copy can mix in, and an unchanged build keeps its address.
+const assetsDir = join(COPY, 'public/assets');
+const chunkNames = readdirSync(assetsDir).filter((n) => n.endsWith('.js')).sort();
+const chunkHash = createHash('sha256');
+for (const n of chunkNames) { chunkHash.update(n); chunkHash.update(readFileSync(join(assetsDir, n))); }
+const CHUNK_DIR = 'b-' + chunkHash.digest('hex').slice(0, 12);
+const chunkRe = new RegExp('assets/(' + [...chunkNames].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\w.-])', 'g');
+function versionChunks(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) { versionChunks(p); continue; }
+    if (!textExt.has(extname(name))) continue;
+    const s = readFileSync(p, 'utf8');
+    const next = s.replace(chunkRe, `assets/${CHUNK_DIR}/$1`);
+    if (next !== s) writeFileSync(p, next);
+  }
+}
+versionChunks(join(COPY, 'src')); versionChunks(join(COPY, 'public'));
+mkdirSync(join(assetsDir, CHUNK_DIR));
+for (const n of chunkNames) renameSync(join(assetsDir, n), join(assetsDir, CHUNK_DIR, n));
+console.log(`[build] ${chunkNames.length} archived script chunks versioned under assets/${CHUNK_DIR}`);
+
 // 4) production build (Node.js target)
 const env = { ...process.env }; for (const k of ['LOVABLE_SANDBOX', 'DEV_SERVER__PROJECT_PATH', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_PROJECT_ID', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']) delete env[k];
 for (const k of Object.keys(env)) if (/SUPABASE|LOVABLE/i.test(k)) delete env[k]; // never bake Cloud addresses or keys into the package
@@ -171,6 +196,9 @@ writeFileSync(join(APP, 'public/.htaccess'), [
   '  </FilesMatch>',
   '</IfModule>',
   'Options -Indexes', ''].join('\n'));
+// The versioned chunk folder never changes content, so browsers may keep it without asking again.
+writeFileSync(join(APP, 'public/assets', CHUNK_DIR, '.htaccess'), ['<IfModule mod_headers.c>', '  Header set Cache-Control "public, max-age=31536000, immutable"', '</IfModule>', ''].join('\n'));
+if (!existsSync(join(APP, 'public/assets', CHUNK_DIR, newEntry))) throw new Error('[build] versioned chunk folder is missing the entry script');
 console.log('[build] app ready at', APP);
 
 // 5b) safety scan of everything that ships: no secrets, no live backend address, no customer data in data.sql

@@ -19,10 +19,18 @@ import { variationGallery } from '@/lib/product-variations';
 import { reservedTopSliders } from '@/lib/home-products';
 import { readWatermarkSettings, watermarkVersion } from '@/lib/watermark';
 import { publicStockQuantity } from '@/lib/stock-display';
+import { bundleStylesheetLinks } from '@/lib/storefront-css-bundle';
+// Three tiny add-ons must run before the archived app starts; inside the document they no longer hold the first paint for three extra requests.
+import inquiryNavigationScript from '../../public/storefront-inquiry-navigation.js?raw';
+import sliderSettingsScript from '../../public/slider-settings.js?raw';
+import managementScript from '../../public/storefront-management.js?raw';
+import homeReserveCss from '../../public/storefront-home-reserve.css?raw';
+const inlineScript = (code: string) => `<script>${code.replace(/<\/script/gi, '<\\/script')}</script>`;
+import { heroSrcSet, HERO_MOBILE_SIZES } from '../../public/hero-slider-config.js';
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261216-stock-gallery-v53";
+const ADDON_VERSION = "20261216-speed-v54";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -51,11 +59,13 @@ export async function servePage(pathname: string, search = new URLSearchParams()
   const isExtraProduct = !!prodSlug && !PAGES[clean] && db.products.some((p: any) => p.slug === prodSlug);
   let html = isExtraProduct ? PAGES["/product/anchor"] : isQuote || isService || isBrands || isShipping ? PAGES["/about-us"] : isExtraCategory ? PAGES["/category/lighting"] : PAGES[clean];
   if (html) {
-    // Open the font connections before the blocking font stylesheet is discovered (cuts mobile first paint).
-    html = html.replace(/<head>/, '<head><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>');
+    // Roboto is hosted with the site (same files Google serves) and its rules ship inside the stylesheet bundle:
+    // no second server to connect to and no extra stylesheet before the first paint. The archived entry no longer lists the Google link either.
+    html = html.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Roboto[^"]*"[^>]*\/>/g, '');
+    html = html.replace(/<head>/, '<head><link rel="preload" as="font" type="font/woff2" href="/fonts/roboto-latin.woff2" crossorigin=""/>');
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-document-refresh.css?v=${ADDON_VERSION}"/></head>`);
     // Install before imported router scripts: these two documents use add-on forms.
-    html = html.replace('</head>', '<script src="/storefront-inquiry-navigation.js?v=' + ADDON_VERSION + '"></script><script src="/slider-settings.js?v=' + ADDON_VERSION + '"></script></head>');
+    html = html.replace('</head>', inlineScript(inquiryNavigationScript) + inlineScript(sliderSettingsScript) + '</head>');
     const settings = Object.fromEntries(db.site_settings.map((row: any) => [row.key, row.value]));
     const posters = collectionPosters(settings['home_collections'] || [], db.products, db.categories);
     html = html.replace('</head>', `<script>window.CaptainMarineCollections=${JSON.stringify(posters).replace(/</g,'\\u003c')};</script></head>`);
@@ -76,7 +86,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
       // Featured sliders render after the page starts; hold their room from the first paint so the sections below do not jump.
       const sliders = reservedTopSliders(settings['home_products'], db.products as Array<Record<string, unknown>>);
       // Kept in head (not on <html>), because the archived app may re-create the document element while it starts.
-      if (sliders > 0) html = html.replace('</head>', '<style id="cm-home-reserve-count">:root{--cm-home-slider-count:' + Math.min(sliders, 4) + '}</style><link id="cm-home-reserve" rel="stylesheet" href="/storefront-home-reserve.css?v=' + ADDON_VERSION + '"/></head>');
+      if (sliders > 0) html = html.replace('</head>', '<style id="cm-home-reserve-count">:root{--cm-home-slider-count:' + Math.min(sliders, 4) + '}</style><style id="cm-home-reserve">' + homeReserveCss.replace(/\/\*[^]*?\*\//g, '').replace(/\s+/g, ' ').trim() + '</style></head>');
     }
     const businessContact = resolveBusinessContact(settings['contact']);
     // Archived pages still contain retired addresses; serve the official email from settings.
@@ -91,9 +101,9 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace('</head>', `<script>window.CaptainMarineBusinessContact=${JSON.stringify(businessContact).replace(/</g, '\\u003c')};</script><script src="/storefront-contact.js?v=${ADDON_VERSION}" defer></script></head>`);
     // Start fetching the catalog product list in parallel with JS bundles on listing pages and reuse embedded catalog tables before async bundles run.
     if (clean === '/' || clean === '/shop' || clean.startsWith('/category/')) {
-      html = html.replace('</head>', `<script>window.__cmProductsEarly=fetch('/local-sb/rest/v1/products?select=*&order=created_at.desc',{headers:{accept:'application/json'}});</script></head>`);
+      html = html.replace('</head>', `<script>window.__cmProductsEarly=fetch('/local-sb/rest/v1/products?select=*&order=created_at.desc',{headers:{accept:'application/json'}});window.__cmProductsEarly.catch(function(){window.__cmProductsEarly=null;});setTimeout(function(){window.__cmProductsEarly=null;},10000);</script></head>`);
     }
-    html = html.replace('</head>', `<script>(function(){var o=window.fetch,at=Date.now(),used={};window.fetch=function(i,n){try{var u=new URL(typeof i==='string'||i instanceof URL?i:i.url,location.href);var m=String((n&&n.method)||(i instanceof Request?i.method:'GET')).toUpperCase();if(m==='GET'&&u.origin===location.origin&&u.pathname.indexOf('/local-sb/rest/v1/')===0){var t=u.pathname.slice(18),b=window.CaptainMarineCatalog;if(t==='products'&&window.__cmProductsEarly&&u.searchParams.get('select')==='*'&&u.searchParams.get('order')==='created_at.desc'){var e=window.__cmProductsEarly;window.__cmProductsEarly=null;return e.then(function(r){return r.clone();});}if(b&&Date.now()-at<15000&&!used[t]&&u.searchParams.get('select')==='*'&&Array.from(u.searchParams.keys()).every(function(k){return k==='select'||k==='order';})){var rows=t==='categories'?b.categories:t==='brands'?b.brands:t==='site_settings'?Object.keys(b.settings||{}).map(function(k){return{key:k,value:b.settings[k]};}):null;if(rows){used[t]=1;return Promise.resolve(new Response(JSON.stringify(rows),{headers:{'Content-Type':'application/json'}}));}}}}catch(_){}return o.apply(this,arguments);};})();</script></head>`);
+    html = html.replace('</head>', `<script>(function(){var o=window.fetch,at=Date.now(),used={};window.fetch=function(i,n){try{var u=new URL(typeof i==='string'||i instanceof URL?i:i.url,location.href);var m=String((n&&n.method)||(i instanceof Request?i.method:'GET')).toUpperCase();if(m==='GET'&&u.origin===location.origin&&/^\\/(?:local-sb|sb)\\/rest\\/v1\\/(?:products|categories|brands|site_settings)$/.test(u.pathname)){var t=u.pathname.split('/').pop(),b=window.CaptainMarineCatalog;if(t==='products'&&window.__cmProductsEarly&&u.searchParams.get('select')==='*'&&u.searchParams.get('order')==='created_at.desc'){return window.__cmProductsEarly.then(function(r){return r.clone();});}if(b&&Date.now()-at<15000&&!used[t]&&u.searchParams.get('select')==='*'&&Array.from(u.searchParams.keys()).every(function(k){return k==='select'||k==='order';})){var rows=t==='categories'?b.categories:t==='brands'?b.brands:t==='site_settings'?Object.keys(b.settings||{}).map(function(k){return{key:k,value:b.settings[k]};}):null;if(rows){used[t]=1;return Promise.resolve(new Response(JSON.stringify(rows),{headers:{'Content-Type':'application/json'}}));}}}}catch(_){}return o.apply(this,arguments);};})();</script></head>`);
     const variableSlugs = db.products.filter((p: any) => p.hidden !== true && !p._deleted && p.product_type === 'variable' && Array.isArray(p.variations) && p.variations.some((v: any) => v && v.enabled !== false)).map((p: any) => p.slug);
     html = html.replace('</head>', `<script>window.CaptainMarineVariableSlugs=${JSON.stringify(variableSlugs).replace(/</g, '\\u003c')};</script></head>`);
     // Hide the static Contact page Sales Team section before hydration when no team members are configured.
@@ -138,7 +148,7 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     if (import.meta.env.DEV) html = html.replace('</head>', '<script>window.CaptainMarineOtpDemo=true;window.CaptainMarineOtpDemoCode=String(Math.floor(100000+Math.random()*900000));</script></head>');
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-checkout.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineInvoiceScript='/invoice-download.js?v=${ADDON_VERSION}';</script></head>`);
     html = html.replace('</head>', `<script src="/storefront-incomplete.js?v=${ADDON_VERSION}" defer></script></head>`);
-    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-management.css?v=${ADDON_VERSION}"/><script src="/storefront-management.js?v=${ADDON_VERSION}"></script></head>`);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-management.css?v=${ADDON_VERSION}"/>${inlineScript(managementScript)}</head>`);
     html = html.replace('</head>', `<script src="/storefront-consent.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-demo-reviews.css?v=${ADDON_VERSION}"/><script src="/storefront-demo-reviews.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-variations.css?v=${ADDON_VERSION}"/><link rel="stylesheet" href="/storefront-product-content.css?v=${ADDON_VERSION}"/><script src="/storefront-variations.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-short-description.js?v=${ADDON_VERSION}" defer></script><link rel="stylesheet" href="/storefront-gallery.css?v=${ADDON_VERSION}"/><script src="/storefront-gallery.js?v=${ADDON_VERSION}" defer></script></head>`);
@@ -161,12 +171,14 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     if (isQuote || isService || isBrands || isShipping) html = html.replace(/<head([^>]*)>/, `<head$1><script>window.CaptainMarineHostedPath=${JSON.stringify(clean)};history.replaceState(history.state,"","/about-us"+location.search+location.hash);</script><style id="cm-hosted-hide">main.about-page{display:none!important}</style>`);
     const extras = (isQuote ? '<link rel="stylesheet" href="/quote.css"/><script src="/quote.js" defer></script>' : '') + (isService ? '<link rel="stylesheet" href="/quote.css"/><link rel="stylesheet" href="/service.css"/><script src="/service.js" defer></script>' : '') + (isShipping ? '<script src="/shipping.js?v=' + ADDON_VERSION + '" defer></script>' : '') + '<script src="/storefront-coupon.js" defer></script>';
     html = html.replace("</head>", ('<link rel="stylesheet" href="/storefront-brands.css"/><script src="/storefront-brands.js?v=' + ADDON_VERSION + '" defer></script><link rel="stylesheet" href="/storefront-language.css"/><link rel="stylesheet" href="/storefront-search.css"/><link rel="stylesheet" href="/storefront-layout.css"/><script src="/storefront-topbar.js" defer></script><script src="/storefront-language.js" defer></script><script src="/storefront-search.js" defer></script>'+extras+'</head>').replace(/\.(css|js)"/g, `.$1?v=${ADDON_VERSION}"`));
-    html = html.replace(/<img\b[^>]*>/g, tag => {
+    html = html.replace(/<img\b[^>]*>/g, (tag, offset: number, whole: string) => {
       const source = tag.match(/\bsrc="([^"]+)"/)?.[1];
       const srcset = source && imageSourceSet(source);
       let next = tag;
       if (srcset && !next.includes('srcset=')) {
-        const size = source.includes('logo') ? '180px' : source.startsWith('/media/') && !source.includes('captain-marine') ? '(max-width: 640px) 48vw, 300px' : '100vw';
+        // Round homepage category tiles are at most 112px wide; the small copy is enough (same value the browser add-on uses).
+        const homeTile = /class="home-cat"[^>]*><span>$/.test(whole.slice(Math.max(0, offset - 240), offset));
+        const size = source.includes('logo') ? '180px' : homeTile ? '160px' : source.startsWith('/media/') && !source.includes('captain-marine') ? '(max-width: 640px) 48vw, 300px' : '100vw';
         next = next.replace(/\/?\>$/, ` srcset="${srcset}" sizes="${size}" decoding="async"/>`).replace(/ decoding="async"(.*) decoding="async"/, ' decoding="async"$1');
       }
       if (clean === '/' && !next.includes('loading=') && !next.includes('fetchpriority="high"') && !source?.includes('captain-marine-logo')) {
@@ -185,13 +197,20 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     html = html.replace(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g,'');
     const primary = prodSlug ? db.products.find(p=>p['slug']===prodSlug)?.['image_url'] : clean==='/'?heroConfig.slides.find(s=>s.enabled&&s.image)?.image:clean==='/shop'?'/images/marine-yacht.webp':undefined;
     const productVariants = primary && prodSlug ? variantMap[primary] : undefined;
-    const primarySet = clean==='/' && primary ? heroSrcsets[primary] : primary && prodSlug ? productVariants?.map(v=>`${v.url} ${v.width}w`).join(', ') || uploadedImageSourceSet(primary, wmv) || imageSourceSet(primary) : '';
+    const primarySet = clean==='/' && primary ? heroSrcSet(primary, heroSrcsets) : primary && prodSlug ? productVariants?.map(v=>`${v.url} ${v.width}w`).join(', ') || uploadedImageSourceSet(primary, wmv) || imageSourceSet(primary) : '';
     const primarySizes = prodSlug ? '(max-width: 768px) calc(100vw - 32px), 700px' : '(max-width:1280px) 100vw, 1240px';
     const mobilePrimary = clean === '/' ? heroConfig.slides.find(s=>s.enabled&&s.image)?.mobile_image : undefined;
-    if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${mobilePrimary?' media="(min-width:641px)"':''}${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="${primarySizes}"`:''} fetchpriority="high"/>${mobilePrimary?`<link rel="preload" as="image" href="${escapeHtml(mobilePrimary)}" media="(max-width:640px)" fetchpriority="high"/>`:''}</head>`);
+    // The phone preload must offer the same sizes as the slide's <source>, or the full photo downloads as well as the sized one.
+    const mobileSet = mobilePrimary ? heroSrcSet(mobilePrimary, heroSrcsets) : '';
+    if(primary) html=html.replace('</head>',`<link rel="preload" as="image" href="${escapeHtml(primary)}"${mobilePrimary?' media="(min-width:641px)"':''}${primarySet?` imagesrcset="${escapeHtml(primarySet)}" imagesizes="${primarySizes}"`:''} fetchpriority="high"/>${mobilePrimary?`<link rel="preload" as="image" href="${escapeHtml(mobilePrimary)}" media="(max-width:640px)"${mobileSet?` imagesrcset="${escapeHtml(mobileSet)}" imagesizes="${HERO_MOBILE_SIZES}"`:''} fetchpriority="high"/>`:''}</head>`);
     html = html.replace('</body>',crawlableCatalog(db,clean,search)+'</body>');
   }
-  if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', `/assets/routes-03ONgQAk.js?v=${ADDON_VERSION}`).replaceAll('/assets/product._slug-CmCompleteV32.js', `/assets/product._slug-CmCompleteV32.js?v=${ADDON_VERSION}`).replaceAll('/assets/contact-Cwsgq2rT.js', `/assets/contact-Cwsgq2rT.js?v=${ADDON_VERSION}`);
+  // Patched archived chunks get a new file name (browsers keep script files for a long time); the saved documents still name the old ones.
+  if (html) html = html.replaceAll('/assets/routes-03ONgQAk.js', '/assets/routes-CmSpeedV54.js').replaceAll('/assets/product._slug-CmCompleteV32.js', '/assets/product._slug-CmSpeedV54.js').replaceAll('/assets/contact-Cwsgq2rT.js', '/assets/contact-CmSpeedV54.js');
+  // Script chunks are needed only once the page is visible: let stylesheets, the font and the first picture go first.
+  if (html) html = html.replace(/<link rel="modulepreload" href="([^"]+)"\/>/g, '<link rel="modulepreload" href="$1" fetchpriority="low"/>');
+  // One stylesheet request instead of seventeen.
+  if (html) html = bundleStylesheetLinks(html, ADDON_VERSION);
   if (html) html=applySeo(html,clean,setting(db,'seo'),db.products.find(p=>`/product/${p['slug']}`===clean),db,search);
   // The page's own full product (long description, specifications) ships with the document, so the product page never waits for it.
   { const own = html && clean.startsWith('/product/') ? db.products.find(p => `/product/${p['slug']}` === clean && !p['_deleted']) : undefined; if (html && own) html = html.replace('</head>', `<script>window.__cmFullProducts=Object.assign(window.__cmFullProducts||{},${JSON.stringify({ [String(own['slug'])]: publicRow(own as Record<string, unknown>) }).replace(/</g, '\\u003c')});</script></head>`); }
@@ -317,7 +336,25 @@ export async function serveData(request: Request): Promise<Response> {
   if (accept.includes("vnd.pgrst.object")) {
     return result[0] ? json(200, result[0]) : json(406, { message: "no rows" });
   }
-  return json(200, request.method === "HEAD" ? null : result);
+  if (request.method === "HEAD") return json(200, null);
+  // Catalog lists are large and identical for every visitor: the browser keeps its copy but asks every time whether it is still
+  // current ("no-cache" + ETag), so an unchanged list costs no download and an admin change still shows on the very next read.
+  const body = JSON.stringify(result);
+  const etag = `"${catalogTag(body)}"`;
+  const fresh = (request.headers.get('if-none-match') || '').split(',').some(tag => tag.trim().replace(/^W\//, '') === etag);
+  const response = fresh ? new Response(null, { status: 304 }) : json(200, null);
+  const headers = new Headers(response.headers);
+  headers.set('cache-control', 'no-cache');
+  headers.set('etag', etag);
+  if (fresh) { headers.delete('content-type'); return new Response(null, { status: 304, headers }); }
+  return new Response(body, { status: 200, headers });
+}
+
+/** Short content fingerprint (FNV-1a over the text plus its length); only used to tell "same list" from "changed list". */
+export function catalogTag(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16) + '-' + text.length.toString(36);
 }
 
 const shopChevron = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>';

@@ -105,21 +105,23 @@
   window.fetch = function (input, init) {
     var url;
     try { url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, location.href); } catch (_) { return original.apply(this, arguments); }
-    if (url.origin !== location.origin || !/^\/(local-sb\/rest|api\/)/.test(url.pathname)) return original.apply(this, arguments);
+    // The self-hosted site reads the same public catalog tables under /sb; treat those four reads exactly like the built-in address.
+    var path = url.pathname.replace(/^\/sb(\/rest\/v1\/(?:products|categories|brands|site_settings))$/, '/local-sb$1');
+    if (url.origin !== location.origin || !/^\/(local-sb\/rest|api\/)/.test(path)) return original.apply(this, arguments);
     var read = String((init && init.method) || (input instanceof Request ? input.method : 'GET')).toUpperCase() === 'GET';
     // Reuse the public category/settings data already shipped in this document once.
     // Filtered reads, writes and later refreshes always go to the server.
-    var table = url.pathname.split('/').pop(), bootstrap = window.CaptainMarineCatalog;
-    if (read && bootstrap && Date.now() - bootstrapAt < 15000 && !bootstrapUsed.has(table) && url.pathname === '/local-sb/rest/v1/' + table && url.searchParams.get('select') === '*' && Array.from(url.searchParams.keys()).every(function (k) { return k === 'select' || k === 'order'; })) {
+    var table = path.split('/').pop(), bootstrap = window.CaptainMarineCatalog;
+    if (read && bootstrap && Date.now() - bootstrapAt < 15000 && !bootstrapUsed.has(table) && path === '/local-sb/rest/v1/' + table && url.searchParams.get('select') === '*' && Array.from(url.searchParams.keys()).every(function (k) { return k === 'select' || k === 'order'; })) {
       var rows = table === 'categories' ? bootstrap.categories : table === 'brands' ? bootstrap.brands : table === 'site_settings' ? Object.keys(bootstrap.settings || {}).map(function (key) { return { key: key, value: bootstrap.settings[key] }; }) : null;
       if (rows) { bootstrapUsed.add(table); return Promise.resolve(new Response(JSON.stringify(rows), { headers: { 'Content-Type': 'application/json' } })); }
     }
-    if (read && table === 'products' && window.__cmProductsEarly && url.pathname === '/local-sb/rest/v1/products' && url.searchParams.get('select') === '*' && url.searchParams.get('order') === 'created_at.desc' && Array.from(url.searchParams.keys()).length === 2) {
-      var early = window.__cmProductsEarly; window.__cmProductsEarly = null;
-      return early.then(function (r) { return r.clone(); });
+    if (read && table === 'products' && window.__cmProductsEarly && path === '/local-sb/rest/v1/products' && url.searchParams.get('select') === '*' && url.searchParams.get('order') === 'created_at.desc' && Array.from(url.searchParams.keys()).length === 2) {
+      // Every reader in the first seconds (page loader, search, sliders) shares the one early download; the document script drops it afterwards.
+      return window.__cmProductsEarly.then(function (r) { return r.clone(); });
     }
     var key = url.href + '|' + ((init && init.headers && JSON.stringify(init.headers)) || '');
-    if (read && /^\/local-sb\/rest/.test(url.pathname)) {
+    if (read && /^\/local-sb\/rest/.test(path)) {
       var cached = cache.get(key);
       if (cached && Date.now() - cached.at < 3000) return cached.promise.then(function (r) { return r.clone(); });
       pending();

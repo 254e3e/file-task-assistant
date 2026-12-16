@@ -12,3 +12,9 @@ html.cm-page-enter main,html.cm-page-leaving main{animation:none;transform:none;
 @keyframes cm-page-fade{from{opacity:.4}to{opacity:1}}
 html.cm-page-enter main{animation:cm-page-fade 180ms ease-out both}
 @media (prefers-reduced-motion: reduce){html.cm-page-enter main{animation:none}}
+
+/* Top Categories holds every sub-category (about 190 cards) in one sideways slider, but only a few are on screen.
+   Cards outside the screen keep their place (their width comes from the slider, their height from the first card,
+   which is always drawn so the row never changes height) and are drawn only when they come near.
+   This roughly halves the work of drawing the homepage on phones. */
+.sub-track > .sub-card:not(:first-child) { content-visibility: auto; contain-intrinsic-height: auto 100px; }

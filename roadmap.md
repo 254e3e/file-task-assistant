@@ -1,3 +1,14 @@
+# Current request — speed optimisation and final cPanel ZIP
+- [x] Measure the live site (Lighthouse) and find the causes on phones.
+- [x] One product-list download instead of two on cPanel; unchanged lists answer 304.
+- [x] No unused full-size picture downloads (hero phone photo, old yacht banner, category tiles, logo).
+- [x] One add-on stylesheet instead of seventeen; Roboto hosted with the site.
+- [x] Remove forced layouts and slider re-renders that blocked phones.
+- [x] Versioned chunk folder so an update never mixes old and new scripts.
+- [ ] Build the package, run it locally, compare before/after, test pages on phone/tablet/desktop.
+- [ ] Save the ZIP and the before/after report.
+- [ ] Real PageSpeed score on the live hosting can only be measured after the owner installs the ZIP.
+
 # Current request — stock quantity badge, smooth gallery, faster product images
 - [x] Product page badge shows the tracked quantity ("12 In Stock"); untracked keeps "In Stock"; zero shows "Out of Stock". Checked on desktop and phone with simulated quantities (no product in this database has tracking on).
 - [x] Gallery: swipe/drag on the main photo, direction-aware slide, chosen thumbnail glides into view, arrow keys; gallery box size unchanged.
@@ -67,3 +78,5 @@
 - [ ] Real SMTP/Telegram and confirmed invoice delivery verification requires hosting/mailbox access.
 - [ ] Historical customer/order import requires owner's private exports; never include them in shareable ZIPs.
 - [ ] Search indexing/icon refresh requires deployment and search recrawl.
+
+- [x] v54 speed package built and measured (home mobile 57–60 → 82–86, desktop 98); report V54_SPEED_REPORT_BN.md. Open: owner installs on cPanel and measures real PageSpeed; product/category mobile ~78–79; React #418 hydration warning (pre-existing).

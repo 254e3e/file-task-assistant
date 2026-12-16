@@ -1,16 +1,25 @@
 /* Captain Marine motion helper: products and brand tiles rise into view; header menu items get a stagger index.
-   Cards already on screen when the page first appears are left alone so the first view never flashes. */
+   Cards already on screen when the page first appears are left alone so the first view never flashes.
+   Positions come from the browser's own visibility reports (IntersectionObserver) instead of measuring every card,
+   because measuring between style changes forced the whole page to be laid out again for each card. */
 (function () {
   if (!window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!('IntersectionObserver' in window) || !('MutationObserver' in window)) return;
   var CARDS = '.product-card, .cmb-tile, .brand-tile';
-  var ready = false;
+  var armed = new WeakSet();
   var io = new IntersectionObserver(function (entries) {
     var shown = 0;
     entries.forEach(function (entry) {
+      var el = entry.target;
+      if (!armed.has(el)) {
+        // First report for this card: on screen = already painted, leave it; off screen = hide it until it scrolls in.
+        if (entry.isIntersecting) { io.unobserve(el); return; }
+        armed.add(el); el.classList.add('cm-rise');
+        return;
+      }
       if (!entry.isIntersecting) return;
-      io.unobserve(entry.target);
-      reveal(entry.target, Math.min(shown++, 8) * 60);
+      io.unobserve(el);
+      reveal(el, Math.min(shown++, 8) * 60);
     });
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
 
@@ -25,15 +34,9 @@
     el.addEventListener('transitionend', onEnd);
     setTimeout(finish, 1400 + delay);
   }
-  function onScreen(el) {
-    var r = el.getBoundingClientRect();
-    return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
-  }
   function prepare(el) {
     if (el.dataset.cmMotion) return;
     el.dataset.cmMotion = '1';
-    if (onScreen(el)) return; // first view: already painted, leave it
-    el.classList.add('cm-rise');
     io.observe(el);
   }
   function stagger(menu) {
@@ -49,7 +52,6 @@
   }
   function start() {
     scan(document.body);
-    ready = true;
     var roots = new Set(), frame;
     new MutationObserver(function (list) {
       list.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)roots.add(n);});});

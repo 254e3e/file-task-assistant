@@ -37,4 +37,12 @@ describe('storefront document bootstrap', () => {
     await b.window.fetch(new Request('https://captainmarine.test/local-sb/rest/v1/categories?select=*', { method: 'POST' }));
     expect(b.calls()).toBe(1);
   });
+  it('reuses document data for the self-hosted catalog address too, but never for other self-hosted tables', async () => {
+    const b = bootstrap();
+    expect(await (await b.window.fetch('/sb/rest/v1/categories?select=*&order=sort_order.asc')).json()).toEqual([{ id: 'lighting', name: 'Lighting' }]);
+    expect(b.calls()).toBe(0);
+    await b.window.fetch('/sb/rest/v1/checkout_orders?select=*');
+    await b.window.fetch('/sb/rest/v1/checkout_orders?select=*');
+    expect(b.calls()).toBe(2);
+  });
 });
