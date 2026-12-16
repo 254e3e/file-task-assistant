@@ -1,3 +1,13 @@
+# Current request — admin security and independent OTP recovery
+- [x] Persistent Device Access protection switch (default ON), server gates and Super Admin authorization; existing device/history rows preserved.
+- [x] Separate username/password OTP recovery; original account identity retained, hashed OTP, five-minute expiry, sixty-second cooldown, five wrong attempts, session/operation binding, one-time verification.
+- [x] cPanel SMTP adapter, transactional password/username updates, refresh revocation and admin access/refresh-grace checks; customer OTP unchanged.
+- [x] Preview recovery simulations, wrong code, confirmation mismatch, both success screens and Back to Login checked in Chromium.
+- [x] Temporary test administrator checked switch OFF, reload persistence, ON restoration and unsigned visitor denial; temporary access/config removed.
+- [x] 409 application tests and 29 Node security/customer/isolation tests passed; build-errors reports build OK.
+- [ ] Real cPanel MySQL credential updates, old/new login, SMTP delivery and revoked browser sessions require hosting/mailbox access; unit checks are not live integration proof.
+- [ ] Final cPanel ZIP waits on owner preview inspection and approval; no ZIP prepared for this request.
+
 # Current request — standalone text test
 - [x] Greet the owner’s separate “hi” message; it adds no new task.
 - [x] Create public read-only site text storage with the `text_edit_test` value.

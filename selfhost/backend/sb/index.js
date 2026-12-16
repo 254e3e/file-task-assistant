@@ -39,11 +39,8 @@ export async function handleSb(req, { internal = false, ip = 'unknown' } = {}) {
       if (ctx.role === 'authenticated') {
         // Admin access tokens must still have a live session after an OTP password reset.
         const { query } = await import('./db.js');
-        const admins = await query(null, 'SELECT user_id FROM admin_access WHERE user_id=? AND active=1', [ctx.uid]);
-        if (admins.length) {
-          const sessions = await query(null, 'SELECT token_hash FROM auth_refresh_tokens WHERE user_id=? AND session_id=? AND revoked=0 LIMIT 1', [ctx.uid, ctx.sessionId || '']);
-          if (!sessions.length) return Response.json({ message: 'Session expired. Please sign in again.' }, { status: 401, headers: { 'cache-control': 'no-store' } });
-        }
+        const { adminSessionActive } = await import('./admin-session.js');
+        if (!(await adminSessionActive(query, null, ctx.uid, ctx.sessionId))) return Response.json({ message: 'Session expired. Please sign in again.' }, { status: 401, headers: { 'cache-control': 'no-store' } });
       }
       if (path.startsWith('/rest/v1')) res = await handleRest(req, path.slice(8), ctx);
       else if (path.startsWith('/auth/v1')) res = await handleAuth(req, path.slice(8), ctx);

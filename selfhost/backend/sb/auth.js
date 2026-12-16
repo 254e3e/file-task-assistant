@@ -7,6 +7,7 @@ import { sendMail, mailConfigured } from './mail.js';
 import { emailLayout, escapeMail } from './email-layout.js';
 import { afterCommit } from './transaction-effects.js';
 import { registerAccount, requiresEmailVerification, isAlreadyVerified } from './registration.js';
+import { adminSessionActive } from './admin-session.js';
 
 const ACCESS_TTL = 3600;
 const REFRESH_REUSE_MS = 60e3;
@@ -255,6 +256,7 @@ export async function handleAuth(req, path, ctx) {
         // Two tabs, or a reply lost on a weak connection, may send the same token twice: hand back the session just issued instead of signing the customer out.
         const recent = recentRefresh.get(presented);
         if (t && Number(t.revoked) && recent && recent.at > Date.now() - REFRESH_REUSE_MS) {
+          if (!(await adminSessionActive(query, conn, t.user_id, t.session_id))) return json(400, { code: 'refresh_token_not_found', error: 'invalid_grant', msg: 'Please sign in again.' });
           const u = await findUser(conn, 'id', t.user_id);
           if (u && requiresEmailVerification(u)) return json(400, { code: 'email_not_confirmed', error: 'invalid_grant', error_description: 'Email not confirmed', msg: 'Email not confirmed' });
           if (u) return json(200, await issueSession(conn, u, t.session_id));

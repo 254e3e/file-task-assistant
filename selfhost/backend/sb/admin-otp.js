@@ -5,7 +5,7 @@ const equal = (a, b) => { const x = Buffer.from(a || '', 'hex'), y = Buffer.from
 export function validateRecoveryValue(kind, value, confirm) {
   if (value !== confirm) throw new Error('The confirmation does not match.');
   if (kind === 'username') {
-    if (!/^[a-zA-Z0-9_.-]{3,40}$/.test(value)) throw new Error('Use 3–40 letters, numbers, dots, underscores or hyphens.');
+    if (typeof value !== 'string' || !/^[a-zA-Z0-9_.-]{3,40}$/.test(value)) throw new Error('Use 3–40 letters, numbers, dots, underscores or hyphens.');
     return value.toLowerCase();
   }
   if (typeof value !== 'string' || value.length < 8 || value.length > 72 || !/[a-z]/.test(value) || !/[A-Z]/.test(value) || !/[0-9]/.test(value)) throw new Error('Use 8–72 characters, including uppercase, lowercase and a number.');

@@ -4,6 +4,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync, statSync, symlinkSync, renameSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname, extname } from 'node:path';
+import { isolateAdminPreview } from './tools/isolate-admin-preview.mjs';
 
 const PROJECT = process.cwd();
 const WORK = '/tmp/cm-selfhost';
@@ -39,8 +40,7 @@ patch('src/legacy/serve.ts', "window.CaptainMarineCloud=${JSON.stringify({ url: 
 patch('public/storefront-customer-otp.js', 'const demo = window.CaptainMarineOtpDemo === true;', 'const demo = false;');
 patch('public/storefront-customer-otp.js', "const demoCode = String(window.CaptainMarineOtpDemoCode || '');", "const demoCode = '';", { all: true });
 // Remove the admin simulation import and module from the cPanel source copy, not merely its visible label.
-patch('src/lib/admin/otp-recovery.functions.ts', "    if (import.meta.env.DEV) return (await import('./otp-preview.server')).previewAdminRecovery(data);\n", '');
-rmSync(join(COPY, 'src/lib/admin/otp-preview.server.ts'));
+isolateAdminPreview(COPY);
 // Telegram: telegram-notify.ts already uses TELEGRAM_BOT_TOKEN (or the Admin bot token) directly; no patch needed.
 // Google sign-in needs the old platform's sign-in broker: hide the button (email + password stays)
 writeFileSync(join(COPY, 'public/storefront-checkout.css'), readFileSync(join(COPY, 'public/storefront-checkout.css'), 'utf8') + '\n/* self-hosted: email + password sign-in only */\n.cm-social-login{display:none!important}\n');
