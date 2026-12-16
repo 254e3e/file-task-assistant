@@ -38,3 +38,15 @@ export function requiresEmailVerification(user) {
 export function isAlreadyVerified(user) {
   return Boolean(user?.email_confirmed_at) && !requiresEmailVerification(user);
 }
+// Verification-code lifetime. Kept here (no database needed) so the five-minute rule is tested directly.
+export const OTP_TTL_MS = 5 * 60e3;
+const dbTime = (d) => d.toISOString().replace('T', ' ').replace('Z', '');
+// Both values are UTC database text, ready to save.
+export function otpWindow(now = new Date()) {
+  return { sentAt: dbTime(now), expiresAt: dbTime(new Date(now.getTime() + OTP_TTL_MS)) };
+}
+// `stored` is the UTC "YYYY-MM-DD HH:MM:SS[.ffffff]" text the database returns.
+export function otpExpired(stored, nowMs = Date.now()) {
+  const at = new Date(String(stored).replace(' ', 'T') + 'Z').getTime();
+  return !Number.isFinite(at) || at <= nowMs;
+}

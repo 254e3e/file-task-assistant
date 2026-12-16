@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerAccount, canClaimHistoricalOrders, requiresEmailVerification, isAlreadyVerified } from './registration.js';
+import { registerAccount, canClaimHistoricalOrders, requiresEmailVerification, isAlreadyVerified, otpWindow, otpExpired } from './registration.js';
+import { readFileSync } from 'node:fs';
 
 const body = { email: ' Customer@example.test ', password: 'Marine-Safe-123', data: { full_name: 'Customer', phone: '+971501234567' } };
 const deps = (overrides = {}) => ({
@@ -66,4 +67,21 @@ test('OTP-verified customer can claim guest orders while legacy no-verification 
   assert.equal(isAlreadyVerified({ email_confirmed_at: '2026-01-01', raw_app_meta_data: {} }), true);
   assert.equal(isAlreadyVerified({ email_confirmed_at: '2026-01-01', raw_app_meta_data: { registration_without_verification: true } }), false);
   assert.equal(isAlreadyVerified({ email_confirmed_at: null, raw_app_meta_data: {} }), false);
+});
+test('a new code stays valid for five minutes after it is sent, then expires', () => {
+  const now = new Date('2026-12-16T17:00:00.000Z');
+  const { sentAt, expiresAt } = otpWindow(now);
+  const stored = expiresAt;
+  assert.equal(stored, '2026-12-16 17:05:00.000');
+  assert.equal(sentAt, '2026-12-16 17:00:00.000');
+  assert.equal(otpExpired(stored, now.getTime() + 7000), false);
+  assert.equal(otpExpired(stored, now.getTime() + 299000), false);
+  assert.equal(otpExpired(stored, now.getTime() + 300000), true);
+  assert.equal(otpExpired('not a date', now.getTime()), true);
+});
+
+test('the saved expiry is never written with the argument-less nowDb()', () => {
+  const source = readFileSync(new URL('./auth.js', import.meta.url), 'utf8');
+  assert.equal(/nowDb\([^)\s]/.test(source), false);
+  assert.match(source, /otpWindow\(new Date\(\)\)/);
 });

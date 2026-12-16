@@ -6,7 +6,7 @@ import { afterUserCreated, claimOrders } from './hooks.js';
 import { sendMail, mailConfigured } from './mail.js';
 import { emailLayout, escapeMail } from './email-layout.js';
 import { afterCommit } from './transaction-effects.js';
-import { registerAccount, requiresEmailVerification, isAlreadyVerified } from './registration.js';
+import { registerAccount, requiresEmailVerification, isAlreadyVerified, otpWindow, otpExpired } from './registration.js';
 import { adminSessionActive } from './admin-session.js';
 
 const ACCESS_TTL = 3600;
@@ -138,10 +138,11 @@ async function issueEmailOtp(conn, user) {
     }
   }
   const code = String(randomInt(0, 1000000)).padStart(6, '0');
-  const now = new Date();
-  const expires = new Date(now.getTime() + 5 * 60e3);
+  // The expiry is written from its own time (otpWindow): nowDb() ignores arguments, which once saved "now" as the
+  // expiry and made every fresh code read as expired.
+  const { sentAt, expiresAt } = otpWindow(new Date());
   await query(conn, `INSERT INTO auth_email_otps (user_id, otp_hash, expires_at, attempts, last_sent_at, created_at)
-    VALUES (?,?,?,0,?,?) ON DUPLICATE KEY UPDATE otp_hash=VALUES(otp_hash), expires_at=VALUES(expires_at), attempts=0, last_sent_at=VALUES(last_sent_at), created_at=VALUES(created_at)`, [user.id, otpDigest(user.id, code), nowDb(expires), nowDb(now), nowDb(now)]);
+    VALUES (?,?,?,0,?,?) ON DUPLICATE KEY UPDATE otp_hash=VALUES(otp_hash), expires_at=VALUES(expires_at), attempts=0, last_sent_at=VALUES(last_sent_at), created_at=VALUES(created_at)`, [user.id, otpDigest(user.id, code), expiresAt, sentAt, sentAt]);
   const appMeta = parseJson(user.raw_app_meta_data);
   if (appMeta.registration_without_verification === true) {
     await query(conn, 'UPDATE auth_users SET confirmation_token_hash=NULL, email_confirmed_at=NULL WHERE id=?', [user.id]);
@@ -207,8 +208,7 @@ export async function handleAuth(req, path, ctx) {
       const [row] = await query(conn, 'SELECT * FROM auth_email_otps WHERE user_id=? FOR UPDATE', [u.id]);
       if (!row) return { status: 400, message: 'The code is incorrect or has expired.' };
       if (Number(row.attempts) >= 5) return { status: 429, message: 'Too many incorrect codes. Request a new code to continue.' };
-      const expiresAt = new Date(String(row.expires_at).replace(' ', 'T') + 'Z').getTime();
-      if (expiresAt <= Date.now()) {
+      if (otpExpired(row.expires_at, Date.now())) {
         await query(conn, 'DELETE FROM auth_email_otps WHERE user_id=?', [u.id]);
         return { status: 400, message: 'This code has expired. Request a new code.' };
       }
