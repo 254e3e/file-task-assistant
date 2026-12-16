@@ -2,6 +2,8 @@
 export const DEVICE_KIND = 'admin_devices';
 export const DEVICE_COOKIE = 'cm_admin_device';
 export const DEVICE_STATE_ID = '_state';
+export const DEVICE_PROTECTION_ID = '_protection';
+export const deviceProtectionEnabled = (data: Record<string, unknown> | null) => data?.['enabled'] !== false;
 export const IP_BLOCK_PREFIX = 'ip:';
 export const DEVICE_COOKIE_MAX_AGE = 400 * 24 * 60 * 60;
 export const APPROVAL_LINK_TTL_MS = 24 * 60 * 60 * 1000;
@@ -17,14 +19,15 @@ export type DeviceRecord = {
 /** Paths that show the admin login page or admin panel (not /admin-recovery or /admin-device-approve). */
 export const isAdminPagePath = (pathname: string) => pathname === '/admin' || pathname.startsWith('/admin/');
 
-export type GateInput = { device: Pick<DeviceRecord, 'status'> | null; ipBlocked: boolean; bootstrapped: boolean };
+export type GateInput = { device: Pick<DeviceRecord, 'status'> | null; ipBlocked: boolean; bootstrapped: boolean; protectionEnabled?: boolean };
 export type GateDecision = 'allow' | 'deny' | 'blocked';
 /**
  * Only an approved device may open the admin login page. An approved device wins over an IP block, so the owner is
  * not shut out when a blocked device shares their network. Before the first device is ever approved the page stays
  * open, so the current owner can sign in and become the first approved device.
  */
-export function gateDecision({ device, ipBlocked, bootstrapped }: GateInput): GateDecision {
+export function gateDecision({ device, ipBlocked, bootstrapped, protectionEnabled = true }: GateInput): GateDecision {
+  if (!protectionEnabled) return 'allow';
   if (device?.status === 'approved') return 'allow';
   if (device?.status === 'blocked' || ipBlocked) return 'blocked';
   return bootstrapped ? 'deny' : 'allow';

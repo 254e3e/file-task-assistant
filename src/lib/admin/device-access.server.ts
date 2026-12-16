@@ -1,6 +1,7 @@
 // Server-only storage and checks for admin device approval (catalog_items kind 'admin_devices', shared by both hosting versions).
 import { getRequest, setResponseHeader } from '@tanstack/react-start/server';
 import {
+  DEVICE_PROTECTION_ID, deviceProtectionEnabled,
   ATTEMPT_LOG_GAP_MS, DEVICE_COOKIE, DEVICE_KIND, DEVICE_STATE_ID, IP_BLOCK_PREFIX, actionAllowed, deviceCookieHeader, gateDecision, nextStatus,
   parseDeviceCookie, parseUserAgent, randomHex, randomToken, readCookie, sameText, sha256Hex, signApprovalToken,
   type DeviceAction, type DeviceRecord,
@@ -41,6 +42,12 @@ export async function cookieDevice(request: Request): Promise<Found | null> {
   return { id: parsed.id, record };
 }
 export async function isBootstrapped() { return Boolean((await readRow(DEVICE_STATE_ID))?.['bootstrapped']); }
+export async function protectionEnabled() { return deviceProtectionEnabled(await readRow(DEVICE_PROTECTION_ID)); }
+export async function setDeviceProtection(enabled: boolean, actor: { id: string; email: string }) {
+  const previous = await protectionEnabled();
+  await writeRow(DEVICE_PROTECTION_ID, { enabled, updated_by: actor.id, updated_at: now() });
+  await securityLog('Admin access: device protection changed', 'Device protection', { previous, enabled }, actor);
+}
 async function ipIsBlocked(ip: string) { return Boolean(await readRow(IP_BLOCK_PREFIX + ip)); }
 
 export async function securityLog(action: string, target: string, details: Record<string, unknown>, actor?: { id?: string; email?: string }) {
@@ -89,6 +96,7 @@ export type GateResult = { allow: boolean; setCookie?: string };
 /** Decides whether this request may load an admin page, recording every refused attempt. */
 export async function gateAdminPage(request: Request): Promise<GateResult> {
   if (isEditorPreview(request)) return { allow: true };
+  if (!(await protectionEnabled())) return { allow: true };
   const d = requestDetails(request);
   const [found, bootstrapped, ipBlocked] = await Promise.all([cookieDevice(request), isBootstrapped(), ipIsBlocked(d.ip)]);
   const decision = gateDecision({ device: found?.record ?? null, ipBlocked, bootstrapped });
@@ -126,6 +134,7 @@ export async function assertApprovedDevice() {
   if (!p) {
     p = (async () => {
       if (isEditorPreview(request)) return true;
+      if (!(await protectionEnabled())) return true;
       const [found, bootstrapped, ipBlocked] = await Promise.all([cookieDevice(request), isBootstrapped(), ipIsBlocked(requestDetails(request).ip)]);
       return gateDecision({ device: found?.record ?? null, ipBlocked, bootstrapped }) === 'allow';
     })();
@@ -136,6 +145,7 @@ export async function assertApprovedDevice() {
 
 /** Before any device is approved, the first staff member to sign in makes their browser the first approved device. */
 export async function approveFirstDevice(actor: { id: string; email: string }) {
+  if (!(await protectionEnabled())) return;
   if (await isBootstrapped()) return;
   const request = getRequest();
   let found: { id: string; record: DeviceRecord; cookie?: string } | null = await cookieDevice(request);
@@ -159,11 +169,11 @@ export async function listDevices() {
   const all = (rows.data ?? []) as { id: string; data: any }[];
   const blockedIps = all.filter(r => r.id.startsWith(IP_BLOCK_PREFIX)).map(r => ({ ip: String(r.data?.ip ?? r.id.slice(IP_BLOCK_PREFIX.length)), blocked_at: String(r.data?.blocked_at ?? ''), blocked_by: String(r.data?.blocked_by ?? '') }));
   const ipSet = new Set(blockedIps.map(b => b.ip));
-  const devices: DeviceRow[] = all.filter(r => r.id !== DEVICE_STATE_ID && !r.id.startsWith(IP_BLOCK_PREFIX)).map(r => {
+  const devices: DeviceRow[] = all.filter(r => r.id !== DEVICE_STATE_ID && r.id !== DEVICE_PROTECTION_ID && !r.id.startsWith(IP_BLOCK_PREFIX)).map(r => {
     const { token_hash: _t, approve_nonce: _n, ...rest } = r.data as DeviceRecord;
     return { ...(rest as DeviceRecord), token_hash: '', id: r.id, current: r.id === mine?.id, ip_blocked: ipSet.has(String(r.data?.ip)) };
   }).sort((a, b) => String(b.last_seen_at || b.requested_at).localeCompare(String(a.last_seen_at || a.requested_at)));
-  return { devices, blockedIps };
+  return { devices, blockedIps, protectionEnabled: await protectionEnabled() };
 }
 
 const LOG_NAMES: Record<DeviceAction, string> = { approve: 'Admin access: device approved', reject: 'Admin access: device rejected', block: 'Admin access: device blocked', revoke: 'Admin access: device access revoked', unblock: 'Admin access: device unblocked' };

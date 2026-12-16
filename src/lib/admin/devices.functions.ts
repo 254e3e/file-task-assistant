@@ -4,6 +4,13 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { authorize } from './access';
 
 const actor = (context: { userId: string; claims: any }) => ({ id: context.userId, email: String(context.claims?.email ?? '') });
+export const updateDeviceProtection = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => z.object({ enabled: z.boolean() }).strict().parse(v))
+  .handler(async ({ data, context }) => {
+    await authorize(context, 'accounts');
+    await (await import('./device-access.server')).setDeviceProtection(data.enabled, actor(context));
+    return { ok: true };
+  });
 
 export const listAdminDevices = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await authorize(context, 'accounts');

@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
 import { MonitorSmartphone, ShieldBan } from 'lucide-react';
-import { listAdminDevices, unblockAdminIp, updateAdminDevice } from '@/lib/admin/devices.functions';
+import { listAdminDevices, unblockAdminIp, updateAdminDevice, updateDeviceProtection } from '@/lib/admin/devices.functions';
 import { PageHeader, Panel, Empty, TableSkeleton, fmtDate } from '@/components/admin/kit';
 import { Button } from '@/components/ui/button';
 
@@ -26,6 +26,7 @@ const TABS: { key: Tab; label: string }[] = [{ key: 'pending', label: 'Pending' 
 const tabOf = (status: string): Tab => status === 'revoked' ? 'rejected' : (status as Tab);
 
 function Devices() {
+  const setProtection = useServerFn(updateDeviceProtection);
   const list = useServerFn(listAdminDevices), update = useServerFn(updateAdminDevice), unblockIp = useServerFn(unblockAdminIp), qc = useQueryClient();
   const q = useQuery({ queryKey: ['admin', 'devices'], queryFn: () => list(), refetchInterval: 30000, retry: false });
   const [tab, setTab] = useState<Tab>('pending'), [busy, setBusy] = useState('');
@@ -50,6 +51,14 @@ function Devices() {
     <Button key={action} size="sm" variant={variant} disabled={!!busy} onClick={() => act(id, action)}>{label}</Button>;
   return <div>
     <PageHeader title="Device Access" subtitle="Only approved devices can open the admin login page. Other devices see “page not found” and appear here as requests." crumbs={[{ label: 'Device Access' }]} />
+    <Panel title="Admin Device Access Protection" className="mb-5">
+      <p className="mb-3 text-sm text-muted-foreground">Control whether devices require administrator approval before accessing the Admin Login page. Username, password and permissions always remain required.</p>
+      <label className="flex items-center gap-3"><input type="checkbox" role="switch" aria-label="Admin Device Access Protection" checked={q.data?.protectionEnabled !== false} disabled={!q.data || !!busy} onChange={async e => {
+        const enabled = e.target.checked; setBusy('protection');
+        try { await setProtection({ data: { enabled } }); await qc.invalidateQueries({ queryKey: ['admin', 'devices'] }); toast.success(`Device protection ${enabled ? 'ON' : 'OFF'}`); }
+        catch (error) { toast.error((error as Error).message); } finally { setBusy(''); }
+      }} /><span>Protection {q.data?.protectionEnabled === false ? 'OFF — credentials still required' : 'ON'}</span></label>
+    </Panel>
     <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Device status">
       {TABS.map(t => { const n = devices.filter(d => tabOf(d.status) === t.key).length; return <Button key={t.key} role="tab" aria-selected={tab === t.key} variant={tab === t.key ? 'default' : 'outline'} onClick={() => setTab(t.key)}>{t.label} ({n})</Button>; })}
     </div>
