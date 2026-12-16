@@ -38,6 +38,9 @@ patch('src/legacy/serve.ts', "window.CaptainMarineCloud=${JSON.stringify({ url: 
 // Preview OTP demos are never enabled in the cPanel browser bundle, even if a preview flag is injected.
 patch('public/storefront-customer-otp.js', 'const demo = window.CaptainMarineOtpDemo === true;', 'const demo = false;');
 patch('public/storefront-customer-otp.js', "const demoCode = String(window.CaptainMarineOtpDemoCode || '');", "const demoCode = '';", { all: true });
+// Remove the admin simulation import and module from the cPanel source copy, not merely its visible label.
+patch('src/lib/admin/otp-recovery.functions.ts', "    if (import.meta.env.DEV) return (await import('./otp-preview.server')).previewAdminRecovery(data);\n", '');
+rmSync(join(COPY, 'src/lib/admin/otp-preview.server.ts'));
 // Telegram: telegram-notify.ts already uses TELEGRAM_BOT_TOKEN (or the Admin bot token) directly; no patch needed.
 // Google sign-in needs the old platform's sign-in broker: hide the button (email + password stays)
 writeFileSync(join(COPY, 'public/storefront-checkout.css'), readFileSync(join(COPY, 'public/storefront-checkout.css'), 'utf8') + '\n/* self-hosted: email + password sign-in only */\n.cm-social-login{display:none!important}\n');

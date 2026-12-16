@@ -36,6 +36,15 @@ export async function handleSb(req, { internal = false, ip = 'unknown' } = {}) {
       res = new Response(JSON.stringify({ code: 'bad_jwt', message: 'JWT expired', msg: 'invalid JWT: token is expired or invalid' }), { status: 401, headers: { 'content-type': 'application/json' } });
     } else {
       if (ctx.role === 'invalid') ctx.role = 'anon';
+      if (ctx.role === 'authenticated') {
+        // Admin access tokens must still have a live session after an OTP password reset.
+        const { query } = await import('./db.js');
+        const admins = await query(null, 'SELECT user_id FROM admin_access WHERE user_id=? AND active=1', [ctx.uid]);
+        if (admins.length) {
+          const sessions = await query(null, 'SELECT token_hash FROM auth_refresh_tokens WHERE user_id=? AND session_id=? AND revoked=0 LIMIT 1', [ctx.uid, ctx.sessionId || '']);
+          if (!sessions.length) return Response.json({ message: 'Session expired. Please sign in again.' }, { status: 401, headers: { 'cache-control': 'no-store' } });
+        }
+      }
       if (path.startsWith('/rest/v1')) res = await handleRest(req, path.slice(8), ctx);
       else if (path.startsWith('/auth/v1')) res = await handleAuth(req, path.slice(8), ctx);
       else if (path.startsWith('/storage/v1')) res = await handleStorage(req, path.slice(11), ctx);
@@ -48,6 +57,11 @@ export async function handleSb(req, { internal = false, ip = 'unknown' } = {}) {
         } catch (e) {
           res = Response.json({ message: e.status ? e.message : 'Registration unavailable. Please try again.' }, { status: e.status || 500 });
         }
+      }
+      else if (path === '/functions/v1/admin-otp-recovery' && req.method === 'POST' && ctx.role === 'service') {
+        const { adminOtpRecovery } = await import('./admin-otp-store.js');
+        try { res = Response.json(await adminOtpRecovery(await req.json())); }
+        catch (error) { res = Response.json({ error: error.code ? 'Recovery is temporarily unavailable.' : error.message }, { status: 200 }); }
       }
       else if (path === '/functions/v1/send-invoice-email' && req.method === 'POST' && ctx.role === 'service') {
         const { sendInvoiceEmail } = await import('./invoice-mail.js');

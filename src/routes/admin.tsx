@@ -15,7 +15,6 @@ import { permits, type Access } from '@/lib/admin/access';
 import { getNotifications, logSession } from '@/lib/admin/management.functions';
 import { Tone } from '@/components/admin/kit';
 import { adminLogin } from '@/lib/admin/login.functions';
-import { requestAdminRecovery } from '@/lib/admin/recovery.functions';
 import { ResponsiveTables } from '@/components/admin/responsive-tables';
 import captainMarineLogo from '@/assets/imported/images-captain-marine-logo.jpg.asset.json';
 import { toast } from 'sonner';
@@ -125,7 +124,6 @@ function Login() {
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberUsername, setRememberUsername] = useState(false);
-  const [mode, setMode] = useState<'login' | 'password' | 'username'>('login');
   useEffect(() => {
     try {
       const saved = localStorage.getItem('cm-admin-remembered-username');
@@ -145,7 +143,6 @@ function Login() {
     submitting.current = true; setBusy(true); setErr('');
     try{const tokens=await login({data:{username,password}});const result=await supabase.auth.setSession(tokens);if(result.error)throw result.error;}catch(e){const m=(e as Error)?.message??'';setErr(/blocked|attempt/i.test(m)?m:'Unable to sign in. Check your username and password, then try again.');}finally{submitting.current = false;setBusy(false);}
   }
-  if (mode !== 'login') return <div className="admin-login relative isolate"><RecoveryRequest kind={mode} initialUsername={username} onBack={() => setMode('login')} /></div>;
   return (
     <div className="admin-login relative isolate">
       <form onSubmit={submit} aria-busy={busy} className="admin-login-form relative w-full max-w-md rounded-lg border">
@@ -156,39 +153,12 @@ function Login() {
         <div className="login-options"><label className="flex min-w-0 items-center gap-2 text-xs"><input type="checkbox" checked={rememberUsername} disabled={busy} onChange={e => setRememberUsername(e.target.checked)} />Remember username</label></div>
         {err && <p id="login-error" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive" role="alert">{err}</p>}
         <Button type="submit" className="admin-login-submit h-12 w-full" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}{busy ? 'Signing in…' : 'Login'}{!busy && <ArrowRight className="h-4 w-4" />}</Button>
+        <div className="admin-login-recovery"><Link to="/admin-recovery" search={{ token: '' }}>Forgot Username / Password?</Link></div>
       </form>
     </div>
   );
 }
 
-function RecoveryRequest({ kind, initialUsername, onBack }: { kind: 'password' | 'username'; initialUsername: string; onBack: () => void }) {
-  const request = useServerFn(requestAdminRecovery);
-  const [username, setUsername] = useState(initialUsername);
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [done, setDone] = useState<null | { status: string; to: string }>(null);
-  async function submit(e: FormEvent) {
-    e.preventDefault(); if (busy) return; setBusy(true); setErr('');
-    try { setDone(await request({ data: { kind, username } })); } catch (e) { setErr((e as Error)?.message || 'Unable to send the email. Try again.'); } finally { setBusy(false); }
-  }
-  const title = kind === 'password' ? 'Forgot password' : 'Forgot username';
-  return (
-    <form onSubmit={submit} aria-busy={busy} className="admin-login-form relative w-full max-w-md rounded-lg border">
-      <div className="admin-login-brand"><img src={captainMarineLogo.url} alt="Captain Marine Hardware Trading FZE" width={1600} height={533} /></div>
-      <div className="admin-login-heading"><h1 className="text-2xl font-semibold">{title}</h1><p className="mt-2 text-sm text-muted-foreground">{kind === 'password' ? 'Enter your username. A link to set a new password will be emailed to the official company email.' : 'Your username and a link to set a new one will be emailed to the official company email.'}</p></div>
-      {done ? (
-        <p role="status" className={`rounded-lg border p-3 text-sm ${done.status === 'sent' ? 'border-primary/30 bg-primary/5' : 'border-destructive/20 bg-destructive/5 text-destructive'}`}>
-          {done.status === 'sent' ? `Email sent to ${done.to}. Open it and follow the link within 30 minutes.` : done.status === 'not_configured' ? 'Email sending is not set up on this server, so no email was sent. It works on your cPanel website once its email account (SMTP) is set.' : 'The email could not be sent. Please try again in a few minutes.'}
-        </p>
-      ) : (
-        <>
-          {kind === 'password' && <div className="space-y-2"><Label htmlFor="recover-user">Username</Label><div className="relative"><UserRound className="login-field-icon" aria-hidden="true" /><Input id="recover-user" autoComplete="username" placeholder="Your username" maxLength={40} required disabled={busy} value={username} onChange={e => setUsername(e.target.value)} className="h-12 bg-card/80 pl-11" /></div></div>}
-          {err && <p className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive" role="alert">{err}</p>}
-          <Button type="submit" className="admin-login-submit h-12 w-full" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}{busy ? 'Sending…' : 'Send email'}</Button>
-        </>
-      )}
-      <div className="admin-login-recovery"><button type="button" onClick={onBack}><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to login</button></div>
-    </form>
-  );
-}
 
 function Gate() {
   const me = useServerFn(getAdminMe);

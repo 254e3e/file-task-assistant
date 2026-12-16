@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { actionAllowed, gateDecision, isAdminPagePath, nextStatus, parseDeviceCookie, parseUserAgent, signApprovalToken, verifyApprovalToken } from './device-access';
+import { actionAllowed, deviceProtectionEnabled, gateDecision, isAdminPagePath, nextStatus, parseDeviceCookie, parseUserAgent, signApprovalToken, verifyApprovalToken } from './device-access';
 
 describe('admin device gate', () => {
+  it('defaults protection ON and only an explicit false disables it', () => {
+    expect(deviceProtectionEnabled(null)).toBe(true);
+    expect(deviceProtectionEnabled({ enabled: 'false' })).toBe(true);
+    expect(deviceProtectionEnabled({ enabled: false })).toBe(false);
+  });
+  it('bypasses only the device decision while OFF and restores pending-device denial when ON', () => {
+    const device = { status: 'pending' as const };
+    expect(gateDecision({ device, ipBlocked: true, bootstrapped: true, protectionEnabled: false })).toBe('allow');
+    expect(gateDecision({ device, ipBlocked: false, bootstrapped: true, protectionEnabled: true })).toBe('deny');
+    expect(device.status).toBe('pending');
+  });
   it('shows the admin login page only to an approved device once a device has been approved', () => {
     expect(gateDecision({ device: { status: 'approved' }, ipBlocked: false, bootstrapped: true })).toBe('allow');
     expect(gateDecision({ device: { status: 'pending' }, ipBlocked: false, bootstrapped: true })).toBe('deny');
