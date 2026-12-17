@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { mergeCatalog } from './catalog-store';
+import { mergeCatalog, readCatalogPages } from './catalog-store';
+
+describe('complete catalog reads', () => {
+  it('keeps reading stock, reviews and catalog rows when the host returns short pages', async () => {
+    const source = Array.from({ length: 1205 }, (_, id) => ({ id }));
+    const starts: number[] = [];
+    const result = await readCatalogPages(async (start) => {
+      starts.push(start);
+      return { data: source.slice(start, start + 400), error: null };
+    });
+    expect(result).toEqual(source);
+    expect(starts).toEqual([0, 400, 800, 1200, 1205]);
+  });
+  it('does not report a partial catalog as a successful read when a later page fails', async () => {
+    await expect(readCatalogPages(async (start) => start === 0
+      ? { data: [{ id: 1 }], error: null }
+      : { data: null, error: { message: 'Unavailable' } })).rejects.toThrow('Unavailable');
+  });
+});
 
 describe('mergeCatalog', () => {
   it('shows no starter demo products or brands when the store database has none', () => {

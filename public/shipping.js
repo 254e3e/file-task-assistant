@@ -3,6 +3,10 @@
   var P = "/shipping-delivery";
   var active = (window.CaptainMarineHostedPath || location.pathname).replace(/\/+$/, "") === P;
   if (!active) return;
+  // The archived entry must finish on its supported path before the public address is restored.
+  var pageReady = false;
+  function ready() { requestAnimationFrame(function () { requestAnimationFrame(function () { pageReady = true; render(); }); }); }
+  if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready, { once: true });
   document.documentElement.classList.add("sd-on");
   function leave() { active = false; var r = document.getElementById("sd-root"); if (r) r.remove(); document.documentElement.classList.remove("sd-on"); }
   document.addEventListener("click", function (e) { if (active && e.target.closest && e.target.closest("a[href]")) leave(); }, true);
@@ -38,7 +42,12 @@
       text: "Customers outside the UAE should choose International Shipping. After we receive your order, our team contacts you directly to agree the shipping charge by quotation, based on your country, the weight and the size of the products. Your order is dispatched only after you approve the quoted charge." }
   ];
   function render() {
-    if (!active || document.getElementById("sd-root")) return;
+    if (!active) return;
+    if (pageReady && location.pathname === '/about-us') {
+      History.prototype.replaceState.call(history, history.state, '', P + location.search + location.hash);
+      document.title = window.CaptainMarineHead?.title || 'Shipping & Delivery | Captain Marine UAE';
+    }
+    if (document.getElementById("sd-root")) return;
     var main = document.querySelector("main.about-page");
     if (!main) return;
     var root = document.createElement("section");

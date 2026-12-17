@@ -78,6 +78,12 @@ function pickEncoding(ae = '') { return /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.te
 function compressed(file, st, enc) {
   const key = enc + ':' + file, hit = zcache.get(key);
   if (hit && hit.m === st.mtimeMs) return hit.b;
+  const sidecar = file + (enc === 'br' ? '.br' : '.gz');
+  if (existsSync(sidecar) && statSync(sidecar).mtimeMs >= st.mtimeMs) {
+    const b = readFileSync(sidecar);
+    zcache.set(key, { m: st.mtimeMs, b });
+    return b;
+  }
   const raw = readFileSync(file);
   const b = enc === 'br' ? brotliCompressSync(raw, { params: { [zc.BROTLI_PARAM_QUALITY]: 9 } }) : gzipSync(raw, { level: 9 });
   zcache.set(key, { m: st.mtimeMs, b });

@@ -1,6 +1,6 @@
 # Captain Marine UAE — self-hosted package
 
-**Start here (Bengali): `DEPLOYMENT_GUIDE_BN.md`** — database, upload, Node.js, domain/SSL, first admin and go-live checklist.
+**Fresh standalone installation (Bengali): `NEW_INSTALL_BN.md` (v59)** — use a new app folder and empty database, not a previous deployment. `FINAL_AUDIT_V59_BN.md` records this version's checks and limits. Older version-named reports are historical, not evidence for v59.
 Also: `SECURITY_AUDIT_REPORT_BN.md` (what was checked and fixed, remaining risks), `BACKUP_GUIDE_BN.md`, `deployment/public_html.htaccess`, `configuration/.env.example`.
 This package contains **no customer data, orders, passwords or admin accounts**: `data.sql` holds only products, categories, brands and website settings; create the first admin with the `create-admin` tool.
 
@@ -63,7 +63,7 @@ Full instructions: `CPANEL_DEPLOYMENT_GUIDE.md`.
 
 ## Rebuilding from source
 
-The `source/` folder contains the project and `selfhost/build.mjs`. On a computer with Node.js 20+: `npm install` in `source/`, then `node selfhost/build.mjs` produces a fresh `app/` folder.
+The `source/` folder contains the project and `selfhost/build.mjs`. On a computer with Node.js 20+, install dependencies in `source/`, then run the build with `DATA_SQL` pointing to this package's catalog-only `database/data.sql`, `UPLOADS_SRC` to its `app/uploads`, and `CDN_SRC` to its `app/public/cdn`. The build requires those independent inputs and produces a fresh `app/` folder; no previous deployed app directory is used.
 
 ## Optional external services
 
@@ -71,6 +71,8 @@ The `source/` folder contains the project and `selfhost/build.mjs`. On a compute
 |---|---|---|
 | SMTP mailbox (e.g. info@captainmarineuae.com) | Forgot-password emails, signup confirmation emails | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` |
 | Telegram Bot API | New-order alerts to Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
-| Google Fonts | Website fonts (loaded by visitors' browsers, as before) | none |
+| FlagCDN | Country flags in enquiry forms | none |
+
+Roboto fonts are bundled locally; no Google Fonts request is needed. The supplied hosting configuration enables text compression where mod_deflate is available; verify it on the actual host.
 
 No payment gateway is configured in the current store (orders are placed as pending / pay later), so none is required.

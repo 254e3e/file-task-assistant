@@ -5,6 +5,8 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, rea
 import { createHash } from 'node:crypto';
 import { join, dirname, extname } from 'node:path';
 import { isolateAdminPreview } from './tools/isolate-admin-preview.mjs';
+import { precompressStatic } from './tools/precompress-static.mjs';
+import { assertCatalogUploads } from './tools/upload-manifest.mjs';
 
 const PROJECT = process.cwd();
 const WORK = '/tmp/cm-selfhost';
@@ -15,6 +17,7 @@ const sh = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', ...opts });
 // v34-v36 shipped without catalog data, so DB-referenced logos/images (public/cdn) were missing. Refuse such builds.
 if (!process.env.DATA_SQL || !existsSync(process.env.DATA_SQL)) throw new Error('[build] DATA_SQL (CATALOG_ONLY=1 export) is required: it lists the catalog images to package');
 if (!process.env.UPLOADS_SRC || !existsSync(process.env.UPLOADS_SRC)) throw new Error('[build] UPLOADS_SRC is required: uploaded product pictures must ship with the package');
+console.log(`[build] ${assertCatalogUploads(readFileSync(process.env.DATA_SQL, 'utf8'), process.env.UPLOADS_SRC)} catalog upload files verified`);
 
 function patch(file, from, to, { all = false } = {}) {
   const p = join(COPY, file); const s = readFileSync(p, 'utf8');
@@ -155,7 +158,9 @@ mkdirSync(join(APP, 'database'), { recursive: true });
 cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(APP, 'database/schema.sql'));
 if (process.env.DATA_SQL) cpSync(process.env.DATA_SQL, join(APP, 'database/data.sql'));
 // Optional: product pictures already uploaded to the current store (UPLOADS_SRC/<bucket>/<file>) so a fresh install shows them.
-if (process.env.UPLOADS_SRC) cpSync(process.env.UPLOADS_SRC, join(APP, 'uploads'), { recursive: true });
+if (process.env.UPLOADS_SRC) cpSync(join(process.env.UPLOADS_SRC, 'catalog-images'), join(APP, 'uploads/catalog-images'), { recursive: true });
+// Customer avatars and submitted attachments are not catalog media and never belong in a shareable fresh install.
+rmSync(join(APP, 'uploads/catalog-images/avatars'), { recursive: true, force: true });
 // Server-side caches (listing sizes, live watermark looks) are rebuilt on the host; never ship them.
 for (const d of ['.resized', '.wm-live', '.order-mail']) rmSync(join(APP, 'uploads', d), { recursive: true, force: true });
 writeFileSync(join(APP, 'uploads/README.txt'), 'Admin-uploaded product images are saved here. Keep this folder when updating the site.\n');
@@ -200,6 +205,7 @@ writeFileSync(join(APP, 'public/.htaccess'), [
 writeFileSync(join(APP, 'public/assets', CHUNK_DIR, '.htaccess'), ['<IfModule mod_headers.c>', '  Header set Cache-Control "public, max-age=31536000, immutable"', '</IfModule>', ''].join('\n'));
 if (!existsSync(join(APP, 'public/assets', CHUNK_DIR, newEntry))) throw new Error('[build] versioned chunk folder is missing the entry script');
 console.log('[build] app ready at', APP);
+console.log(`[build] ${await precompressStatic(join(APP, 'public'))} static files precompressed for first-visit speed`);
 
 // 5b) safety scan of everything that ships: no secrets, no live backend address, no customer data in data.sql
 {

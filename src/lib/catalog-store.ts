@@ -39,6 +39,25 @@ let generation = 0;
 let lastGood: Catalog | null = null;
 export function invalidateCatalog() { cache = null; pending = null; generation++; invalidateWatermarkCache(); }
 
+/** A host may return fewer than the requested rows; only an empty page means completion. */
+export async function readCatalogPages<T>(read: (start: number, end: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    const result = await read(rows.length, rows.length + 999);
+    if (result.error) throw new Error(result.error.message);
+    const page = result.data ?? [];
+    if (!page.length) return rows;
+    rows.push(...page);
+  }
+}
+
+function catalogOverrides(rows: { kind: string; id: string; data: unknown }[]) {
+  return rows.map(row => {
+    if (!row.data || typeof row.data !== 'object' || Array.isArray(row.data)) throw new Error('Invalid catalog record');
+    return { ...row, data: row.data as Row };
+  });
+}
+
 export async function loadCatalog(): Promise<Catalog> {
   if (cache && Date.now() - cache.at < 3000) return cache.value;
   if (pending) return pending;
@@ -52,20 +71,14 @@ export async function loadCatalog(): Promise<Catalog> {
 async function readCatalog(current: number): Promise<Catalog> {
   try {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const ancillary = Promise.all([supabaseAdmin.from('inventory_levels').select('product_id,quantity,low_threshold'),supabaseAdmin.from('product_reviews').select('id,product_id,customer_name,rating,review_text,created_at').eq('status','approved')]);
-    const rows: { kind: string; id: string; data: Row }[] = [];
-    // Explicit ranges avoid the API's default row cap as the catalog grows.
-    for (let offset = 0; ; offset += 1000) {
-      const res = await supabaseAdmin.from('catalog_items').select('kind,id,data').in('kind', [...CATALOG_KINDS]).order('kind').order('id').range(offset, offset + 999);
-      if (res.error) throw res.error;
-      rows.push(...(res.data ?? []) as typeof rows);
-      if ((res.data?.length ?? 0) < 1000) break;
-    }
-    const value = mergeCatalog(rows);
-    const [levels,reviews]=await ancillary;
-    if(levels.error||reviews.error) throw new Error('Catalog management records unavailable');
-    const stock=new Map((levels.data??[]).map(r=>[r.product_id,r]));
-    value.product_reviews=(reviews.data??[]).map(r=>({...r,approved:true,status:'approved',content:r.review_text,comment:r.review_text,user_name:r.customer_name}));
+    const [rows, levels, reviews] = await Promise.all([
+      readCatalogPages((start, end) => supabaseAdmin.from('catalog_items').select('kind,id,data').in('kind', [...CATALOG_KINDS]).order('kind').order('id').range(start, end)),
+      readCatalogPages((start, end) => supabaseAdmin.from('inventory_levels').select('product_id,quantity,low_threshold').order('product_id').range(start, end)),
+      readCatalogPages((start, end) => supabaseAdmin.from('product_reviews').select('id,product_id,customer_name,rating,review_text,created_at').eq('status','approved').order('id').range(start, end)),
+    ]);
+    const value = mergeCatalog(catalogOverrides(rows));
+    const stock=new Map(levels.map(r=>[r.product_id,r]));
+    value.product_reviews=reviews.map(r=>({...r,approved:true,status:'approved',content:r.review_text,comment:r.review_text,user_name:r.customer_name}));
     const reviewsByProduct = new Map<string, Row[]>();
     for (const review of value.product_reviews) { const id = String(review['product_id']); const list = reviewsByProduct.get(id) ?? []; list.push(review); reviewsByProduct.set(id, list); }
     value.products=value.products.map(p=>{const level=stock.get(p['id']);const rs=reviewsByProduct.get(String(p['id'])) ?? [];const count=Number(p['manual_review_count']??p['reviews']??0),rating=Number(p['manual_rating']??p['rating']??0);return {...p,manual_review_count:count,manual_rating:rating,...(level?{stock:level.quantity===0?'out':level.quantity<=level.low_threshold?'low':'in',stock_quantity:level.quantity}:{}),...reviewTotals(count,rating,rs.map(r=>({rating:Number(r['rating'])})))};});
@@ -84,14 +97,8 @@ async function readCatalog(current: number): Promise<Catalog> {
 export async function loadCatalogKinds(kinds: readonly CatalogKind[]): Promise<Catalog> {
   if (cache && Date.now() - cache.at < 3000) return cache.value;
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const rows: { kind: string; id: string; data: Row }[] = [];
-  for (let offset = 0; ; offset += 1000) {
-    const res = await supabaseAdmin.from('catalog_items').select('kind,id,data').in('kind', [...kinds]).order('kind').order('id').range(offset, offset + 999);
-    if (res.error) throw new Error(res.error.message);
-    rows.push(...(res.data ?? []) as typeof rows);
-    if ((res.data?.length ?? 0) < 1000) break;
-  }
-  const merged = mergeCatalog(rows);
+  const rows = await readCatalogPages((start, end) => supabaseAdmin.from('catalog_items').select('kind,id,data').in('kind', [...kinds]).order('kind').order('id').range(start, end));
+  const merged = mergeCatalog(catalogOverrides(rows));
   for (const kind of CATALOG_KINDS) if (!kinds.includes(kind)) merged[kind] = [];
   merged.product_reviews = [];
   return merged;

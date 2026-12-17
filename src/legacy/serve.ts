@@ -30,7 +30,7 @@ import { heroSrcSet, HERO_MOBILE_SIZES } from '../../public/hero-slider-config.j
 
 const PAGES = pages as Record<string, string>;
 // Bump when any public/storefront-*, quote.* or service.* add-on changes so browsers drop stale copies.
-const ADDON_VERSION = "20261216-speed-v54";
+const ADDON_VERSION = "20261217-audit-v59";
 
 export const PATH_ALIASES: Record<string, string> = { "/category/electronics-navigation": "/category/navigation", "/contact-us": "/contact" };
 
@@ -193,7 +193,8 @@ export async function servePage(pathname: string, search = new URLSearchParams()
     const wmv = (wm.enabled ? watermarkVersion(wm) : 'off').replace(/[^\w.-]/g, '');
     const uploaded = settings['image_variants'] || {};
     const dynamicImages = Object.fromEntries(Object.entries(uploaded).map(([url,variants])=>{const list=(variants as any[]).sort((a,b)=>a.width-b.width);return [url,{display:list.at(-1),thumb:list[0]}];}));
-    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-performance.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineWmV=${JSON.stringify(wmv)};window.CaptainMarineImages=${JSON.stringify({...imageAssets,...dynamicImages}).replace(/</g, '\\u003c')};window.CaptainMarineProductSeo=${JSON.stringify(db.products.find(p=>p['slug']===prodSlug)??null).replace(/</g,'\\u003c')};</script><script src="/storefront-performance.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-invoice-loader.js?v=${ADDON_VERSION}" defer></script><link rel="stylesheet" href="/storefront-motion.css?v=${ADDON_VERSION}"/><script src="/storefront-motion.js?v=${ADDON_VERSION}" defer></script></head>`);
+    const seoProduct = db.products.find(p=>p['slug']===prodSlug);
+    html = html.replace('</head>', `<link rel="stylesheet" href="/storefront-performance.css?v=${ADDON_VERSION}"/><script>window.CaptainMarineWmV=${JSON.stringify(wmv)};window.CaptainMarineImages=${JSON.stringify({...imageAssets,...dynamicImages}).replace(/</g, '\\u003c')};window.CaptainMarineProductSeo=${JSON.stringify(seoProduct ? publicRow(seoProduct) : null).replace(/</g,'\\u003c')};</script><script src="/storefront-performance.js?v=${ADDON_VERSION}" defer></script><script src="/storefront-invoice-loader.js?v=${ADDON_VERSION}" defer></script><link rel="stylesheet" href="/storefront-motion.css?v=${ADDON_VERSION}"/><script src="/storefront-motion.js?v=${ADDON_VERSION}" defer></script></head>`);
     html = html.replace('</head>', `<script type="module" src="/storefront-autoplay.js?v=${ADDON_VERSION}"></script></head>`);
     // Do not preload below-fold product tiles or the small header logo ahead of the main image.
     html = html.replace(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g,'');

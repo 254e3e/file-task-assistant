@@ -43,7 +43,8 @@ for t, m in META.items():
     for r in rows:
         lines.append(f'INSERT INTO `{t}` (' + ','.join(f'`{c}`' for c in cols) + ') VALUES (' + ','.join(lit(r.get(c), m['columns'][c]['type']) for c in cols) + ');')
 # Uploaded product pictures: register them so the self-hosted file store serves the copies placed in uploads/<bucket>/.
-objs = run("select bucket_id, name, coalesce(metadata->>'mimetype','image/webp') mime, coalesce((metadata->>'size')::int,0) size, created_at from storage.objects where bucket_id='catalog-images' and name ~ '^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+[.](jpe?g|png|webp|gif)$'")
+public_only = " and name not like 'avatars/%'" if CATALOG_ONLY else ''
+objs = run("select bucket_id, name, coalesce(metadata->>'mimetype','image/webp') mime, coalesce((metadata->>'size')::int,0) size, created_at from storage.objects where bucket_id='catalog-images' and name ~ '^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+[.](jpe?g|png|webp|gif)$'" + public_only)
 counts['storage_objects'] = len(objs)
 for o in objs:
     lines.append('INSERT IGNORE INTO `storage_objects` (`bucket`,`name`,`mime`,`size`,`created_at`) VALUES (' + ','.join([lit(o['bucket_id'],'text'), lit(o['name'],'text'), lit(o['mime'],'text'), str(o['size']), lit(o['created_at'],'timestamp')]) + ');')

@@ -17,3 +17,4 @@
 - Speed checks run the built package locally (MariaDB via nix, `app/.env`, a compressing proxy like the hosting's LiteSpeed) and compare against the previous package with the same data; live-site Lighthouse gives the real "before".
 - Customer OTP times come from `otpWindow()`/`otpExpired()` in `registration.js` (tested without a database); never pass a time to `nowDb()`, which ignores arguments — that saved "now" as the expiry and expired every fresh code (v54).
 - `build.mjs` ships every file in `selfhost/database/migrations/`; catalog additions for an installed site go there as repeatable insert-if-absent SQL (never `data.sql`), because the live MySQL data is separate from Cloud.
+- `build.mjs` generates exact-content Brotli/gzip sidecars for static text; `server.js` reads a current sidecar before fallback compression, so first visitors never pay compression CPU. This is self-host-only; Lovable hosting handles its own compression.
