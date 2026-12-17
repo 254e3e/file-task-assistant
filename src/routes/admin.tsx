@@ -3,7 +3,7 @@ import { memo, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import type { Session } from '@supabase/supabase-js';
-import { Droplets, LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog, Eye, EyeOff, ArrowRight, LockKeyhole, ChevronDown, UserRound, FileText, Mail, ArrowLeft, Tags, Layers, Star, Boxes, Images, DatabaseBackup, Wrench } from 'lucide-react';
+import { Droplets, LayoutDashboard, ShoppingBag, Package, FolderTree, Users, ShieldBan, History, Search, Bell, Volume2, VolumeX, LogOut, Loader2, ExternalLink, TicketPercent, Truck, Settings, BarChart3, UserCog, Eye, EyeOff, ArrowRight, LockKeyhole, ChevronDown, UserRound, FileText, Mail, ArrowLeft, Tags, Layers, Star, Boxes, Images, DatabaseBackup, Wrench } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getAdminMe, listOrders } from '@/lib/admin/admin.functions';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuBadge, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
@@ -18,7 +18,7 @@ import { adminLogin } from '@/lib/admin/login.functions';
 import { ResponsiveTables } from '@/components/admin/responsive-tables';
 import captainMarineLogo from '@/assets/imported/images-captain-marine-logo.jpg.asset.json';
 import { toast } from 'sonner';
-import { newOrderNotices } from '@/lib/admin/live-notifications';
+import { LiveNoticeTracker, NoticeSound } from '@/lib/admin/live-notifications';
 import { WatermarkAutoRunner } from '@/components/admin/watermark-auto';
 
 export const Route = createFileRoute('/admin')({
@@ -99,7 +99,7 @@ function AdminRoot() {
   }, []);
   return (
     <div className="admin-theme min-h-screen">
-      <Toaster richColors position="top-right" />
+      <Toaster richColors position="top-right" offset={{ top: 88, right: 24, bottom: 24, left: 24 }} mobileOffset={{ top: 128, right: 16, bottom: 16, left: 16 }} closeButton visibleToasts={3} />
       {session === undefined ? <Splash /> : session ? <Gate /> : <Login />}
     </div>
   );
@@ -228,13 +228,38 @@ function Shell({ email, role, access }: { email: string; role?: string | undefin
   const notificationFn=useServerFn(getNotifications);
   const sessionLog=useServerFn(logSession);
   const notices=useQuery({queryKey:['admin','notifications'],queryFn:()=>notificationFn(),refetchInterval:5000,refetchOnWindowFocus:'always',enabled:permits(access,'dashboard')});
-  const seenNotices = useRef<Set<string> | null>(null);
+  const tracker = useRef(new LiveNoticeTracker());
+  const sound = useRef(new NoticeSound());
+  const [soundWanted, setSoundWanted] = useState(false);
+  const [soundReady, setSoundReady] = useState(false);
+  const [soundBusy, setSoundBusy] = useState(false);
+  const soundEnabled = useRef(false);
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => { if (active) setSoundWanted(data.session?.user.user_metadata['admin_notification_sound'] === true); });
+    return () => { active = false; soundEnabled.current = false; sound.current.dispose(); };
+  }, []);
+  async function toggleSound() {
+    if (soundBusy) return;
+    setSoundBusy(true);
+    const wanted = !soundEnabled.current;
+    try {
+      if (wanted && !await sound.current.enable()) throw new Error('Audio unavailable');
+      soundEnabled.current = wanted; setSoundReady(wanted); setSoundWanted(wanted);
+      if (!wanted) sound.current.stop();
+      const { error } = await supabase.auth.updateUser({ data: { admin_notification_sound: wanted } });
+      if (error) toast.error('Sound changed for this session, but the preference could not be saved.');
+    } catch { toast.error('Your browser could not enable sound. Visual notifications remain on.'); }
+    finally { setSoundBusy(false); }
+  }
   useEffect(() => {
     if (!notices.data) return;
-    const fresh = newOrderNotices(notices.data.rows, seenNotices.current);
-    seenNotices.current = new Set(notices.data.rows.map(row => row.id));
+    const fresh = tracker.current.accept(notices.data.rows);
     if (!fresh.length) return;
-    for (const row of fresh) toast.success(row.title, { duration: 10000, action: { label: 'View orders', onClick: () => { void navigate({ to: '/admin/orders' }); } } });
+    for (const row of fresh) {
+      toast(row.title, { id: `live-${row.id}`, icon: <Bell className="h-5 w-5 text-primary" />, description: row.section === 'orders' ? 'A new order has arrived. Open notifications for details.' : 'A new store update has arrived. Open notifications for details.', duration: 8000, action: { label: 'View', onClick: () => { void navigate({ to: '/admin/notifications' }); } } });
+      if (soundEnabled.current) sound.current.play();
+    }
     for (const section of ['orders','dashboard','reports']) void qc.invalidateQueries({ queryKey: ['admin',section] });
   }, [notices.data, qc, navigate]);
   useEffect(()=>{if(!sessionStorage.getItem('cm-admin-login-logged')){sessionLog({data:'login'}).then(()=>sessionStorage.setItem('cm-admin-login-logged','1')).catch(()=>undefined);}},[]);
@@ -252,6 +277,7 @@ function Shell({ email, role, access }: { email: string; role?: string | undefin
               <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search orders by ID, phone or email…" className="h-10 rounded-xl bg-secondary pl-9" />
             </form>
             <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+              <Button variant="ghost" size="icon" disabled={soundBusy} onClick={() => { void toggleSound(); }} aria-pressed={soundReady} aria-label={soundReady ? 'Turn notification sound off' : 'Enable notification sound'} title={soundReady ? 'Notification sound on' : soundWanted ? 'Sound saved on — click to enable in this browser' : 'Enable notification sound'}>{soundReady ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}</Button>
               <Button variant="ghost" size="icon" asChild title="Open store"><a href="/" target="_blank" rel="noreferrer"><ExternalLink className="h-5 w-5" /></a></Button>
               <Button variant="ghost" size="icon" asChild title="Pending orders"><Link to="/admin/notifications"><Bell className="h-5 w-5" />{(notices.data?.unread??0)>0&&<span className="text-xs text-primary">{notices.data?.unread}</span>}</Link></Button>
               <div className="flex shrink-0 items-center gap-2 rounded-xl border px-1 py-1 sm:px-2">
