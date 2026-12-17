@@ -1,7 +1,7 @@
-# Current request — brand assignment and cPanel update
-- [x] Preserve brand products and displayed names through rename, including already renamed original brands.
-- [x] Add category/subcategory and individual product selection with existing assignments preselected.
-- [x] Test rules, preview and cPanel packaging; deliver credential-free v57 update.
+# Current request — import missing Ocean Mania brands
+- [x] Compare the source directory (203) with existing brands (126) and add only the 77 missing ones with logos.
+- [x] No duplicates; existing products, categories and brands unchanged.
+- [x] cPanel: repeatable brand-only update file, package and report.
 
 # Owner-only hosting follow-ups
 - [ ] Install update preserving .env, uploads and live data; real SMTP and live PageSpeed require hosting access.

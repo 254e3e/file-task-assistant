@@ -226,6 +226,8 @@ console.log('[build] app ready at', APP);
 mkdirSync(join(OUT, 'database/migrations'), { recursive: true });
 cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(OUT, 'database/schema.sql'));
 cpSync(join(PROJECT, 'selfhost/database/schema.sql'), join(OUT, 'database/migrations/001_initial.sql'));
+// additive update files for an already-installed site (run once in phpMyAdmin; each is safe to repeat)
+for (const f of readdirSync(join(PROJECT, 'selfhost/database/migrations'))) cpSync(join(PROJECT, 'selfhost/database/migrations', f), join(OUT, 'database/migrations', f));
 if (process.env.DATA_SQL) cpSync(process.env.DATA_SQL, join(OUT, 'database/data.sql'));
 for (const f of readdirSync(join(PROJECT, 'selfhost/docs'))) cpSync(join(PROJECT, 'selfhost/docs', f), join(OUT, f));
 mkdirSync(join(OUT, 'deployment'), { recursive: true });
