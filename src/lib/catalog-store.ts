@@ -1,6 +1,7 @@
 // Live catalog = bundled db.json overlaid with admin edits stored in catalog_items.
 // A DB row with the same id replaces the bundled row; data._deleted hides it.
 import bundled from '@/legacy/db.json';
+import { resolveBrandAssignments } from './brand-assignment';
 import { reviewTotals } from './product-options';
 import { BUSINESS_CONTACT } from './business-contact';
 import { invalidateWatermarkCache } from './watermark.server';
@@ -27,6 +28,8 @@ export function mergeCatalog(overrides: { kind: string; id: string; data: Row }[
     }
     out[kind] = [...map.values()].filter((r) => !r['_deleted']);
   }
+  const assigned = resolveBrandAssignments(out.products, out.brands);
+  out.products = assigned.products; out.brands = assigned.brands;
   return out;
 }
 

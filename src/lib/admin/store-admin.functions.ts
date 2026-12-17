@@ -78,7 +78,18 @@ export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([re
   if(data.kind==='site_settings' && data.data['key']==='shipping') { const existing=cat.site_settings.find(r=>r['key']==='shipping')?.['value']??{};data.data['value']={...data.data['value'],vat_rate:existing.vat_rate??5,tax_enabled:existing.tax_enabled!==false,tax_inclusive:existing.tax_inclusive===true}; }
   if(data.kind==='site_settings' && data.data['key']==='seo') throw new Error('Use SEO Management to validate SEO settings.');
   const row = normalise(data.kind, data.data);
+  if(data.kind==='brands') {
+    const previous = cat.brands.find(b => b['id'] === row.id);
+    row.data['previous_names'] = [...new Set([...(previous?.['previous_names'] ?? []), ...(previous?.['name'] && previous['name'] !== row.data['name'] ? [previous['name']] : [])])];
+    for (const field of ['product_ids', 'excluded_product_ids']) {
+      if (data.data[field] !== undefined) row.data[field] = z.array(z.string().min(1).max(200)).max(20000).parse(data.data[field]);
+      else if (previous?.[field]) row.data[field] = previous[field];
+    }
+    row.data['assignment_at'] = data.data['product_ids'] !== undefined ? new Date().toISOString() : previous?.['assignment_at'] ?? '';
+  }
   if(data.kind==='products') {
+    const previousBrand = cat.products.find(p => p['id'] === row.id);
+    row.data['brand_assigned_at'] = previousBrand?.['brand'] !== row.data['brand'] ? new Date().toISOString() : previousBrand?.['brand_assigned_at'] ?? '';
     Object.assign(row.data, validateVariableSettings(row.data));
     row.data['variations']=validateVariations(row.data['variations']??[]);
     // A variation SKU may not newly copy another product's SKU; SKUs this product already had stay allowed.
