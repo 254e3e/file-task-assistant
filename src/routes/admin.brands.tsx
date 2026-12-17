@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Switch } from '@/components/ui/switch';
 import { CatalogBulk } from '@/components/admin/catalog-bulk';
 import { Checkbox } from '@/components/ui/checkbox';
-import { categoryProductIds } from '@/lib/brand-assignment';
+import { categoryProductIds, initialBrandProductIds } from '@/lib/brand-assignment';
 import { brandOnHome } from '../../public/storefront-selections.js';
 
 export const Route = createFileRoute('/admin/brands')({
@@ -51,7 +51,7 @@ function Brands() {
 function BrandDialog({ value, products, categories, onClose, onSaved }: { products: Record<string, any>[]; categories: Record<string, any>[]; value: Brand; onClose: () => void; onSaved: (item?: Record<string, any>) => void }) {
   const [f, setF] = useState(value);
   const [busy, setBusy] = useState(false);
-  const initial = useMemo(() => products.filter(p => p['brand'] === value.name).map(p => String(p['id'])), [products, value.name]);
+  const initial = useMemo(() => initialBrandProductIds(products, value), [products, value]);
   const [chosen, setChosen] = useState(() => new Set(initial));
   const [productSearch, setProductSearch] = useState('');
   const [categorySearch, setCategorySearch] = useState('');

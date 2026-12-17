@@ -11,9 +11,9 @@ export function resolveBrandAssignments<T extends Row>(products: T[], brands: Ro
   // Current names always win over another brand's old aliases.
   for (const b of resolved) byName.set(String(b['name']), b);
   const manual = new Map<string, Row>();
-  const excluded = new Map<string, Set<string>>();
+  const removals = new Map<string, string>();
   for (const b of resolved) {
-    excluded.set(String(b['id']), new Set((b['excluded_product_ids'] ?? []).map(String)));
+    for (const id of b['excluded_product_ids'] ?? []) { const at = String(b['assignment_at'] ?? ''); if (!removals.has(String(id)) || at > (removals.get(String(id)) ?? '')) removals.set(String(id), at); }
     for (const id of b['product_ids'] ?? []) {
       const previous = manual.get(String(id));
       if (!previous || String(b['assignment_at'] ?? '') > String(previous['assignment_at'] ?? '')) manual.set(String(id), b);
@@ -24,9 +24,10 @@ export function resolveBrandAssignments<T extends Row>(products: T[], brands: Ro
     const selected = manual.get(String(p['id']));
     const newerProduct = String(p['brand_assigned_at'] ?? '') > String(selected?.['assignment_at'] ?? '');
     const chosen = selected && !newerProduct ? selected : original;
-    if (!chosen) return p;
-    const removed = excluded.get(String(chosen['id']))?.has(String(p['id'])) && String(chosen['assignment_at'] ?? '') >= String(p['brand_assigned_at'] ?? '');
-    return { ...p, brand: removed ? '' : chosen['name'] };
+    const removal = removals.get(String(p['id']));
+    const removed = removal !== undefined && removal >= String(selected?.['assignment_at'] ?? '') && removal >= String(p['brand_assigned_at'] ?? '');
+    if (removed) return { ...p, brand: '' };
+    return chosen ? { ...p, brand: chosen['name'] } : p;
   }) };
 }
 
@@ -34,4 +35,8 @@ export function categoryProductIds(products: Row[], categories: Row[], categoryI
   const descendants = new Set([categoryId]);
   for (let grew = true; grew;) { grew = false; for (const c of categories) if (descendants.has(String(c['parent_id'])) && !descendants.has(String(c['id']))) { descendants.add(String(c['id'])); grew = true; } }
   return products.filter(p => [p['category_id'], ...(p['category_ids'] ?? [])].some(id => descendants.has(String(id)))).map(p => String(p['id']));
+}
+
+export function initialBrandProductIds(products: Row[], brand: Row): string[] {
+  return brand['id'] ? products.filter(p => p['brand'] === brand['name']).map(p => String(p['id'])) : [];
 }

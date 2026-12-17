@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveBrandAssignments, categoryProductIds } from './brand-assignment';
+import { resolveBrandAssignments, categoryProductIds, initialBrandProductIds } from './brand-assignment';
 describe('brand assignment', () => {
   it('recovers all 242 Universal products under renamed GMT with same id', () => {
     const products = Array.from({length:242}, (_,i)=>({id:`p${i}`,brand:'Universal',price:100}));
@@ -22,6 +22,16 @@ describe('brand assignment', () => {
     const p=[{id:'p',brand:'C',brand_assigned_at:'3'}];
     expect(resolveBrandAssignments(p,[{id:'b',name:'B',product_ids:['p'],assignment_at:'2'}]).products[0]?.brand).toBe('C');
     expect(resolveBrandAssignments(p,[{id:'b',name:'B',product_ids:['p'],assignment_at:'4'}]).products[0]?.brand).toBe('B');
+  });
+  it('new brands start empty, existing brand preselects assigned products', () => {
+    expect(initialBrandProductIds([{id:'p',brand:''}],{name:''})).toEqual([]);
+    expect(initialBrandProductIds([{id:'p',brand:'B'}],{id:'b',name:'B'})).toEqual(['p']);
+  });
+  it('removed moved products stay unassigned until a newer assignment', () => {
+    const brands=[{id:'a',name:'A'},{id:'b',name:'B',product_ids:[],excluded_product_ids:['p'],assignment_at:'3'}];
+    expect(resolveBrandAssignments([{id:'p',brand:'A'}],brands).products[0]?.brand).toBe('');
+    expect(resolveBrandAssignments([{id:'p',brand:'A',brand_assigned_at:'4'}],brands).products[0]?.brand).toBe('A');
+    expect(resolveBrandAssignments([{id:'p',brand:'A'}],[...brands,{id:'c',name:'C',product_ids:['p'],assignment_at:'4'}]).products[0]?.brand).toBe('C');
   });
   it('current brand name wins over an alias', () => {
     expect(resolveBrandAssignments([{id:'p',brand:'A'}],[{id:'b',name:'B',previous_names:['A']},{id:'a',name:'A'}]).products[0]?.brand).toBe('A');

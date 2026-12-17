@@ -173,7 +173,7 @@ export const importProducts = createServerFn({ method: 'POST' }).middleware([req
   const { db, email } = await staff(context as Ctx, 'products');
   const cat = await loadCatalog();
   const bySku = new Map(cat.products.filter((p) => p['sku']).map((p) => [String(p['sku']), p]));
-  const rows = data.rows.map((r) => { const ex = r['sku'] ? bySku.get(String(r['sku'])) : undefined; const merged: Record<string, any> = { ...(ex ?? {}), ...r, id: ex?.['id'] ?? r['id'] }; if ('specifications' in r && !('spec_rows' in r)) delete merged['spec_rows']; const row=normalise('products', merged); Object.assign(row.data,validateProductOptions(row.data,cat.categories as {id:string}[],cat.products as {id:string}[]));return row; });
+  const rows = data.rows.map((r) => { const ex = r['sku'] ? bySku.get(String(r['sku'])) : undefined; const merged: Record<string, any> = { ...(ex ?? {}), ...r, id: ex?.['id'] ?? r['id'] }; if ('specifications' in r && !('spec_rows' in r)) delete merged['spec_rows']; const row=normalise('products', merged); row.data['brand_assigned_at'] = ex?.['brand'] !== row.data['brand'] ? new Date().toISOString() : ex?.['brand_assigned_at'] ?? ''; Object.assign(row.data,validateProductOptions(row.data,cat.categories as {id:string}[],cat.products as {id:string}[]));return row; });
   const stored = await db.from('catalog_items').select('id,data').eq('kind', 'products').in('id', rows.map((r) => r.id));
   const trashed = new Set((stored.data ?? []).filter((x: any) => x.data?._deleted).map((x: any) => String(x.id)));
   for (const r of rows) if (trashed.has(r.id)) r.data['_deleted'] = true;
