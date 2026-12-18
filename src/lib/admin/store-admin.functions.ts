@@ -18,6 +18,7 @@ import { priceRequestConfigSchema } from '@/lib/price-request-config';
 import { maintenanceSchema } from '@/lib/maintenance';
 import { heroSliderSchema } from '@/lib/hero-slider';
 import { HOME_DISPLAY_AREAS, HOME_DISPLAY_FIELD, HOME_DISPLAY_KIND } from '@/lib/homepage-display';
+import { productWithBrand } from '@/lib/brand-assignment';
 
 type Ctx = { supabase: any; userId: string; claims: any };
 async function staff(context: Ctx, section: string) {
@@ -60,6 +61,31 @@ function normalise(k: string, raw: Record<string, any>) {
   if (k === 'brands') { d['sort_order'] = Number(d['sort_order'] ?? 0); d['created_at'] ??= new Date().toISOString(); }
   return { id: String(d['id']), data: d };
 }
+
+export const changeProductBrand = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ productId: z.string().min(1).max(200), fromBrandId: z.string().min(1).max(200), toBrandId: z.string().min(1).max(200) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { db, email } = await staff(context as Ctx, 'brands');
+    await authorize(context as Ctx, 'products');
+    invalidateCatalog();
+    const cat = await loadCatalog();
+    const from = cat.brands.find(b => b['id'] === data.fromBrandId);
+    const to = cat.brands.find(b => b['id'] === data.toBrandId);
+    const product = cat.products.find(p => p['id'] === data.productId);
+    if (!from || !to || !product) throw new Error('Product or brand no longer exists. Refresh and try again.');
+    if (product['brand'] !== from['name']) throw new Error('This product has already changed brands. Refresh and try again.');
+    if (from['id'] === to['id']) throw new Error('Choose a different brand.');
+    const stored = await db.from('catalog_items').select('data').eq('kind', 'products').eq('id', data.productId).maybeSingle();
+    if (stored.error) throw new Error(stored.error.message);
+    const raw = stored.data?.data ?? product;
+    if (raw['_deleted']) throw new Error('This product is in Trash.');
+    const item = productWithBrand(raw, String(to['name']), cat.brands);
+    const result = await db.from('catalog_items').upsert({ kind: 'products', id: data.productId, data: item, updated_at: new Date().toISOString() });
+    if (result.error) throw new Error(result.error.message);
+    invalidateCatalog();
+    await log(db, context as Ctx, email, 'catalog.products.brand', data.productId, { from: from['name'], to: to['name'] });
+    return { item: { id: data.productId, brand: item['brand'], brand_assigned_at: item['brand_assigned_at'] } };
+  });
 
 export const saveCatalogItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((i: unknown) => z.object({ kind, data: z.record(z.string(), z.any()) }).parse(i)).handler(async ({ data, context }) => {
   const { db, email } = await staff(context as Ctx, data.kind === 'site_settings' ? ((String(data.data['key']).startsWith('page_') || data.data['key'] === 'price_request_form') ? 'pages' : String(data.data['key']) === 'shipping' ? 'shipping' : String(data.data['key']) === 'seo' ? 'seo' : (String(data.data['key']) === ATTRIBUTES_SETTING || data.data['key'] === 'watermark') ? 'products' : 'settings') : data.kind);

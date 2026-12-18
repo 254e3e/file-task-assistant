@@ -40,3 +40,20 @@ export function categoryProductIds(products: Row[], categories: Row[], categoryI
 export function initialBrandProductIds(products: Row[], brand: Row): string[] {
   return brand['id'] ? products.filter(p => p['brand'] === brand['name']).map(p => String(p['id'])) : [];
 }
+
+const brandCollator = new Intl.Collator('en', { sensitivity: 'base' });
+export function sortedBrandNames(brands: string[], selected = ''): string[] {
+  return [...new Set([...brands, ...(selected ? [selected] : [])].filter(name => name.trim()))]
+    .sort((a, b) => brandCollator.compare(a.trim(), b.trim()) || a.localeCompare(b, 'en'));
+}
+export function matchingBrandNames(names: string[], search: string): string[] {
+  const term = search.trim().toLocaleLowerCase('en');
+  return names.filter(name => name.toLocaleLowerCase('en').includes(term));
+}
+
+/** Only the assignment changes; never normalize prices, media, stock or rich content. */
+export function productWithBrand(product: Row, brand: string, brands: Row[], now = Date.now()): Row {
+  const dates = [product['brand_assigned_at'], ...brands.map(b => b['assignment_at'])]
+    .map(value => Date.parse(String(value ?? ''))).filter(Number.isFinite);
+  return { ...product, brand, brand_assigned_at: new Date(Math.max(now, ...dates.map(date => date + 1))).toISOString() };
+}

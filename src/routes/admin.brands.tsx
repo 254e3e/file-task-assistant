@@ -18,6 +18,7 @@ import { CatalogBulk } from '@/components/admin/catalog-bulk';
 import { Checkbox } from '@/components/ui/checkbox';
 import { categoryProductIds, initialBrandProductIds } from '@/lib/brand-assignment';
 import { brandOnHome } from '../../public/storefront-selections.js';
+import { BrandAddedProducts } from '@/components/admin/brand-added-products';
 
 export const Route = createFileRoute('/admin/brands')({
   head: () => ({ meta: [{ title: 'Brands | Captain Marine Admin' }, { name: 'description', content: 'Manage Captain Marine brand names and logos.' }, { property: 'og:title', content: 'Brands | Captain Marine Admin' }, { property: 'og:description', content: 'Manage Captain Marine brand names and logos.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
@@ -44,13 +45,14 @@ function Brands() {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><div className="min-w-0"><h2 className="truncate font-semibold">{b.name}</h2><p className="text-sm text-muted-foreground">{q.data?.products.filter(p => p.brand === b.name).length ?? 0} products</p></div><div className="flex shrink-0 gap-1"><Button size="icon" variant="outline" aria-label={`Edit ${b.name}`} title={`Edit ${b.name}`} onClick={() => setEdit({ ...b, show_on_home: brandOnHome(b, homeConfig) })}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="outline" aria-label={`Delete ${b.name}`} title={`Delete ${b.name}`} onClick={() => b.id && setDeleting({ kind: 'brands', id: b.id, name: b.name, label: 'Brand', products: q.data?.products.filter(p => p.brand === b.name).length ?? 0 })}><Trash2 className="h-4 w-4 text-destructive" /></Button></div></div>
     </article>)}</div>}
     <DeleteCatalogDialog target={deleting} onClose={() => setDeleting(null)} />
-    {edit && <BrandDialog value={edit} products={q.data?.products ?? []} categories={q.data?.categories ?? []} onClose={() => setEdit(null)} onSaved={(item) => { upsertInCatalog(qc, 'brands', item); setEdit(null); refreshLater(qc, ['admin', 'catalog']); }} />}
+    {edit && <BrandDialog value={edit} brands={q.data?.brands ?? []} products={q.data?.products ?? []} categories={q.data?.categories ?? []} onClose={() => setEdit(null)} onSaved={(item) => { upsertInCatalog(qc, 'brands', item); setEdit(null); refreshLater(qc, ['admin', 'catalog']); }} />}
   </div>;
 }
 
-function BrandDialog({ value, products, categories, onClose, onSaved }: { products: Record<string, any>[]; categories: Record<string, any>[]; value: Brand; onClose: () => void; onSaved: (item?: Record<string, any>) => void }) {
+function BrandDialog({ value, products, categories, brands, onClose, onSaved }: { products: Record<string, any>[]; categories: Record<string, any>[]; brands: Record<string, any>[]; value: Brand; onClose: () => void; onSaved: (item?: Record<string, any>) => void }) {
   const [f, setF] = useState(value);
   const [busy, setBusy] = useState(false);
+  const [moving, setMoving] = useState(false);
   const initial = useMemo(() => initialBrandProductIds(products, value), [products, value]);
   const [chosen, setChosen] = useState(() => new Set(initial));
   const [productSearch, setProductSearch] = useState('');
@@ -60,7 +62,7 @@ function BrandDialog({ value, products, categories, onClose, onSaved }: { produc
   const visibleProducts = products.filter(p => `${p['name']} ${p['sku'] ?? ''}`.toLowerCase().includes(productSearch.toLowerCase()));
   const save = useServerFn(saveCatalogItem);
   return <Dialog open onOpenChange={o => !o && onClose()}><DialogContent className="admin-theme max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{value.id ? 'Edit brand' : 'Add brand'}</DialogTitle></DialogHeader>
-    <form className="space-y-4" onSubmit={async e => { e.preventDefault(); setBusy(true); try { const res = await save({ data: { kind: 'brands', data: { ...f, product_ids: [...chosen], excluded_product_ids: [...new Set([...((value as any).excluded_product_ids ?? []), ...initial])].filter(id => !chosen.has(String(id))) } } }); toast.success('Brand saved'); onSaved(res.item); } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); } }}>
+    <form className="space-y-4" onSubmit={async e => { e.preventDefault(); if (moving) return; setBusy(true); try { const res = await save({ data: { kind: 'brands', data: { ...f, product_ids: [...chosen], excluded_product_ids: [...new Set([...((value as any).excluded_product_ids ?? []), ...initial])].filter(id => !chosen.has(String(id))) } } }); toast.success('Brand saved'); onSaved(res.item); } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); } }}>
       <Field label="Brand name"><Input required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
       <Field label="Brand logo"><ImageUpload logo value={f.logo_url} onChange={logo_url => setF({ ...f, logo_url })} /></Field>
       <Field label="Display order"><Input type="number" value={f.sort_order} onChange={e => setF({ ...f, sort_order: Number(e.target.value) })} /></Field>
@@ -77,7 +79,8 @@ function BrandDialog({ value, products, categories, onClose, onSaved }: { produc
         <div className="max-h-64 space-y-2 overflow-y-auto">{visibleProducts.slice(0, 100).map(p => <label key={String(p['id'])} className="flex items-start gap-2 text-sm"><Checkbox aria-label={`Assign product ${p['sku'] || p['name']}`} checked={chosen.has(String(p['id']))} onCheckedChange={on => toggleIds([String(p['id'])], on === true)} /><span>{p['name']}<small className="block text-muted-foreground">{p['sku']} · {p['brand'] || 'No brand'}</small></span></label>)}</div>
         {visibleProducts.length > 100 && <p className="text-xs text-muted-foreground">Showing first 100. Search to find more; Select results includes all matches.</p>}
       </fieldset>
-      <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save brand</Button></DialogFooter>
+      <BrandAddedProducts brand={value} products={products} brands={brands} disabled={busy} onMoving={setMoving} onMoved={id => setChosen(old => { const next = new Set(old); next.delete(id); return next; })} />
+      <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button disabled={busy || moving}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save brand</Button></DialogFooter>
     </form>
   </DialogContent></Dialog>;
 }

@@ -33,6 +33,7 @@ import { storedVariations, productType } from '@/lib/product-variations';
 import { requiresPriceRequest } from '@/lib/price-request';
 import { RichTextEditor } from '@/components/admin/rich-text-editor';
 import { ProductSpecsEditor } from '@/components/admin/product-specs-editor';
+import { BrandSelector } from '@/components/admin/brand-selector';
 import { productSpecRows } from '@/lib/product-specs';
 import { ATTRIBUTES_SETTING, globalAttributes, withProductAttributes, type GlobalAttribute } from '@/lib/product-attributes';
 
@@ -192,7 +193,7 @@ function ProductEditor({ value, globals, products, cats, path, brands, onClose, 
           <EditorSection id="basics" title="Product basics" icon={Package}>
           <Field label="Product name" className="sm:col-span-2"><Input aria-label="Product name" className="h-12 text-base" required value={f['name'] ?? ''} onChange={(e) => set('name', e.target.value)} /></Field>
           <ProductSelections label="Main categories & subcategories" options={options} value={f['category_ids']} onChange={setCategories}/>
-          <Field label="Brand"><Select value={f['brand'] || '__none'} onValueChange={(v) => set('brand', v === '__none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Choose brand" /></SelectTrigger><SelectContent><SelectItem value="__none">No brand</SelectItem>{[...new Set([...brands, ...(f['brand'] ? [String(f['brand'])] : [])])].map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent></Select></Field>
+          <div className="space-y-2"><p className="text-sm font-medium">Brand</p><BrandSelector brands={brands} value={String(f['brand'] ?? '')} onChange={v => set('brand', v)} /></div>
           </EditorSection>
           <EditorSection id="pricing" title="Pricing & stock" icon={Tag}>
           <label className="flex items-center gap-3 sm:col-span-2"><Switch aria-label="Price on request" checked={f['price_on_request'] === true} onCheckedChange={v => set('price_on_request', v)} /><span className="text-sm font-medium">Price on Request</span></label>

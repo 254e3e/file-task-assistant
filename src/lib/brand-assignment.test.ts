@@ -1,6 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { resolveBrandAssignments, categoryProductIds, initialBrandProductIds } from './brand-assignment';
+import { resolveBrandAssignments, categoryProductIds, initialBrandProductIds, sortedBrandNames, matchingBrandNames, productWithBrand } from './brand-assignment';
 describe('brand assignment', () => {
+  it('sorts all actual brand names, including newly added and selected legacy names', () => {
+    expect(sortedBrandNames(['Zodiac', 'beta', ' Alpha', 'Garmin', 'beta'], 'Delta')).toEqual([' Alpha', 'beta', 'Delta', 'Garmin', 'Zodiac']);
+  });
+  it('searches case-insensitively, supports clearing and reports no matches without losing selection', () => {
+    const names = sortedBrandNames(['Zodiac', 'Garmin'], 'Alpha');
+    expect(matchingBrandNames(names, ' GAR ')).toEqual(['Garmin']);
+    expect(matchingBrandNames(names, 'missing')).toEqual([]);
+    expect(matchingBrandNames(names, '')).toEqual(['Alpha', 'Garmin', 'Zodiac']);
+  });
+  it('moves only the assigned product and preserves every other raw field', () => {
+    const p = {id:'p',brand:'A',price:75,stock:'low',variations:[{stock_qty:2}],image_url:'/photo',description:'<p>Original</p>',category_ids:['c'],sku:'CM-00001'};
+    const brands = [{id:'a',name:'A',product_ids:['p'],assignment_at:'2026-12-18T10:00:00.000Z'},{id:'b',name:'B'}];
+    const moved = productWithBrand(p, 'B', brands, Date.parse('2026-12-18T09:00:00Z'));
+    const {brand, brand_assigned_at, ...unchanged} = moved;
+    expect(unchanged).toEqual(Object.fromEntries(Object.entries(p).filter(([key])=>key!=='brand')));
+    expect(brand).toBe('B'); expect(brand_assigned_at).toBe('2026-12-18T10:00:00.001Z');
+    expect(p.brand).toBe('A');
+    const result = resolveBrandAssignments([moved,{id:'q',brand:'A'},{id:'r',brand:'C'}], brands).products;
+    expect(initialBrandProductIds(result, brands[0]!)).toEqual(['q']);
+    expect(initialBrandProductIds(result, brands[1]!)).toEqual(['p']);
+  });
   it('recovers all 242 Universal products under renamed GMT with same id', () => {
     const products = Array.from({length:242}, (_,i)=>({id:`p${i}`,brand:'Universal',price:100}));
     const result = resolveBrandAssignments(products,[{id:'brand-universal',name:'GMT'}]);
