@@ -13,6 +13,11 @@
     "check": "node tools/check.mjs",
     "create-admin": "node tools/create-admin.mjs",
     "install-database": "node tools/install-db.mjs",
+    "migrate-data": "node tools/migrate-data.mjs",
+    "verify-migration": "node tools/migrate-data.mjs --verify",
+    "migrate-media": "node tools/migrate-media.mjs",
+    "verify-media": "node tools/migrate-media.mjs --verify",
+    "backup-database": "node tools/backup-db.mjs",
     "test-email": "node tools/test-email.mjs",
     "test-telegram": "node tools/test-telegram.mjs"
   },

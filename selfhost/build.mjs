@@ -7,6 +7,7 @@ import { join, dirname, extname } from 'node:path';
 import { isolateAdminPreview } from './tools/isolate-admin-preview.mjs';
 import { precompressStatic } from './tools/precompress-static.mjs';
 import { assertCatalogUploads } from './tools/upload-manifest.mjs';
+import { migrationManifest } from './tools/migration-manifest.mjs';
 
 const PROJECT = process.cwd();
 const WORK = '/tmp/cm-selfhost';
@@ -187,7 +188,7 @@ for (const [path, url] of Object.entries(media)) {
   if (url.startsWith('/cdn/') && existsSync(source) && !existsSync(target)) { mkdirSync(dirname(target), { recursive: true }); cpSync(source, target); }
 }
 // Bundled pictures (brand logos, banners) shrink once here: cPanel hosts usually cannot resize them on request.
-try { sh(`python3 ${JSON.stringify(join(PROJECT, 'selfhost/tools/optimize_media.py'))} ${JSON.stringify(join(APP, 'public/cdn'))}`); }
+try { if (process.env.PRESERVE_MEDIA !== '1') sh(`python3 ${JSON.stringify(join(PROJECT, 'selfhost/tools/optimize_media.py'))} ${JSON.stringify(join(APP, 'public/cdn'))}`); }
 catch { console.warn('[build] picture optimisation skipped (python3 with Pillow not available)'); }
 // LiteSpeed/Apache serve app/public directly on many cPanel hosts and ignore the Node.js cache headers; give them the same rules.
 writeFileSync(join(APP, 'public/.htaccess'), [
@@ -206,6 +207,9 @@ writeFileSync(join(APP, 'public/assets', CHUNK_DIR, '.htaccess'), ['<IfModule mo
 if (!existsSync(join(APP, 'public/assets', CHUNK_DIR, newEntry))) throw new Error('[build] versioned chunk folder is missing the entry script');
 console.log('[build] app ready at', APP);
 console.log(`[build] ${await precompressStatic(join(APP, 'public'))} static files precompressed for first-visit speed`);
+
+const migration = await migrationManifest(APP);
+console.log(`[build] migration manifest: ${migration.media.length} media files hashed; ${JSON.stringify(migration.data.tables)}`);
 
 // 5b) safety scan of everything that ships: no secrets, no live backend address, no customer data in data.sql
 {

@@ -18,3 +18,5 @@
 - Customer OTP times come from `otpWindow()`/`otpExpired()` in `registration.js` (tested without a database); never pass a time to `nowDb()`, which ignores arguments — that saved "now" as the expiry and expired every fresh code (v54).
 - `build.mjs` ships every file in `selfhost/database/migrations/`; catalog additions for an installed site go there as repeatable insert-if-absent SQL (never `data.sql`), because the live MySQL data is separate from Cloud.
 - `build.mjs` generates exact-content Brotli/gzip sidecars for static text; `server.js` reads a current sidecar before fallback compression, so first visitors never pay compression CPU. This is self-host-only; Lovable hosting handles its own compression.
+
+- Self-hosted initial migration uses an empty-database-only streamed transaction and a SHA-256 media manifest; persistent uploads/CDN remain outside code releases, and lightweight updates never carry catalog SQL or media payloads, so updates cannot reset the owner's data.

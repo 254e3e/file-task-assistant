@@ -94,8 +94,11 @@ function serveStatic(req, res, pathname) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
   let decoded;
   try { decoded = decodeURIComponent(pathname); } catch { return false; }
-  const file = resolve(PUBLIC, '.' + decoded);
-  if (!file.startsWith(PUBLIC + '/')) return false;
+  // CDN files can live outside a release; their public URLs and caching stay unchanged.
+  const externalCdn = process.env.CDN_DIR && decoded.startsWith('/cdn/');
+  const base = externalCdn ? resolve(process.env.CDN_DIR) : PUBLIC;
+  const file = resolve(base, externalCdn ? '.' + decoded.slice('/cdn'.length) : '.' + decoded);
+  if (!file.startsWith(base + '/')) return false;
   let st; try { st = statSync(file); } catch { return false; }
   if (!st.isFile()) return false;
   const immutable = decoded.startsWith('/assets/') || decoded.startsWith('/cdn/') || /[?&]v=/.test(req.url);
